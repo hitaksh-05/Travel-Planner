@@ -1,26 +1,286 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
+/* ============================================================
+   GLOBETROTTER — DESIGN SYSTEM v2
+   Premium Travel Editorial Identity
+   ============================================================ */
+
+/* ── Design Tokens ─────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core palette */
+  --deep-forest:    #10261F;
+  --warm-ivory:     #F5F1E8;
+  --soft-sand:      #D8C8AA;
+  --terracotta:     #B86B4B;
+  --dark-charcoal:  #171A18;
+
+  /* Derived surfaces */
+  --ivory-dim:      #EDE8DC;
+  --forest-mid:     #1C3D2E;
+  --forest-light:   #2A5040;
+  --sand-light:     #EAE0CC;
+  --terracotta-light: #D4896A;
+  --terracotta-dim: #8B4F37;
+
+  /* Text */
+  --text-primary:   var(--dark-charcoal);
+  --text-secondary: #4A4540;
+  --text-muted:     #8A8075;
+  --text-on-dark:   var(--warm-ivory);
+  --text-on-dark-dim: #B8A898;
+
+  /* Semantic */
+  --background:     var(--warm-ivory);
+  --foreground:     var(--dark-charcoal);
+  --border:         var(--soft-sand);
+  --border-subtle:  #E8DFCE;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Base Reset ────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Typography Classes ────────────────────────────────────── */
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.text-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ivory-dim);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--soft-sand);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terracotta);
+}
+
+/* ── Selection ─────────────────────────────────────────────── */
+::selection {
+  background: var(--terracotta);
+  color: var(--warm-ivory);
+}
+
+/* ── Leaflet map fix ───────────────────────────────────────── */
+.custom-leaflet-marker {
+  background: transparent;
+  border: none;
+}
+
+/* ── Keyframes ─────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes drawRoute {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50%       { transform: scale(1.4); opacity: 1; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Animation Utilities ───────────────────────────────────── */
+.animate-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+.animate-pulse-dot {
+  animation: pulseDot 2s ease-in-out infinite;
+}
+.animate-spin-slow {
+  animation: spinSlow 12s linear infinite;
+}
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-500 { animation-delay: 500ms; }
+.animation-delay-700 { animation-delay: 700ms; }
+
+/* ── Skeleton Loader ───────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--ivory-dim) 25%,
+    var(--sand-light) 50%,
+    var(--ivory-dim) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ── Glass card ────────────────────────────────────────────── */
+.glass-dark {
+  background: rgba(16, 38, 31, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 200, 170, 0.15);
+}
+
+.glass-ivory {
+  background: rgba(245, 241, 232, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(216, 200, 170, 0.5);
+}
+
+/* ── Magnetic button util ──────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--terracotta);
+  color: var(--warm-ivory);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  padding: 0.75rem 1.75rem;
+  border-radius: 0.75rem;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary:hover {
+  background: var(--terracotta-light);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(184, 107, 75, 0.35);
+}
+
+.btn-ghost-ivory {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--warm-ivory);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(245, 241, 232, 0.35);
+  transition: background 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+.btn-ghost-ivory:hover {
+  background: rgba(245, 241, 232, 0.1);
+  border-color: rgba(245, 241, 232, 0.6);
+}
+
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--deep-forest);
+  color: var(--warm-ivory);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 0.75rem;
+  transition: background 0.2s, transform 0.15s;
+  cursor: pointer;
+  border: none;
+}
+.btn-dark:hover {
+  background: var(--forest-mid);
+  transform: translateY(-1px);
+}
+
+/* ── 3D Canvas Container ───────────────────────────────────── */
+.globe-canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+/* ── Route line SVG ────────────────────────────────────────── */
+.route-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawRoute 2s ease forwards;
+}
+
+/* ── City marker pulse ─────────────────────────────────────── */
+.city-marker-pulse {
+  animation: pulseDot 2.5s ease-in-out infinite;
+}
+
+/* ── Custom range slider ───────────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--soft-sand);
+  border-radius: 9999px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--terracotta);
+  border-radius: 50%;
+  border: 2px solid var(--warm-ivory);
+  box-shadow: 0 2px 8px rgba(184, 107, 75, 0.4);
+  cursor: grab;
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
