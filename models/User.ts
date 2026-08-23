@@ -8,10 +8,12 @@ export interface IUser extends Document {
   profileImage: string;
   language: string;
   currency: 'INR' | 'USD' | 'EUR' | 'GBP';
+  role: 'user' | 'admin';
   savedDestinations: {
     cityId: string;
     addedAt: Date;
   }[];
+  savedItineraries: string[];
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   createdAt: Date;
@@ -52,12 +54,22 @@ const UserSchema = new Schema<IUser>(
       enum: ['INR', 'USD', 'EUR', 'GBP'],
       default: 'INR',
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+      index: true,
+    },
     savedDestinations: [
       {
         cityId: { type: String, required: true },
         addedAt: { type: Date, default: Date.now },
       },
     ],
+    savedItineraries: {
+      type: [String],
+      default: [],
+    },
     resetPasswordToken: {
       type: String,
       default: undefined,

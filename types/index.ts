@@ -88,6 +88,8 @@ export interface User {
   avatar: string;
   currency: CurrencyCode;
   language: string;
+  role: 'user' | 'admin';
+  savedItineraries?: string[];
 }
 
 export interface SavedDestination {

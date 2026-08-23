@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useRef, useState, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useGlobeTrotterStore, SEED_CITIES } from '@/lib/store';
 import { CurrencyCode } from '@/types';
 import { DestinationCard } from '@/components/DestinationCard';
-import { CheckCircle2, RotateCcw, User, Bookmark } from 'lucide-react';
+import { apiFetch } from '@/lib/apiClient';
+import { ReadyMadeItinerary } from '@/types/itinerary';
+import { CheckCircle2, RotateCcw, User, Bookmark, Camera, X } from 'lucide-react';
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -40,7 +43,30 @@ function ProfileContent() {
   const [tab, setTab] = useState<'profile' | 'saved'>(initialTab);
   const [name, setName] = useState(user?.name || 'Alex Morgan');
   const [currency, setCurrency] = useState<CurrencyCode>(user?.currency || 'INR');
+  const [profileImage, setProfileImage] = useState(user?.avatar || '');
+  const [profileImageError, setProfileImageError] = useState('');
+  const profileImageInputRef = useRef<HTMLInputElement>(null);
   const [savedMessage, setSavedMessage] = useState(false);
+  const [savedItineraries, setSavedItineraries] = useState<ReadyMadeItinerary[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setName(user.name);
+      setCurrency(user.currency);
+      setProfileImage(user.avatar || '');
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user?.savedItineraries?.length) {
+      setSavedItineraries([]);
+      return;
+    }
+    apiFetch<{ itineraries: ReadyMadeItinerary[] }>('/api/itineraries')
+      .then((data) => setSavedItineraries((data.itineraries || []).filter((item) => user.savedItineraries?.includes(item.slug || item.id))))
+      .catch(() => setSavedItineraries([]));
+  }, [user?.savedItineraries]);
 
   const savedCityObjects = SEED_CITIES.filter((c) =>
     savedDestinations.some((s) => s.cityId === c.id)
@@ -48,9 +74,25 @@ function ProfileContent() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateUser({ name, currency });
+    await updateUser({ name, currency, avatar: profileImage });
     setSavedMessage(true);
     setTimeout(() => setSavedMessage(false), 2500);
+  };
+
+  const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+      setProfileImageError('Choose an image smaller than 5 MB.');
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProfileImage(String(reader.result));
+      setProfileImageError('');
+    };
+    reader.readAsDataURL(file);
   };
 
   const TABS = [
@@ -65,12 +107,19 @@ function ProfileContent() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 justify-between">
           <div className="flex items-center gap-5">
-            <img
-              src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'}
-              alt={user?.name || 'User'}
-              className="w-20 h-20 rounded-2xl object-cover"
-              style={{ border: '2px solid var(--border)' }}
-            />
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name || 'User'}
+                className="w-20 h-20 rounded-2xl object-cover"
+                style={{ border: '2px solid var(--border)' }}
+                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+              />
+            ) : (
+              <div className="w-20 h-20 rounded-2xl flex items-center justify-center font-display text-2xl font-bold" style={{ background: 'var(--deep-forest)', color: 'var(--warm-ivory)', border: '2px solid var(--border)' }}>
+                {(user?.name || name || 'User').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}
+              </div>
+            )}
             <div>
               <h1 className="font-display text-4xl font-bold" style={{ color: 'var(--deep-forest)', letterSpacing: '-0.02em' }}>
                 {user?.name || name}
@@ -123,6 +172,19 @@ function ProfileContent() {
             </h2>
 
             <form onSubmit={handleSaveProfile} className="space-y-6 max-w-lg">
+              <div>
+                <label style={LabelStyle}>Profile Photo</label>
+                <input ref={profileImageInputRef} type="file" accept="image/*" onChange={handleProfileImageChange} className="hidden" />
+                <div className="flex items-center gap-4">
+                  {profileImage ? <img src={profileImage} alt="Selected profile preview" className="w-16 h-16 rounded-xl object-cover" /> : <div className="w-16 h-16 rounded-xl flex items-center justify-center" style={{ background: 'var(--ivory-dim)', color: 'var(--text-muted)' }}><User className="w-6 h-6" /></div>}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => profileImageInputRef.current?.click()} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold" style={{ background: 'var(--deep-forest)', color: 'var(--warm-ivory)' }}><Camera className="w-3.5 h-3.5" /> Change photo</button>
+                    {profileImage && <button type="button" onClick={() => { setProfileImage(''); if (profileImageInputRef.current) profileImageInputRef.current.value = ''; }} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold" style={{ background: 'var(--ivory-dim)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}><X className="w-3.5 h-3.5" /> Remove</button>}
+                  </div>
+                </div>
+                <p className="text-xs mt-2" style={{ color: profileImageError ? 'var(--terracotta)' : 'var(--text-muted)' }}>{profileImageError || 'JPG, PNG, GIF, or WebP up to 5 MB.'}</p>
+              </div>
+
               <div>
                 <label style={LabelStyle}>Display Name</label>
                 <input
@@ -189,6 +251,19 @@ function ProfileContent() {
                 {savedCityObjects.map(city => (
                   <DestinationCard key={city.id} city={city} currency={currency} />
                 ))}
+              </div>
+            )}
+            {savedItineraries.length > 0 && (
+              <div className="pt-6 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                <h2 className="font-display text-2xl font-bold mb-4" style={{ color: 'var(--deep-forest)' }}>Saved itineraries</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {savedItineraries.map((itinerary) => (
+                    <Link key={itinerary.slug || itinerary.id} href={`/itineraries/${itinerary.slug || itinerary.id}`} className="flex gap-4 p-4 rounded-xl" style={{ background: 'white', border: '1px solid var(--border-subtle)' }}>
+                      <img src={itinerary.coverImage} alt="" className="w-20 h-16 rounded-lg object-cover" />
+                      <div><p className="font-semibold" style={{ color: 'var(--deep-forest)' }}>{itinerary.title}</p><p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{itinerary.durationDays} days · {itinerary.country}</p></div>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>

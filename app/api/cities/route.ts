@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       const dbCities = await City.find(filter).sort({ popularity: -1 }).lean();
 
       if (dbCities && dbCities.length > 0) {
-        const formatted = dbCities.map((c) => ({
+        const formatted = dbCities.filter((c) => Number.isFinite(c.latitude) && Number.isFinite(c.longitude)).map((c) => ({
           id: c.slug || c._id.toString(),
           name: c.name,
           country: c.country,

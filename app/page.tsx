@@ -337,7 +337,7 @@ function ExploreSection() {
 /* ── SECTION 3 — Build a Journey ─────────────────────────────── */
 const JOURNEY_STOPS = [
   { city: 'Rome',     country: 'Italy',   dates: '12 — 15 Sep', days: 3, acts: 8,  color: '#B86B4B', image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=600&q=80' },
-  { city: 'Florence', country: 'Italy',   dates: '15 — 18 Sep', days: 3, acts: 6,  color: '#D8A87A', image: 'https://images.unsplash.com/photo-1541370976299-4d24be63c9f3?auto=format&fit=crop&w=600&q=80' },
+  { city: 'Florence', country: 'Italy',   dates: '15 — 18 Sep', days: 3, acts: 6,  color: '#D8A87A', image: 'https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=600&q=80' },
   { city: 'Venice',   country: 'Italy',   dates: '18 — 20 Sep', days: 2, acts: 5,  color: '#C89060', image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=600&q=80' },
   { city: 'Paris',    country: 'France',  dates: '20 — 22 Sep', days: 2, acts: 7,  color: '#A86840', image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80' },
 ];

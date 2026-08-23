@@ -83,7 +83,11 @@ export const UpdateTripSchema = CreateTripSchema.partial();
 
 export const UpdateProfileSchema = z.object({
   name: z.string().min(2).max(100).optional(),
-  profileImage: z.string().url().optional(),
+  profileImage: z.union([
+    z.string().url(),
+    z.string().regex(/^data:image\/(png|jpeg|jpg|webp|gif);base64,/, 'Invalid image data'),
+    z.literal(''),
+  ]).optional(),
   currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).optional(),
   language: z.string().optional(),
   savedDestinations: z
@@ -94,4 +98,5 @@ export const UpdateProfileSchema = z.object({
       })
     )
     .optional(),
+  savedItineraries: z.array(z.string().min(1)).optional(),
 });

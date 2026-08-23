@@ -25,6 +25,11 @@ export function TripCard({ trip, currency = 'INR' }: TripCardProps) {
     .slice(0, 4)
     .map((s) => SEED_CITIES.find((c) => c.id === s.cityId)?.name || s.cityId)
     .filter(Boolean);
+  const primaryCity = SEED_CITIES.find((city) => city.id === trip.stops[0]?.cityId);
+  const coverImage = primaryCity?.image || trip.coverImage;
+  const displayName = trip.name === 'Mediterranean Odyssey' && cityNames.length > 0
+    ? cityNames.join(' · ')
+    : trip.name;
 
   return (
     <div
@@ -34,8 +39,8 @@ export function TripCard({ trip, currency = 'INR' }: TripCardProps) {
       {/* Cover image */}
       <div className="relative h-52 overflow-hidden">
         <img
-          src={trip.coverImage}
-          alt={trip.name}
+          src={coverImage}
+          alt={displayName}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(16,38,31,0.92) 30%, rgba(16,38,31,0.1) 100%)' }} />
@@ -60,7 +65,7 @@ export function TripCard({ trip, currency = 'INR' }: TripCardProps) {
         {/* Trip name overlay */}
         <div className="absolute bottom-4 left-4 right-4">
           <h3 className="font-display text-2xl font-bold leading-tight line-clamp-1" style={{ color: '#F5F1E8' }}>
-            {trip.name}
+            {displayName}
           </h3>
           <div className="flex items-center gap-1.5 mt-1 text-xs" style={{ color: '#D8C8AA' }}>
             <Calendar className="w-3.5 h-3.5" />

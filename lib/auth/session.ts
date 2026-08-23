@@ -17,7 +17,13 @@ export interface AuthenticatedUser {
   profileImage: string;
   currency: 'INR' | 'USD' | 'EUR' | 'GBP';
   language: string;
+  role: 'user' | 'admin';
   savedDestinations: { cityId: string; addedAt: Date }[];
+}
+
+export async function requireAdmin(req?: NextRequest): Promise<AuthenticatedUser | null> {
+  const user = await getAuthenticatedUser(req);
+  return user?.role === 'admin' ? user : null;
 }
 
 export async function getAuthenticatedUser(
@@ -77,19 +83,11 @@ export async function getAuthenticatedUser(
       profileImage: user.profileImage || '',
       currency: user.currency || 'INR',
       language: user.language || 'en',
+      role: user.role || 'user',
       savedDestinations: user.savedDestinations || [],
     };
   } catch (error) {
     console.error('getAuthenticatedUser DB error:', error);
-    // In emergency DB offline scenario, return validated payload token info
-    return {
-      id: payload.userId,
-      email: payload.email,
-      name: payload.name,
-      profileImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-      currency: 'INR',
-      language: 'en',
-      savedDestinations: [],
-    };
+    return null;
   }
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PROTECTED_ROUTES = ['/dashboard', '/trips', '/profile', '/settings'];
+const PROTECTED_ROUTES = ['/dashboard', '/trips', '/profile', '/settings', '/admin'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -25,5 +25,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/trips/:path*', '/profile/:path*', '/settings/:path*'],
+  matcher: ['/dashboard/:path*', '/trips/:path*', '/profile/:path*', '/settings/:path*', '/admin/:path*'],
 };

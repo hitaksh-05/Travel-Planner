@@ -1,20 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useGlobeTrotterStore, SEED_CITIES } from '@/lib/store';
 import { COUNTRIES } from '@/lib/countries';
 import { ArrowRight } from 'lucide-react';
-
-const COVER_PRESETS = [
-  'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=1200&q=80',
-];
 
 const inputStyle = {
   background: 'white',
@@ -40,9 +32,17 @@ export default function CreateTripPage() {
   const [description, setDescription] = useState(
     'A multi-city journey through history, coastal dining, and iconic sights.'
   );
-  const [coverImage, setCoverImage] = useState(COVER_PRESETS[0]);
   const [selectedCities, setSelectedCities] = useState<string[]>(['rome', 'florence']);
   const [countryQuery, setCountryQuery] = useState('');
+  const coverImage = SEED_CITIES.find((city) => city.id === selectedCities[0])?.image ||
+    'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80';
+
+  useEffect(() => {
+    const city = new URLSearchParams(window.location.search).get('city');
+    if (city) { // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedCities([city]);
+    }
+  }, []);
 
   const toggleCity = (id: string) =>
     setSelectedCities((prev) => prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]);
@@ -159,28 +159,6 @@ export default function CreateTripPage() {
               />
             </div>
 
-            {/* Cover presets */}
-            <div>
-              <label style={LabelStyle}>Cover Photography</label>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {COVER_PRESETS.map((img, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setCoverImage(img)}
-                    className="h-16 rounded-xl overflow-hidden transition-all relative"
-                    style={{
-                      outline: coverImage === img ? '2px solid var(--terracotta)' : '2px solid transparent',
-                      outlineOffset: '2px',
-                      opacity: coverImage === img ? 1 : 0.65,
-                    }}
-                  >
-                    <img src={img} alt={`Preset ${i + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Cities */}
             <div>
               <label style={LabelStyle}>Explore by Country</label>
@@ -231,6 +209,12 @@ export default function CreateTripPage() {
                     </button>
                   );
                 })}
+                {SEED_CITIES.filter((city) => !countryQuery || city.country.toLowerCase().includes(countryQuery.toLowerCase())).length === 0 && (
+                  <div className="col-span-full flex items-center justify-between gap-4 text-sm py-4" style={{ color: 'var(--text-muted)' }}>
+                    <span>No cities in the current catalog match this country.</span>
+                    <Link href="/explore" className="font-semibold" style={{ color: 'var(--terracotta)' }}>Explore the directory <ArrowRight className="inline w-4 h-4" /></Link>
+                  </div>
+                )}
               </div>
             </div>
 

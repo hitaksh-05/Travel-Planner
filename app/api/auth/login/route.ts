@@ -62,6 +62,8 @@ export async function POST(req: NextRequest) {
         profileImage: user.profileImage,
         currency: user.currency,
         language: user.language,
+        role: user.role,
+        savedItineraries: user.savedItineraries || [],
         savedDestinations: user.savedDestinations,
       },
     });

@@ -22,10 +22,18 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    const profileUpdates = { ...validation.data };
+    if (profileUpdates.savedDestinations) {
+      const uniqueSaved = new Map(
+        profileUpdates.savedDestinations.map((saved) => [saved.cityId, saved])
+      );
+      profileUpdates.savedDestinations = Array.from(uniqueSaved.values());
+    }
+
     await connectDB();
     const updated = await User.findByIdAndUpdate(
       user.id,
-      { $set: validation.data },
+      { $set: profileUpdates },
       { new: true }
     ).select('-passwordHash');
 
@@ -42,6 +50,8 @@ export async function PATCH(req: NextRequest) {
         profileImage: updated.profileImage,
         currency: updated.currency,
         language: updated.language,
+        role: updated.role,
+        savedItineraries: updated.savedItineraries || [],
         savedDestinations: updated.savedDestinations,
       },
     });

@@ -21,9 +21,12 @@ export function AppNav() {
 
   const navLinks = isAuthenticated
     ? [
+        { label: 'Explore', href: '/explore' },
+        { label: 'Itineraries', href: '/itineraries' },
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'My Trips', href: '/trips' },
         { label: 'Profile', href: '/profile' },
+        ...(user?.role === 'admin' ? [{ label: 'Admin', href: '/admin' }] : []),
       ]
     : [
         { label: 'Home', href: '/' },

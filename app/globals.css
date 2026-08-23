@@ -50,7 +50,13 @@ html {
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    linear-gradient(rgba(184, 107, 75, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 107, 75, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at 15% 0%, rgba(216, 200, 170, 0.22), transparent 30%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 15px;

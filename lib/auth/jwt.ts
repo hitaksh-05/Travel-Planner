@@ -1,8 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { NextResponse } from 'next/server';
 
-const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'globetrotter_jwt_access_secret_super_secure_key_2026_x99a';
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'globetrotter_jwt_refresh_secret_super_secure_key_2026_z88b';
+const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET;
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+
+function getSecret(secret: string | undefined, name: string): string {
+  if (!secret) throw new Error(`${name} is not configured`);
+  return secret;
+}
 
 export const ACCESS_TOKEN_COOKIE = 'gt_access_token';
 export const REFRESH_TOKEN_COOKIE = 'gt_refresh_token';
@@ -14,20 +19,20 @@ export interface TokenPayload {
 }
 
 export function signAccessToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_ACCESS_SECRET, {
+  return jwt.sign(payload, getSecret(JWT_ACCESS_SECRET, 'JWT_ACCESS_SECRET'), {
     expiresIn: '15m',
   });
 }
 
 export function signRefreshToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_REFRESH_SECRET, {
+  return jwt.sign(payload, getSecret(JWT_REFRESH_SECRET, 'JWT_REFRESH_SECRET'), {
     expiresIn: '7d',
   });
 }
 
 export function verifyAccessToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_ACCESS_SECRET) as TokenPayload;
+    return jwt.verify(token, getSecret(JWT_ACCESS_SECRET, 'JWT_ACCESS_SECRET')) as TokenPayload;
   } catch {
     return null;
   }
@@ -35,7 +40,7 @@ export function verifyAccessToken(token: string): TokenPayload | null {
 
 export function verifyRefreshToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_REFRESH_SECRET) as TokenPayload;
+    return jwt.verify(token, getSecret(JWT_REFRESH_SECRET, 'JWT_REFRESH_SECRET')) as TokenPayload;
   } catch {
     return null;
   }

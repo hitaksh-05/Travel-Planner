@@ -46,7 +46,7 @@ function getInitialState(): StoreState {
       return {
         trips: [],
         user: parsed.user || DEFAULT_USER,
-        savedDestinations: [],
+        savedDestinations: parsed.savedDestinations || [],
         cities: SEED_CITIES,
         activities: SEED_ACTIVITIES,
         isLoading: false,
@@ -124,7 +124,14 @@ export function useGlobeTrotterStore() {
           avatar: authData.user.profileImage || globalState.user.avatar,
           currency: authData.user.currency || 'INR',
           language: authData.user.language || 'en',
+          role: authData.user.role || 'user',
+          savedItineraries: authData.user.savedItineraries || [],
         };
+        globalState.savedDestinations = (authData.user.savedDestinations || []).map((saved: any) => ({
+          id: saved._id || `saved-${saved.cityId}`,
+          cityId: saved.cityId,
+          addedAt: saved.addedAt || new Date().toISOString(),
+        }));
       }
 
       notifyListeners();
@@ -429,7 +436,7 @@ export function useGlobeTrotterStore() {
       }).catch(() => {});
     },
 
-    toggleSaveDestination: (cityId: string) => {
+    toggleSaveDestination: async (cityId: string) => {
       const exists = globalState.savedDestinations.some((s) => s.cityId === cityId);
       if (exists) {
         globalState.savedDestinations = globalState.savedDestinations.filter((s) => s.cityId !== cityId);
@@ -440,6 +447,20 @@ export function useGlobeTrotterStore() {
         ];
       }
       notifyListeners();
+
+      try {
+        await apiFetch('/api/user/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            savedDestinations: globalState.savedDestinations.map(({ cityId: savedCityId, addedAt }) => ({
+              cityId: savedCityId,
+              addedAt,
+            })),
+          }),
+        });
+      } catch (error) {
+        console.warn('Saved destination sync warning:', error);
+      }
     },
 
     resetDemoData: () => {

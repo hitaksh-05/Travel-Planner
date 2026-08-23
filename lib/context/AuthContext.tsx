@@ -41,6 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           avatar: data.user.profileImage || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
           currency: data.user.currency || 'INR',
           language: data.user.language || 'en',
+          role: data.user.role || 'user',
+          savedItineraries: data.user.savedItineraries || [],
         });
         return;
       }
@@ -70,6 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           avatar: data.user.profileImage || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
           currency: data.user.currency || 'INR',
           language: data.user.language || 'en',
+          role: data.user.role || 'user',
+          savedItineraries: data.user.savedItineraries || [],
         };
         setUser(u);
         return { success: true };
@@ -100,6 +104,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           avatar: data.user.profileImage || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
           currency: data.user.currency || 'INR',
           language: data.user.language || 'en',
+          role: data.user.role || 'user',
+          savedItineraries: data.user.savedItineraries || [],
         };
         setUser(u);
         return { success: true };
@@ -123,12 +129,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateUser = async (updates: Partial<User>) => {
     if (!user) return;
     try {
+      const apiUpdates = updates.avatar !== undefined
+        ? { ...updates, profileImage: updates.avatar }
+        : updates;
       const data = await apiFetch<{ success: boolean; user: any }>('/api/user/profile', {
         method: 'PATCH',
-        body: JSON.stringify(updates),
+        body: JSON.stringify(apiUpdates),
       });
       if (data && data.user) {
-        setUser((prev) => (prev ? { ...prev, ...updates } : null));
+        setUser((prev) => (prev ? { ...prev, ...updates, avatar: data.user.profileImage || '' } : null));
       }
     } catch (error) {
       console.error('Failed to update user profile:', error);
@@ -136,18 +145,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleSaveDestination = async (cityId: string) => {
-    // Local optimistic update
     if (typeof window !== 'undefined') {
       try {
         const key = `gt_saved_cities_${user?.id || 'guest'}`;
         const raw = localStorage.getItem(key);
-        let list: string[] = raw ? JSON.parse(raw) : ['paris', 'tokyo'];
+        let list: string[] = raw ? JSON.parse(raw) : [];
         if (list.includes(cityId)) {
           list = list.filter((id) => id !== cityId);
         } else {
           list.push(cityId);
         }
         localStorage.setItem(key, JSON.stringify(list));
+        await apiFetch('/api/user/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({ savedDestinations: list.map((id) => ({ cityId: id, addedAt: new Date().toISOString() })) }),
+        });
       } catch {}
     }
   };

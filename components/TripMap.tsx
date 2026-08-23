@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { TripStop } from '@/types';
 import { SEED_CITIES } from '@/lib/seedData';
-import { MapPin, Navigation } from 'lucide-react';
+import { Navigation } from 'lucide-react';
 
 interface TripMapProps {
   stops: TripStop[];
@@ -17,6 +17,7 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
   useEffect(() => {
     if (typeof window === 'undefined' || !mapContainerRef.current) return;
     let cancelled = false;
+    let map: import('leaflet').Map | null = null;
     const container = mapContainerRef.current;
 
     // Dynamically load Leaflet client-side
@@ -36,7 +37,6 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
-      container.replaceChildren();
 
       // Collect lat/lng coordinates for stops
       const stopCities = stops
@@ -44,11 +44,11 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
           stop: s,
           city: SEED_CITIES.find((c) => c.id === s.cityId),
         }))
-        .filter((item) => item.city !== undefined);
+        .filter((item) => item.city !== undefined && Number.isFinite(item.city.lat) && Number.isFinite(item.city.lng));
 
       if (stopCities.length === 0) {
         // Fallback default view (Europe view)
-        const map = L.map(container).setView([48.8566, 2.3522], 4);
+        map = L.map(container).setView([48.8566, 2.3522], 4);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap contributors',
         }).addTo(map);
@@ -57,19 +57,22 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
       }
 
       // Initialize map
-      const centerLat = stopCities[0].city!.lat;
-      const centerLng = stopCities[0].city!.lng;
+      const firstCity = stopCities[0].city;
+      if (!firstCity) return;
+      const centerLat = firstCity.lat;
+      const centerLng = firstCity.lng;
 
-      const map = L.map(container).setView([centerLat, centerLng], 5);
+      map = L.map(container).setView([centerLat, centerLng], 5);
+      const activeMap = map;
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-      }).addTo(map);
+      }).addTo(activeMap);
 
       const latLngs: [number, number][] = [];
 
       // Add markers
       stopCities.forEach(({ stop, city }, idx) => {
-        if (!city) return;
+        if (!city || !Number.isFinite(city.lat) || !Number.isFinite(city.lng)) return;
         const coords: [number, number] = [city.lat, city.lng];
         latLngs.push(coords);
 
@@ -80,7 +83,7 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
           iconAnchor: [14, 14],
         });
 
-        const marker = L.marker(coords, { icon: customMarkerIcon }).addTo(map);
+        const marker = L.marker(coords, { icon: customMarkerIcon }).addTo(activeMap);
         marker.bindPopup(`
           <div style="font-family: sans-serif; padding: 4px;">
             <strong style="font-size: 14px; color: #171717;">Stop ${idx + 1}: ${city.name}</strong>
@@ -96,27 +99,31 @@ export function TripMap({ stops, height = '400px' }: TripMapProps) {
           weight: 4,
           opacity: 0.8,
           dashArray: '8, 8',
-        }).addTo(map);
+        }).addTo(activeMap);
 
         // Fit map bounds to show all stop markers
         const bounds = L.latLngBounds(latLngs);
-        map.fitBounds(bounds, { padding: [40, 40] });
+        activeMap.fitBounds(bounds, { padding: [40, 40] });
       }
 
       mapInstanceRef.current = map;
       if (cancelled) {
         map.remove();
+        map = null;
         mapInstanceRef.current = null;
       }
     });
 
     return () => {
       cancelled = true;
-      if (mapInstanceRef.current) {
+      if (map) {
+        map.remove();
+        map = null;
+        mapInstanceRef.current = null;
+      } else if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
-      container.replaceChildren();
     };
   }, [stops]);
 

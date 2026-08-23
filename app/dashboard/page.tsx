@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useGlobeTrotterStore, formatCurrency, SEED_CITIES } from '@/lib/store';
 import { TripCard } from '@/components/TripCard';
-import { Plus, ArrowRight, MapPin, Calendar, DollarSign, Bookmark, Compass, WalletCards } from 'lucide-react';
+import { Plus, ArrowRight, MapPin, Calendar, DollarSign, Bookmark, BookmarkCheck, Compass, WalletCards } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const { trips, savedDestinations } = useGlobeTrotterStore();
+  const { trips, savedDestinations, toggleSaveDestination } = useGlobeTrotterStore();
 
   const totalTripsCount = trips.length;
   const savedCount = savedDestinations.length;
@@ -117,9 +117,12 @@ export default function DashboardPage() {
 
         {/* ── Recommended destinations ──────────────────────── */}
         <div className="space-y-6">
-          <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--deep-forest)' }}>
-            Recommended Destinations
-          </h2>
+            <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--deep-forest)' }}>
+              Recommended Destinations
+            </h2>
+            <Link href="/explore" className="flex items-center gap-1 text-sm font-semibold" style={{ color: 'var(--terracotta)' }}>
+              Explore more <ArrowRight className="w-4 h-4" />
+            </Link>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {recommendedCities.map((city) => (
               <Link
@@ -134,6 +137,14 @@ export default function DashboardPage() {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(16,38,31,0.9) 30%, transparent)' }} />
+                <button
+                  onClick={(event) => { event.preventDefault(); toggleSaveDestination(city.id); }}
+                  className="absolute top-3 right-3 p-2 rounded-full"
+                  title={savedDestinations.some((saved) => saved.cityId === city.id) ? 'Remove from saved' : 'Save destination'}
+                  style={{ background: 'rgba(16,38,31,0.75)', color: '#F5F1E8' }}
+                >
+                  {savedDestinations.some((saved) => saved.cityId === city.id) ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+                </button>
                 <div className="absolute bottom-4 left-4">
                   <h3 className="font-display text-xl font-bold" style={{ color: '#F5F1E8' }}>{city.name}</h3>
                   <p className="text-xs" style={{ color: '#D8C8AA' }}>{city.country}</p>

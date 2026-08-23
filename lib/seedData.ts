@@ -45,7 +45,7 @@ export const SEED_CITIES: City[] = [
     name: 'Florence',
     country: 'Italy',
     region: 'Europe',
-    image: 'https://images.unsplash.com/photo-1543429776-2782fc8e1acd?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=1000&q=80',
     description: 'Cradle of the Renaissance featuring the majestic Duomo, Uffizi Gallery, Tuscan wines, and leather craft.',
     costIndex: 'Moderate',
     dailyAvgCost: 8500,
@@ -254,7 +254,7 @@ export const SEED_ACTIVITIES: Activity[] = [
     description: 'See Botticelli’s Birth of Venus and Leonardo da Vinci works with an expert art historian.',
     durationMinutes: 120,
     estimatedCost: 2200,
-    image: 'https://images.unsplash.com/photo-1543429776-2782fc8e1acd?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=600&q=80',
     rating: 4.8,
   },
   {
@@ -740,4 +740,5 @@ export const DEFAULT_USER: User = {
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
   currency: 'INR',
   language: 'en',
+  role: 'user',
 };
