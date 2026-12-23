@@ -172,8 +172,9 @@ function Account({ me, error, retry, onFollow }: ReturnType<typeof useMe> & { on
         <Plus className="w-4 h-4" aria-hidden />
         {t('nav.newTrip')}
       </Link>
-      <Link href="/profile" className="hidden xl:block" aria-label={t('nav.profileOf', { name: me.name })}>
+      <Link href="/profile" className="hidden xl:block">
         <Avatar name={me.name} photoUrl={me.photoUrl} />
+        <span className="sr-only">{t('nav.profileOf', { name: me.name })}</span>
       </Link>
       <Button variant="outline" busy={busy} onClick={logOut}>
         <LogOut className="w-4 h-4" aria-hidden />

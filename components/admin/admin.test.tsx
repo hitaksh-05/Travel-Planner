@@ -79,13 +79,13 @@ describe('users', () => {
       ADMIN,
     );
     show(<Users />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Make Bo an admin' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Make admin: Bo' }));
     expect(screen.queryByRole('button', { name: /Ana|Cy/ })).not.toBeInTheDocument();
     expect(screen.getByText('Email not confirmed')).toBeInTheDocument();
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('u2@example.test');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Make admin' }));
-    expect(await screen.findByRole('button', { name: 'Remove Bo as admin' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Remove as admin: Bo' })).toBeInTheDocument();
     expect(sentTo(sent, 'PATCH /api/v1/admin/users/u2')[0].body).toEqual({ role: 'admin' });
   });
 });

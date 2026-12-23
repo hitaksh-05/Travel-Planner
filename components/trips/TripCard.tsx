@@ -22,7 +22,7 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
   const timing = timingOf(trip, today);
   const badge = 'px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--warm-ivory)] border border-[rgba(245,241,232,0.2)]';
   return (
-    <article className={`${CARD} flex flex-col transition-shadow hover:shadow-xl`}>
+    <article className={`${CARD} min-w-0 flex flex-col transition-shadow hover:shadow-xl`}>
       <Cover src={trip.coverUrl ?? cities.find(({ imageUrl }) => imageUrl)?.imageUrl ?? null} className="h-52">
         <p className="absolute top-3 left-3 flex gap-2">
           <span className={`${badge} ${timing === 'ongoing' ? 'bg-[var(--terracotta)]' : 'bg-[var(--deep-forest)]'}`}>

@@ -88,17 +88,17 @@ function Numbers({ trip }: { trip: TripView }) {
 
 function Fact({ label, value, icon, children }: { label: string; value: ReactNode; icon: ReactNode; children?: ReactNode }) {
   return (
-    <div className="panel flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <dt className="text-xs uppercase tracking-wider text-[var(--text-muted)]">{label}</dt>
-        <dd className="mt-1">
-          <span className="font-display text-3xl font-bold break-words text-[var(--deep-forest)]">{value}</span>
-          <div className="mt-1 text-xs space-y-1 text-[var(--text-muted)]">{children}</div>
-        </dd>
-      </div>
-      <span aria-hidden className="p-3 rounded-xl bg-[var(--sand-light)] text-[var(--terracotta)]">
-        {icon}
-      </span>
+    <div className="panel relative min-w-0">
+      <dt className="pr-15 text-xs uppercase tracking-wider text-[var(--text-muted)]">
+        {label}
+        <span aria-hidden className="absolute top-6 right-6 p-3 rounded-xl bg-[var(--sand-light)] text-[var(--terracotta)]">
+          {icon}
+        </span>
+      </dt>
+      <dd className="mt-1 pr-15">
+        <span className="font-display text-3xl font-bold break-words text-[var(--deep-forest)]">{value}</span>
+        <div className="mt-1 text-xs space-y-1 text-[var(--text-muted)]">{children}</div>
+      </dd>
     </div>
   );
 }

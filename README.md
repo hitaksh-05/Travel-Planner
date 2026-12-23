@@ -17,7 +17,7 @@ City costs, activity prices and guide prices are rough estimates. Nothing is boo
 
 ## Built with
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL 17 with Drizzle, Better Auth, Zod, TanStack Query, dnd-kit, next-intl, Nodemailer, Leaflet, Recharts, Three.js and Vitest.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL 17 with Drizzle, Better Auth, Zod, TanStack Query, dnd-kit, next-intl, Nodemailer, Leaflet, Recharts, Three.js, Vitest and Playwright.
 
 ## Run it on your computer
 
@@ -50,7 +50,17 @@ npm test
 
 The tests empty the database they use. That is `TEST_DATABASE_URL`, by default `globetrotter_test` in the Docker database. Never point it at data you want to keep.
 
-GitHub Actions runs the type check, lint, tests, build and `npm audit` on every push.
+Browser tests go through the whole app at desktop and phone size, check accessibility and how much script pages load. They start the production build with a mail server of their own, and empty the database `globetrotter_e2e`:
+
+```bash
+npx playwright install chromium   # once
+npm run build
+npm run e2e
+```
+
+`E2E_DATABASE_URL` uses another database, whose name must end in `_e2e`. `E2E_CHROMIUM_PATH` uses a Chromium that is installed already.
+
+GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser tests on every push.
 
 ## Commands
 
@@ -61,6 +71,7 @@ GitHub Actions runs the type check, lint, tests, build and `npm audit` on every 
 | `npm run typecheck` | Type check |
 | `npm run lint` | Lint; any warning fails |
 | `npm test` | Tests |
+| `npm run e2e` | Browser tests of the last build |
 | `npm run db:up` | Start the local database |
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:generate` | Write a migration after changing the schema |
@@ -74,6 +85,7 @@ GitHub Actions runs the type check, lint, tests, build and `npm audit` on every 
 | --- | --- |
 | `app/` | Pages, and API routes under `app/api` |
 | `components/` | Screens and interface parts |
+| `e2e/` | Browser tests |
 | `lib/domain/` | Date, itinerary, money and budget rules |
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |

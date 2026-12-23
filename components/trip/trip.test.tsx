@@ -37,6 +37,8 @@ async function open(tab: string, routes: Parameters<typeof fakeServer>[0] = {}, 
   const sent = fakeServer({ ...CATALOGUE, [`GET ${BASE}`]: () => trip, ...routes }, ME);
   const view = show(<TripPage id="t1" />);
   await screen.findByRole('heading', { level: 1, name: trip.title });
+  // The code of some tabs is loaded when they are opened.
+  await waitFor(() => expect(screen.queryByText('Loading…')).toBeNull());
   return { sent, view };
 }
 const button = (name: string | RegExp) => screen.getByRole('button', { name });

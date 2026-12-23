@@ -4,6 +4,7 @@ import {
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 /** One item of a list that can be dragged: `row` is for its element, `handle` for the `DragHandle` in it. */
 export function useDragRow(id: string, disabled = false) {
@@ -26,6 +27,7 @@ export function useDragging(nameOf: (id: string) => string): Pick<DndContextProp
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  const hasMoved = useRef(false);
   const names = ({ active, over }: { active: Active; over?: Over | null }) => ({
     name: nameOf(String(active.id)),
     over: over ? nameOf(String(over.id)) : '',
@@ -35,8 +37,16 @@ export function useDragging(nameOf: (id: string) => string): Pick<DndContextProp
     accessibility: {
       screenReaderInstructions: { draggable: t('help') },
       announcements: {
-        onDragStart: (event) => t('start', names(event)),
-        onDragOver: (event) => (event.over ? t('over', names(event)) : undefined),
+        onDragStart: (event) => {
+          hasMoved.current = false;
+          return t('start', names(event));
+        },
+        onDragOver: (event) => {
+          // At first it is over itself. Saying so would cut off that it was picked up.
+          if (!event.over || (event.over.id === event.active.id && !hasMoved.current)) return undefined;
+          hasMoved.current = true;
+          return t('over', names(event));
+        },
         onDragEnd: (event) => (event.over ? t('end', names(event)) : t('cancel', names(event))),
         onDragCancel: (event) => t('cancel', names(event)),
       },

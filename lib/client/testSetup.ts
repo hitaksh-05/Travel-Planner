@@ -14,6 +14,13 @@ HTMLDialogElement.prototype.close = function () {
   this.removeAttribute('open');
 };
 
+// Not in jsdom, where nothing ever has a size.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

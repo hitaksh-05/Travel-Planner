@@ -107,7 +107,7 @@ function Next({ trip }: { trip: TripSummary | undefined }) {
   return (
     <section
       aria-label={t('next')}
-      className="on-dark lg:col-span-2 rounded-3xl p-7 bg-[var(--deep-forest)] text-[var(--warm-ivory)]"
+      className="on-dark min-w-0 lg:col-span-2 rounded-3xl p-7 bg-[var(--deep-forest)] text-[var(--warm-ivory)]"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">

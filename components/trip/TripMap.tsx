@@ -52,7 +52,14 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       .flatMap(({ at, numbers }) => numbers.map((number) => ({ at, number })))
       .sort((a, b) => a.number - b.number)
       .map(({ at }) => at);
-    map.fitBounds(L.latLngBounds(route), { padding: [40, 40], maxZoom: 10, animate: false });
+    const showRoute = () => map.fitBounds(L.latLngBounds(route), { padding: [40, 40], maxZoom: 10, animate: false });
+    showRoute();
+    // The page may still be taking shape now, or change it when a phone is turned.
+    const resizing = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+      showRoute();
+    });
+    resizing.observe(container.current!);
     L.polyline(route, { color: '#A35839', weight: 3, dashArray: '6 6', interactive: false }).addTo(map);
     for (const { name, at, numbers } of places) {
       const label = numbers.join(', ');
@@ -60,9 +67,14 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       // As an element: Leaflet would read a string as HTML.
       const popup = document.createElement('strong');
       popup.textContent = `${label}. ${name}`;
-      L.marker(at, { icon, title: `${label}. ${name}` }).addTo(map).bindPopup(popup);
+      const marker = L.marker(at, { icon, title: popup.textContent }).addTo(map).bindPopup(popup);
+      // Otherwise screen readers would only read the number.
+      marker.getElement()?.setAttribute('aria-label', popup.textContent);
     }
-    return () => void map.remove();
+    return () => {
+      resizing.disconnect();
+      map.remove();
+    };
   }, [drawn, credit]);
 
   // `isolate` keeps the high layers of the map below the header of the page.

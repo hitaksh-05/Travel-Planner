@@ -132,19 +132,17 @@ export function Budget() {
             <h2 className={`${H2} text-[var(--warm-ivory)]`}>{t.rich('title', onDark)}</h2>
           </div>
           <p className="text-lg leading-relaxed text-[#CFC2A8]">{t('text')}</p>
-          <dl className="space-y-6">
-            <div>
+          <dl className="grid grid-cols-3 gap-4">
+            <div className="col-span-3 pb-6 border-b border-[rgba(216,200,170,0.1)]">
               <dt className="eyebrow">{t('target')}</dt>
               <dd className="font-display text-5xl sm:text-6xl font-bold text-[var(--warm-ivory)]">{rupees(TARGET)}</dd>
             </div>
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[rgba(216,200,170,0.1)]">
-              {facts.map(([label, amount]) => (
-                <div key={label}>
-                  <dt className="text-xs text-[#B9AD97]">{label}</dt>
-                  <dd className="font-display text-xl sm:text-2xl font-bold text-[var(--soft-sand)]">{amount}</dd>
-                </div>
-              ))}
-            </div>
+            {facts.map(([label, amount]) => (
+              <div key={label}>
+                <dt className="text-xs text-[#B9AD97]">{label}</dt>
+                <dd className="font-display text-xl sm:text-2xl font-bold text-[var(--soft-sand)]">{amount}</dd>
+              </div>
+            ))}
           </dl>
         </div>
         <div className="rounded-3xl p-6 sm:p-8 space-y-5 bg-[rgba(245,241,232,0.04)] border border-[rgba(216,200,170,0.1)]">

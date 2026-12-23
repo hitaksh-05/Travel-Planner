@@ -88,7 +88,8 @@ function Days({ trip }: { trip: TripView }) {
       )}
       <details>
         <summary className="py-2 cursor-pointer text-sm font-semibold text-[var(--terracotta-dim)]">{t('table')}</summary>
-        <div className="max-h-96 overflow-y-auto">
+        {/* Takes the focus, so that the keyboard can scroll it. */}
+        <div role="region" aria-label={t('title')} tabIndex={0} className="max-h-96 overflow-y-auto">
           <table className="w-full text-sm tabular-nums">
             <thead className="text-left text-xs text-[var(--text-muted)]">
               <tr>

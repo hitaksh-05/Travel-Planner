@@ -15,9 +15,7 @@ import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
 import type { Me, TripView } from '@/lib/domain/types';
 import { Activities } from './Activities';
 import { Budget } from './Budget';
-import { Destinations } from './Destinations';
 import { Header } from './Header';
-import { Itinerary } from './Itinerary';
 import { Overview } from './Overview';
 import { ConfirmEdit, Saving } from './Saving';
 import { Share } from './Share';
@@ -31,7 +29,9 @@ export interface TabProps {
   edit: TripEditor;
 }
 
-// Leaflet is large, so it is only loaded for its tab.
+// Leaflet and what does the dragging are large, so they are only loaded for their tabs.
+const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
+const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
 
 // A new tab needs a line here and its name in messages/en.json.

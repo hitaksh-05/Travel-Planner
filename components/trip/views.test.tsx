@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeServer, ME, refused, show } from '@/lib/client/testing';
@@ -28,17 +28,22 @@ async function open(query: string, routes: Parameters<typeof fakeServer>[0] = {}
   await screen.findByRole('heading', { level: 1, name: 'Spring' });
   return view;
 }
+/** The code of this tab is loaded when it is opened. */
+async function openDays(view = '') {
+  await open(`tab=itinerary${view}`);
+  await waitFor(() => expect(screen.queryByText('Loading…')).toBeNull());
+}
 const NAMES = ['Later', 'Louvre', 'Museum', 'Walk'];
 
 describe('timeline, list and calendar', () => {
   it.each(['', '&view=list', '&view=calendar'])('show the same activities: %s', async (view) => {
-    await open(`tab=itinerary${view}`);
+    await openDays(view);
     const main = screen.getByRole('region', { name: 'Views of your days' });
     for (const name of NAMES) expect(within(main).getAllByText(name).length).toBeGreaterThan(0);
   });
 
   it('the list has every day of the trip, with both cities on a travel day and empty days', async () => {
-    await open('tab=itinerary&view=list');
+    await openDays('&view=list');
     const days = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.closest('section')!);
     expect(days).toHaveLength(11);
     expect(days[3]).toHaveTextContent(/Day 4 · Thu, Mar 4.*Paris.*Louvre.*Rome.*09:30.*Walk/);
@@ -48,7 +53,7 @@ describe('timeline, list and calendar', () => {
   });
 
   it('the calendar has weeks, both cities on a travel day, and shows the chosen day', async () => {
-    await open('tab=itinerary&view=calendar');
+    await openDays('&view=calendar');
     const table = screen.getByRole('table');
     // March 1, 2027 is a Monday, in a week that starts on Sunday.
     const weeks = within(table).getAllByRole('row').slice(1);
