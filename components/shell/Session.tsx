@@ -15,8 +15,10 @@ import { accountPage, isEmailedPage, isProtectedPage } from '@/lib/domain/pages'
 interface LogOut {
   logOut(): void;
   busy: boolean;
+  /** For when the server has ended the session already, as after deleting an account. */
+  end(nextPage: string): void;
 }
-const LogOutContext = createContext<LogOut>({ logOut: () => {}, busy: false });
+const LogOutContext = createContext<LogOut>({ logOut: () => {}, busy: false, end: () => {} });
 
 /** Ends the session, forgets the person in every open tab, and shows the login page. */
 export const useLogOut = (): LogOut => useContext(LogOutContext);
@@ -91,13 +93,17 @@ export function Session({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const end = (nextPage: string) => {
+    tellOtherTabs('logged-out');
+    leave(nextPage);
+  };
+
   const logOut = async () => {
     if (busy) return;
     setBusy(true);
     try {
       await api('POST', '/api/auth/sign-out');
-      tellOtherTabs('logged-out');
-      leave('/login');
+      end('/login');
     } catch (error) {
       // Still logged in, so do not pretend otherwise.
       showStatus(errorText(error), 'error');
@@ -106,7 +112,7 @@ export function Session({ children }: { children: ReactNode }) {
   };
 
   return (
-    <LogOutContext value={{ logOut: () => void logOut(), busy }}>
+    <LogOutContext value={{ logOut: () => void logOut(), busy, end }}>
       {needsLogin || next !== null ? null : children}
     </LogOutContext>
   );

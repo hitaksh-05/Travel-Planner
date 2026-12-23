@@ -8,6 +8,7 @@ import { api, ApiError } from './api';
 import { errorText } from './errorText';
 import { currentPage, goTo } from './navigate';
 import { queryKeys } from './queryClient';
+import { tellOtherTabs } from './session';
 
 /** What a screen needs of a request. */
 export interface Loaded<T> {
@@ -46,6 +47,17 @@ export function useMe(): { me: Me | null | undefined; error: Error | null; retry
     },
   });
   return { me: data, error: data === undefined ? error : null, retry: () => void refetch() };
+}
+
+/** Puts changed details of the person on every page, also in other tabs. */
+export function useSetMe(): (me: Me) => Promise<void> {
+  const client = useQueryClient();
+  return async (me) => {
+    // An answer from before the change would undo it.
+    await client.cancelQueries({ queryKey: queryKeys.me });
+    client.setQueryData(queryKeys.me, me);
+    tellOtherTabs('changed');
+  };
 }
 
 type Filters = Record<string, string | number | undefined>;
