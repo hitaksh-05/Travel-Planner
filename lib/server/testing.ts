@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { eq, getTableName, is, sql, Table } from 'drizzle-orm';
 import { vi } from 'vitest';
 import * as session from './auth/session';
+import * as background from './background';
 import { loadCatalogue } from './catalogue/load';
 import { getDb, type Db } from './db/client';
 import { migrateDatabase } from './db/migrate';
@@ -9,6 +10,9 @@ import * as schema from './db/schema';
 import { env } from './env';
 import type { RouteHandler } from './http';
 import * as mailer from './mail/mailer';
+
+/** Work that routes left for after their reply. `callRoute` finishes it before returning. */
+const laterWork: (() => Promise<void>)[] = [];
 
 /**
  * The migrated test database, emptied and with the catalogue loaded. `reset`
@@ -24,6 +28,8 @@ export async function testDb(): Promise<{ db: Db; mail: mailer.Mail[]; reset(): 
   const names = sql.join(tables.map((table) => sql`app.${sql.identifier(getTableName(table))}`), sql`, `);
   const reset = async () => {
     mail.length = 0;
+    laterWork.length = 0;
+    vi.spyOn(background, 'afterReply').mockImplementation((work) => void laterWork.push(work));
     vi.spyOn(mailer, 'getMailer').mockReturnValue({ send: async (message) => void mail.push(message) });
     await db.execute(sql`truncate ${names}`);
     await loadCatalogue(db);
@@ -82,5 +88,6 @@ export async function callRoute(
   });
   const call = () => handler(request, { params: Promise.resolve(opts.params ?? {}) });
   const response = opts.user === undefined ? await call() : await asUser(opts.user, call);
+  for (let work = laterWork.shift(); work; work = laterWork.shift()) await work();
   return { status: response.status, json: await response.json(), cookies: response.headers.getSetCookie() };
 }

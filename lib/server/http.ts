@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 import { z, type ZodType } from 'zod';
 import type { ErrorCode } from '@/lib/domain/types';
 import { getSessionUser, type SessionUser } from './auth/session';
@@ -38,6 +39,8 @@ interface Context<B, Q, A> {
   headers: Headers;
   /** Of the response. Add cookies here. */
   reply: Headers;
+  /** Where the request came from, as a key for rate limits. */
+  network: string;
 }
 
 /**
@@ -58,12 +61,13 @@ export function route<T, B = undefined, Q = undefined, A extends Auth | undefine
     try {
       checkOrigin(request);
       const { name, ...limit } = opts.limit ?? DEFAULT_LIMIT;
-      await rateLimit(name, clientAddress(headers), limit);
+      const network = clientNetwork(headers);
+      await rateLimit(name, network, limit);
       const user = opts.auth ? await requireUser(opts.auth, headers, reply) : null;
       const params = readParams(await context.params);
       const query = opts.query && parse(opts.query, readQuery(request.url));
       const body = opts.body && parse(opts.body, await readJson(request));
-      const result = await handler({ user, params, query, body, headers, reply } as Context<B, Q, A>);
+      const result = await handler({ user, params, query, body, headers, reply, network } as Context<B, Q, A>);
       return Response.json(result ?? null, { headers: reply });
     } catch (error) {
       return errorResponse(error, request, reply);
@@ -120,8 +124,26 @@ function checkOrigin(request: Request): void {
  * with the address that connected to it, so visitors cannot choose it. Another
  * host must do the same. Next.js fills it in when there is no proxy.
  */
-export function clientAddress(headers: Headers): string {
-  return headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+function clientNetwork(headers: Headers): string {
+  const address = headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  return isIPv6(address) ? ipv6Network(address) : address;
+}
+
+/** The first 64 bits, because one customer usually has all addresses below them. */
+function ipv6Network(address: string): string {
+  // URLs write an address in one standard way, with at most one `::` for the longest run of zeros.
+  const standard = new URL(`http://[${address.split('%')[0]}]`).hostname.slice(1, -1);
+  const [start, end] = standard.split('::').map((part) => (part ? part.split(':') : []));
+  const groups = end ? [...start, ...Array<string>(8 - start.length - end.length).fill('0'), ...end] : start;
+  if (groups.slice(0, 5).every((group) => group === '0') && groups[5] === 'ffff') {
+    // An IPv4 address written as IPv6.
+    return groups
+      .slice(6)
+      .map((group) => parseInt(group, 16))
+      .flatMap((pair) => [pair >> 8, pair & 255])
+      .join('.');
+  }
+  return `${groups.slice(0, 4).join(':')}::/64`;
 }
 
 async function requireUser(auth: Auth, headers: Headers, reply: Headers): Promise<SessionUser> {

@@ -1,23 +1,21 @@
-import { verifyPassword } from 'better-auth/crypto';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Me } from '@/lib/domain/types';
+import { afterReply } from '../background';
 import { getDb } from '../db/client';
-import { accounts, users, verifications } from '../db/schema';
+import { sessions, users, verifications } from '../db/schema';
 import { AppError } from '../errors';
 import { badInput } from '../http';
 import { describeError, logger } from '../logger';
-import { requireEmailQuota, sendLink } from '../mail/service';
+import { limitNetwork, requireEmailQuota, reserveEmails, sendChangeNotice, sendLink } from '../mail/service';
 import { getMe } from '../profile/service';
 import { rateLimit } from '../rateLimit';
-import { atLeast } from './atLeast';
 import { copyCookies, getAuth, withAuthErrors } from './betterAuth';
-import { allLinksOf, createEmailLink, deleteResetAndChangeLinks, followEmailLink } from './links';
+import { allLinksOf, clearLinks, createChangeLink, createConfirmLink, followEmailLink } from './links';
+import { endSessions, findPasswordHash, limitPasswordChecks, requirePassword } from './passwords';
 import type { SessionUser } from './session';
 
 const QUARTER_HOUR = 15 * 60;
 const HOUR = 60 * 60;
-/** Longer than sending an email normally takes. */
-const RESET_REPLY_MS = 3_000;
 
 /**
  * Creates an account and logs in. The account is kept when its confirmation
@@ -25,6 +23,7 @@ const RESET_REPLY_MS = 3_000;
  */
 export async function signUp(
   input: { name: string; email: string; password: string; returnTo: string | null },
+  network: string,
   reply: Headers,
 ): Promise<{ me: Me; emailSent: boolean }> {
   const { returnTo, ...body } = input;
@@ -38,7 +37,7 @@ export async function signUp(
   copyCookies(headers, reply);
 
   const { id, email } = response.user;
-  const emailSent = await sendConfirmation({ id, email }, returnTo).then(
+  const emailSent = await sendConfirmation({ id, email }, returnTo, network).then(
     () => true,
     (error: unknown) => {
       logger.warn('confirmation_not_sent', { error: describeError(error) });
@@ -51,25 +50,48 @@ export async function signUp(
 export async function logIn(input: { email: string; password: string }, reply: Headers): Promise<{ me: Me }> {
   // Counted whether or not the account exists, so that the limit does not reveal it.
   await rateLimit('login-account', input.email, { max: 10, windowSec: QUARTER_HOUR });
+  const passwordHash = await findPasswordHash(input.email);
   const { headers, response } = await withAuthErrors(() =>
     getAuth().api.signInEmail({ body: input, returnHeaders: true }),
   );
+  // A new password stored during this login ended all sessions, perhaps just before this one began.
+  if ((await findPasswordHash(input.email)) !== passwordHash) {
+    await endSession(response.token);
+    throw new AppError('LOGIN_FAILED');
+  }
   copyCookies(headers, reply);
   return { me: await getMe(response.user.id) };
 }
 
-/** Ends the session on the server and removes the cookie. */
+/** Ends the session on the server, then removes the cookie. Fails when the session could not be ended. */
 export async function logOut(headers: Headers, reply: Headers): Promise<void> {
+  // Better Auth's own `signOut` reports success even when deleting fails, so here it only clears the cookie.
+  const current = await getAuth().api.getSession({ headers, query: { disableRefresh: true } });
+  if (current) await endSession(current.session.token);
   const result = await getAuth().api.signOut({ headers, returnHeaders: true });
   copyCookies(result.headers, reply);
 }
 
-/** Answers the same, and as fast, whether or not the account exists. */
-export async function requestPasswordReset(input: { email: string; returnTo: string | null }): Promise<void> {
+async function endSession(token: string): Promise<void> {
+  await getDb().delete(sessions).where(eq(sessions.token, token));
+}
+
+/**
+ * Emails a link if the account exists. Nothing before the reply depends on
+ * whether it does; looking it up and sending happen afterwards.
+ */
+export async function requestPasswordReset(
+  input: { email: string; returnTo: string | null },
+  network: string,
+): Promise<void> {
   await rateLimit('reset-account', input.email, { max: 5, windowSec: HOUR });
+  await limitNetwork(network);
   await requireEmailQuota();
-  await atLeast(RESET_REPLY_MS, async () => {
+  afterReply(async () => {
     try {
+      const [user] = await getDb().select({ id: users.id }).from(users).where(eq(users.email, input.email));
+      if (!user) return;
+      await reserveEmails(user.id, [input.email], null);
       await getAuth().api.requestPasswordReset({
         body: { email: input.email, redirectTo: input.returnTo ?? undefined },
       });
@@ -98,28 +120,36 @@ export async function changePassword(
     getAuth().api.changePassword({ body: { ...input, revokeOtherSessions: true }, headers, returnHeaders: true }),
   );
   copyCookies(result.headers, reply);
-  await deleteResetAndChangeLinks(user);
+  await endSessions(user.id, result.response.token);
+  await clearLinks(user);
 }
 
-/** Emails the new address. Nothing changes until its link is followed. */
+/**
+ * Emails a link to the new address and a warning to the old one. Nothing
+ * changes until the link is followed. Needs room for both emails, so that a
+ * change can never be asked for without the warning.
+ */
 export async function requestEmailChange(
   user: SessionUser,
-  input: { email: string; returnTo: string | null },
+  input: { email: string; password: string; returnTo: string | null },
+  network: string,
 ): Promise<void> {
-  if (input.email === user.email) badInput([{ path: 'email', code: 'unchanged' }]);
+  const { email, password, returnTo } = input;
+  if (email === user.email) badInput([{ path: 'email', code: 'unchanged' }]);
+  const passwordHash = await requirePassword(user, password);
   // The answer reveals which addresses are taken, so it cannot be asked without end.
   await rateLimit('change-email', user.id, { max: 10, windowSec: HOUR });
-  if (await isTaken(input.email)) throw new AppError('EMAIL_TAKEN');
-  const token = await createEmailLink(user, input.email);
-  await sendLink('change', { userId: user.id, to: input.email }, '/confirm-email', {
-    token,
-    returnTo: input.returnTo,
-  });
+  if (await isTaken(email)) throw new AppError('EMAIL_TAKEN');
+
+  await reserveEmails(user.id, [user.email, email], network);
+  await sendChangeNotice(user.email);
+  const token = await createChangeLink(user, email, passwordHash);
+  await sendLink('change', email, '/confirm-email', { token, returnTo });
 }
 
 /** Does nothing when the address is confirmed already. */
-export async function resendConfirmation(user: SessionUser, returnTo: string | null): Promise<void> {
-  if (!user.emailConfirmed) await sendConfirmation(user, returnTo);
+export async function resendConfirmation(user: SessionUser, returnTo: string | null, network: string): Promise<void> {
+  if (!user.emailConfirmed) await sendConfirmation(user, returnTo, network);
 }
 
 /** Works in any browser, logged in or not. */
@@ -134,14 +164,7 @@ export async function deleteAccount(
   headers: Headers,
   reply: Headers,
 ): Promise<void> {
-  await limitPasswordChecks(user.id);
-  const [account] = await getDb()
-    .select({ hash: accounts.password })
-    .from(accounts)
-    .where(and(eq(accounts.userId, user.id), eq(accounts.providerId, 'credential')));
-  if (!account?.hash || !(await verifyPassword({ hash: account.hash, password }))) {
-    throw new AppError('WRONG_PASSWORD');
-  }
+  await requirePassword(user, password);
   await getDb().transaction(async (tx) => {
     await tx.delete(verifications).where(allLinksOf(user.id));
     await tx.delete(users).where(eq(users.id, user.id));
@@ -149,14 +172,14 @@ export async function deleteAccount(
   await logOut(headers, reply);
 }
 
-/** Someone using a stolen session must not be able to guess the password. */
-async function limitPasswordChecks(userId: string): Promise<void> {
-  await rateLimit('password-check', userId, { max: 10, windowSec: QUARTER_HOUR });
-}
-
-async function sendConfirmation(user: { id: string; email: string }, returnTo: string | null): Promise<void> {
-  const token = await createEmailLink(user, user.email);
-  await sendLink('confirm', { userId: user.id, to: user.email }, '/confirm-email', { token, returnTo });
+async function sendConfirmation(
+  user: { id: string; email: string },
+  returnTo: string | null,
+  network: string,
+): Promise<void> {
+  await reserveEmails(user.id, [user.email], network);
+  const token = await createConfirmLink(user);
+  await sendLink('confirm', user.email, '/confirm-email', { token, returnTo });
 }
 
 async function isTaken(email: string): Promise<boolean> {

@@ -1,15 +1,30 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/auth/[...all]/route';
 import { GET as getMe } from '@/app/api/v1/me/route';
 import { POST as deleteMe } from '@/app/api/v1/me/delete/route';
 import type { Db } from '../db/client';
-import { accounts, emailUsage, sessions, tripMembers, trips, users, verifications } from '../db/schema';
+import {
+  accounts,
+  cities,
+  emailUsage,
+  expenses,
+  itineraries,
+  plannedActivities,
+  savedCities,
+  savedItineraries,
+  sessions,
+  stops,
+  tripMembers,
+  trips,
+  users,
+  verifications,
+} from '../db/schema';
+import * as background from '../background';
 import * as mailer from '../mail/mailer';
 import type { Mail } from '../mail/mailer';
 import { callRoute, testDb } from '../testing';
 import { makeAdmin } from './admin';
-import * as pause from './atLeast';
 import { createAuth } from './betterAuth';
 
 let db: Db;
@@ -18,11 +33,40 @@ let reset: () => Promise<void>;
 beforeAll(async () => {
   ({ db, mail, reset } = await testDb());
 });
-beforeEach(async () => {
-  await reset();
-  // Only the test of the pause itself waits for it.
-  vi.spyOn(pause, 'atLeast').mockImplementation((_ms, work) => work());
-});
+beforeEach(() => reset());
+const removeTrigger = () => db.execute(sql`drop function if exists app.test_trigger cascade`);
+afterEach(removeTrigger);
+
+/** Makes the database run `body` before every such change of a table. */
+async function onChange(event: 'insert' | 'update' | 'delete', table: string, body: string): Promise<void> {
+  await db.execute(sql.raw(`
+    create function app.test_trigger() returns trigger language plpgsql as
+      $$ begin ${body}; if tg_op = 'DELETE' then return old; end if; return new; end $$;
+    create trigger test_trigger before ${event} on app.${table} for each row execute function app.test_trigger()`));
+}
+
+/** Runs `meanwhile` while `work` is held up just before it changes `table`. */
+async function during<T>(
+  event: 'insert' | 'update',
+  table: string,
+  work: () => Promise<T>,
+  meanwhile: () => Promise<void>,
+): Promise<T> {
+  await onChange(event, table, 'perform pg_advisory_xact_lock(42)');
+  const holder = await db.$client.connect();
+  try {
+    await holder.query('select pg_advisory_lock(42)');
+    const result = work();
+    const isWaiting = `select 1 from pg_locks where locktype = 'advisory' and objid = 42 and not granted`;
+    while ((await holder.query(isWaiting)).rowCount === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+    await meanwhile();
+    await holder.query('select pg_advisory_unlock(42)');
+    return await result;
+  } finally {
+    await holder.query('select pg_advisory_unlock_all()');
+    holder.release();
+  }
+}
 
 const EMAIL = 'ana@example.test';
 const PASSWORD = 'correct horse 1';
@@ -51,6 +95,10 @@ function link(sent: Mail): URL {
 }
 const token = (sent: Mail) => link(sent).searchParams.get('token')!;
 const confirm = (sent: Mail) => post('verify-email', { token: token(sent) });
+
+const changeEmail = (cookie: string, email: string, password = PASSWORD) =>
+  post('change-email', { email, password }, { cookie });
+const sentTo = (address: string) => mail.filter(({ to }) => to === address);
 
 const issues = (json: { error: { details: { issues: unknown } } }) => json.error.details.issues;
 
@@ -176,6 +224,17 @@ describe('sessions', () => {
     expect((await post('sign-out')).status).toBe(200);
   });
 
+  it('does not claim to have logged out when the session could not be ended', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const cookie = await signUp();
+    await onChange('delete', 'sessions', `raise exception 'broken'`);
+    const { status, cookies } = await post('sign-out', {}, { cookie });
+    expect(status).toBe(500);
+    expect(cookies).toEqual([]);
+    expect((await me(cookie)).status).toBe(200);
+    log.mockRestore();
+  });
+
   it('refuses changed cookies', async () => {
     const cookie = await signUp();
     expect((await me(cookie.replace(/=./, '=!'))).status).toBe(401);
@@ -263,11 +322,43 @@ describe('resetting a password', () => {
     }
   });
 
-  it('defect 9: takes as long for unknown addresses', async () => {
-    vi.mocked(pause.atLeast).mockRestore();
-    const start = performance.now();
+  it('defect 9: does nothing before the reply that depends on the account', async () => {
+    await signUp();
+    mail.length = 0;
+    const work: (() => Promise<void>)[] = [];
+    vi.mocked(background.afterReply).mockImplementation((later) => void work.push(later));
+    const rows = await db.$count(verifications);
     await request('nobody@example.test');
-    expect(performance.now() - start).toBeGreaterThan(2_900);
+    await request();
+    expect(work).toHaveLength(2);
+    expect(mail).toEqual([]);
+    expect(await db.$count(verifications)).toBe(rows);
+    for (const later of work) await later();
+    expect(mail.map(({ to }) => to)).toEqual([EMAIL]);
+  });
+
+  it('ends a login with the old password that overlaps it', async () => {
+    await signUp();
+    mail.length = 0;
+    await request();
+    await request();
+    // The reset happens after the old password was accepted, before the session exists.
+    const late = await during('insert', 'sessions', () => logIn(), async () => {
+      expect((await use(mail[0])).status).toBe(200);
+    });
+    expect([late.status, late.json.error?.code, late.cookies]).toEqual([401, 'LOGIN_FAILED', []]);
+    expect(await db.$count(sessions)).toBe(0);
+  });
+
+  it('ends a login that finishes while the reset is being stored', async () => {
+    await signUp();
+    mail.length = 0;
+    await request();
+    let cookie = '';
+    await during('update', 'accounts', () => use(mail[0]), async () => {
+      cookie = jar((await logIn()).cookies);
+    });
+    expect((await me(cookie)).status).toBe(401);
   });
 
   it('sets the password once and ends all sessions', async () => {
@@ -305,14 +396,33 @@ describe('resetting a password', () => {
   it('withdraws other reset links and pending changes of address', async () => {
     const thief = await signUp();
     mail.length = 0;
-    await post('change-email', { email: 'thief@example.test' }, { cookie: thief });
+    await changeEmail(thief, 'thief@example.test');
     await request();
     await request();
-    const [change, first, second] = mail;
+    const [, change, first, second] = mail;
     expect((await use(second)).status).toBe(200);
     expect((await use(first)).json.error.code).toBe('LINK_INVALID');
     expect((await confirm(change)).json.error.code).toBe('LINK_INVALID');
     expect(await db.$count(users, eq(users.email, EMAIL))).toBe(1);
+  });
+});
+
+describe('a pending change of address', () => {
+  it('dies with the old password even when the clean-up fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const thief = await signUp();
+    await changeEmail(thief, 'thief@example.test');
+    const change = mail.at(-1)!;
+    await post('request-password-reset', { email: EMAIL });
+    const resetToken = token(mail.at(-1)!);
+    await onChange('delete', 'verifications', `if old.identifier like 'confirm%' then raise exception 'broken'; end if`);
+    const done = await post('reset-password', { token: resetToken, password: 'a new password 2' });
+    expect(done.status).toBe(200);
+    expect((await logIn('a new password 2')).status).toBe(200);
+    await removeTrigger();
+    expect((await confirm(change)).json.error?.code).toBe('LINK_INVALID');
+    expect(await db.$count(users, eq(users.email, EMAIL))).toBe(1);
+    log.mockRestore();
   });
 });
 
@@ -336,6 +446,16 @@ describe('changing a password', () => {
     expect((await change('', PASSWORD)).status).toBe(401);
   });
 
+  it('ends a login that finishes while the change is being stored', async () => {
+    const cookie = await signUp();
+    let late = '';
+    const { cookies } = await during('update', 'accounts', () => change(cookie, PASSWORD), async () => {
+      late = jar((await logIn()).cookies);
+    });
+    expect((await me(late)).status).toBe(401);
+    expect((await me(jar(cookies))).status).toBe(200);
+  });
+
   it('cannot be used to guess the password', async () => {
     const cookie = await signUp();
     for (let i = 0; i < 10; i++) expect((await change(cookie, 'wrong password')).status).toBe(403);
@@ -345,19 +465,52 @@ describe('changing a password', () => {
 });
 
 describe('changing an email address', () => {
-  const change = (cookie: string, email: string) => post('change-email', { email }, { cookie });
+  const change = changeEmail;
 
   it('happens only when the new address is confirmed', async () => {
     const cookie = await signUp();
     mail.length = 0;
     expect((await change(cookie, 'New@example.test')).status).toBe(200);
-    expect(mail.map(({ to }) => to)).toEqual(['new@example.test']);
+    expect(mail.map(({ to }) => to)).toEqual([EMAIL, 'new@example.test']);
     expect((await me(cookie)).json.email).toBe(EMAIL);
 
     // Works in another browser, and twice.
-    for (let i = 0; i < 2; i++) expect((await confirm(mail[0])).status).toBe(200);
+    for (let i = 0; i < 2; i++) expect((await confirm(mail[1])).status).toBe(200);
     expect((await me(cookie)).json).toMatchObject({ email: 'new@example.test', emailConfirmed: true });
     expect((await logIn()).status).toBe(401);
+  });
+
+  it('needs the password, with the same limit on guesses as elsewhere', async () => {
+    const cookie = await signUp();
+    mail.length = 0;
+    expect((await post('change-email', { email: 'new@example.test' }, { cookie })).status).toBe(400);
+    for (let i = 0; i < 10; i++) {
+      expect((await change(cookie, 'new@example.test', 'wrong password')).json.error.code).toBe('WRONG_PASSWORD');
+    }
+    expect((await change(cookie, 'new@example.test')).status).toBe(429);
+    expect((await callRoute(deleteMe, { cookie, body: { password: PASSWORD } })).status).toBe(429);
+    expect(mail).toEqual([]);
+  });
+
+  it('warns the old address, without a link, while a reset can still stop it', async () => {
+    const cookie = await signUp();
+    mail.length = 0;
+    await change(cookie, 'thief@example.test');
+    const [notice] = sentTo(EMAIL);
+    expect(notice.subject).toMatch(/being changed/);
+    expect(notice.text).toMatch(/reset your password/i);
+    expect(notice.text + notice.html).not.toMatch(/https?:|href|thief/);
+  });
+
+  it('does not start when the warning cannot be sent', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const cookie = await signUp();
+    const rows = await db.$count(verifications);
+    vi.mocked(mailer.getMailer).mockReturnValueOnce({ send: () => Promise.reject(new Error('down')) });
+    expect((await change(cookie, 'new@example.test')).status).toBe(500);
+    expect(sentTo('new@example.test')).toEqual([]);
+    expect(await db.$count(verifications)).toBe(rows);
+    log.mockRestore();
   });
 
   it('refuses an address that is taken, now or by the time it is confirmed', async () => {
@@ -375,7 +528,9 @@ describe('changing an email address', () => {
     const cookie = await signUp();
     await change(cookie, 'typo@example.test');
     await change(cookie, 'right@example.test');
-    const [first, typo, right] = mail;
+    const [first] = mail;
+    const [typo] = sentTo('typo@example.test');
+    const [right] = sentTo('right@example.test');
     expect((await confirm(typo)).json.error.code).toBe('LINK_INVALID');
     expect((await confirm(right)).status).toBe(200);
     expect((await confirm(first)).json.error.code).toBe('LINK_INVALID');
@@ -409,6 +564,61 @@ describe('confirmation links', () => {
   });
 });
 
+describe('email limits', () => {
+  const resend = (cookie: string, address?: string) => post('send-verification-email', {}, { cookie, address });
+
+  it('store no links once they are reached', async () => {
+    const cookie = await signUp();
+    for (let i = 0; i < 4; i++) await resend(cookie);
+    expect(await db.$count(verifications)).toBe(5);
+    for (let i = 0; i < 3; i++) {
+      expect((await resend(cookie)).status).toBe(429);
+      expect((await post('request-password-reset', { email: EMAIL })).status).toBe(200);
+    }
+    expect(await db.$count(verifications)).toBe(5);
+  });
+
+  it.each(['RATE_LIMITED', 'EMAIL_QUOTA'])('leave the earlier link working when a change gets %s', async (code) => {
+    const cookie = await signUp();
+    expect((await changeEmail(cookie, 'right@example.test')).status).toBe(200);
+    const earlier = mail.at(-1)!;
+    if (code === 'EMAIL_QUOTA') await db.update(emailUsage).set({ count: 400 });
+    else while ((await resend(cookie)).status === 200);
+    expect((await changeEmail(cookie, 'other@example.test')).json.error.code).toBe(code);
+    expect((await confirm(earlier)).status).toBe(200);
+    expect((await me(cookie)).json.email).toBe('right@example.test');
+  });
+
+  it('protect one mailbox from many accounts', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const addresses = ['victim@gmail.com', 'victim@gmail.com', 'victim+1@gmail.com', 'v.ictim@gmail.com'];
+    for (const email of [...addresses, ...addresses]) {
+      const cookie = await signUp({ email });
+      expect((await callRoute(deleteMe, { cookie, body: { password: PASSWORD } })).status).toBe(200);
+    }
+    expect(mail).toHaveLength(5);
+    vi.mocked(console.warn).mockRestore();
+  });
+
+  it('keep one network address from using up everyone’s emails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const join = async (i: number, address: string) =>
+      post('sign-up/email', { ...ana, email: `p${i}@example.test` }, { address });
+    for (let i = 0; i < 10; i++) {
+      const { json, cookies } = await join(i, '192.0.2.1');
+      expect(json.emailSent).toBe(true);
+      for (let n = 0; n < 4; n++) expect((await resend(jar(cookies), '192.0.2.1')).status).toBe(200);
+    }
+    expect((await join(10, '192.0.2.1')).json.emailSent).toBe(false);
+    expect((await join(11, '192.0.2.2')).json.emailSent).toBe(true);
+    // Resets say so, for unknown addresses too.
+    for (const email of ['p11@example.test', 'nobody@example.test']) {
+      expect((await post('request-password-reset', { email }, { address: '192.0.2.1' })).status).toBe(429);
+    }
+    vi.mocked(console.warn).mockRestore();
+  });
+});
+
 describe('the daily email limit', () => {
   it('refuses the 401st email, but not the sign-up it belongs to', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -436,13 +646,22 @@ describe('deleting an account', () => {
       .values({ createdBy: id, clientToken: crypto.randomUUID(), title: 'Trip', ...dates })
       .returning();
     await db.insert(tripMembers).values({ tripId: trip.id, userId: id, role: 'owner' });
+    const [city] = await db.select().from(cities).limit(1);
+    const [itinerary] = await db.select().from(itineraries).limit(1);
+    const [stop] = await db.insert(stops).values({ tripId: trip.id, cityId: city.id, position: 0, nights: 1 }).returning();
+    await db.insert(plannedActivities).values({ stopId: stop.id, name: 'Walk', position: 0 });
+    await db.insert(expenses).values({ tripId: trip.id, title: 'Taxi', category: 'transport', amountMinor: 1 });
+    await db.insert(savedCities).values({ userId: id, cityId: city.id });
+    await db.insert(savedItineraries).values({ userId: id, itineraryId: itinerary.id });
+    const owned = [trips, tripMembers, stops, plannedActivities, expenses, savedCities, savedItineraries];
+    const counts = () => Promise.all(owned.map((table) => db.$count(table)));
     await post('request-password-reset', { email: EMAIL });
 
     const remove = (password: string, options: Options = { cookie }) =>
       callRoute(deleteMe, { body: { password }, ...options });
     expect((await remove(PASSWORD, {})).status).toBe(401);
     expect((await remove('wrong password')).json.error.code).toBe('WRONG_PASSWORD');
-    expect(await db.$count(trips)).toBe(1);
+    expect(await counts()).toEqual(owned.map(() => 1));
 
     const { status, cookies } = await remove(PASSWORD);
     expect(status).toBe(200);
@@ -451,7 +670,7 @@ describe('deleting an account', () => {
     expect((await me(kept)).status).toBe(200);
     const left = await Promise.all([users, sessions, accounts, verifications].map((table) => db.$count(table)));
     expect(left).toEqual([1, 1, 1, 1]);
-    expect(await db.$count(trips)).toBe(0);
+    expect(await counts()).toEqual(owned.map(() => 0));
     await signUp(); // the address is free again
   });
 });

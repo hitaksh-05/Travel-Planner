@@ -228,6 +228,17 @@ describe('limits', () => {
     expect((await from('192.0.2.2')).status).toBe(200);
   });
 
+  it('counts an IPv6 network of one customer as one address, and IPv4 written as IPv6 as IPv4', async () => {
+    const statuses = [];
+    for (const address of ['2001:db8:1:2::1', '2001:DB8:1:2:aaaa:bbbb:cccc:dddd', '2001:db8:1:2:3::', '2001:db8:1:3::1']) {
+      statuses.push((await from(address)).status);
+    }
+    for (const address of ['198.51.100.7', '::ffff:198.51.100.7', '::ffff:c633:6407', '::ffff:198.51.100.8']) {
+      statuses.push((await from(address)).status);
+    }
+    expect(statuses).toEqual([200, 200, 429, 200, 200, 200, 429, 200]);
+  });
+
   it('answers 429 even when the wait is unknown', async () => {
     const refuse = route({}, async () => {
       throw new AppError('RATE_LIMITED');

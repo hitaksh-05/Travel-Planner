@@ -26,7 +26,7 @@ const routes = new Map<string, RouteHandler>([
         body: z.strictObject({ name: personName, email, password: newPassword, returnTo }),
         limit: { name: 'sign-up', max: 20, windowSec: HOUR },
       },
-      ({ body, reply }) => signUp(body, reply),
+      ({ body, network, reply }) => signUp(body, network, reply),
     ),
   ],
   [
@@ -44,7 +44,7 @@ const routes = new Map<string, RouteHandler>([
     'request-password-reset',
     route(
       { body: z.strictObject({ email, returnTo }), limit: { name: 'request-reset', max: 20, windowSec: HOUR } },
-      ({ body }) => requestPasswordReset(body),
+      ({ body, network }) => requestPasswordReset(body, network),
     ),
   ],
   [
@@ -66,14 +66,15 @@ const routes = new Map<string, RouteHandler>([
   ],
   [
     'change-email',
-    route({ auth: 'user', body: z.strictObject({ email, returnTo }) }, ({ user, body }) =>
-      requestEmailChange(user, body),
+    route(
+      { auth: 'user', body: z.strictObject({ email, password: typedPassword, returnTo }) },
+      ({ user, body, network }) => requestEmailChange(user, body, network),
     ),
   ],
   [
     'send-verification-email',
-    route({ auth: 'user', body: z.strictObject({ returnTo }) }, ({ user, body }) =>
-      resendConfirmation(user, body.returnTo),
+    route({ auth: 'user', body: z.strictObject({ returnTo }) }, ({ user, body, network }) =>
+      resendConfirmation(user, body.returnTo, network),
     ),
   ],
   [

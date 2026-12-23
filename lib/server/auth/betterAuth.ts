@@ -9,7 +9,8 @@ import { env } from '../env';
 import { AppError } from '../errors';
 import { describeError, logger } from '../logger';
 import { sendLink } from '../mail/service';
-import { deleteResetAndChangeLinks } from './links';
+import { clearLinks } from './links';
+import { endSessions } from './passwords';
 
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
@@ -38,9 +39,12 @@ export function createAuth() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url, token }) => {
         const returnTo = safeReturnTo(new URL(url).searchParams.get('callbackURL'));
-        await sendLink('reset', { userId: user.id, to: user.email }, '/reset-password', { token, returnTo });
+        await sendLink('reset', user.email, '/reset-password', { token, returnTo });
       },
-      onPasswordReset: async ({ user }) => deleteResetAndChangeLinks(user),
+      onPasswordReset: async ({ user }) => {
+        await endSessions(user.id);
+        await clearLinks(user);
+      },
     },
     // Renewed at most once a day.
     session: { expiresIn: 30 * DAY, updateAge: DAY },
