@@ -102,6 +102,16 @@ describe('changing the nights of a city', () => {
     expect(json.unplannedNights).toBe(4);
   });
 
+  it('puts displaced activities last, also those with a time', async () => {
+    // The first one of each stop is at 09:30.
+    const trip = await fullTrip(db, api, [[3, null, null], []]);
+    expect(trip.stops[0].activities.map((a) => a.name)).toEqual(['Paris 0', 'Paris 1', 'Paris 2']);
+    const { json } = await api.updateStop(trip.id, trip.stops[0].id, { version: 1, nights: 1, confirm: true });
+    const displaced = (json as TripView).stops[0].activities;
+    expect(displaced.map((a) => a.name)).toEqual(['Paris 1', 'Paris 2', 'Paris 0']);
+    expect(displaced[2]).toMatchObject({ dayOffset: null, startTime: '09:30' });
+  });
+
   it('does not ask when no activity loses its day', async () => {
     const trip = await fullTrip(db, api, [[0, 2], []]);
     // The departure day of a 2-night stop is day 2.
@@ -148,6 +158,12 @@ describe('ordering cities', () => {
       expect(errorOf(await api.orderStops(trip.id, { version: 1, stopIds }))).toEqual([400, 'BAD_INPUT']);
     }
     expect((await api.get(trip.id)).json).toEqual(trip);
+  });
+
+  it('has nothing to confirm', async () => {
+    const trip = await parisAndRome(api);
+    const stopIds = trip.stops.map((stop) => stop.id);
+    expect(errorOf(await api.orderStops(trip.id, { version: 1, stopIds, confirm: true }))).toEqual([400, 'BAD_INPUT']);
   });
 });
 

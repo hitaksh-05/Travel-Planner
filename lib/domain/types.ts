@@ -106,7 +106,7 @@ export interface StopView {
   arrival: DateStr;
   departure: DateStr;
   city: CitySummary;
-  /** By day, then in the order of `sortDay`; those without a day come last. */
+  /** By day, then in the order of `sortDay`; those without a day come last, by position only. */
   activities: PlannedActivity[];
 }
 

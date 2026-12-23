@@ -88,8 +88,13 @@ function findActivities(tx: Tx, tripId: string): Promise<(PlannedActivity & { st
     .innerJoin(stops, eq(stops.id, planned.stopId))
     .leftJoin(activities, eq(activities.id, planned.activityId))
     .where(eq(stops.tripId, tripId))
-    // PostgreSQL puts empty days and times last.
-    .orderBy(asc(planned.dayOffset), asc(planned.startTime), asc(planned.position), asc(planned.id));
+    // PostgreSQL puts empty days and times last. Without a day, only the position counts.
+    .orderBy(
+      asc(planned.dayOffset),
+      sql`case when ${planned.dayOffset} is not null then ${planned.startTime} end`,
+      asc(planned.position),
+      asc(planned.id),
+    );
 }
 
 function findExpenses(tx: Tx, tripId: string): Promise<ExpenseView[]> {

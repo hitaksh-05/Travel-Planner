@@ -7,13 +7,23 @@ import { safeReturnTo } from '@/lib/domain/returnTo';
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 128;
 
-/** For `superRefine`. Counts characters as people see them, so an emoji is one. */
+/** For `superRefine`. Counts Unicode code points: a simple emoji is one, a joined one such as a family several. */
 const atMost = (max: number) => (text: string, ctx: z.RefinementCtx) => {
   if ([...text].length > max) ctx.addIssue({ code: 'custom', params: { code: 'too_big' } });
 };
 
-/** A name or title, on one line. */
-export const shortText = (max: number) => z.string().trim().min(1).superRefine(atMost(max));
+const LINE_BREAK = /[\n\v\f\r\u0085\u2028\u2029]/;
+/** Anything but spaces, control characters, joiners, direction marks and blank letters. */
+const VISIBLE = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\u2800]/u;
+
+/** A name or title, on one line and with something to see. */
+export const shortText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .refine((text) => !LINE_BREAK.test(text) && VISIBLE.test(text))
+    .superRefine(atMost(max));
 
 /** Free text, kept exactly as typed. May be empty. */
 export const longText = (max: number) => z.string().superRefine(atMost(max));
@@ -27,7 +37,7 @@ export const amount = z.int().min(0).max(1_000_000_000_000);
 /** Whether an id from an address can be looked up; PostgreSQL fails on anything else. */
 export const isId = (text: string): boolean => z.guid().safeParse(text).success;
 
-/** A password being chosen. Counts characters as people see them, so an emoji is one. */
+/** A password being chosen. Counts Unicode code points. */
 export const newPassword = z.string().superRefine((password, ctx) => {
   const refuse = (code: string) => ctx.addIssue({ code: 'custom', params: { code } });
   const { length } = [...password];

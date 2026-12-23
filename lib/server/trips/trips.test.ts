@@ -146,10 +146,21 @@ describe('creating a trip', () => {
     expect([json.title, json.note]).toEqual([title, title]);
     expect((await api.get(json.id)).json.title).toBe(title);
     expect((await api.create({ title: '🗼'.repeat(120) })).status).toBe(200);
+    // Joined emoji, emoji with a variation selector, and a right-to-left name with its marks.
+    for (const name of ['👨‍👩‍👧‍👦', '❤️', '\u200fرحلة العائلة\u200f', 'می‌خواهم']) {
+      expect((await api.create({ title: name })).json.title).toBe(name);
+    }
+    expect((await api.create({ title: ' Rome\n' })).json.title).toBe('Rome');
   });
 
   it.each([
     ['a blank title', { title: ' \n\t ' }],
+    ['a title on two lines', { title: 'Rome\nParis' }],
+    ['a title with a carriage return', { title: 'Rome\rParis' }],
+    ['a title with a Unicode line break', { title: 'Rome\u2028Paris' }],
+    ['a title of zero-width characters', { title: '\u200b\u200d\u2060' }],
+    ['a title of direction marks and spaces', { title: '\u200f \u202e' }],
+    ['a title of blank letters', { title: '\u3164\u2800' }],
     ['a title of 121 characters', { title: 'x'.repeat(121) }],
     ['a note that is too long', { note: 'x'.repeat(5_001) }],
     ['defect 8: an end before the start', { endDate: '2027-02-28' }],
@@ -226,6 +237,10 @@ describe('editing a trip', () => {
     if ('title' in change || 'note' in change || 'coverUrl' in change) expect(after.budget).toEqual(before.budget);
     if ('travellers' in change) expect(after.budget.categories.activities.totalMinor).toBe(4 * 1_000 * 5);
     if ('targetMinor' in change) expect(after.budget).toEqual({ ...before.budget, remainingMinor: null });
+    if ('startDate' in change || 'endDate' in change) {
+      expect(after.budget.totalMinor).toBe(before.budget.totalMinor);
+      expect(after.budget.categories).toEqual(before.budget.categories);
+    }
     expect((await api.get(before.id)).json).toEqual(after);
   });
 
@@ -333,6 +348,7 @@ describe('deleting a trip', () => {
   it('removes it, with everything in it', async () => {
     const trip = await fullTrip(db, api, [[0], [1]]);
     expect(errorOf(await api.remove(trip.id, { version: 9 }))).toEqual([409, 'STALE_VERSION']);
+    expect(errorOf(await api.remove(trip.id, { version: 1, confirm: true }))).toEqual([400, 'BAD_INPUT']);
     expect(await api.remove(trip.id, { version: 1 })).toMatchObject({ status: 200, json: null });
     expect(errorOf(await api.get(trip.id))).toEqual([404, 'NOT_FOUND']);
     expect(await db.$count(plannedActivities)).toBe(0);

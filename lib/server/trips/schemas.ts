@@ -20,8 +20,10 @@ function checkWindow({ startDate, endDate }: { startDate?: DateStr; endDate?: Da
 const nights = z.int().min(0).max(MAX_NIGHTS);
 const cityKey = z.string().min(1).max(100);
 
-/** In every change to a trip: the version it is based on, and whether its side effects were agreed to. */
-export const edit = { version: z.int(), confirm: z.boolean().optional() };
+/** In every change to a trip: the version it is based on. */
+const version = z.int();
+/** In a change that may ask first: whether its side effects were agreed to. */
+const confirm = z.boolean().optional();
 
 const title = shortText(120);
 const optionalDetails = {
@@ -47,7 +49,8 @@ export type NewTrip = z.infer<typeof newTrip>;
 
 export const tripChanges = z
   .strictObject({
-    ...edit,
+    version,
+    confirm,
     title: title.optional(),
     startDate: calendarDate.optional(),
     endDate: calendarDate.optional(),
@@ -56,18 +59,18 @@ export const tripChanges = z
   .superRefine(checkWindow);
 export type TripChanges = z.infer<typeof tripChanges>;
 
-export const tripRemoval = z.strictObject(edit);
+export const tripRemoval = z.strictObject({ version });
 
 export const tripSearch = z.strictObject({ q: z.string().trim().max(100).optional() });
 
-export const newStop = z.strictObject({ ...edit, cityKey, nights });
+export const newStop = z.strictObject({ version, confirm, cityKey, nights });
 export type NewStop = z.infer<typeof newStop>;
 
-export const stopChanges = z.strictObject({ ...edit, nights });
+export const stopChanges = z.strictObject({ version, confirm, nights });
 export type StopChanges = z.infer<typeof stopChanges>;
 
-export const stopRemoval = z.strictObject(edit);
+export const stopRemoval = z.strictObject({ version, confirm });
 export type StopRemoval = z.infer<typeof stopRemoval>;
 
-export const stopOrder = z.strictObject({ ...edit, stopIds: z.array(z.string()) });
+export const stopOrder = z.strictObject({ version, stopIds: z.array(z.string()) });
 export type StopOrder = z.infer<typeof stopOrder>;
