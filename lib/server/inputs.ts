@@ -16,12 +16,14 @@ const LINE_BREAK = /[\n\v\f\r\u0085\u2028\u2029]/;
 /** Anything but spaces, control characters, joiners, direction marks and blank letters. */
 const VISIBLE = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\u2800]/u;
 
+export const hasVisible = (text: string): boolean => VISIBLE.test(text);
+
 /** For `superRefine`. */
 const oneVisibleLine = (text: string, ctx: z.RefinementCtx) => {
   const refuse = (code: string) => ctx.addIssue({ code: 'custom', params: { code } });
   if (LINE_BREAK.test(text)) refuse('line_break');
   // An empty text is already refused as too small.
-  else if (text !== '' && !VISIBLE.test(text)) refuse('invisible');
+  else if (text !== '' && !hasVisible(text)) refuse('invisible');
 };
 
 /** A name or title, on one line and with something to see. */

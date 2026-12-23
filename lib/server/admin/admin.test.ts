@@ -11,11 +11,12 @@ import { GET as listUsers } from '@/app/api/v1/admin/users/route';
 import { GET as getCity } from '@/app/api/v1/cities/[key]/route';
 import { GET as getItinerary } from '@/app/api/v1/itineraries/[key]/route';
 import { POST as useItinerary } from '@/app/api/v1/itineraries/[key]/use/route';
+import { CITIES } from '@/lib/data/cities';
 import { READY_MADE_TRIPS } from '@/lib/data/readyMade';
 import type { AdminUser } from '@/lib/domain/types';
 import { loadCatalogue } from '../catalogue/load';
 import type { Db } from '../db/client';
-import { catalogueDeletions, cities, itineraries, itineraryDays, savedCities, trips, users } from '../db/schema';
+import { activities, catalogueDeletions, cities, itineraries, itineraryDays, savedCities, trips, users } from '../db/schema';
 import { loadDemoTrip } from '../sharing/demoTrip';
 import { callRoute, testDb } from '../testing';
 import { addUsers, fullTrip, parisAndRome, tripApi } from '../trips/testTrips';
@@ -422,6 +423,30 @@ describe('the catalogue load after admin work', () => {
     expect(await db.$count(cities)).toBe(38);
     expect(await db.$count(cities, eq(cities.key, 'venice'))).toBe(0);
     expect(await db.$count(itineraries)).toBe(11);
+  });
+
+  it('still updates the rest after everything of one kind was deleted', async () => {
+    for (const { key } of READY_MADE_TRIPS) expect((await itineraryApi.remove(key)).status).toBe(200);
+    await db.update(cities).set({ description: 'old' }).where(eq(cities.key, 'paris'));
+    await load();
+    expect((await callRoute(getCity, { params: { key: 'paris' } })).json.description).not.toBe('old');
+    expect(await db.$count(itineraries)).toBe(0);
+
+    for (const { key } of CITIES) expect((await cityApi.remove(key)).status).toBe(200);
+    await load();
+    expect(await db.$count(cities)).toBe(0);
+  });
+
+  it('leaves alone a city an admin deleted and made again', async () => {
+    await itineraryApi.remove('italy-classics');
+    await cityApi.remove('venice');
+    const { json } = await cityApi.create({ key: 'venice', name: 'My Venice' });
+    await load();
+    expect((await cityApi.update('venice', {})).json).toEqual(json);
+    // It does not get the shipped activities, and is still remembered.
+    const [{ id }] = await db.select().from(cities).where(eq(cities.key, 'venice'));
+    expect(await db.$count(activities, eq(activities.cityId, id))).toBe(0);
+    expect(await db.$count(catalogueDeletions, eq(catalogueDeletions.key, 'venice'))).toBe(1);
   });
 
   it('skips a ready-made trip whose city was deleted', async () => {

@@ -48,7 +48,7 @@ export async function createTrip(
   const { stops = [], currency = user.currency, ...details } = input;
   requireWindow(input.startDate, input.endDate);
   // Dates that were typed in are checked already. The end of a copy is worked out from its start.
-  if (!isTripDate(input.endDate)) badInput([{ path: 'startDate', code: 'too_late' }]);
+  requireStartInRange(input.endDate);
   if (stops.length > MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
   const planned = stops.reduce((sum, stop) => sum + stop.nights, 0);
   if (planned > nightsBetween(input.startDate, input.endDate)) badInput([{ path: 'stops', code: 'too_many_nights' }]);
@@ -74,6 +74,7 @@ export function updateTrip(userId: string, tripId: string, input: TripChanges): 
     const startDate = changes.startDate ?? trip.startDate;
     const endDate = changes.endDate ?? addDays(startDate, nights);
     requireWindow(startDate, endDate);
+    if (changes.startDate) requireStartInRange(endDate);
     await updateTripRow(tx, tripId, { ...changes, startDate, endDate });
     await fitStops(tx, tripId, nightsBetween(startDate, endDate), confirm);
   });
@@ -99,6 +100,11 @@ export async function deleteTrip(userId: string, tripId: string, version: number
     await lockTrip(tx, userId, tripId, version, 'own');
     await deleteTripRow(tx, tripId);
   });
+}
+
+/** For an end that was worked out from a start, which is then what has to change. */
+function requireStartInRange(end: DateStr): void {
+  if (!isTripDate(end)) badInput([{ path: 'startDate', code: 'too_late' }]);
 }
 
 function requireWindow(start: DateStr, end: DateStr): void {

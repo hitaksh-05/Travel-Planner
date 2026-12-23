@@ -4,6 +4,7 @@ import { addDays, nightsBetween } from '@/lib/domain/dates';
 import { layoutStops } from '@/lib/domain/itinerary';
 import type { SharedTrip, TripView } from '@/lib/domain/types';
 import { AppError } from '../errors';
+import { hasVisible } from '../inputs';
 import { insertPlannedActivities } from '../trips/activityQueries';
 import { mutateTrip } from '../trips/mutate';
 import { findStops, updateTripRow } from '../trips/queries';
@@ -138,12 +139,15 @@ function loadShared(shareKey: string) {
 
 /** Shortens a long title so that the suffix fits, by whole characters as people see them. */
 function copyTitle(title: string): string {
+  const room = MAX_TITLE - COPY_SUFFIX.length;
   let kept = '';
-  let left = MAX_TITLE - COPY_SUFFIX.length;
+  let left = room;
   for (const { segment } of new Intl.Segmenter().segment(title)) {
     left -= [...segment].length;
     if (left < 0) break;
     kept += segment;
   }
+  // One such character can be longer than all the room there is, and then has to be cut.
+  if (!hasVisible(kept)) kept = [...title].slice(0, room).join('');
   return kept.trimEnd() + COPY_SUFFIX;
 }

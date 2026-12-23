@@ -38,16 +38,6 @@ export async function getTripById(tripId: string, userId?: string): Promise<ITri
   return trip as ITrip;
 }
 
-export async function getTripByPublicId(publicId: string): Promise<ITrip | null> {
-  await connectDB();
-  const trip = await Trip.findOne({
-    $or: [{ publicId }, { _id: mongoose.Types.ObjectId.isValid(publicId) ? publicId : undefined }],
-    isPublic: true,
-  }).lean();
-
-  return trip as unknown as ITrip;
-}
-
 export async function createTrip(
   userId: string,
   tripData: Partial<ITrip>

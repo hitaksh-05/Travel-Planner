@@ -21,6 +21,7 @@ export function listCities(page = 1): Promise<Page<AdminCity>> {
   );
 }
 
+/** Its key may be that of a deleted city. The deletion stays on record, so the catalogue load leaves the new one alone. */
 export async function createCity(input: NewCity): Promise<AdminCity> {
   try {
     const [city] = await getDb()

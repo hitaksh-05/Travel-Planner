@@ -4,7 +4,7 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import { ACTIVITIES } from '@/lib/data/activities';
 import { CITIES } from '@/lib/data/cities';
 import { READY_MADE_TRIPS } from '@/lib/data/readyMade';
-import type { Db } from '../db/client';
+import type { Db, Tx } from '../db/client';
 import { activities, catalogueDeletions, cities, itineraries, itineraryDays } from '../db/schema';
 
 /** For an upsert: every column except those named takes the new row's value. */
@@ -23,33 +23,38 @@ const KEPT = ['id', 'key', 'adminEditedAt'];
  */
 export async function loadCatalogue(db: Db): Promise<void> {
   await db.transaction(async (tx) => {
-    // Admin deletions add a row here first, so they and other loads wait until this one is done.
-    await tx.execute(sql`lock table ${catalogueDeletions} in share row exclusive mode`);
+    await holdDeletions(tx);
     const deletions = await tx.select().from(catalogueDeletions);
     const deleted = (kind: string) => new Set(deletions.filter((row) => row.kind === kind).map(({ key }) => key));
     const deletedCities = deleted('city');
     const deletedItineraries = deleted('itinerary');
 
-    await tx
-      .insert(cities)
-      .values(CITIES.filter(({ key }) => !deletedCities.has(key)))
-      .onConflictDoUpdate({ target: cities.key, set: newValues(cities, KEPT), setWhere: isNull(cities.adminEditedAt) });
+    // Admins may have deleted everything of a kind, and an insert needs at least one row.
+    const cityRows = CITIES.filter(({ key }) => !deletedCities.has(key));
+    if (cityRows.length > 0) {
+      await tx.insert(cities).values(cityRows).onConflictDoUpdate({
+        target: cities.key,
+        set: newValues(cities, KEPT),
+        setWhere: isNull(cities.adminEditedAt),
+      });
+    }
     // Those that admins edited are not returned by the statement above.
     const cityId = idLookup(await tx.select({ id: cities.id, key: cities.key }).from(cities));
 
-    await tx
-      .insert(activities)
-      .values(
-        ACTIVITIES.filter(({ cityKey }) => !deletedCities.has(cityKey)).map(({ cityKey, ...activity }) => ({
-          ...activity,
-          cityId: cityId(cityKey),
-        })),
-      )
-      .onConflictDoUpdate({ target: activities.key, set: newValues(activities, ['id', 'key']) });
+    const activityRows = ACTIVITIES.filter(({ cityKey }) => !deletedCities.has(cityKey)).map(
+      ({ cityKey, ...activity }) => ({ ...activity, cityId: cityId(cityKey) }),
+    );
+    if (activityRows.length > 0) {
+      await tx
+        .insert(activities)
+        .values(activityRows)
+        .onConflictDoUpdate({ target: activities.key, set: newValues(activities, ['id', 'key']) });
+    }
 
     const trips = READY_MADE_TRIPS.filter(
       ({ key, days }) => !deletedItineraries.has(key) && !days.some(({ cityKey }) => deletedCities.has(cityKey)),
     );
+    if (trips.length === 0) return;
     const loaded = await tx
       .insert(itineraries)
       .values(trips)
@@ -80,6 +85,11 @@ export async function loadCatalogue(db: Db): Promise<void> {
         set: newValues(itineraryDays, ['itineraryId', 'dayNumber']),
       });
   });
+}
+
+/** Makes admin deletions, which add a row to this table first, and other loads wait until the transaction ends. */
+export async function holdDeletions(tx: Tx): Promise<void> {
+  await tx.execute(sql`lock table ${catalogueDeletions} in share row exclusive mode`);
 }
 
 function idLookup(rows: { id: string; key: string }[]): (key: string) => string {

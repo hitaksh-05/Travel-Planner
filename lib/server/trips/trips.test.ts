@@ -254,6 +254,16 @@ describe('editing a trip', () => {
     expect((await api.get(before.id)).json).toEqual(after);
   });
 
+  it('refuses a start date from which the trip would pass the last date a trip can have', async () => {
+    const trip = await parisAndRome(api);
+    const late = await api.update(trip.id, { version: trip.version, startDate: '2199-12-23' });
+    expect(late.status).toBe(400);
+    expect(late.json.error.details.issues).toEqual([{ path: 'startDate', code: 'too_late' }]);
+    expect((await api.get(trip.id)).json).toEqual(trip);
+    const last = await api.update(trip.id, { version: trip.version, startDate: '2199-12-22' });
+    expect(last.json.endDate).toBe('2199-12-31');
+  });
+
   it('moves the whole trip with the start date', async () => {
     const trip = await parisAndRome(api);
     const { json } = await api.update(trip.id, { version: 1, startDate: '2028-02-27' });

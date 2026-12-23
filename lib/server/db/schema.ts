@@ -234,7 +234,11 @@ export const itineraryDays = app.table(
   ],
 );
 
-/** Catalogue items that an admin deleted, so that the catalogue load does not bring them back. */
+/**
+ * Catalogue items that an admin deleted, so that the catalogue load does not
+ * bring them back. A row stays when an admin makes an item with the same key:
+ * that one is the admin's, and the load must not touch it.
+ */
 export const catalogueDeletions = app.table(
   'catalogue_deletions',
   {

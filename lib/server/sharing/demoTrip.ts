@@ -3,6 +3,7 @@ import { DEMO_SHARE_KEY, DEMO_TRIP, type DemoStop } from '@/lib/data/demoTrip';
 import { addDays, todayLocal } from '@/lib/domain/dates';
 import { inrToMinor } from '@/lib/domain/money';
 import { findCityIds } from '../catalogue/cityIds';
+import { holdDeletions } from '../catalogue/load';
 import type { Db, Tx } from '../db/client';
 import { trips, users } from '../db/schema';
 import { logger } from '../logger';
@@ -27,9 +28,8 @@ export async function loadDemoTrip(db: Db): Promise<void> {
 
     const [existing] = await tx.select({ id: trips.id }).from(trips).where(eq(trips.shareKey, DEMO_SHARE_KEY));
     if (existing) return updateTripRow(tx, existing.id, { startDate, endDate });
-    const known = await findCityIds(tx, stops.map(({ cityKey }) => cityKey));
-    if (!stops.every(({ cityKey }) => known.has(cityKey))) {
-      // An admin deleted one. That must not stop a release.
+    await holdDeletions(tx);
+    if (!(await hasEverything(tx, stops))) {
       logger.warn('demo_trip_skipped');
       return;
     }
@@ -50,6 +50,17 @@ export async function loadDemoTrip(db: Db): Promise<void> {
     });
     await addRoute(tx, id, stops);
   });
+}
+
+/** Whether the catalogue still has these. An admin may have deleted a city, or made it again without its activities. */
+async function hasEverything(tx: Tx, route: DemoStop[]): Promise<boolean> {
+  const cityIds = await findCityIds(tx, route.map(({ cityKey }) => cityKey));
+  for (const { cityKey, activities } of route) {
+    const cityId = cityIds.get(cityKey);
+    if (!cityId) return false;
+    for (const { key } of activities) if (!(await findCatalogueActivity(tx, cityId, key))) return false;
+  }
+  return true;
 }
 
 /** Fills a new trip in rupees with stops and catalogue activities. */

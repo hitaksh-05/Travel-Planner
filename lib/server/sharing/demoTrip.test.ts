@@ -8,7 +8,7 @@ import { DEMO_SHARE_KEY } from '@/lib/data/demoTrip';
 import { addDays, todayLocal } from '@/lib/domain/dates';
 import { makeAdmin } from '../auth/admin';
 import type { Db } from '../db/client';
-import { accounts, cities, sessions, stops, trips, users, verifications } from '../db/schema';
+import { accounts, activities, cities, sessions, stops, trips, users, verifications } from '../db/schema';
 import type { Mail } from '../mail/mailer';
 import { callRoute, testDb } from '../testing';
 import { loadDemoTrip } from './demoTrip';
@@ -48,9 +48,13 @@ describe('the demo trip', () => {
     expect([await db.$count(users), await db.$count(trips), await db.$count(stops)]).toEqual([1, 1, 3]);
   });
 
-  it('is left out, without stopping a release, when an admin deleted one of its cities', async () => {
+  it.each<[string, () => Promise<unknown>]>([
+    ['city', () => db.update(cities).set({ key: 'gone' }).where(eq(cities.key, 'venice'))],
+    // As after an admin deleted a city and made it again.
+    ['activity', () => db.delete(activities).where(eq(activities.key, 'act-venice-1'))],
+  ])('is left out, without stopping a release, when a %s it needs is missing', async (_, remove) => {
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await db.update(cities).set({ key: 'gone' }).where(eq(cities.key, 'venice'));
+    await remove();
     await loadDemoTrip(db);
     expect([await db.$count(trips), await db.$count(users)]).toEqual([0, 0]);
     expect(warnings.mock.calls.flat().join()).toContain('demo_trip_skipped');

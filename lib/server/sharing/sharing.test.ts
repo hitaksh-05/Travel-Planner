@@ -365,6 +365,10 @@ describe('copying', () => {
     expect(await titleOf('😀'.repeat(120))).toBe(`${'😀'.repeat(113)} (copy)`);
     // The family is 5 code points, of which only 3 would fit.
     expect(await titleOf(`${'x'.repeat(110)}👨‍👩‍👧`)).toBe(`${'x'.repeat(110)} (copy)`);
+    // One "character" longer than all the room there is, alone and after an invisible one, is cut.
+    const long = `e${'\u0301'.repeat(118)}`;
+    expect(await titleOf(long)).toBe(`e${'\u0301'.repeat(112)} (copy)`);
+    expect(await titleOf(`\u200b${long}`)).toBe(`\u200be${'\u0301'.repeat(111)} (copy)`);
     expect(await titleOf(`${'x'.repeat(112)} ${'y'.repeat(7)}`)).toBe(`${'x'.repeat(112)} (copy)`);
   });
 
