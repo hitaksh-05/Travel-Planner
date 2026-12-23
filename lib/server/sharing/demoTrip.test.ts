@@ -134,7 +134,7 @@ describe('defect 11: example people', () => {
   });
 
   it('cannot be added by a web request: nothing the site serves can reach a script or a load', () => {
-    const files = ['app', 'components', 'lib', 'instrumentation.ts', 'middleware.ts'].flatMap((entry) =>
+    const files = ['app', 'components', 'lib', 'instrumentation.ts', 'proxy.ts'].flatMap((entry) =>
       entry.includes('.')
         ? [entry]
         : readdirSync(path.join(root, entry), { recursive: true, encoding: 'utf8' }).map((file) => path.join(entry, file)),
