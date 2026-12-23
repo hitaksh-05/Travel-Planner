@@ -64,8 +64,8 @@ export async function findOrderedIds(tx: Tx, stopId: string, dayOffset: number |
   return rows.map(({ id }) => id);
 }
 
-export async function insertPlannedActivity(tx: Tx, values: typeof planned.$inferInsert): Promise<void> {
-  await tx.insert(planned).values(values);
+export async function insertPlannedActivities(tx: Tx, values: (typeof planned.$inferInsert)[]): Promise<void> {
+  if (values.length > 0) await tx.insert(planned).values(values);
 }
 
 export async function updatePlannedActivity(

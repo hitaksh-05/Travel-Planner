@@ -22,8 +22,15 @@ export function getTrip(userId: string, tripId: string): Promise<TripView> {
   return readTogether(async (tx) => loadTripView(tx, await requireTrip(tx, userId, tripId)));
 }
 
-/** Sending the same `clientToken` again returns the trip as it is now. */
-export async function createTrip(user: { id: string; currency: string }, input: NewTrip): Promise<TripView> {
+/**
+ * Sending the same `clientToken` again returns the trip as it is now. `fill` can
+ * add more to a new trip and its stops; if it throws, there is no trip.
+ */
+export async function createTrip(
+  user: { id: string; currency: string },
+  input: NewTrip,
+  fill?: (tx: Tx, tripId: string) => Promise<void>,
+): Promise<TripView> {
   const { stops = [], currency = user.currency, ...details } = input;
   requireWindow(input.startDate, input.endDate);
   if (stops.length > MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
@@ -33,7 +40,10 @@ export async function createTrip(user: { id: string; currency: string }, input: 
 
   return getDb().transaction(async (tx) => {
     const trip = await insertTrip(tx, { ...details, currency, inrRate: rate, createdBy: user.id });
-    if (trip.isNew) await insertStops(tx, trip.id, await withCityIds(tx, stops));
+    if (trip.isNew) {
+      await insertStops(tx, trip.id, await withCityIds(tx, stops));
+      await fill?.(tx, trip.id);
+    }
     return loadTripView(tx, await requireTrip(tx, user.id, trip.id));
   });
 }

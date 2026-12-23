@@ -57,6 +57,44 @@ export interface CostBreakdown {
   miscellaneous: number;
 }
 
+/** A ready-made trip in a list. */
+export interface ItinerarySummary {
+  key: string;
+  title: string;
+  description: string;
+  country: string;
+  region: string;
+  coverUrl: string | null;
+  travelStyles: string[];
+  bestTime: string;
+  budgetCategory: BudgetCategory;
+  /** Per person. Typed in by hand, so it is only a guide. */
+  guidePriceInr: number;
+  featured: boolean;
+  dayCount: number;
+  activityCount: number;
+  /** In route order, so one can appear twice. */
+  cities: CitySummary[];
+}
+
+export interface ItineraryDay {
+  /** The first is 1. */
+  dayNumber: number;
+  city: CitySummary;
+  title: string;
+  description: string;
+  activities: string[];
+  costInr: number;
+  foodInr: number;
+  transportInr: number;
+  note: string;
+}
+
+export interface ItineraryDetail extends ItinerarySummary {
+  costBreakdown: CostBreakdown;
+  days: ItineraryDay[];
+}
+
 /** The logged-in person, as sent to their own browser. */
 export interface Me {
   id: string;

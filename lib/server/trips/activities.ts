@@ -11,7 +11,7 @@ import {
   findCatalogueActivity,
   findOrderedIds,
   findPlannedActivity,
-  insertPlannedActivity,
+  insertPlannedActivities,
   nextPosition,
   updatePlannedActivity,
 } from './activityQueries';
@@ -34,7 +34,7 @@ export function addActivity(userId: string, tripId: string, stopId: string, inpu
     requireDay(details.dayOffset, stop.nights);
     const position = await nextPosition(tx, stop.id, details.dayOffset);
     const own = activityKey === undefined ? { name: name! } : await fromCatalogue(tx, trip, stop, activityKey);
-    await insertPlannedActivity(tx, { ...own, ...details, stopId: stop.id, position });
+    await insertPlannedActivities(tx, [{ ...own, ...details, stopId: stop.id, position }]);
   });
 }
 
