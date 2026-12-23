@@ -6,39 +6,45 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "tsx lib/server/db/migrate.ts",
+    "db:seed": "tsx scripts/seedDev.ts",
+    "catalogue:load": "tsx scripts/loadCatalogue.ts",
+    "make-admin": "tsx scripts/makeAdmin.ts"
   },
   "dependencies": {
-    "@react-spring/three": "^10.1.2",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/leaflet": "^1.9.22",
     "bcryptjs": "^3.0.3",
-    "canvas-confetti": "^1.9.4",
-    "gsap": "^3.15.0",
     "jsonwebtoken": "^9.0.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.33.0",
-    "mongoose": "^9.9.3",
-    "next": "16.3.2",
+    "mongoose": "^9.13.6",
+    "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "recharts": "^3.10.1",
     "three": "^0.185.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.185.4",
     "eslint": "^9",
-    "eslint-config-next": "16.3.2",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

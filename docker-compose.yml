@@ -1,0 +1,29 @@
+# Local PostgreSQL only. The credentials below are fake and must never be used elsewhere.
+services:
+  db:
+    image: postgres:17
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: globetrotter
+    configs:
+      - source: create-test-database
+        target: /docker-entrypoint-initdb.d/create-test-database.sql
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, so it stays unhealthy until the first-run setup scripts have finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "globetrotter_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+configs:
+  create-test-database:
+    content: |
+      CREATE DATABASE globetrotter_test;
+
+volumes:
+  db-data:

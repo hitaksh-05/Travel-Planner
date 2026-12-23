@@ -1,0 +1,59 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5433:5432
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: globetrotter_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d globetrotter_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Dummy values for a throwaway database. No real secrets belong here.
+    env:
+      APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
+      AUTH_SECRET: ci-only-not-a-secret-0123456789abcdef
+      SMTP_HOST: smtp.example.test
+      SMTP_PORT: "587"
+      SMTP_USER: ci
+      SMTP_PASS: ci-only-not-a-secret
+      MAIL_FROM: no-reply@example.test
+      CONTACT_EMAIL: contact@example.test
+      CRON_SECRET: ci-only-not-a-secret
+      MONGODB_URI: mongodb://localhost:27017/globetrotter
+      JWT_ACCESS_SECRET: ci-only-access-secret
+      JWT_REFRESH_SECRET: ci-only-refresh-secret
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Report only until the old data layer is removed.
+      - run: npm audit --audit-level=high
+        continue-on-error: true
