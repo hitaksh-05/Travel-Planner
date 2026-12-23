@@ -144,6 +144,18 @@ describe('signing up', () => {
     expect(await db.$count(users)).toBe(0);
   });
 
+  it.each([
+    ['Ana\nBen', 'line_break'],
+    ['Ana\u2028Ben', 'line_break'],
+    ['\u200b\u3164', 'invisible'],
+    ['x'.repeat(101), 'too_big'],
+  ])('refuses the name %j', async (name, code) => {
+    const { status, json } = await post('sign-up/email', { ...ana, name });
+    expect(status).toBe(400);
+    expect(issues(json)).toEqual([{ path: 'name', code }]);
+    expect(await db.$count(users)).toBe(0);
+  });
+
   it.each(['qzvjxkwb', 'x'.repeat(128), '😀'.repeat(128)])('accepts the password %s', async (password) => {
     await signUp({ password });
     expect((await logIn(password)).status).toBe(200);

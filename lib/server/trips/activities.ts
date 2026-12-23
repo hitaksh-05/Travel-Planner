@@ -63,8 +63,8 @@ export function updateActivity(
     const { dayOffset = activity.dayOffset, startTime = activity.startTime } = changes;
     if (dayOffset !== activity.dayOffset) requireDay(dayOffset, activity.nights);
 
-    const losesTime = dayOffset !== null && startTime === null && activity.startTime !== null;
-    const joins = dayOffset !== activity.dayOffset || losesTime;
+    const timeAddedOrRemoved = dayOffset !== null && (startTime === null) !== (activity.startTime === null);
+    const joins = dayOffset !== activity.dayOffset || timeAddedOrRemoved;
     const position = joins ? await nextPosition(tx, activity.stopId, dayOffset) : undefined;
     await updatePlannedActivity(tx, activity.id, { ...changes, position });
   });

@@ -63,6 +63,16 @@ describe('the profile', () => {
     expect((await me()).photoUrl).toBeNull();
   });
 
+  it.each([
+    ['Ana\nBen', 'line_break'],
+    ['\u200f \u200b', 'invisible'],
+  ])('refuses the name %j', async (name, code) => {
+    const reply = await patch({ name });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.details.issues).toEqual([{ path: 'name', code }]);
+    expect((await me()).name).toBe('Ana');
+  });
+
   it.each([{ name: ' ' }, { name: 'x'.repeat(101) }, { currency: 'XXX' }, { email: 'x@example.test' }, { role: 'admin' }])(
     'refuses %j',
     async (body) => {

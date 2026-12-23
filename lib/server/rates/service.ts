@@ -36,16 +36,12 @@ function pickRate(stored: Map<string, InrRate>, currency: string): InrRate {
 
 /** Replaces the stored rates with the bank's latest. If that fails, the old ones stay. */
 export async function refreshRates(): Promise<{ date: DateStr; currencies: number }> {
-  const { date, perInr } = await readBankRates();
-  const missing = CURRENCIES.filter((currency) => !(currency in perInr));
-  if (missing.length > 0) logger.warn('exchange_rates_missing', { currencies: missing });
-  await saveRates(date, perInr);
-  return { date, currencies: Object.keys(perInr).length };
-}
-
-async function readBankRates() {
   try {
-    return parseEcbRates(await downloadEcbRates());
+    const { date, perInr } = parseEcbRates(await downloadEcbRates());
+    const missing = CURRENCIES.filter((currency) => !(currency in perInr));
+    if (missing.length > 0) logger.warn('exchange_rates_missing', { currencies: missing });
+    await saveRates(date, perInr);
+    return { date, currencies: Object.keys(perInr).length };
   } catch (error) {
     logger.error('exchange_rates_failed', { error: describeError(error) });
     throw new AppError('RATES_UNAVAILABLE');

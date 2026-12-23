@@ -292,6 +292,17 @@ describe('the order within a day', () => {
     expect(day(await inTurn(timed, change('A', { startTime: null })), 0)).toEqual(['C', 'B', 'A']);
   });
 
+  it('puts an activity that gains a time after the others of that time', async () => {
+    const trip = await inTurn(
+      await abc(),
+      change('A', { startTime: '10:00' }),
+      order(0, ['B', 'C']),
+      change('B', { startTime: '10:00' }),
+    );
+    expect(day(trip, 0)).toEqual(['A', 'B', 'C']);
+    expect(named(trip, 'B').position).toBeGreaterThan(named(trip, 'A').position);
+  });
+
   it('does not change when an activity is given the day or empty time it has', async () => {
     const trip = await inTurn(await abc(), change('A', { dayOffset: 0, startTime: null, note: 'x' }));
     expect(day(trip, 0)).toEqual(['A', 'B', 'C']);

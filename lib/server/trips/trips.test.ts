@@ -194,6 +194,16 @@ describe('creating a trip', () => {
     expect(issuesOf(await api.create({ stops }))).toEqual([{ path: 'stops.1.cityKey', code: 'unknown' }]);
   });
 
+  it('names what is wrong with a title', async () => {
+    for (const [title, code] of [
+      ['Rome\nParis', 'line_break'],
+      ['\u200b\u200d', 'invisible'],
+      [' ', 'too_small'],
+    ]) {
+      expect(issuesOf(await api.create({ title }))).toEqual([{ path: 'title', code }]);
+    }
+  });
+
   it('allows 365 nights, 0 nights, and 50 stops but not 51', async () => {
     expect((await api.create({ startDate: '2027-01-01', endDate: '2028-01-01' })).json.unplannedNights).toBe(365);
     expect((await api.create({ startDate: '2020-02-29', endDate: '2020-02-29' })).json.unplannedNights).toBe(0);

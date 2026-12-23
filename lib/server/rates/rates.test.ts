@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { sql } from 'drizzle-orm';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as refreshRoute } from '@/app/api/v1/jobs/exchange-rates/route';
 import { FALLBACK_RATES } from '@/lib/data/fallbackRates';
@@ -137,12 +138,32 @@ describe('the daily job', () => {
     ['a rate that is not a number', swap("'1.0683'", "'N/A'")],
     ['a broken row', swap("rate='1.0683'/>", 'rate=')],
     ['a currency listed twice', swap("currency='JPY'", "currency='USD'")],
+    ['a row with its attributes the other way round', swap("currency='USD' rate='1.0683'", "rate='1.0683' currency='USD'")],
+    ['a misspelt row', swap("<Cube currency='USD'", "<Cub currency='USD'")],
+    ['a row in a comment', swap("<Cube currency='USD' rate='1.0683'/>", "<!-- <Cube currency='USD' rate='1.0683'/> -->")],
+    ['all rows in a comment', async () => new Response(SAMPLE.replace('<Cube>', '<!--<Cube>').replace('</gesmes:Envelope>', '--></gesmes:Envelope>'))],
+    ['rows after the dated block is closed early', swap("<Cube currency='ZAR'", "</Cube><Cube currency='ZAR'")],
+    ['only a rupee row', async () => new Response(SAMPLE.replace(/<Cube currency='(?!INR)[A-Z]{3}' rate='[^']*'\/>/g, ''))],
+    ['a rate too large to hold', swap("'1.0683'", `'1${'0'.repeat(400)}'`)],
+    ['a rupee rate too small to divide by', swap("'99.2015'", `'0.${'0'.repeat(320)}1'`)],
   ])('keeps the old rates and reports an error after %s', async (_, answer) => {
     download.mockImplementation(answer);
     expect(await run()).toMatchObject({ status: 503, json: { error: { code: 'RATES_UNAVAILABLE' } } });
     expect(await stored()).toEqual({ USD: { rate: old.rate, date: old.date } });
     expect(errors).toHaveBeenCalledOnce();
     expect(errors.mock.calls[0][0]).toContain('exchange_rates_failed');
+  });
+
+  it('keeps the old rates and reports an error when they cannot be saved', async () => {
+    await db.execute(sql`alter table app.exchange_rates add constraint test_refuse check (rate > 1000) not valid`);
+    try {
+      expect(await run()).toMatchObject({ status: 503, json: { error: { code: 'RATES_UNAVAILABLE' } } });
+      expect(await stored()).toEqual({ USD: { rate: old.rate, date: old.date } });
+      expect(errors).toHaveBeenCalledOnce();
+      expect(errors.mock.calls[0][0]).toContain('exchange_rates_failed');
+    } finally {
+      await db.execute(sql`alter table app.exchange_rates drop constraint test_refuse`);
+    }
   });
 
   it('keeps the last rate of a currency the bank no longer lists, with a warning', async () => {

@@ -3,6 +3,9 @@ import { CURRENCIES } from '@/lib/domain/money';
 
 const SOURCE = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 const TIMEOUT_MS = 10_000;
+/** The bank lists about 30. Far fewer means rows have gone missing. */
+const MIN_CURRENCIES = 20;
+const ROW = /<Cube\s+currency=(['"])([A-Z]{3})\1\s+rate=(['"])(\d+(?:\.\d+)?)\3\s*\/>/g;
 
 /** The European Central Bank's reference rates of its last working day, as XML. */
 export async function downloadEcbRates(): Promise<string> {
@@ -16,17 +19,19 @@ export async function downloadEcbRates(): Promise<string> {
  * the whole file makes sense. Currencies the app does not have are left out.
  */
 export function parseEcbRates(xml: string): { date: DateStr; perInr: Record<string, number> } {
-  if (!/<gesmes:Envelope\s/.test(xml) || !/<\/gesmes:Envelope>\s*$/.test(xml)) throw new Error('Not a complete rate file.');
-  const dates = [...xml.matchAll(/<Cube\s+time=(['"])([^'"]*)\1\s*>/g)].map((match) => match[2]);
-  if (dates.length !== 1 || !isDateStr(dates[0])) throw new Error('The rate file has no valid date.');
+  // The dated block holds the rows. It and two closing tags end the file, so a file cut short does not match.
+  const file = /<Cube\s+time=(['"])([^'"]*)\1\s*>([\s\S]*)<\/Cube>\s*<\/Cube>\s*<\/gesmes:Envelope>\s*$/.exec(xml);
+  if (!/<gesmes:Envelope\s/.test(xml) || !file) throw new Error('Not a complete rate file.');
+  // Rows that are commented out are not rates.
+  if (/<!--(?:(?!-->)[\s\S])*<Cube/.test(xml)) throw new Error('The rate file has rows in a comment.');
+  const [, , date, block] = file;
+  if (!isDateStr(date)) throw new Error('The rate file has no valid date.');
 
-  const rows = [...xml.matchAll(/<Cube\s+currency=(['"])([A-Z]{3})\1\s+rate=(['"])(\d+(?:\.\d+)?)\3\s*\/>/g)];
+  if (block.replace(ROW, '').trim() !== '') throw new Error('The rate file has an unreadable row.');
+  const rows = [...block.matchAll(ROW)];
   const perEuro = new Map(rows.map((match) => [match[2], Number(match[4])]));
-  // Every row must have been readable, and no currency listed twice.
-  const rowCount = xml.match(/<Cube\s+currency\b/g)?.length;
-  if (rowCount !== perEuro.size || [...perEuro.values()].some((rate) => rate <= 0)) {
-    throw new Error('The rate file has an unusable rate.');
-  }
+  if (perEuro.size !== rows.length) throw new Error('The rate file lists a currency twice.');
+  if (perEuro.size < MIN_CURRENCIES) throw new Error('The rate file has too few currencies.');
   const rupees = perEuro.get('INR');
   if (rupees === undefined) throw new Error('The rate file has no rupee rate.');
 
@@ -34,5 +39,10 @@ export function parseEcbRates(xml: string): { date: DateStr; perInr: Record<stri
   for (const [currency, rate] of perEuro) {
     if (currency !== 'INR' && CURRENCIES.includes(currency)) perInr[currency] = rate / rupees;
   }
-  return { date: dates[0], perInr };
+  // A number with too many digits reads as infinity or zero, and so can a division.
+  const usable = (rate: number) => rate > 0 && Number.isFinite(rate);
+  if (![...perEuro.values(), ...Object.values(perInr)].every(usable)) {
+    throw new Error('The rate file has an unusable rate.');
+  }
+  return { date, perInr };
 }
