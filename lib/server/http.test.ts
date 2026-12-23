@@ -108,6 +108,33 @@ describe('input', () => {
     expect(() => route({ body: z.object({ name: z.string() }) }, async () => null)).toThrow(/strictObject/);
   });
 
+  it.each<[string, z.ZodType]>([
+    ['an array', z.strictObject({ items: z.array(z.object({ name: z.string() })) })],
+    ['an optional field', z.strictObject({ a: z.strictObject({ b: z.object({}).nullable().optional() }) })],
+    ['a union', z.union([z.strictObject({ a: z.string() }), z.object({ b: z.string() })])],
+    ['a recursive schema', z.strictObject({ a: z.lazy(() => z.looseObject({})) })],
+    ['a transformed schema', z.strictObject({ a: z.object({}).transform(() => 1) })],
+  ])('refuses them inside %s', (_, body) => {
+    expect(() => route({ body }, async () => null)).toThrow(/strictObject/);
+  });
+
+  it('accepts nested strict schemas', () => {
+    const item = z.strictObject({ name: z.string(), tags: z.record(z.string(), z.string()).optional() });
+    expect(() => route({ body: z.strictObject({ items: z.array(item), first: item }) }, async () => null)).not.toThrow();
+  });
+
+  it.each([30, 5_000, 40_000])('refuses input nested %i levels deep', async (depth) => {
+    const body = route({ body: z.strictObject({ value: z.unknown() }) }, async () => null);
+    const request = new Request('http://localhost:3000/', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000' },
+      body: `{"value":${'['.repeat(depth)}${']'.repeat(depth)}}`,
+    });
+    const response = await body(request, { params: Promise.resolve({}) });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.code).toBe('BAD_INPUT');
+  });
+
   it('refuses a body over 100 KB, whether or not its length is declared', async () => {
     const large = JSON.stringify({ name: 'x'.repeat(100 * 1024) });
     expect((await post(large)).status).toBe(413);
@@ -199,5 +226,14 @@ describe('limits', () => {
     expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
     expect((await refused.json()).error.code).toBe('RATE_LIMITED');
     expect((await from('192.0.2.2')).status).toBe(200);
+  });
+
+  it('answers 429 even when the wait is unknown', async () => {
+    const refuse = route({}, async () => {
+      throw new AppError('RATE_LIMITED');
+    });
+    const { status, json } = await callRoute(refuse, {});
+    expect(status).toBe(429);
+    expect(json.error.code).toBe('RATE_LIMITED');
   });
 });

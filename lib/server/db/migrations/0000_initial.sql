@@ -4,6 +4,9 @@ CREATE SCHEMA IF NOT EXISTS "app";
 -- For search that ignores accents. Kept in this schema so that it is never in public.
 CREATE EXTENSION IF NOT EXISTS "unaccent" WITH SCHEMA "app";
 --> statement-breakpoint
+-- It may be installed already, in another schema: Supabase often uses "extensions".
+ALTER EXTENSION "unaccent" SET SCHEMA "app";
+--> statement-breakpoint
 CREATE TABLE "app"."accounts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,

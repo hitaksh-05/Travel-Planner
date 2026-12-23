@@ -8,6 +8,8 @@ import { describeError, logger } from './logger';
 import { rateLimit } from './rateLimit';
 
 const MAX_BODY_BYTES = 100 * 1024;
+/** Far deeper than any form needs, and far shallower than what would exhaust the stack. */
+const MAX_DEPTH = 20;
 
 /** How many requests one address may make. */
 export interface Limit {
@@ -43,11 +45,8 @@ export function route<T, B = undefined, Q = undefined, A extends Auth | undefine
   opts: { body?: ZodType<B>; query?: ZodType<Q>; auth?: A; limit?: Limit },
   handler: (context: Context<B, Q, A>) => Promise<T>,
 ): RouteHandler {
-  for (const schema of [opts.body, opts.query]) {
-    if (schema instanceof z.ZodObject && !(schema.def.catchall instanceof z.ZodNever)) {
-      throw new Error('Use z.strictObject for route input, so that unknown fields are refused.');
-    }
-  }
+  requireStrict(opts.body);
+  requireStrict(opts.query);
 
   return async (request, context) => {
     try {
@@ -66,6 +65,21 @@ export function route<T, B = undefined, Q = undefined, A extends Auth | undefine
   };
 }
 
+/** Throws unless every object in a schema, however deep, refuses unknown fields. */
+function requireStrict(part: unknown, seen = new Set<unknown>()): void {
+  if (typeof part !== 'object' || part === null || seen.has(part)) return;
+  seen.add(part);
+  if (part instanceof z.ZodType) {
+    if (part instanceof z.ZodObject && !(part.def.catchall instanceof z.ZodNever)) {
+      throw new Error('Use z.strictObject for route input, so that unknown fields are refused.');
+    }
+    // A definition holds every inner schema: a shape, options, items, a wrapped schema and so on.
+    requireStrict(part instanceof z.ZodLazy ? part.unwrap() : part.def, seen);
+  } else if (Array.isArray(part) || Object.getPrototypeOf(part) === Object.prototype) {
+    for (const inner of Object.values(part)) requireStrict(inner, seen);
+  }
+}
+
 function json(data: unknown, status: number, headers: Record<string, string> = {}): Response {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
@@ -82,8 +96,8 @@ function errorResponse(error: unknown, request: Request): Response {
       error: describeError(error),
     });
   }
-  const headers: Record<string, string> =
-    code === 'RATE_LIMITED' ? { 'Retry-After': String((details as { retryAfterSec: number }).retryAfterSec) } : {};
+  const wait = code === 'RATE_LIMITED' && (details as { retryAfterSec?: number } | undefined)?.retryAfterSec;
+  const headers: Record<string, string> = wait ? { 'Retry-After': String(wait) } : {};
   return json({ error: { code, details, ref } }, ERROR_STATUS[code], headers);
 }
 
@@ -115,11 +129,11 @@ async function requireUser(auth: Auth): Promise<SessionUser> {
   return user;
 }
 
-/** PostgreSQL text cannot hold NUL characters or half of an emoji. */
-function isStorable(value: unknown): boolean {
+/** PostgreSQL text cannot hold NUL characters or half of an emoji. Too much nesting is refused too. */
+function isStorable(value: unknown, depth = 0): boolean {
   if (typeof value === 'string') return !value.includes('\0') && value.isWellFormed();
   if (typeof value !== 'object' || value === null) return true;
-  return Object.values(value).every(isStorable);
+  return depth < MAX_DEPTH && Object.values(value).every((inner) => isStorable(inner, depth + 1));
 }
 
 function readParams(params: Record<string, string | string[] | undefined>): Params {

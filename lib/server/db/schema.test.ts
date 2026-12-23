@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from '../testing';
-import type { Db } from './client';
+import { createDb, type Db } from './client';
 import { migrateDatabase } from './migrate';
 import { cities, expenses, plannedActivities, stops, tripMembers, trips, users } from './schema';
 
@@ -62,6 +62,25 @@ describe('schema', () => {
   it('can be migrated by several releases at once', async () => {
     const url = process.env.DATABASE_URL!;
     await expect(Promise.all([migrateDatabase(url), migrateDatabase(url)])).resolves.toBeDefined();
+  });
+
+  it('moves an accent extension that is already installed elsewhere, as Supabase may have done', async () => {
+    const name = 'globetrotter_extension_test';
+    const url = new URL(process.env.DATABASE_URL!);
+    url.pathname = name;
+    await db.execute(sql.raw(`drop database if exists ${name}`));
+    await db.execute(sql.raw(`create database ${name}`));
+    const other = createDb(url.href, 1);
+    try {
+      await other.execute(sql`create schema extensions`);
+      await other.execute(sql`create extension unaccent with schema extensions`);
+      await migrateDatabase(url.href);
+      const { rows } = await other.execute(sql`select app.unaccent('Málaga') as plain`);
+      expect(rows).toEqual([{ plain: 'Malaga' }]);
+    } finally {
+      await other.$client.end();
+      await db.execute(sql.raw(`drop database ${name}`));
+    }
   });
 
   it('indexes every link', async () => {
