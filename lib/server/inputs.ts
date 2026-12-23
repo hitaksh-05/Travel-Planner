@@ -1,10 +1,31 @@
 import { z } from 'zod';
 import { isCommonPassword } from '@/lib/data/commonPasswords';
+import { isDateStr } from '@/lib/domain/dates';
 import { CURRENCIES } from '@/lib/domain/money';
 import { safeReturnTo } from '@/lib/domain/returnTo';
 
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 128;
+
+/** For `superRefine`. Counts characters as people see them, so an emoji is one. */
+const atMost = (max: number) => (text: string, ctx: z.RefinementCtx) => {
+  if ([...text].length > max) ctx.addIssue({ code: 'custom', params: { code: 'too_big' } });
+};
+
+/** A name or title, on one line. */
+export const shortText = (max: number) => z.string().trim().min(1).superRefine(atMost(max));
+
+/** Free text, kept exactly as typed. May be empty. */
+export const longText = (max: number) => z.string().superRefine(atMost(max));
+
+/** A calendar date. The years leave room for date arithmetic and catch slips such as 20270. */
+export const calendarDate = z.string().refine((date) => isDateStr(date) && date >= '1900' && date < '2200');
+
+/** Whole minor units. */
+export const amount = z.int().min(0).max(1_000_000_000_000);
+
+/** Whether an id from an address can be looked up; PostgreSQL fails on anything else. */
+export const isId = (text: string): boolean => z.guid().safeParse(text).success;
 
 /** A password being chosen. Counts characters as people see them, so an emoji is one. */
 export const newPassword = z.string().superRefine((password, ctx) => {

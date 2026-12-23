@@ -1,18 +1,23 @@
-import { and, asc, desc, eq, lte, or, sql, type SQL } from 'drizzle-orm';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { and, asc, desc, eq, lte, or, sql } from 'drizzle-orm';
 import type { Activity, ActivityCategory, City, CostLevel } from '@/lib/domain/types';
 import { getDb } from '../db/client';
 import { activities, cities } from '../db/schema';
+import { contains } from '../db/search';
 
-const cityFields = {
+/** The columns of a `CitySummary`. */
+export const citySummaryFields = {
   key: cities.key,
   name: cities.name,
   countryName: cities.countryName,
   countryCode: cities.countryCode,
-  region: cities.region,
   lat: cities.lat,
   lng: cities.lng,
   imageUrl: cities.imageUrl,
+};
+
+const cityFields = {
+  ...citySummaryFields,
+  region: cities.region,
   description: cities.description,
   costLevel: cities.costLevel,
   dailyCostInr: cities.dailyCostInr,
@@ -28,15 +33,6 @@ const activityFields = {
   costInr: activities.costInr,
   durationMin: activities.durationMin,
 };
-
-/**
- * Finds text ignoring case and accents. Pattern characters are escaped after
- * `unaccent`, because it can produce them (it turns `％` into `%`).
- */
-function contains(value: AnyPgColumn | SQL, text: string): SQL {
-  const wanted = sql`regexp_replace(app.unaccent(${text.normalize('NFC')}), '([\\\\%_])', '\\\\\\1', 'g')`;
-  return sql`app.unaccent(${value}) ilike '%' || ${wanted} || '%'`;
-}
 
 export async function findCities(filter: { q?: string; region?: string; costLevel?: CostLevel }): Promise<City[]> {
   const { q, region, costLevel } = filter;

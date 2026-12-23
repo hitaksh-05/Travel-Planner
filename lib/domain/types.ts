@@ -1,3 +1,6 @@
+import type { Budget, Category } from './budget';
+import type { DateStr } from './dates';
+
 export const COST_LEVELS = ['budget', 'moderate', 'luxury'] as const;
 export type CostLevel = (typeof COST_LEVELS)[number];
 
@@ -66,6 +69,104 @@ export interface Me {
   savedCityKeys: string[];
   savedItineraryKeys: string[];
 }
+
+/** What a trip shows of a city. */
+export type CitySummary = Pick<City, 'key' | 'name' | 'countryName' | 'countryCode' | 'lat' | 'lng' | 'imageUrl'>;
+
+export type TripRole = 'owner' | 'editor' | 'viewer';
+
+/** A whole trip, as sent to its members. Amounts are minor units of `currency`. */
+export interface TripView {
+  id: string;
+  title: string;
+  note: string;
+  coverUrl: string | null;
+  startDate: DateStr;
+  endDate: DateStr;
+  travellers: number;
+  currency: string;
+  targetMinor: number | null;
+  estimateAccommodation: boolean;
+  estimateFood: boolean;
+  isPublic: boolean;
+  shareKey: string | null;
+  /** Goes up by one with every change. Send it with the next one. */
+  version: number;
+  /** Of the person asking. */
+  role: TripRole;
+  stops: StopView[];
+  expenses: ExpenseView[];
+  unplannedNights: number;
+  budget: Budget;
+}
+
+export interface StopView {
+  id: string;
+  nights: number;
+  arrival: DateStr;
+  departure: DateStr;
+  city: CitySummary;
+  /** By day, then in the order of `sortDay`; those without a day come last. */
+  activities: PlannedActivity[];
+}
+
+export interface PlannedActivity {
+  id: string;
+  /** Null for the traveller's own activities. */
+  activityKey: string | null;
+  name: string;
+  category: ActivityCategory;
+  imageUrl: string | null;
+  /** Days after arriving at the stop. Null means not scheduled. */
+  dayOffset: number | null;
+  /** `HH:MM`. */
+  startTime: string | null;
+  durationMin: number | null;
+  costMinor: number;
+  costBasis: 'person' | 'group';
+  note: string;
+  position: number;
+}
+
+export interface ExpenseView {
+  id: string;
+  title: string;
+  category: Category;
+  /** For the whole group. */
+  amountMinor: number;
+  date: DateStr | null;
+}
+
+/** A trip in a list. `cities` follow the route, so one can appear twice. */
+export interface TripSummary
+  extends Pick<
+    TripView,
+    | 'id'
+    | 'title'
+    | 'coverUrl'
+    | 'startDate'
+    | 'endDate'
+    | 'travellers'
+    | 'currency'
+    | 'targetMinor'
+    | 'isPublic'
+    | 'version'
+    | 'role'
+  > {
+  totalMinor: number;
+  cities: CitySummary[];
+}
+
+/** What a change would also do. Sent with CONFIRM_REQUIRED; repeat the request with `confirm: true` to go ahead. */
+export type ConfirmDetails =
+  /** The trip gets this many nights longer. */
+  | { kind: 'extend'; nights: number }
+  /** These stops lose nights, and `unscheduled` activities lose their day. */
+  | { kind: 'shorten'; stops: { id: string; from: number; to: number }[]; unscheduled: number }
+  /** This many activities lose their day. */
+  | { kind: 'unschedule'; count: number }
+  /** This many activities are deleted with the stop. */
+  | { kind: 'removeStop'; activities: number };
 
 export type ErrorCode =
   | 'BAD_INPUT'

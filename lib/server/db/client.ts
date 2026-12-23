@@ -5,6 +5,8 @@ import { describeError, logger } from '../logger';
 import * as schema from './schema';
 
 export type Db = NodePgDatabase<typeof schema> & { $client: Pool };
+/** What `db.transaction` passes to its function. */
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 /**
  * Do not use Drizzle's named prepared statements (`.prepare('name')`):

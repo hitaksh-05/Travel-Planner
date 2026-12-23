@@ -1,0 +1,87 @@
+import { addDays, nightsBetween } from '@/lib/domain/dates';
+import { unplannedNights, type StopNights } from '@/lib/domain/itinerary';
+import type { TripView } from '@/lib/domain/types';
+import type { Tx } from '../db/client';
+import { AppError } from '../errors';
+import { badInput } from '../http';
+import { mutateTrip, requireConfirm } from './mutate';
+import {
+  countActivities,
+  deleteStop,
+  findCityIds,
+  findStops,
+  insertStops,
+  setStopNights,
+  setStopOrder,
+  updateTripRow,
+  type TripRow,
+} from './queries';
+import { MAX_NIGHTS, MAX_STOPS, type NewStop, type StopChanges, type StopOrder, type StopRemoval } from './schemas';
+
+/** Adds a city at the end of the route. */
+export function addStop(userId: string, tripId: string, input: NewStop): Promise<TripView> {
+  const { version, confirm, cityKey, nights } = input;
+  return mutateTrip(userId, tripId, version, 'edit', async (tx, trip) => {
+    const route = await findStops(tx, tripId);
+    if (route.length >= MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
+    const cityId = (await findCityIds(tx, [cityKey])).get(cityKey);
+    if (!cityId) return badInput([{ path: 'cityKey', code: 'unknown' }]);
+    await makeRoom(tx, trip, route, nights, confirm);
+    await insertStops(tx, tripId, [{ cityId, nights }], route.length);
+  });
+}
+
+export function updateStop(userId: string, tripId: string, stopId: string, input: StopChanges): Promise<TripView> {
+  const { version, confirm, nights } = input;
+  return mutateTrip(userId, tripId, version, 'edit', async (tx, trip) => {
+    const route = await findStops(tx, tripId);
+    const stop = requireStop(route, stopId);
+    await makeRoom(tx, trip, route, nights - stop.nights, confirm);
+    const count = await setStopNights(tx, [{ id: stop.id, nights }]);
+    if (count > 0) requireConfirm(confirm, { kind: 'unschedule', count });
+  });
+}
+
+export function removeStop(userId: string, tripId: string, stopId: string, input: StopRemoval): Promise<TripView> {
+  return mutateTrip(userId, tripId, input.version, 'edit', async (tx) => {
+    const route = await findStops(tx, tripId);
+    const stop = requireStop(route, stopId);
+    const activities = await countActivities(tx, stop.id);
+    if (activities > 0) requireConfirm(input.confirm, { kind: 'removeStop', activities });
+    await deleteStop(tx, stop.id);
+    await setStopOrder(tx, route.filter((other) => other !== stop).map(({ id }) => id));
+  });
+}
+
+/** `stopIds` must be exactly the trip's stops, in the new order. */
+export function orderStops(userId: string, tripId: string, input: StopOrder): Promise<TripView> {
+  const { version, stopIds } = input;
+  return mutateTrip(userId, tripId, version, 'edit', async (tx) => {
+    const wanted = new Set(stopIds);
+    const route = await findStops(tx, tripId);
+    const same = stopIds.length === route.length && route.every(({ id }) => wanted.has(id));
+    if (!same) badInput([{ path: 'stopIds', code: 'mismatch' }]);
+    await setStopOrder(tx, stopIds);
+  });
+}
+
+/** Makes the trip longer if `extraNights` more do not fit, once the traveller agrees. */
+async function makeRoom(
+  tx: Tx,
+  trip: TripRow,
+  route: StopNights[],
+  extraNights: number,
+  confirm: boolean | undefined,
+): Promise<void> {
+  const nights = extraNights - unplannedNights(trip.startDate, trip.endDate, route);
+  if (nights <= 0) return;
+  if (nightsBetween(trip.startDate, trip.endDate) + nights > MAX_NIGHTS) badInput([{ path: 'nights', code: 'too_big' }]);
+  requireConfirm(confirm, { kind: 'extend', nights });
+  await updateTripRow(tx, trip.id, { endDate: addDays(trip.endDate, nights) });
+}
+
+function requireStop(route: StopNights[], id: string): StopNights {
+  const stop = route.find((candidate) => candidate.id === id);
+  if (!stop) throw new AppError('NOT_FOUND');
+  return stop;
+}
