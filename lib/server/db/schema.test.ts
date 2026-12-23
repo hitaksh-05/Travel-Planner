@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from '../testing';
 import { createDb, type Db } from './client';
@@ -79,6 +83,44 @@ describe('schema', () => {
       expect(rows).toEqual([{ plain: 'Malaga' }]);
     } finally {
       await other.$client.end();
+      await db.execute(sql.raw(`drop database ${name}`));
+    }
+  });
+
+  it('updates a database that has data, changing none of it', async () => {
+    const name = 'globetrotter_upgrade_test';
+    const url = new URL(process.env.DATABASE_URL!);
+    url.pathname = name;
+    await db.execute(sql.raw(`drop database if exists ${name}`));
+    await db.execute(sql.raw(`create database ${name}`));
+    const old = createDb(url.href, 1);
+    const migrationsFolder = mkdtempSync(path.join(tmpdir(), 'migrations-'));
+    try {
+      // The first release: only its migration, and rows as it wrote them.
+      cpSync(path.join(import.meta.dirname, 'migrations'), migrationsFolder, { recursive: true });
+      const journalFile = path.join(migrationsFolder, 'meta/_journal.json');
+      const journal = JSON.parse(readFileSync(journalFile, 'utf8'));
+      writeFileSync(journalFile, JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }));
+      await migrate(old, { migrationsFolder, migrationsSchema: 'app', migrationsTable: '__migrations' });
+      await old.execute(sql`insert into app.users (name, email, role) values ('A', 'a@example.test', 'admin')`);
+      await old.execute(sql`
+        insert into app.cities
+          (key, name, country_name, country_code, region, lat, lng, description, cost_level, daily_cost_inr)
+        values ('rome', 'Rome', 'Italy', 'IT', 'Europe', 41.9, 12.5, 'Old', 'moderate', 1)`);
+      const read = async () => [
+        ...(await old.execute(sql`select to_jsonb(u) as row from app.users u`)).rows,
+        ...(await old.execute(sql`select to_jsonb(c) as row from app.cities c`)).rows,
+      ].map(({ row }) => row as object);
+      const before = await read();
+
+      await migrateDatabase(url.href);
+      expect(await read()).toEqual([
+        { ...before[0], is_system: false },
+        { ...before[1], admin_edited_at: null },
+      ]);
+    } finally {
+      rmSync(migrationsFolder, { recursive: true });
+      await old.$client.end();
       await db.execute(sql.raw(`drop database ${name}`));
     }
   });

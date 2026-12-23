@@ -64,8 +64,13 @@ export async function findOrderedIds(tx: Tx, stopId: string, dayOffset: number |
   return rows.map(({ id }) => id);
 }
 
+/** PostgreSQL takes 65,535 values in one statement, and a full trip has 10,000 activities. */
+const ROWS_PER_INSERT = 1_000;
+
 export async function insertPlannedActivities(tx: Tx, values: (typeof planned.$inferInsert)[]): Promise<void> {
-  if (values.length > 0) await tx.insert(planned).values(values);
+  for (let i = 0; i < values.length; i += ROWS_PER_INSERT) {
+    await tx.insert(planned).values(values.slice(i, i + ROWS_PER_INSERT));
+  }
 }
 
 export async function updatePlannedActivity(

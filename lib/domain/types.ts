@@ -195,6 +195,65 @@ export interface TripSummary
   cities: CitySummary[];
 }
 
+/** A published trip, as anyone with its link sees it. Nothing here may come from expenses, notes on activities or the target. */
+export interface SharedTrip
+  extends Pick<TripView, 'title' | 'note' | 'coverUrl' | 'startDate' | 'endDate' | 'travellers' | 'currency'> {
+  ownerName: string;
+  /** Both estimates plus the activities shown. The owner's own total can differ, because it has their expenses. */
+  totalMinor: number;
+  stops: SharedStop[];
+}
+
+export interface SharedStop extends Pick<StopView, 'city' | 'arrival' | 'departure'> {
+  /** Ordered as in `StopView`. */
+  activities: Omit<PlannedActivity, 'id' | 'note'>[];
+}
+
+/** Part of a long list. */
+export interface Page<T> {
+  items: T[];
+  /** The first is 1. */
+  page: number;
+  pageSize: number;
+  /** On all pages together. */
+  total: number;
+}
+
+/** Counts of what people have. The demo trip and its owner are left out. */
+export interface AdminOverview {
+  users: number;
+  confirmedUsers: number;
+  admins: number;
+  trips: number;
+  sharedTrips: number;
+  cities: number;
+  itineraries: number;
+  savedCities: number;
+  savedItineraries: number;
+}
+
+export interface AdminUser extends Pick<Me, 'id' | 'name' | 'email' | 'emailConfirmed' | 'role'> {
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+/** Everything an admin can change. All but the key can be sent back. */
+export interface AdminCity extends City {
+  /** Other names that search finds. */
+  aliases: string[];
+}
+
+export interface AdminItinerary extends Omit<ItinerarySummary, 'dayCount' | 'activityCount' | 'cities'> {
+  published: boolean;
+  costBreakdown: CostBreakdown;
+  /** In order. The place in the list is the day's number. */
+  days: AdminItineraryDay[];
+}
+
+export interface AdminItineraryDay extends Omit<ItineraryDay, 'dayNumber' | 'city'> {
+  cityKey: string;
+}
+
 /** What a change would also do. Sent with CONFIRM_REQUIRED; repeat the request with `confirm: true` to go ahead. */
 export type ConfirmDetails =
   /** The trip gets this many nights longer. */

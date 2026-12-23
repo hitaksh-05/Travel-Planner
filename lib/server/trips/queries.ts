@@ -1,8 +1,8 @@
-import { and, asc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { StopNights } from '@/lib/domain/itinerary';
 import type { TripRole } from '@/lib/domain/types';
 import type { Tx } from '../db/client';
-import { cities, plannedActivities, stops, tripMembers, trips } from '../db/schema';
+import { plannedActivities, stops, tripMembers, trips } from '../db/schema';
 
 /** A trip's row, and the role of the person asking. */
 export type TripRow = typeof trips.$inferSelect & { role: TripRole };
@@ -53,12 +53,6 @@ export async function updateTripRow(tx: Tx, id: string, values: Partial<typeof t
 
 export async function deleteTripRow(tx: Tx, id: string): Promise<void> {
   await tx.delete(trips).where(eq(trips.id, id));
-}
-
-/** City ids by key. Unknown keys are left out. */
-export async function findCityIds(tx: Tx, keys: string[]): Promise<Map<string, string>> {
-  const rows = await tx.select({ key: cities.key, id: cities.id }).from(cities).where(inArray(cities.key, keys));
-  return new Map(rows.map(({ key, id }) => [key, id]));
 }
 
 export type StopRow = StopNights & { cityId: string };

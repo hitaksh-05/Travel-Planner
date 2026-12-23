@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/session';
 import { getUserTrips, createTrip } from '@/lib/services/tripService';
 import { CreateTripSchema } from '@/lib/validation/schemas';
-import { ensureDatabaseSeeded } from '@/lib/services/seedService';
 
 export async function GET(req: NextRequest) {
   try {
-    await ensureDatabaseSeeded();
     const user = await getAuthenticatedUser(req);
 
     if (!user) {

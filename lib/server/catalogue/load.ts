@@ -1,11 +1,11 @@
-import { getTableColumns, sql, type SQL } from 'drizzle-orm';
+import { getTableColumns, isNull, sql, type SQL } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { ACTIVITIES } from '@/lib/data/activities';
 import { CITIES } from '@/lib/data/cities';
 import { READY_MADE_TRIPS } from '@/lib/data/readyMade';
 import type { Db } from '../db/client';
-import { activities, cities, itineraries, itineraryDays } from '../db/schema';
+import { activities, catalogueDeletions, cities, itineraries, itineraryDays } from '../db/schema';
 
 /** For an upsert: every column except those named takes the new row's value. */
 function newValues(table: PgTable, except: string[]): Record<string, SQL> {
@@ -13,39 +13,65 @@ function newValues(table: PgTable, except: string[]): Record<string, SQL> {
   return Object.fromEntries(names.map((name) => [name, sql`excluded.${sql.identifier(toSnakeCase(name))}`]));
 }
 
+/** Columns that a load does not change. */
+const KEPT = ['id', 'key', 'adminEditedAt'];
+
 /**
  * Adds the catalogue in `lib/data`, or updates it by key. Ids stay the same and
- * nothing is deleted, so it is safe to repeat in production.
+ * nothing is deleted, so it is safe to repeat in production. What admins have
+ * made, edited or deleted stays that way.
  */
 export async function loadCatalogue(db: Db): Promise<void> {
   await db.transaction(async (tx) => {
-    const cityRows = await tx
+    // Admin deletions add a row here first, so they and other loads wait until this one is done.
+    await tx.execute(sql`lock table ${catalogueDeletions} in share row exclusive mode`);
+    const deletions = await tx.select().from(catalogueDeletions);
+    const deleted = (kind: string) => new Set(deletions.filter((row) => row.kind === kind).map(({ key }) => key));
+    const deletedCities = deleted('city');
+    const deletedItineraries = deleted('itinerary');
+
+    await tx
       .insert(cities)
-      .values(CITIES)
-      .onConflictDoUpdate({ target: cities.key, set: newValues(cities, ['id', 'key']) })
-      .returning({ id: cities.id, key: cities.key });
-    const cityId = idLookup(cityRows);
+      .values(CITIES.filter(({ key }) => !deletedCities.has(key)))
+      .onConflictDoUpdate({ target: cities.key, set: newValues(cities, KEPT), setWhere: isNull(cities.adminEditedAt) });
+    // Those that admins edited are not returned by the statement above.
+    const cityId = idLookup(await tx.select({ id: cities.id, key: cities.key }).from(cities));
 
     await tx
       .insert(activities)
-      .values(ACTIVITIES.map(({ cityKey, ...activity }) => ({ ...activity, cityId: cityId(cityKey) })))
+      .values(
+        ACTIVITIES.filter(({ cityKey }) => !deletedCities.has(cityKey)).map(({ cityKey, ...activity }) => ({
+          ...activity,
+          cityId: cityId(cityKey),
+        })),
+      )
       .onConflictDoUpdate({ target: activities.key, set: newValues(activities, ['id', 'key']) });
 
-    const itineraryRows = await tx
+    const trips = READY_MADE_TRIPS.filter(
+      ({ key, days }) => !deletedItineraries.has(key) && !days.some(({ cityKey }) => deletedCities.has(cityKey)),
+    );
+    const loaded = await tx
       .insert(itineraries)
-      .values(READY_MADE_TRIPS)
-      .onConflictDoUpdate({ target: itineraries.key, set: newValues(itineraries, ['id', 'key']) })
+      .values(trips)
+      .onConflictDoUpdate({
+        target: itineraries.key,
+        set: newValues(itineraries, KEPT),
+        setWhere: isNull(itineraries.adminEditedAt),
+      })
       .returning({ id: itineraries.id, key: itineraries.key });
-    const itineraryId = idLookup(itineraryRows);
 
-    const days = READY_MADE_TRIPS.flatMap((trip) =>
-      trip.days.map(({ cityKey, ...day }, i) => ({
+    const itineraryIds = new Map(loaded.map(({ id, key }) => [key, id]));
+    const days = trips.flatMap((trip) => {
+      const itineraryId = itineraryIds.get(trip.key);
+      if (!itineraryId) return []; // edited by an admin, and so are its days
+      return trip.days.map(({ cityKey, ...day }, i) => ({
         ...day,
-        itineraryId: itineraryId(trip.key),
+        itineraryId,
         dayNumber: i + 1,
         cityId: cityId(cityKey),
-      })),
-    );
+      }));
+    });
+    if (days.length === 0) return;
     await tx
       .insert(itineraryDays)
       .values(days)

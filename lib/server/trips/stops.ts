@@ -1,6 +1,7 @@
 import { addDays, nightsBetween } from '@/lib/domain/dates';
 import { unplannedNights, type StopNights } from '@/lib/domain/itinerary';
 import type { TripView } from '@/lib/domain/types';
+import { findCityIds } from '../catalogue/cityIds';
 import type { Tx } from '../db/client';
 import { stops } from '../db/schema';
 import { AppError } from '../errors';
@@ -9,7 +10,6 @@ import { countActivities } from './activityQueries';
 import { mutateTrip, requireConfirm } from './mutate';
 import {
   deleteStop,
-  findCityIds,
   findStops,
   insertStops,
   setOrder,

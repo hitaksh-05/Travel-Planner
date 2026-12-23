@@ -1,4 +1,21 @@
 {
+  "sharedTrip": {
+    "site": "GlobeTrotter",
+    "badge": "Shared trip",
+    "by": "Planned by",
+    "dates": "Dates",
+    "travellers": "Travellers",
+    "total": "Estimated total",
+    "totalNote": "A rough estimate of rooms and food, plus the activities on this page. Travel costs are not included.",
+    "about": "About this trip",
+    "route": "The route",
+    "plan": "Day by day",
+    "noCities": "No cities yet.",
+    "noActivities": "No activities planned here.",
+    "notScheduled": "Not scheduled",
+    "perPerson": "per person",
+    "perGroup": "for the group"
+  },
   "email": {
     "confirm": {
       "subject": "Confirm your email address",

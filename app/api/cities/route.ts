@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db/mongoose';
 import City from '@/models/City';
 import { SEED_CITIES } from '@/lib/seedData';
-import { ensureDatabaseSeeded } from '@/lib/services/seedService';
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,7 +11,6 @@ export async function GET(req: NextRequest) {
     const region = searchParams.get('region');
 
     try {
-      await ensureDatabaseSeeded();
       await connectDB();
 
       const filter: any = {};

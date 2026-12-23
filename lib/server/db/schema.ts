@@ -24,6 +24,7 @@ export const app = pgSchema('app');
 
 export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
 const USER_ROLES = ['user', 'admin'] as const;
+const CATALOGUE_KINDS = ['city', 'itinerary'] as const;
 const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
 export const COST_BASES = ['person', 'group'] as const;
 
@@ -35,6 +36,8 @@ const updatedAt = () =>
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date());
+/** When an admin made or last edited the row. The catalogue load leaves such rows alone. */
+const adminEditedAt = () => moment();
 /** Whole minor units. JavaScript numbers hold them exactly up to 9 × 10^15. */
 const money = () => bigint({ mode: 'number' });
 
@@ -58,10 +61,17 @@ export const users = app.table(
     image: text(),
     currency: text().notNull().default('INR'),
     role: text({ enum: USER_ROLES }).notNull().default('user'),
+    /** Not a person: the owner of the demo trip. */
+    isSystem: boolean().notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [check('users_currency', currencyCode(t.currency)), check('users_role', oneOf(t.role, USER_ROLES))],
+  (t) => [
+    check('users_currency', currencyCode(t.currency)),
+    check('users_role', oneOf(t.role, USER_ROLES)),
+    // Every way to log in starts with an email address, so nobody can log in to an account that has none.
+    check('users_system', sql`not ${t.isSystem} or (${t.role} = 'user' and position('@' in ${t.email}) = 0)`),
+  ],
 );
 const userId = () =>
   uuid()
@@ -137,6 +147,7 @@ export const cities = app.table(
     costLevel: text({ enum: COST_LEVELS }).notNull(),
     dailyCostInr: integer().notNull(),
     popularity: integer().notNull().default(0),
+    adminEditedAt: adminEditedAt(),
   },
   (t) => [
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
@@ -188,6 +199,7 @@ export const itineraries = app.table(
     costBreakdown: jsonb().$type<CostBreakdown>().notNull(),
     featured: boolean().notNull().default(false),
     published: boolean().notNull().default(true),
+    adminEditedAt: adminEditedAt(),
   },
   (t) => [
     check('itineraries_budget_category', oneOf(t.budgetCategory, BUDGET_CATEGORIES)),
@@ -220,6 +232,16 @@ export const itineraryDays = app.table(
     check('itinerary_days_number', sql`${t.dayNumber} >= 1`),
     check('itinerary_days_costs', sql`${t.costInr} >= 0 and ${t.foodInr} >= 0 and ${t.transportInr} >= 0`),
   ],
+);
+
+/** Catalogue items that an admin deleted, so that the catalogue load does not bring them back. */
+export const catalogueDeletions = app.table(
+  'catalogue_deletions',
+  {
+    kind: text({ enum: CATALOGUE_KINDS }).notNull(),
+    key: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.key] }), check('catalogue_deletions_kind', oneOf(t.kind, CATALOGUE_KINDS))],
 );
 
 export const savedCities = app.table(

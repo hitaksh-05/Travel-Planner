@@ -17,9 +17,6 @@ const eslintConfig = defineConfig([
   // worth fixing. Listed one by one (brackets escaped) so that new files are
   // always linted. Remove each entry with its file; the list ends with Task 12.
   globalIgnores([
-    // Rewritten by Task 8 (moves to app/shared/[key])
-    "app/share/\\[id\\]/page.tsx",
-
     // Rewritten by Task 9
     "app/page.tsx",
     "app/profile/page.tsx",

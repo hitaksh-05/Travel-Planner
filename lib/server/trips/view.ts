@@ -57,6 +57,14 @@ export async function loadTripView(tx: Tx, trip: TripRow): Promise<TripView> {
   };
 }
 
+/** PostgreSQL puts empty days and times last. Without a day, only the position counts. */
+export const activityOrder = [
+  asc(plannedActivities.dayOffset),
+  sql`case when ${plannedActivities.dayOffset} is not null then ${plannedActivities.startTime} end`,
+  asc(plannedActivities.position),
+  asc(plannedActivities.id),
+];
+
 function findStopDetails(tx: Tx, tripId: string) {
   return tx
     .select({ id: stops.id, nights: stops.nights, dailyCostInr: cities.dailyCostInr, city: citySummaryFields })
@@ -88,13 +96,7 @@ function findActivities(tx: Tx, tripId: string): Promise<(PlannedActivity & { st
     .innerJoin(stops, eq(stops.id, planned.stopId))
     .leftJoin(activities, eq(activities.id, planned.activityId))
     .where(eq(stops.tripId, tripId))
-    // PostgreSQL puts empty days and times last. Without a day, only the position counts.
-    .orderBy(
-      asc(planned.dayOffset),
-      sql`case when ${planned.dayOffset} is not null then ${planned.startTime} end`,
-      asc(planned.position),
-      asc(planned.id),
-    );
+    .orderBy(...activityOrder);
 }
 
 function findExpenses(tx: Tx, tripId: string): Promise<ExpenseView[]> {

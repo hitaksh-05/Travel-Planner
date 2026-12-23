@@ -15,7 +15,8 @@ export const citySummaryFields = {
   imageUrl: cities.imageUrl,
 };
 
-const cityFields = {
+/** The columns of a `City`. */
+export const cityFields = {
   ...citySummaryFields,
   region: cities.region,
   description: cities.description,

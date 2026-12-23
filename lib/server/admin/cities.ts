@@ -1,0 +1,82 @@
+import { asc, countDistinct, eq, sql } from 'drizzle-orm';
+import type { AdminCity, Page } from '@/lib/domain/types';
+import { cityFields } from '../catalogue/queries';
+import { getDb } from '../db/client';
+import { isStillUsed, isUniqueViolation } from '../db/errors';
+import { catalogueDeletions, cities, itineraryDays, stops } from '../db/schema';
+import { AppError } from '../errors';
+import { badInput } from '../http';
+import { loadPage } from './paging';
+import type { CityChanges, NewCity } from './schemas';
+
+const adminCityFields = { ...cityFields, aliases: cities.aliases };
+
+export function listCities(page = 1): Promise<Page<AdminCity>> {
+  const db = getDb();
+  return loadPage(
+    page,
+    () => db.$count(cities),
+    ({ limit, offset }) =>
+      db.select(adminCityFields).from(cities).orderBy(asc(cities.name), asc(cities.key)).limit(limit).offset(offset),
+  );
+}
+
+export async function createCity(input: NewCity): Promise<AdminCity> {
+  try {
+    const [city] = await getDb()
+      .insert(cities)
+      .values({ ...input, adminEditedAt: sql`now()` })
+      .returning(adminCityFields);
+    return city;
+  } catch (error) {
+    if (isUniqueViolation(error)) badInput([{ path: 'key', code: 'taken' }]);
+    throw error;
+  }
+}
+
+/** Changes only what was sent. From then on the catalogue load leaves the city alone. */
+export async function updateCity(key: string, changes: CityChanges): Promise<AdminCity> {
+  const db = getDb();
+  const isIt = eq(cities.key, key);
+  const [city] =
+    Object.keys(changes).length === 0
+      ? await db.select(adminCityFields).from(cities).where(isIt)
+      : await db
+          .update(cities)
+          .set({ ...changes, adminEditedAt: sql`now()` })
+          .where(isIt)
+          .returning(adminCityFields);
+  if (!city) throw new AppError('NOT_FOUND');
+  return city;
+}
+
+/** Refused while any trip or ready-made trip visits it; the database itself makes sure of that. */
+export async function deleteCity(key: string): Promise<void> {
+  try {
+    await getDb().transaction(async (tx) => {
+      // First, because the catalogue load locks this table: they take turns.
+      await tx.insert(catalogueDeletions).values({ kind: 'city', key }).onConflictDoNothing();
+      const deleted = await tx.delete(cities).where(eq(cities.key, key)).returning({ id: cities.id });
+      if (deleted.length === 0) throw new AppError('NOT_FOUND');
+    });
+  } catch (error) {
+    throw isStillUsed(error) ? new AppError('IN_USE', await countUses(key)) : error;
+  }
+}
+
+async function countUses(key: string): Promise<{ trips: number; itineraries: number }> {
+  const db = getDb();
+  const [[inTrips], [inItineraries]] = await Promise.all([
+    db
+      .select({ count: countDistinct(stops.tripId) })
+      .from(stops)
+      .innerJoin(cities, eq(cities.id, stops.cityId))
+      .where(eq(cities.key, key)),
+    db
+      .select({ count: countDistinct(itineraryDays.itineraryId) })
+      .from(itineraryDays)
+      .innerJoin(cities, eq(cities.id, itineraryDays.cityId))
+      .where(eq(cities.key, key)),
+  ]);
+  return { trips: inTrips.count, itineraries: inItineraries.count };
+}

@@ -4,10 +4,10 @@ import type { Tx } from '../db/client';
 import { AppError } from '../errors';
 import { insertPlannedActivities } from '../trips/activityQueries';
 import { findStops } from '../trips/queries';
-import { MAX_ACTIVITIES } from '../trips/schemas';
+import { MAX_ACTIVITIES, type TripCopy } from '../trips/schemas';
 import { createTrip, findCreatedTrip } from '../trips/service';
 import { findDays, findItineraries, findItinerary } from './queries';
-import type { ItinerarySearch, ItineraryUse } from './schemas';
+import type { ItinerarySearch } from './schemas';
 import { stopsFromDays, type DaysStop } from './stopsFromDays';
 
 type Row = Awaited<ReturnType<typeof findItineraries>>[number];
@@ -34,7 +34,7 @@ export async function getItinerary(key: string): Promise<ItineraryDetail> {
 export async function createFromItinerary(
   user: { id: string; currency: string },
   key: string,
-  { startDate, clientToken }: ItineraryUse,
+  { startDate, clientToken }: TripCopy,
 ): Promise<TripView> {
   const existing = await findCreatedTrip(user.id, clientToken);
   if (existing) return existing;

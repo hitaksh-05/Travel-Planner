@@ -1,5 +1,6 @@
 import { loadCatalogue } from '@/lib/server/catalogue/load';
 import { createDb } from '@/lib/server/db/client';
+import { loadDemoTrip } from '@/lib/server/sharing/demoTrip';
 
 async function main(): Promise<void> {
   const url = process.env.DIRECT_URL;
@@ -7,6 +8,7 @@ async function main(): Promise<void> {
   const db = createDb(url, 1);
   try {
     await loadCatalogue(db);
+    await loadDemoTrip(db);
     console.log('Catalogue is up to date.');
   } finally {
     await db.$client.end();

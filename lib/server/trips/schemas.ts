@@ -31,7 +31,8 @@ const version = z.int();
 /** In a change that may ask first: whether its side effects were agreed to. */
 const confirm = z.boolean().optional();
 
-const title = shortText(120);
+export const MAX_TITLE = 120;
+const title = shortText(MAX_TITLE);
 const note = longText(5_000);
 const optionalDetails = {
   note: note.optional(),
@@ -66,8 +67,14 @@ export const tripChanges = z
   .superRefine(checkWindow);
 export type TripChanges = z.infer<typeof tripChanges>;
 
+/** For copying a ready-made or shared trip. */
+export const tripCopy = z.strictObject({ startDate: calendarDate, clientToken: z.guid() });
+export type TripCopy = z.infer<typeof tripCopy>;
+
 /** For deleting something that needs no confirmation from the server. */
 export const removal = z.strictObject({ version });
+
+export const visibilityChange = z.strictObject({ version });
 
 export const tripSearch = z.strictObject({ q: z.string().trim().max(100).optional() });
 

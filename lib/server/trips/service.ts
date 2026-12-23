@@ -1,6 +1,7 @@
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import { trimToNights } from '@/lib/domain/itinerary';
 import type { TripView } from '@/lib/domain/types';
+import { requireCityIds } from '../catalogue/cityIds';
 import { getDb, type Tx } from '../db/client';
 import { AppError } from '../errors';
 import { badInput } from '../http';
@@ -9,7 +10,6 @@ import { latestInrRate } from '../rates/service';
 import { lockTrip, mutateTrip, requireConfirm, requireTrip } from './mutate';
 import {
   deleteTripRow,
-  findCityIds,
   findStops,
   findTripByToken,
   insertStops,
@@ -36,12 +36,13 @@ export function findCreatedTrip(userId: string, clientToken: string): Promise<Tr
 }
 
 /**
+ * `inrRate` is for a copy that keeps the original's; others get the latest.
  * Sending the same `clientToken` again returns the trip as it is now. `fill` can
  * add more to a new trip and its stops; if it throws, there is no trip.
  */
 export async function createTrip(
   user: { id: string; currency: string },
-  input: NewTrip,
+  input: NewTrip & { inrRate?: number },
   fill?: (tx: Tx, tripId: string) => Promise<void>,
 ): Promise<TripView> {
   const { stops = [], currency = user.currency, ...details } = input;
@@ -51,25 +52,17 @@ export async function createTrip(
   if (stops.length > MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
   const planned = stops.reduce((sum, stop) => sum + stop.nights, 0);
   if (planned > nightsBetween(input.startDate, input.endDate)) badInput([{ path: 'stops', code: 'too_many_nights' }]);
-  const { rate } = await latestInrRate(currency);
+  const inrRate = input.inrRate ?? (await latestInrRate(currency)).rate;
 
   return getDb().transaction(async (tx) => {
-    const trip = await insertTrip(tx, { ...details, currency, inrRate: rate, createdBy: user.id });
+    const trip = await insertTrip(tx, { ...details, currency, inrRate, createdBy: user.id });
     if (trip.isNew) {
-      await insertStops(tx, trip.id, await withCityIds(tx, stops));
+      const cityIds = await requireCityIds(tx, 'stops', stops);
+      await insertStops(tx, trip.id, stops.map(({ nights }, i) => ({ cityId: cityIds[i], nights })));
       await fill?.(tx, trip.id);
     }
     return loadTripView(tx, await requireTrip(tx, user.id, trip.id));
   });
-}
-
-async function withCityIds(tx: Tx, stops: { cityKey: string; nights: number }[]) {
-  const cityIds = await findCityIds(tx, stops.map(({ cityKey }) => cityKey));
-  const unknown = stops.flatMap(({ cityKey }, i) =>
-    cityIds.has(cityKey) ? [] : [{ path: `stops.${i}.cityKey`, code: 'unknown' }],
-  );
-  if (unknown.length > 0) badInput(unknown);
-  return stops.map(({ cityKey, nights }) => ({ cityId: cityIds.get(cityKey)!, nights }));
 }
 
 /** Changes only what was sent. A new start date alone moves the whole trip. */
