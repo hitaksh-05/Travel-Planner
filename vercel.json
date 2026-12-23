@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "buildCommand": "npm run release:prepare && npm run build",
+  "schedules": {
+    "exchange-rates": {
+      "schedule": "30 16 * * *",
+      "path": "/api/v1/jobs/exchange-rates",
+      "requestMethod": "GET"
+    }
+  }
+}

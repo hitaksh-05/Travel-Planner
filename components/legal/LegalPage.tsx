@@ -1,10 +1,10 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { getTranslations } from 'next-intl/server';
+import { createTranslator } from 'next-intl';
 import { formatDate } from '@/lib/client/format';
 import { env } from '@/lib/server/env';
-import en from '@/messages/en.json';
+import en from '@/messages/en.server.json';
 
 /** When the texts last changed. */
 const UPDATED = '2026-12-23';
@@ -14,7 +14,7 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   // The contact address is a setting of the running server, not of the build.
   await connection();
   const address = env().CONTACT_EMAIL;
-  const t = await getTranslations('legal');
+  const t = createTranslator({ locale: 'en', messages: en, namespace: 'legal' });
   const { title, intro, sections } = en.legal[page];
   const h2 = 'font-display text-xl font-bold pt-2 text-[var(--deep-forest)]';
   return (

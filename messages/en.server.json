@@ -1,0 +1,150 @@
+{
+  "legal": {
+    "back": "Back to the start",
+    "draft": "Draft. The site owner has not reviewed this text yet.",
+    "updated": "Last changed: {date}",
+    "contactTitle": "Contact",
+    "contactText": "Questions or requests: <mail>{address}</mail>",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What GlobeTrotter stores about you, where, and how to delete it.",
+      "intro": "This page says what GlobeTrotter stores about you, who handles it for us, and what you can do about it.",
+      "sections": {
+        "stored": {
+          "title": "What we store",
+          "items": {
+            "1": "Your account: name, email address, whether it is confirmed, preferred currency, and a link to a photo if you add one.",
+            "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
+            "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, and the cities and ready-made trips you save.",
+            "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
+            "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses for up to a day or so."
+          }
+        },
+        "why": {
+          "title": "Why we use it",
+          "items": {
+            "1": "To run your account and show, calculate and share your trips.",
+            "2": "To email you links to confirm your address or reset your password, and warnings about your account. We send no advertising.",
+            "3": "To keep the site safe and find faults."
+          }
+        },
+        "shared": {
+          "title": "Trips you share",
+          "items": {
+            "1": "Trips are private until you publish them. Then anyone with the link can see the trip’s name, note, picture, dates, cities, activities with their costs, number of travellers, estimated total and your name, and can copy it.",
+            "2": "Your expenses, target budget, notes on activities and email address are never shown.",
+            "3": "The link stops working when you unpublish the trip. Copies that others made stay theirs."
+          }
+        },
+        "others": {
+          "title": "Who handles data for us",
+          "items": {
+            "1": "Vercel runs the website. It sees technical details of each visit, such as your network address.",
+            "2": "Supabase runs the database.",
+            "3": "GitHub keeps our backups. They are encrypted, so it cannot read them.",
+            "4": "Google (Gmail) delivers our emails, so it handles your email address and their content.",
+            "5": "Sentry receives reports of technical faults, some of them straight from your browser, so it can see your network address. We ask it not to keep that, and leave out cookies, email addresses, the contents of forms and the secret parts of links.",
+            "6": "Pictures come from other sites, such as Unsplash and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
+            "7": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
+          }
+        },
+        "where": {
+          "title": "Where it is kept",
+          "items": {
+            "1": "The website’s server and database are in central Europe. The companies above may handle some data in other countries, including the United States.",
+            "2": "We keep encrypted backups for 14 days."
+          }
+        },
+        "cookies": {
+          "title": "Cookies",
+          "items": {
+            "1": "We use one cookie, which keeps you logged in. There are no advertising or tracking cookies.",
+            "2": "Your browser may keep a change that was not saved yet. It is removed when you log out."
+          }
+        },
+        "rights": {
+          "title": "Your choices",
+          "items": {
+            "1": "You can see and change your details in your profile.",
+            "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days.",
+            "3": "You can ask us for a copy of your data, or for it to be corrected or deleted. You can also complain to your data protection authority."
+          }
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The rules for using GlobeTrotter.",
+      "intro": "By using GlobeTrotter you agree to these terms.",
+      "sections": {
+        "account": {
+          "title": "Your account",
+          "items": {
+            "1": "Use an email address that is yours, and keep your password to yourself.",
+            "2": "You can delete your account at any time. We may close accounts that break these terms."
+          }
+        },
+        "use": {
+          "title": "Fair use",
+          "items": {
+            "1": "Do not use the site for anything unlawful, to harm or mislead others, to send unwanted messages, or to try to reach other people’s data.",
+            "2": "Do not overload the site or collect its content automatically."
+          }
+        },
+        "content": {
+          "title": "What you add",
+          "items": {
+            "1": "Your trips stay yours. You allow us to store and show them as far as the site needs.",
+            "2": "When you publish a trip, anyone with its link may see it and make their own copy.",
+            "3": "Only add text and pictures that you may use."
+          }
+        },
+        "estimates": {
+          "title": "Costs and information",
+          "items": {
+            "1": "City costs, activity prices and guide prices are rough estimates. Exchange rates come from the European Central Bank and may be out of date.",
+            "2": "We do not sell or book travel. Check prices, opening times, entry rules and safety with the providers and authorities before you travel."
+          }
+        },
+        "liability": {
+          "title": "No guarantee",
+          "items": {
+            "1": "The site is free and offered as it is. It may be unavailable or contain mistakes, so keep your own copy of important plans.",
+            "2": "As far as the law allows, we are not liable for losses from using it. Your legal rights as a consumer stay as they are."
+          }
+        },
+        "changes": {
+          "title": "Changes",
+          "items": {
+            "1": "We may change these terms. The date at the top shows when we last did."
+          }
+        }
+      }
+    }
+  },
+  "email": {
+    "confirm": {
+      "subject": "Confirm your email address",
+      "intro": "Confirm that this email address is yours to finish setting up your GlobeTrotter account.",
+      "action": "Confirm email address",
+      "note": "The link works for 24 hours. If you did not sign up, ignore this email."
+    },
+    "change": {
+      "subject": "Confirm your new email address",
+      "intro": "Confirm this address to use it for your GlobeTrotter account. Until then, your old address stays in use.",
+      "action": "Use this email address",
+      "note": "The link works for 24 hours. If you did not ask for this, ignore this email."
+    },
+    "changeNotice": {
+      "subject": "Your email address is being changed",
+      "intro": "Someone who knows your password asked to use a different email address for your GlobeTrotter account. It changes once the new address is confirmed.",
+      "note": "If this was not you, reset your password on the login page now. That logs out every device, and it cancels the change if the new address is not confirmed yet. If it is already confirmed, write to {contact}."
+    },
+    "reset": {
+      "subject": "Reset your password",
+      "intro": "Someone asked to reset the password of your GlobeTrotter account.",
+      "action": "Choose a new password",
+      "note": "The link works once, for 1 hour. If this was not you, ignore this email: your password stays the same."
+    }
+  }
+}

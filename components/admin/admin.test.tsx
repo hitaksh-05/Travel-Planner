@@ -1,14 +1,17 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeServer, ME, refused, sentTo, show } from '@/lib/client/testing';
+import { fakeServer, ME, refused, sentTo, show as showPage } from '@/lib/client/testing';
 import type { AdminCity, AdminItinerary, AdminUser, Me } from '@/lib/domain/types';
 import { AdminFrame } from './AdminFrame';
+import { AdminTexts } from './AdminTexts';
 import { Cities } from './Cities';
 import { Itineraries } from './Itineraries';
 import { Overview } from './Overview';
 import { Users } from './Users';
 
+const show = (page: ReactNode) => showPage(<AdminTexts>{page}</AdminTexts>);
 const ADMIN: Me = { ...ME, role: 'admin' };
 beforeEach(() => window.history.replaceState(null, '', '/admin'));
 

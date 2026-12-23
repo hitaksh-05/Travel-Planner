@@ -60,7 +60,7 @@ npm run e2e
 
 `E2E_DATABASE_URL` uses another database, whose name must end in `_e2e`. `E2E_CHROMIUM_PATH` uses a Chromium that is installed already.
 
-GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser tests on every push.
+GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser tests on every push. The browser tests run with the security headers on and fail if the content security policy blocks anything.
 
 ## Commands
 
@@ -77,6 +77,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `npm run db:generate` | Write a migration after changing the schema |
 | `npm run db:seed` | Load example data, local database only |
 | `npm run catalogue:load` | Add or update the cities, activities, ready-made trips and example trip; safe to repeat |
+| `npm run release:prepare` | Update the database for a release; only Vercel's build runs it |
 | `npm run make-admin -- <email>` | Make an existing account an admin |
 
 ## Layout
@@ -90,16 +91,112 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |
 | `lib/data/` | Catalogue data |
-| `messages/en.json` | Interface text |
+| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.server.json` (legal pages and emails) never |
 
 ## Deployment
 
-The app is meant to run on Vercel, with Supabase used as plain PostgreSQL.
+The site runs on Vercel, with Supabase as a plain PostgreSQL database and Gmail for sending email. The free plans are enough: Vercel's is for non-commercial use only, and Supabase's holds 500 MB and pauses a database after about a week without use, which the daily exchange rates prevent. Names of menus on other sites may have changed a little since this was written.
 
-1. Create a Supabase project. The app keeps its tables in the `app` schema and does not use Supabase's data API, so switch that API off.
-2. Set the variables listed in [`.env.example`](.env.example) in the Vercel project. `DATABASE_URL` is the connection the app uses and `DIRECT_URL` the direct one for migrations. In production the SMTP settings and `CRON_SECRET` are required too.
-3. With `DIRECT_URL` pointing at that database, run `npm run db:migrate` and then `npm run catalogue:load`.
-4. Have a scheduler call `GET /api/v1/jobs/exchange-rates` once a day with the header `Authorization: Bearer <CRON_SECRET>`. Until then, the rates shipped with the app are used.
+Keep every password and key from these steps in a password manager. Never put one in this repository, which is public.
+
+### 1. Database (Supabase)
+
+1. Sign up at <https://supabase.com> and create a project. Choose the region **Central EU (Frankfurt)**, because the website's server is there too, and PostgreSQL 17. Use a long database password of only letters and digits, because it becomes part of an address.
+2. In the project settings, turn the **Data API** off. The app does not use it.
+3. Select **Connect** and copy two addresses, putting your password in place of `[YOUR-PASSWORD]`:
+   - **Transaction pooler** (port 6543): this is `DATABASE_URL`.
+   - **Session pooler** (port 5432): this is `DIRECT_URL`.
+4. In the database settings, under **SSL configuration**, download the certificate. Open the file in a text editor. All of its text, with the lines `BEGIN CERTIFICATE` and `END CERTIFICATE`, is `DATABASE_CA`.
+
+### 2. Email (Gmail)
+
+1. Create a Google account only for the site and turn on 2-Step Verification.
+2. Create an app password at <https://myaccount.google.com/apppasswords>. It has 16 letters; leave out the spaces.
+
+Gmail limits how many emails an account may send a day (about 500), so the app stops at 400. Any other provider with SMTP works too.
+
+### 3. Error reports (Sentry, optional)
+
+Create an account at <https://sentry.io> with its data in the European Union, and a project of the type Next.js. Skip the installation steps and copy only the **DSN**. In the project's security settings, turn on **Prevent Storing of IP Addresses**. Sentry emails you when something breaks. Without Sentry, also take it out of the privacy page (in `messages/en.server.json`).
+
+### 4. Website (Vercel)
+
+1. Sign up at <https://vercel.com> with your GitHub account, choose the Hobby plan and import this repository. Vercel puts the default branch, `master`, live. Leave the build settings alone; they are in `vercel.json`.
+2. Before the first deployment, add these environment variables. Tick **Production** only, for every one of them.
+
+   | Name | Value |
+   | --- | --- |
+   | `APP_URL` | `https://<project name>.vercel.app`, without a `/` at the end |
+   | `DATABASE_URL`, `DIRECT_URL`, `DATABASE_CA` | From step 1 |
+   | `AUTH_SECRET` | A random text, for example from `openssl rand -hex 32` |
+   | `CRON_SECRET` | Another random text, made the same way |
+   | `SMTP_HOST` | `smtp.gmail.com` |
+   | `SMTP_PORT` | `465` |
+   | `SMTP_USER` | The whole Gmail address |
+   | `SMTP_PASS` | The app password from step 2 |
+   | `MAIL_FROM` | `GlobeTrotter <the Gmail address>` |
+   | `CONTACT_EMAIL` | An address you read. Everyone can see it, on the privacy and terms pages and in emails |
+   | `SENTRY_DSN` | From step 3, or leave it out |
+
+3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why.
+4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.
+
+### 5. Check it
+
+1. `https://<address>/api/v1/health` answers `{"ok":true}`. A free uptime service can check that address and email you when it fails.
+2. Sign up on the site. The confirmation email arrives. Ask for a password reset too.
+3. In Vercel, under **Observability** and **Schedules**, run `exchange-rates` once. It must succeed. After that it runs daily between 16:30 and 16:45 UTC. This is a beta feature of Vercel; if it is not there, any scheduler can send `GET /api/v1/jobs/exchange-rates` with the header `Authorization: Bearer <CRON_SECRET>`.
+4. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
+
+### 6. Make yourself an admin
+
+Sign up on the site and confirm your email address. Then open the **SQL Editor** in Supabase and run this with your address, in small letters:
+
+```sql
+update app.users set role = 'admin' where email = 'you@example.com' and email_verified returning email, role;
+```
+
+It must show one line. `npm run make-admin -- <email>` does the same from a computer with `DIRECT_URL` and `DATABASE_CA` in `.env.local`.
+
+### 7. Backups
+
+Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one every night and keeps it for 14 days. Anyone can download it from this public repository, so it is encrypted, and only the passphrase protects it.
+
+1. Make a passphrase with `openssl rand -hex 32` and keep it in your password manager. **Without it the backups are useless**, and nobody can recover it.
+2. On GitHub, under **Settings**, **Secrets and variables**, **Actions**, add the repository secrets `DIRECT_URL`, `DATABASE_CA` and `BACKUP_PASSPHRASE`.
+3. Under **Actions**, **Backup**, select **Run workflow**. It must succeed and show a file under **Artifacts**. The workflow is there once it is on the default branch.
+
+GitHub emails you when a backup fails. It also switches the nightly run off after 60 days without any change to the repository; turn it on again under **Actions**, **Backup**.
+
+### 8. Restore a backup
+
+You need Docker and a copy of this repository. Try it once before you rely on it.
+
+1. On GitHub, open a run of **Backup**, download the artifact and unzip it. Put `globetrotter.dump.gpg` into the folder of this repository, and do not commit it.
+2. Create a **new** Supabase project as in step 1. The restore refuses a database that holds the app already.
+3. In a terminal in that folder (on Windows, WSL), with the values of the new project:
+
+   ```bash
+   export DIRECT_URL='<session pooler address of the new project>'
+   export DATABASE_CA="$(cat <downloaded certificate file>)"
+   read -rs BACKUP_PASSPHRASE && export BACKUP_PASSPHRASE   # type or paste it, then press Enter
+   docker run --rm -v "$PWD:/work" -w /work -e DIRECT_URL -e DATABASE_CA -e BACKUP_PASSPHRASE \
+     postgres:17 bash scripts/restore.sh globetrotter.dump.gpg
+   ```
+
+   It says how many accounts, trips and cities it restored, and that search works.
+4. Put the new addresses into Vercel and into the GitHub secrets, and deploy again.
+5. Accounts deleted after the backup was made are back. Delete them again; the privacy policy promises it.
+
+### Previews of other branches (optional)
+
+Vercel also builds every other branch. With all variables ticked for Production only, as above, a preview gets no database: it is built, but its server does not start and it cannot be used.
+
+For previews that work, create a second Supabase project and add all variables again with its values, ticked for **Preview** only. A preview cannot change production by mistake: each production release puts a mark on its database, and the build of a preview stops before it changes anything if either of its addresses leads to a database with that mark. Make the first production release before you set up previews.
+
+### Going back
+
+In Vercel, open an earlier deployment and choose **Instant Rollback**. The database is not rolled back, so a migration must always work with the version before it too.
 
 ## Credits
 

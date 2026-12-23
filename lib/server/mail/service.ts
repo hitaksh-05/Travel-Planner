@@ -1,6 +1,6 @@
 import { lte, sql } from 'drizzle-orm';
 import { createTranslator } from 'next-intl';
-import en from '@/messages/en.json';
+import en from '@/messages/en.server.json';
 import { getDb } from '../db/client';
 import { emailUsage } from '../db/schema';
 import { env } from '../env';

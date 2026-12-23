@@ -10,6 +10,8 @@ const productionOnly = {
 };
 const common = z.object({
   DATABASE_URL: text,
+  /** The certificate of the database's own authority, for hosts such as Supabase that use one. */
+  DATABASE_CA: text.optional(),
   DIRECT_URL: text,
   APP_URL: z.url({ protocol: /^https?$/ }),
   AUTH_SECRET: z.string().min(32),

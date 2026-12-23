@@ -1,0 +1,41 @@
+name: Backup
+
+# GitHub runs schedules only from the default branch, and stops them after 60 days
+# without any change to a public repository. README.md says how to start them again.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The same PostgreSQL version as the database: pg_dump refuses a newer server.
+      - name: Make an encrypted backup
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_CA: ${{ secrets.DATABASE_CA }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          mkdir backup
+          docker run --rm -v "$PWD/scripts:/scripts:ro" -v "$PWD/backup:/backup" \
+            -e DIRECT_URL -e DATABASE_CA -e BACKUP_PASSPHRASE \
+            postgres:17 bash /scripts/backup.sh /backup/globetrotter.dump.gpg
+          sudo chown -R "$USER" backup
+      # Anyone can download this, so it only ever holds the encrypted file.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: backup/globetrotter.dump.gpg
+          if-no-files-found: error
+          retention-days: 14

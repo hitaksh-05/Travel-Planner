@@ -2,7 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-const message = "Put interface text in messages/en.json.";
+const message = "Put interface text in messages/.";
 const attribute =
   "JSXAttribute[name.name=/^(alt|title|label|hint|placeholder|text|aria-(label|description|placeholder|roledescription|valuetext))$/]";
 const literalText = [`:matches(JSXElement, JSXFragment) > JSXExpressionContainer`, `${attribute} > JSXExpressionContainer`, attribute]

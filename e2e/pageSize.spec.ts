@@ -3,8 +3,8 @@ import { haveAccount, haveTrip } from './support/steps';
 import { expect, test } from './support/test';
 
 /** In KB, compressed. The parts of a trip have most to do. */
-const LIMIT = 190;
-const TRIP_LIMIT = 200;
+const LIMIT = 183;
+const TRIP_LIMIT = 198;
 
 test('pages load little script at first', async ({ page, db }, { project }) => {
   test.skip(project.name === 'phone', 'The same at every size.');
