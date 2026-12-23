@@ -37,9 +37,6 @@ jobs:
       MAIL_FROM: no-reply@example.test
       CONTACT_EMAIL: contact@example.test
       CRON_SECRET: ci-only-not-a-secret
-      MONGODB_URI: mongodb://localhost:27017/globetrotter
-      JWT_ACCESS_SECRET: ci-only-access-secret
-      JWT_REFRESH_SECRET: ci-only-refresh-secret
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,6 +50,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      # Report only until the old data layer is removed.
       - run: npm audit --audit-level=high
-        continue-on-error: true

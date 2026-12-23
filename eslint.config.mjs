@@ -24,11 +24,7 @@ const eslintConfig = defineConfig([
   {
     // Interface text belongs in messages/en.json.
     files: ["**/*.tsx"],
-    ignores: [
-      "**/*.test.tsx",
-      // Old screens and their parts. Remove each entry with its rewrite, as below.
-      "components/Globe3D.tsx",
-    ],
+    ignores: ["**/*.test.tsx"],
     rules: {
       "react/jsx-no-literals": [
         "error",
@@ -43,20 +39,6 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...literalText],
     },
   },
-  // Old files with lint errors that are due to be replaced or deleted, so not
-  // worth fixing. Listed one by one (brackets escaped) so that new files are
-  // always linted. Remove each entry with its file; the list ends with Task 12.
-  globalIgnores([
-    // Deleted by Task 12
-    "app/api/activities/route.ts",
-    "app/api/cities/route.ts",
-    "app/api/trips/route.ts",
-    "app/api/trips/\\[id\\]/route.ts",
-    "app/api/trips/\\[id\\]/copy/route.ts",
-    "components/Globe3D.tsx", // imported nowhere
-    "lib/db/mongoose.ts",
-    "lib/services/tripService.ts",
-  ]),
 ]);
 
 export default eslintConfig;

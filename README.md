@@ -1,132 +1,96 @@
-# 🌍 GlobeTrotter — Plan less. Travel more.
+# GlobeTrotter
 
-GlobeTrotter is a full-stack, personalized multi-city travel planning platform designed to transform complex travel ideas into day-by-day itineraries, real-time budget analytics, 3D route mapping, and shareable trip workspaces with persistent MongoDB storage and JWT authentication.
+GlobeTrotter is a web app for planning a trip through several cities: choose the cities and nights, put activities on days, keep an eye on the cost and share the finished plan.
 
----
+## What it does
 
-## ✨ Features
+- **Trips:** cities in order, each with a number of nights. Dates follow the order and the nights. Stops can be reordered by dragging or with buttons.
+- **Day by day:** activities on a day, with or without a time, in timeline, list and calendar views.
+- **Catalogue:** 39 cities, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
+- **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
+- **Map:** the route on an OpenStreetMap map.
+- **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes or email addresses, and can copy it with a free account.
+- **Accounts:** email confirmation, password reset, profile settings and account deletion.
+- **Admin:** an overview, users, cities and ready-made trips.
 
-- **🔐 Real JWT Authentication & Authorization**: Secure authentication with 15-minute Access Tokens and 7-day Refresh Tokens stored in encrypted `HttpOnly`, `SameSite=Lax` cookies. Strict server-side ownership checks on all trip modifications.
-- **💾 Persistent MongoDB Atlas Database**: Production Mongoose models (`User`, `Trip`, `City`, `Activity`) with indexed queries, cached connection pooling, and automatic database seeding.
-- **🌐 3D Interactive Globe**: Three.js interactive globe with destination markers, flight path arcs, smooth rotation, mouse parallax, and `prefers-reduced-motion` compliance.
-- **🗺️ Multi-City Stop Chain Engine**: Add, reorder, and configure stay durations across 15+ global destinations with real coordinates.
-- **📍 Leaflet / OpenStreetMap Route Maps**: Interactive map with city markers and connected route paths.
-- **📊 Recharts Budget Analytics**: Visual category breakdowns (Transport, Accommodation, Activities, Food, Misc) and daily spending metrics.
-- **⚡ 1-Click Smart Budget Optimizer**: Rule-based optimization algorithm that detects over-budget trips and auto-applies itemized accommodation and activity savings.
-- **🛡️ 0–100 Trip Health Score**: Real-time evaluation of schedule density, budget headroom, and travel flow.
-- **📅 Flexible Itinerary Views**: Toggle between Timeline, List, and Calendar schedule grid views.
-- **🔗 Public Trip Sharing & 1-Click Cloning**: Instant shareable read-only trip URLs (`/share/[tripId]`) with a **Copy Trip** clone feature for companions.
-- **💱 Multi-Currency Support**: Switch between INR (₹), USD ($), EUR (€), and GBP (£) on the fly.
-- **🎨 Emerald Ink & Champagne Aesthetic**: Tailored color palette (`#064E3B`, `#F8E7C9`, `#F8F7F4`) with responsive design from 320px mobile to 1440px desktop.
+City costs, activity prices and guide prices are rough estimates. Nothing is booked or sold.
 
----
+## Built with
 
-## 🛠️ Technology Stack
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL 17 with Drizzle, Better Auth, Zod, TanStack Query, dnd-kit, next-intl, Nodemailer, Leaflet, Recharts, Three.js and Vitest.
 
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript 5
-- **Database**: MongoDB Atlas / Mongoose ODM
-- **Authentication**: JSON Web Tokens (JWT) + bcryptjs + HTTP-only cookies
-- **Validation**: Zod schema validation
-- **3D Engine**: Three.js
-- **Data Visualization**: Recharts
-- **Mapping**: Leaflet / OpenStreetMap
-- **Styling**: Tailwind CSS v4
-- **Icons**: Lucide React
+## Run it on your computer
 
----
+You need Node.js 22 (22.22.2 or newer) and Docker.
 
-## 🚀 Getting Started
-
-### 1. Prerequisites
-- Node.js 18+ installed
-- MongoDB instance (local or MongoDB Atlas connection URI)
-
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local`:
-```bash
-cp .env.example .env.local
-```
-
-Configure your secrets:
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/globetrotter
-JWT_ACCESS_SECRET=your_jwt_access_secret_key_here
-JWT_REFRESH_SECRET=your_jwt_refresh_secret_key_here
-APP_URL=http://localhost:3000
-```
-
-### 3. Install Dependencies
 ```bash
 npm install
-```
-
-### 4. Run Development Server
-```bash
+cp .env.example .env.local
+npm run db:up        # PostgreSQL in Docker, on port 5433
+npm run db:migrate   # create the tables
+npm run db:seed      # catalogue and example data
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 5. Production Build & Test
+Open <http://localhost:3000>. Without SMTP settings, emails are printed in the terminal, including confirmation and password reset links.
+
+`db:seed` creates two made-up accounts, only in a database on your own computer:
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `traveller@example.test` | `local-only-password` | traveller |
+| `admin@example.test` | `local-only-password` | admin |
+
+## Tests
+
 ```bash
-npm run build
-npm run start
+npm run db:up
+npm test
 ```
 
----
+The tests empty the database they use. That is `TEST_DATABASE_URL`, by default `globetrotter_test` in the Docker database. Never point it at data you want to keep.
 
-## 🔑 Demo Credentials
+GitHub Actions runs the type check, lint, tests, build and `npm audit` on every push.
 
-`npm run db:seed` adds made-up people to a database on your own computer, never to a live one:
-- **Email**: `traveller@example.test`
-- **Password**: `local-only-password`
+## Commands
 
----
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build and server (the server needs the SMTP settings and `CRON_SECRET`) |
+| `npm run typecheck` | Type check |
+| `npm run lint` | Lint; any warning fails |
+| `npm test` | Tests |
+| `npm run db:up` | Start the local database |
+| `npm run db:migrate` | Apply database migrations |
+| `npm run db:generate` | Write a migration after changing the schema |
+| `npm run db:seed` | Load example data, local database only |
+| `npm run catalogue:load` | Add or update the cities, activities, ready-made trips and example trip; safe to repeat |
+| `npm run make-admin -- <email>` | Make an existing account an admin |
 
-## 📂 Project Architecture
+## Layout
 
-```
-globetrotter/
-├── app/
-│   ├── api/
-│   │   ├── auth/              # JWT Register, Login, Refresh, Logout, Me, Reset
-│   │   ├── trips/             # Authenticated Trip CRUD & Copy API
-│   │   ├── cities/            # Search & Filter Cities API
-│   │   ├── activities/        # Activities Query API
-│   │   ├── share/[id]/        # Public Trip Share API
-│   │   └── user/profile/      # Profile & Settings API
-│   ├── dashboard/             # Authenticated Dashboard
-│   ├── trips/                 # Trips List, New Trip Wizard, and Trip Workspace
-│   ├── share/[id]/            # Public Read-only Share Page
-│   ├── login/ & signup/       # Auth Pages
-│   ├── profile/               # Settings & Saved Destinations
-│   ├── privacy/ & terms/      # Legal & Privacy Pages
-│   ├── not-found.tsx          # Custom 404 Page
-│   ├── error.tsx              # Error Boundary
-│   ├── robots.ts & sitemap.ts # Dynamic SEO
-│   └── page.tsx               # Redesigned Landing Page with 3D Globe
-├── components/
-│   ├── Globe3D.tsx            # Three.js Interactive 3D Globe
-│   ├── ProductWorkspacePreview.tsx # Interactive Live Preview
-│   ├── TripMap.tsx            # Leaflet Route Map
-│   ├── BudgetChart.tsx        # Recharts Analytics
-│   ├── HealthScoreGauge.tsx   # Trip Health Score
-│   └── Navbar.tsx & Footer.tsx # Layout Navigation
-├── models/                    # Mongoose Models (User, Trip, City, Activity)
-├── lib/
-│   ├── auth/                  # JWT & Session Token Helpers
-│   ├── db/                    # Cached Mongoose Connection
-│   ├── services/              # Business Logic & Seeding Services
-│   ├── validation/            # Zod Validation Schemas
-│   └── context/AuthContext.tsx # Frontend Auth State Layer
-└── types/                     # TypeScript Interfaces
-```
+| Folder | Contents |
+| --- | --- |
+| `app/` | Pages, and API routes under `app/api` |
+| `components/` | Screens and interface parts |
+| `lib/domain/` | Date, itinerary, money and budget rules |
+| `lib/server/` | Database, permissions and server rules |
+| `lib/client/` | Loading and saving in the browser |
+| `lib/data/` | Catalogue data |
+| `messages/en.json` | Interface text |
 
----
+## Deployment
 
-## 🛡️ Security & Privacy
-- Passwords hashed with bcrypt (salt rounds = 10).
-- Tokens stored exclusively in HTTP-only, secure cookies.
-- Server-side route handlers verify trip ownership (`trip.userId === authenticatedUser.id`) before any read, update, or deletion.
-- Private trips return 404/403 to unauthenticated requests.
-- Password hashes are explicitly excluded from all API responses.
+The app is meant to run on Vercel, with Supabase used as plain PostgreSQL.
+
+1. Create a Supabase project. The app keeps its tables in the `app` schema and does not use Supabase's data API, so switch that API off.
+2. Set the variables listed in [`.env.example`](.env.example) in the Vercel project. `DATABASE_URL` is the connection the app uses and `DIRECT_URL` the direct one for migrations. In production the SMTP settings and `CRON_SECRET` are required too.
+3. With `DIRECT_URL` pointing at that database, run `npm run db:migrate` and then `npm run catalogue:load`.
+4. Have a scheduler call `GET /api/v1/jobs/exchange-rates` once a day with the header `Authorization: Bearer <CRON_SECRET>`. Until then, the rates shipped with the app are used.
+
+## Credits
+
+- Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
+- Pictures: [Unsplash](https://unsplash.com).
