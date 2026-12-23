@@ -363,6 +363,15 @@ describe('access', () => {
     as.updateStop(id, stopId, { version: 1, nights: 1 }),
     as.removeStop(id, stopId, { version: 1 }),
     as.orderStops(id, { version: 1, stopIds: [stopId] }),
+    as.addActivity(id, stopId, { version: 1, name: 'Walk', dayOffset: 0 }),
+    as.updateActivity(id, randomUUID(), { version: 1, note: 'x' }),
+    as.removeActivity(id, randomUUID(), { version: 1 }),
+    as.orderActivities(id, stopId, { version: 1, dayOffset: 0, activityIds: [] }),
+    as.addExpense(id, { version: 1, title: 'Taxi', category: 'transport', amountMinor: 1 }),
+    as.updateExpense(id, randomUUID(), { version: 1, title: 'x' }),
+    as.removeExpense(id, randomUUID(), { version: 1 }),
+    as.updateEstimates(id, { version: 1, food: false }),
+    as.changeCurrency(id, { version: 1, currency: 'USD' }),
     as.remove(id, { version: 1 }),
   ];
 

@@ -70,6 +70,7 @@ export async function callRoute(
     params?: Record<string, string>;
     origin?: string | null;
     cookie?: string;
+    authorization?: string;
     /** The visitor's network address, for rate limits. */
     address?: string;
   },
@@ -82,6 +83,7 @@ export async function callRoute(
     headers: {
       ...(origin === null ? {} : { origin }),
       ...(opts.cookie === undefined ? {} : { cookie: opts.cookie }),
+      ...(opts.authorization === undefined ? {} : { authorization: opts.authorization }),
       ...(opts.address === undefined ? {} : { 'x-forwarded-for': opts.address }),
     },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),

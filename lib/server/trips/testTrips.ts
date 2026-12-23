@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { expect } from 'vitest';
+import { DELETE as removeActivity, PATCH as updateActivity } from '@/app/api/v1/trips/[id]/activities/[activityId]/route';
+import { POST as changeCurrency } from '@/app/api/v1/trips/[id]/currency/route';
+import { PATCH as updateEstimates } from '@/app/api/v1/trips/[id]/estimates/route';
+import { DELETE as removeExpense, PATCH as updateExpense } from '@/app/api/v1/trips/[id]/expenses/[expenseId]/route';
+import { POST as addExpense } from '@/app/api/v1/trips/[id]/expenses/route';
+import { POST as addActivity } from '@/app/api/v1/trips/[id]/stops/[stopId]/activities/route';
+import { PUT as orderActivities } from '@/app/api/v1/trips/[id]/stops/[stopId]/activity-order/route';
 import { PUT as orderStops } from '@/app/api/v1/trips/[id]/stops/order/route';
 import { DELETE as removeStop, PATCH as updateStop } from '@/app/api/v1/trips/[id]/stops/[stopId]/route';
 import { POST as addStop } from '@/app/api/v1/trips/[id]/stops/route';
@@ -30,6 +37,22 @@ export function tripApi(user?: string) {
       callRoute(removeStop, { user, method: 'DELETE', params: { id, stopId }, body }),
     orderStops: (id: string, body: object) =>
       callRoute(orderStops, { user, method: 'PUT', params: { id }, body }),
+    addActivity: (id: string, stopId: string, body: object) =>
+      callRoute(addActivity, { user, params: { id, stopId }, body }),
+    updateActivity: (id: string, activityId: string, body: object) =>
+      callRoute(updateActivity, { user, method: 'PATCH', params: { id, activityId }, body }),
+    removeActivity: (id: string, activityId: string, body: object) =>
+      callRoute(removeActivity, { user, method: 'DELETE', params: { id, activityId }, body }),
+    orderActivities: (id: string, stopId: string, body: object) =>
+      callRoute(orderActivities, { user, method: 'PUT', params: { id, stopId }, body }),
+    addExpense: (id: string, body: object) => callRoute(addExpense, { user, params: { id }, body }),
+    updateExpense: (id: string, expenseId: string, body: object) =>
+      callRoute(updateExpense, { user, method: 'PATCH', params: { id, expenseId }, body }),
+    removeExpense: (id: string, expenseId: string, body: object) =>
+      callRoute(removeExpense, { user, method: 'DELETE', params: { id, expenseId }, body }),
+    updateEstimates: (id: string, body: object) =>
+      callRoute(updateEstimates, { user, method: 'PATCH', params: { id }, body }),
+    changeCurrency: (id: string, body: object) => callRoute(changeCurrency, { user, params: { id }, body }),
   };
 }
 export type TripApi = ReturnType<typeof tripApi>;

@@ -2,18 +2,20 @@ import { addDays, nightsBetween } from '@/lib/domain/dates';
 import { unplannedNights, type StopNights } from '@/lib/domain/itinerary';
 import type { TripView } from '@/lib/domain/types';
 import type { Tx } from '../db/client';
+import { stops } from '../db/schema';
 import { AppError } from '../errors';
 import { badInput } from '../http';
+import { countActivities } from './activityQueries';
 import { mutateTrip, requireConfirm } from './mutate';
 import {
-  countActivities,
   deleteStop,
   findCityIds,
   findStops,
   insertStops,
+  setOrder,
   setStopNights,
-  setStopOrder,
   updateTripRow,
+  type StopRow,
   type TripRow,
 } from './queries';
 import { MAX_NIGHTS, MAX_STOPS, type NewStop, type StopChanges, type StopOrder, type StopRemoval } from './schemas';
@@ -49,7 +51,7 @@ export function removeStop(userId: string, tripId: string, stopId: string, input
     const activities = await countActivities(tx, stop.id);
     if (activities > 0) requireConfirm(input.confirm, { kind: 'removeStop', activities });
     await deleteStop(tx, stop.id);
-    await setStopOrder(tx, route.filter((other) => other !== stop).map(({ id }) => id));
+    await setOrder(tx, stops, route.filter((other) => other !== stop).map(({ id }) => id));
   });
 }
 
@@ -61,7 +63,7 @@ export function orderStops(userId: string, tripId: string, input: StopOrder): Pr
     const route = await findStops(tx, tripId);
     const same = stopIds.length === route.length && route.every(({ id }) => wanted.has(id));
     if (!same) badInput([{ path: 'stopIds', code: 'mismatch' }]);
-    await setStopOrder(tx, stopIds);
+    await setOrder(tx, stops, stopIds);
   });
 }
 
@@ -80,7 +82,8 @@ async function makeRoom(
   await updateTripRow(tx, trip.id, { endDate: addDays(trip.endDate, nights) });
 }
 
-function requireStop(route: StopNights[], id: string): StopNights {
+/** NOT_FOUND for a stop that is not on the trip's route. */
+export function requireStop(route: StopRow[], id: string): StopRow {
   const stop = route.find((candidate) => candidate.id === id);
   if (!stop) throw new AppError('NOT_FOUND');
   return stop;

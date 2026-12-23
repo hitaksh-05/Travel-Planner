@@ -22,10 +22,10 @@ import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
 export const app = pgSchema('app');
 
-const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
+export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
 const USER_ROLES = ['user', 'admin'] as const;
 const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
-const COST_BASES = ['person', 'group'] as const;
+export const COST_BASES = ['person', 'group'] as const;
 
 const id = () => uuid().primaryKey().defaultRandom();
 const moment = () => timestamp({ withTimezone: true });

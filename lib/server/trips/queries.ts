@@ -56,10 +56,12 @@ export async function findCityIds(tx: Tx, keys: string[]): Promise<Map<string, s
   return new Map(rows.map(({ key, id }) => [key, id]));
 }
 
+export type StopRow = StopNights & { cityId: string };
+
 /** In route order. */
-export async function findStops(tx: Tx, tripId: string): Promise<StopNights[]> {
+export async function findStops(tx: Tx, tripId: string): Promise<StopRow[]> {
   return tx
-    .select({ id: stops.id, nights: stops.nights })
+    .select({ id: stops.id, nights: stops.nights, cityId: stops.cityId })
     .from(stops)
     .where(eq(stops.tripId, tripId))
     .orderBy(asc(stops.position));
@@ -79,12 +81,12 @@ export async function deleteStop(tx: Tx, id: string): Promise<void> {
   await tx.delete(stops).where(eq(stops.id, id));
 }
 
-/** Numbers the stops in this order. */
-export async function setStopOrder(tx: Tx, ids: string[]): Promise<void> {
+/** Numbers these stops or activities in this order. */
+export async function setOrder(tx: Tx, table: typeof stops | typeof plannedActivities, ids: string[]): Promise<void> {
   await tx.execute(sql`
-    update ${stops} set position = wanted.place - 1
+    update ${table} set position = wanted.place - 1
     from unnest(${sql.param(ids)}::uuid[]) with ordinality as wanted (id, place)
-    where ${stops.id} = wanted.id`);
+    where ${table.id} = wanted.id`);
 }
 
 /**
@@ -109,8 +111,4 @@ export async function setStopNights(tx: Tx, changed: StopNights[]): Promise<numb
     update ${plannedActivities} set day_offset = null, position = lost.last_position + lost.place
     from lost where ${plannedActivities.id} = lost.id`);
   return rowCount ?? 0;
-}
-
-export async function countActivities(tx: Tx, stopId: string): Promise<number> {
-  return tx.$count(plannedActivities, eq(plannedActivities.stopId, stopId));
 }

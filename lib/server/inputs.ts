@@ -31,8 +31,13 @@ export const longText = (max: number) => z.string().superRefine(atMost(max));
 /** A calendar date. The years leave room for date arithmetic and catch slips such as 20270. */
 export const calendarDate = z.string().refine((date) => isDateStr(date) && date >= '1900' && date < '2200');
 
+export const MAX_AMOUNT = 1_000_000_000_000;
+
 /** Whole minor units. */
-export const amount = z.int().min(0).max(1_000_000_000_000);
+export const amount = z.int().min(0).max(MAX_AMOUNT);
+
+/** `HH:MM`, as the database keeps it. */
+export const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 /** Whether an id from an address can be looked up; PostgreSQL fails on anything else. */
 export const isId = (text: string): boolean => z.guid().safeParse(text).success;

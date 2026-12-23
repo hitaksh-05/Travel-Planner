@@ -28,6 +28,7 @@ export default defineConfig({
       AUTH_SECRET: 'test-only-not-a-secret-0123456789abcdef',
       MAIL_FROM: 'no-reply@example.test',
       CONTACT_EMAIL: 'contact@example.test',
+      CRON_SECRET: 'test-only-cron-secret',
     },
   },
 });

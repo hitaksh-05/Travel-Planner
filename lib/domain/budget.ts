@@ -130,5 +130,10 @@ function allocate(total: number, weights: number[], weightSum: number): number[]
     return Math.abs(exact - nearest) < 1e-6 ? nearest : Math.floor(exact);
   });
   let leftover = total - shares.reduce((sum, s) => sum + s, 0);
-  return shares.map((share, i) => (leftover > 0 && weights[i] > 0 ? (leftover--, share + 1) : share));
+  for (let i = 0; i < shares.length && leftover > 0; i++) {
+    if (weights[i] === 0) continue;
+    shares[i] += 1;
+    leftover -= 1;
+  }
+  return shares;
 }

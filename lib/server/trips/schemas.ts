@@ -1,9 +1,15 @@
 import { z } from 'zod';
 import { nightsBetween, type DateStr } from '@/lib/domain/dates';
-import { amount, calendarDate, currencyCode, imageLink, longText, shortText } from '../inputs';
+import { ACTIVITY_CATEGORIES } from '@/lib/domain/types';
+import { COST_BASES, EXPENSE_CATEGORIES } from '../db/schema';
+import { amount, calendarDate, currencyCode, imageLink, longText, shortText, timeOfDay } from '../inputs';
 
 export const MAX_NIGHTS = 365;
 export const MAX_STOPS = 50;
+/** Per stop. */
+export const MAX_ACTIVITIES = 200;
+export const MAX_EXPENSES = 200;
+const MAX_DURATION_MIN = 7 * 24 * 60;
 
 /** Why a trip cannot have these dates. */
 export function windowProblem(start: DateStr, end: DateStr): 'before_start' | 'too_long' | undefined {
@@ -26,8 +32,9 @@ const version = z.int();
 const confirm = z.boolean().optional();
 
 const title = shortText(120);
+const note = longText(5_000);
 const optionalDetails = {
-  note: longText(5_000).optional(),
+  note: note.optional(),
   coverUrl: imageLink.optional(),
   travellers: z.int().min(1).max(50).optional(),
   targetMinor: amount.nullable().optional(),
@@ -59,7 +66,8 @@ export const tripChanges = z
   .superRefine(checkWindow);
 export type TripChanges = z.infer<typeof tripChanges>;
 
-export const tripRemoval = z.strictObject({ version });
+/** For deleting something that needs no confirmation from the server. */
+export const removal = z.strictObject({ version });
 
 export const tripSearch = z.strictObject({ q: z.string().trim().max(100).optional() });
 
@@ -74,3 +82,75 @@ export type StopRemoval = z.infer<typeof stopRemoval>;
 
 export const stopOrder = z.strictObject({ version, stopIds: z.array(z.string()) });
 export type StopOrder = z.infer<typeof stopOrder>;
+
+/** Null means not scheduled. Whether the stop has that day is checked by the service. */
+const dayOffset = z.int().min(0).max(MAX_NIGHTS).nullable();
+const activityDetails = {
+  startTime: timeOfDay.nullable().optional(),
+  durationMin: z.int().min(1).max(MAX_DURATION_MIN).nullable().optional(),
+  note: note.optional(),
+  category: z.enum(ACTIVITY_CATEGORIES).optional(),
+  costMinor: amount.optional(),
+  costBasis: z.enum(COST_BASES).optional(),
+};
+
+/** Either from the catalogue, which gives it a name, type and cost, or the traveller's own. */
+export const newActivity = z
+  .strictObject({
+    version,
+    activityKey: z.string().min(1).max(100).optional(),
+    name: title.optional(),
+    dayOffset,
+    ...activityDetails,
+  })
+  .superRefine((input, ctx) => {
+    const refuse = (path: string, code: string) => ctx.addIssue({ code: 'custom', path: [path], params: { code } });
+    if (input.activityKey === undefined) {
+      if (input.name === undefined) refuse('name', 'missing');
+      return;
+    }
+    for (const field of ['name', 'category', 'costMinor', 'costBasis'] as const) {
+      if (input[field] !== undefined) refuse(field, 'custom_only');
+    }
+  });
+export type NewActivity = z.infer<typeof newActivity>;
+
+export const activityChanges = z.strictObject({
+  version,
+  name: title.optional(),
+  dayOffset: dayOffset.optional(),
+  ...activityDetails,
+});
+export type ActivityChanges = z.infer<typeof activityChanges>;
+
+export const activityOrder = z.strictObject({ version, dayOffset, activityIds: z.array(z.string()) });
+export type ActivityOrder = z.infer<typeof activityOrder>;
+
+const expenseFields = {
+  title,
+  category: z.enum(EXPENSE_CATEGORIES),
+  amountMinor: amount,
+  date: calendarDate.nullable().optional(),
+};
+/** True switches off the estimate of the expense's category. */
+const replaceEstimate = z.boolean().optional();
+
+export const newExpense = z.strictObject({ version, ...expenseFields, replaceEstimate });
+export type NewExpense = z.infer<typeof newExpense>;
+
+export const expenseChanges = z.strictObject({
+  version,
+  ...z.strictObject(expenseFields).partial().shape,
+  replaceEstimate,
+});
+export type ExpenseChanges = z.infer<typeof expenseChanges>;
+
+export const estimateChanges = z.strictObject({
+  version,
+  accommodation: z.boolean().optional(),
+  food: z.boolean().optional(),
+});
+export type EstimateChanges = z.infer<typeof estimateChanges>;
+
+export const currencyChange = z.strictObject({ version, currency: currencyCode });
+export type CurrencyChange = z.infer<typeof currencyChange>;

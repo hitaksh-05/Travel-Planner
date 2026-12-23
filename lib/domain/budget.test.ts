@@ -105,6 +105,21 @@ describe('computeBudget estimates', () => {
     expect(b2.totalMinor).toBe(4);
   });
 
+  it('charges nothing to a day visit between two nights', () => {
+    const b2 = computeBudget({
+      ...base,
+      travellers: 1,
+      endDate: '2027-03-03',
+      stops: [
+        { id: 'a', nights: 1, dailyCostInr: 1000, activities: [] },
+        { id: 'b', nights: 0, dailyCostInr: 2000, activities: [] },
+        { id: 'c', nights: 1, dailyCostInr: 3000, activities: [] },
+      ],
+    });
+    expect(dayTotals(b2)).toEqual([70000, 210000, 90000]);
+    expect(b2.totalMinor).toBe(370000);
+  });
+
   it('counts only the nights inside the trip', () => {
     const b2 = computeBudget({ ...base, endDate: '2027-03-05' });
     expect(b2.categories.accommodation.totalMinor).toBe(2800000); // a 3 nights, b 1
