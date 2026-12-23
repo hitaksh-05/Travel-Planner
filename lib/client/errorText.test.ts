@@ -64,6 +64,26 @@ describe('fieldErrors', () => {
     expect(fieldErrors(error('EMAIL_TAKEN')).email).toBe(errorText(error('EMAIL_TAKEN')));
   });
 
+  it('puts a wrong current password beside whichever field asks for it', () => {
+    const text = errorText(error('WRONG_PASSWORD'));
+    expect(fieldErrors(error('WRONG_PASSWORD'))).toEqual({ password: text, currentPassword: text });
+  });
+
+  it('knows the fields of a list by their last name', () => {
+    const fields = fieldErrors(
+      badInput(
+        { path: 'days.3.title', code: 'too_small' },
+        { path: 'days.3.cityKey', code: 'unknown' },
+        { path: 'key', code: 'invalid_format' },
+        { path: 'countryCode', code: 'invalid_format' },
+      ),
+    );
+    expect(fields['days.3.title']).toBe('Fill this in.');
+    expect(fields['days.3.cityKey']).toMatch(/does not exist/);
+    expect(fields.key).toMatch(/hyphens/);
+    expect(fields.countryCode).toMatch(/two capital letters/);
+  });
+
   it('is empty for everything else', () => {
     expect(fieldErrors(error('INTERNAL'))).toEqual({});
     expect(fieldErrors(error('BAD_INPUT'))).toEqual({});

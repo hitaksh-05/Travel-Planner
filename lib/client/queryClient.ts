@@ -7,6 +7,8 @@ export const queryKeys = {
   trips: ['trips'],
   cities: ['cities'],
   itineraries: ['itineraries'],
+  /** Lists for admins, which show more than the public ones. */
+  admin: ['admin'],
 } as const;
 
 /** Trying again helps against lost connections and passing faults, never against a refusal. */

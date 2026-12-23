@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useStatus } from '@/components/ui/Status';
 import { accountPage } from '@/lib/domain/pages';
-import type { City, CostLevel, ItinerarySummary, Me, TripSummary } from '@/lib/domain/types';
+import type { Activity, City, CostLevel, ItineraryDetail, ItinerarySummary, Me, TripSummary } from '@/lib/domain/types';
 import { api, ApiError } from './api';
 import { errorText } from './errorText';
 import { currentPage, goTo } from './navigate';
@@ -18,7 +18,12 @@ export interface Loaded<T> {
   retry(): void;
 }
 
-function useGet<T>(queryKey: QueryKey, path: string): Loaded<T> {
+/** `updating`: the data is from before the last change of filters, and the new one is on its way. */
+export interface LoadedList<T> extends Loaded<T> {
+  updating: boolean;
+}
+
+export function useGet<T>(queryKey: QueryKey, path: string): Loaded<T> {
   const { data, error, isFetching, refetch } = useQuery({
     queryKey,
     queryFn: ({ signal }) => api<T>('GET', path, undefined, signal),
@@ -46,10 +51,11 @@ export function useMe(): { me: Me | null | undefined; error: Error | null; retry
 type Filters = Record<string, string | number | undefined>;
 
 /**
- * A list with a search text. It asks once typing pauses, and shows nothing for
- * the earlier text meanwhile. Empty filters are left out.
+ * A list with a search text. It asks once typing pauses. Until the answer is
+ * there it gives the last results that matched what was asked, never those of a
+ * search in between. Empty filters are left out.
  */
-function useList<T>(name: readonly string[], path: string, { q, ...filters }: Filters): Loaded<T[]> {
+function useList<T>(name: readonly string[], path: string, { q, ...filters }: Filters): LoadedList<T[]> {
   const typed = String(q ?? '').trim();
   const settled = useSettled(typed);
   const used = Object.entries({ q: settled, ...filters }).flatMap(([key, value]) =>
@@ -57,7 +63,16 @@ function useList<T>(name: readonly string[], path: string, { q, ...filters }: Fi
   );
   const query = new URLSearchParams(used).toString();
   const list = useGet<T[]>([...name, query], query ? `${path}?${query}` : path);
-  return typed === settled ? list : { ...list, data: undefined, error: null, loading: true };
+  return useKept(typed === settled ? list : { ...list, data: undefined, error: null, loading: true });
+}
+
+/** Gives the last data while new data is loading. A failure is shown instead of it. */
+export function useKept<T>(loaded: Loaded<T>): LoadedList<T> {
+  const { data, error } = loaded;
+  const [last, setLast] = useState<T>();
+  if (data !== undefined && data !== last) setLast(data);
+  if (data !== undefined || error || last === undefined) return { ...loaded, updating: false };
+  return { ...loaded, data: last, loading: false, updating: true };
 }
 
 function useSettled(text: string): string {
@@ -70,67 +85,108 @@ function useSettled(text: string): string {
 }
 
 /** The person's own trips, soonest first. */
-export const useTrips = (q?: string): Loaded<TripSummary[]> => useList(queryKeys.trips, '/api/v1/trips', { q });
+export const useTrips = (q?: string): LoadedList<TripSummary[]> => useList(queryKeys.trips, '/api/v1/trips', { q });
 
-export const useCities = (filters: { q?: string; region?: string; costLevel?: CostLevel } = {}): Loaded<City[]> =>
+export const useCities = (filters: { q?: string; region?: string; costLevel?: CostLevel } = {}): LoadedList<City[]> =>
   useList(queryKeys.cities, '/api/v1/cities', filters);
 
 export const useItineraries = (
   filters: { q?: string; region?: string; style?: string; maxDays?: number } = {},
-): Loaded<ItinerarySummary[]> => useList(queryKeys.itineraries, '/api/v1/itineraries', filters);
+): LoadedList<ItinerarySummary[]> => useList(queryKeys.itineraries, '/api/v1/itineraries', filters);
+
+export const useCity = (key: string): Loaded<City> =>
+  useGet([...queryKeys.cities, 'one', key], `/api/v1/cities/${encodeURIComponent(key)}`);
+
+export const useCityActivities = (key: string): Loaded<Activity[]> =>
+  useGet([...queryKeys.cities, 'activities', key], `/api/v1/cities/${encodeURIComponent(key)}/activities`);
+
+export const useItinerary = (key: string): Loaded<ItineraryDetail> =>
+  useGet([...queryKeys.itineraries, 'one', key], `/api/v1/itineraries/${encodeURIComponent(key)}`);
+
+/** Like `api`, for changes: if the session has ended, the whole page learns of it and leads to the login. */
+export function useSend(): <T>(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown) => Promise<T> {
+  const { mutateAsync } = useMutation({
+    mutationFn: ({ method, path, body }: { method: string; path: string; body?: unknown }) => api<unknown>(method, path, body),
+  });
+  return <T>(method: string, path: string, body?: unknown) => mutateAsync({ method, path, body }) as Promise<T>;
+}
 
 const SAVED = {
   city: { field: 'savedCityKeys', path: '/api/v1/me/saved-cities' },
   itinerary: { field: 'savedItineraryKeys', path: '/api/v1/me/saved-itineraries' },
 } as const;
+type SavedKind = keyof typeof SAVED;
+
+/** A press on a heart that the server has not answered yet. */
+interface Press {
+  kind: SavedKind;
+  key: string;
+  saved: boolean;
+}
+const PRESSES = { mutationKey: ['saved'], status: 'pending' } as const;
+
+/** What is saved once all presses are stored. The last one on each heart counts. */
+function withPresses(stored: string[], presses: Press[]): string[] {
+  const keys = new Set(stored);
+  for (const { key, saved } of presses) {
+    if (saved) keys.add(key);
+    else keys.delete(key);
+  }
+  return [...keys];
+}
 
 /**
- * Saving and removing cities or ready-made trips. Changes show at once; one that
- * fails is put back, with a message. Visitors are sent to log in first.
+ * Saving and removing cities or ready-made trips. Changes show at once. One that
+ * fails is gone again, with a message. Visitors are sent to log in first.
  */
-export function useToggleSaved(kind: keyof typeof SAVED): { isSaved(key: string): boolean; toggle(key: string): void } {
-  const { field, path } = SAVED[kind];
+export function useToggleSaved(kind: SavedKind): {
+  keys: string[];
+  isSaved(key: string): boolean;
+  toggle(key: string): void;
+} {
   const { me, error: unknown, retry } = useMe();
   const client = useQueryClient();
   const showStatus = useStatus();
   const t = useTranslations('saved');
 
-  const setSaved = (key: string, saved: boolean) =>
-    client.setQueryData<Me | null>(queryKeys.me, (current) => {
-      if (!current) return current;
-      const others = current[field].filter((other) => other !== key);
-      return { ...current, [field]: saved ? [...others, key] : others };
-    });
-
   const { mutate } = useMutation({
-    mutationKey: ['saved'],
+    mutationKey: PRESSES.mutationKey,
     // One after another, so that the last press on a heart is also the last to be stored.
     scope: { id: 'saved' },
-    mutationFn: ({ key, saved }: { key: string; saved: boolean }) =>
-      api<Me>(saved ? 'PUT' : 'DELETE', `${path}/${encodeURIComponent(key)}`),
-    onMutate: async ({ key, saved }) => {
+    mutationFn: ({ kind, key, saved }: Press) =>
+      api<Me>(saved ? 'PUT' : 'DELETE', `${SAVED[kind].path}/${encodeURIComponent(key)}`),
+    onSuccess: async (_, press) => {
       // An answer from before this change would undo it on screen.
       await client.cancelQueries({ queryKey: queryKeys.me });
-      setSaved(key, saved);
+      const { field } = SAVED[press.kind];
+      client.setQueryData<Me | null>(queryKeys.me, (me) => me && { ...me, [field]: withPresses(me[field], [press]) });
     },
-    onError: (error, { key, saved }) => {
-      setSaved(key, !saved);
-      showStatus(t('failed', { reason: errorText(error) }), 'error');
-    },
-    // The answers are not used, because an early one lacks later changes.
+    onError: (error) => showStatus(t('failed', { reason: errorText(error) }), 'error'),
     onSettled: () => {
-      if (client.isMutating({ mutationKey: ['saved'] }) === 1) void client.invalidateQueries({ queryKey: queryKeys.me });
+      if (client.isMutating({ mutationKey: PRESSES.mutationKey }) === 1) {
+        void client.invalidateQueries({ queryKey: queryKeys.me });
+      }
     },
   });
 
-  const isSaved = (key: string) => me?.[field].includes(key) ?? false;
+  const keysIn = (me: Me | null | undefined, presses: Press[]) =>
+    me ? withPresses(me[SAVED[kind].field], presses.filter((press) => press.kind === kind)) : [];
+  const keys = keysIn(
+    me,
+    useMutationState({ filters: PRESSES, select: ({ state }) => state.variables as Press }),
+  );
+
   const toggle = (key: string) => {
-    if (me) mutate({ key, saved: !isSaved(key) });
-    else if (me === null) goTo(accountPage('/login', currentPage()));
+    if (me) {
+      // Read afresh: a second press can come before the first one is drawn.
+      const presses = client.getMutationCache().findAll(PRESSES).map(({ state }) => state.variables as Press);
+      const now = keysIn(client.getQueryData<Me | null>(queryKeys.me), presses);
+      mutate({ kind, key, saved: !now.includes(key) });
+    } else if (me === null) goTo(accountPage('/login', currentPage()));
     else if (unknown) {
       showStatus(t('failed', { reason: errorText(unknown) }), 'error');
       retry();
     } else showStatus(t('loading'));
   };
-  return { isSaved, toggle };
+  return { keys, isSaved: (key) => keys.includes(key), toggle };
 }

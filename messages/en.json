@@ -275,8 +275,13 @@
     "waitMinutes": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
     "waitHours": "Too many attempts. Try again in {count, plural, one {# hour} other {# hours}}.",
     "reference": "{text} Reference: {ref}",
+    "listItem": "Number {number}: {text}",
     "issues": {
       "other": "Check this.",
+      "unknown": "This does not exist. Choose something else.",
+      "other_city": "This activity is in another city.",
+      "key": "Use small letters, numbers and hyphens, such as new-york.",
+      "country_code": "Use two capital letters, such as IN.",
       "required": "Fill this in.",
       "too_small": "This is too small.",
       "too_big": "This is too long or too large.",

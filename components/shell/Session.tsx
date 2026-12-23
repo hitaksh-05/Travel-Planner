@@ -53,10 +53,15 @@ export function Session({ children }: { children: ReactNode }) {
 
   const lastId = useRef<string>(undefined);
   useEffect(() => {
-    // Someone else logged in from another tab.
-    if (me && lastId.current !== undefined && lastId.current !== me.id) reload();
-    if (me) lastId.current = me.id;
-  }, [me]);
+    if (!me) return;
+    if (lastId.current !== undefined && lastId.current !== me.id) {
+      // Someone else logged in from another tab. The page of an emailed link would
+      // lose its secret, so there only what the other person had loaded goes.
+      if (isEmailedPage(window.location.pathname)) client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.me[0] });
+      else reload();
+    }
+    lastId.current = me.id;
+  }, [me, client]);
 
   useEffect(
     () =>

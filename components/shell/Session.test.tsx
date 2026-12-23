@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/lib/client/api';
 import * as navigate from '@/lib/client/navigate';
@@ -193,5 +195,31 @@ it('starts afresh when someone else logged in from another tab', async () => {
   me = { ...ME, id: 'u2' };
   other.postMessage('changed');
   await waitFor(() => expect(reload).toHaveBeenCalled());
+  other.close();
+});
+
+it.each(['/reset-password', '/confirm-email'])('leaves %s alone then, because its secret would be lost', async (path) => {
+  at(path);
+  let me = ME;
+  const sent = fakeServer({ ...trips, 'GET /api/v1/me': () => me });
+  const client: { current?: ReturnType<typeof useQueryClient> } = {};
+  function Form() {
+    const queries = useQueryClient();
+    useEffect(() => {
+      client.current = queries;
+    }, [queries]);
+    return <p>form</p>;
+  }
+  show(<Form />);
+  await waitFor(() => expect(client.current!.getQueryData(['me'])).toEqual(ME));
+  client.current!.setQueryData(['trips', ''], [{ title: 'Secret trip' }]);
+  const other = otherTab();
+  me = { ...ME, id: 'u2' };
+  other.postMessage('changed');
+  await waitFor(() => expect(sentTo(sent, 'GET /api/v1/me')).toHaveLength(2));
+  // What the first person had loaded is gone all the same.
+  await waitFor(() => expect(client.current!.getQueryData(['trips', ''])).toBeUndefined());
+  expect(reload).not.toHaveBeenCalled();
+  expect(screen.getByText('form')).toBeInTheDocument();
   other.close();
 });

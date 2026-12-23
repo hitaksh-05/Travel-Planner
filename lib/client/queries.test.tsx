@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
 import * as navigate from './navigate';
-import { useCities, useItineraries, useMe, useToggleSaved, useTrips } from './queries';
+import { useCities, useItineraries, useMe, useSend, useToggleSaved, useTrips } from './queries';
 import { fakeServer, ME, refused, sentTo, show } from './testing';
 
 const wrapper = ({ children }: { children: ReactNode }) => <Providers>{children}</Providers>;
@@ -55,7 +55,7 @@ describe('lists', () => {
     await waitFor(() => expect(result.current).toMatchObject({ data: [], error: null, loading: false }));
   });
 
-  it('never show the answer to an earlier search', async () => {
+  it('never show the answer to an earlier search, and keep the last results until the new ones are there', async () => {
     const answers: Record<string, () => void> = {};
     fakeServer({
       'GET /api/v1/cities': ({ path }) => {
@@ -66,14 +66,14 @@ describe('lists', () => {
     const seen: string[] = [];
     function Search() {
       const [q, setQ] = useState('p');
-      const { data } = useCities({ q });
-      if (data) seen.push(`${q}: ${data[0].name}`);
+      const { data, updating } = useCities({ q });
+      if (data) seen.push(`${data[0].name}${updating ? ' (updating)' : ` for ${q}`}`);
       return <input aria-label="q" value={q} onChange={(e) => setQ(e.target.value)} />;
     }
     show(<Search />);
     await waitFor(() => expect(answers.p).toBeDefined());
     act(() => answers.p());
-    await waitFor(() => expect(seen).toContain('p: City p'));
+    await waitFor(() => expect(seen).toContain('City p for p'));
 
     await userEvent.type(screen.getByLabelText('q'), 'ar');
     await waitFor(() => expect(answers.par).toBeDefined());
@@ -81,9 +81,49 @@ describe('lists', () => {
     await waitFor(() => expect(answers.paris).toBeDefined());
     act(() => answers.paris());
     act(() => answers.par());
-    await waitFor(() => expect(seen).toContain('paris: City paris'));
+    await waitFor(() => expect(seen).toContain('City paris for paris'));
     await new Promise((done) => setTimeout(done, 20));
-    expect(new Set(seen)).toEqual(new Set(['p: City p', 'paris: City paris']));
+    expect(new Set(seen)).toEqual(new Set(['City p for p', 'City p (updating)', 'City paris for paris']));
+  });
+
+  it('do not show an answer that arrives while someone types on', async () => {
+    const answers: Record<string, () => void> = {};
+    fakeServer({
+      'GET /api/v1/cities': ({ path }) => {
+        const q = new URL(path, 'http://x').searchParams.get('q') ?? '';
+        return new Promise((done) => (answers[q] = () => done([{ key: q }])));
+      },
+    });
+    const { result, rerender } = renderHook(({ q }) => useCities({ q }), { wrapper, initialProps: { q: 'p' } });
+    await waitFor(() => expect(answers.p).toBeDefined());
+    rerender({ q: 'pa' });
+    await act(async () => answers.p());
+    await act(() => new Promise((done) => setTimeout(done, 20)));
+    expect(result.current).toMatchObject({ data: undefined, loading: true });
+  });
+
+  it('show the failure of a new search instead of the earlier results', async () => {
+    fakeServer({
+      'GET /api/v1/cities': ({ path }) => (path.includes('region') ? refused('BAD_INPUT', 400) : [{ key: 'rome' }]),
+    });
+    const { result, rerender } = renderHook(({ region }) => useCities({ region }), {
+      wrapper,
+      initialProps: { region: '' },
+    });
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    rerender({ region: 'Mars' });
+    expect(result.current).toMatchObject({ data: [{ key: 'rome' }], updating: true });
+    await waitFor(() => expect(result.current).toMatchObject({ data: undefined, error: { code: 'BAD_INPUT' } }));
+  });
+});
+
+describe('useSend', () => {
+  it('tells the whole page when the session has ended', async () => {
+    fakeServer({ 'POST /api/v1/trips': () => refused('LOGIN_REQUIRED', 401) }, ME);
+    const result = use(() => ({ send: useSend(), me: useMe().me }));
+    await waitFor(() => expect(result.current.me).toEqual(ME));
+    await act(() => expect(result.current.send('POST', '/api/v1/trips', {})).rejects.toMatchObject({ code: 'LOGIN_REQUIRED' }));
+    await waitFor(() => expect(result.current.me).toBeNull());
   });
 });
 
@@ -141,6 +181,52 @@ describe('useToggleSaved', () => {
     });
     await new Promise((done) => setTimeout(done, 20));
     expect([...seen, result.current.isSaved('oslo'), result.current.isSaved('paris')]).not.toContain(false);
+  });
+
+  it.each([2, 3])('ends as the last of %i quick presses asked', async (presses) => {
+    let saved = false;
+    const answer = () => ({ ...ME, savedCityKeys: saved ? ['rome', 'paris'] : ['rome'] });
+    fakeServer({
+      'GET /api/v1/me': answer,
+      'PUT /api/v1/me/saved-cities/paris': () => ((saved = true), answer()),
+      'DELETE /api/v1/me/saved-cities/paris': () => ((saved = false), answer()),
+    });
+    const result = use(() => useToggleSaved('city'));
+    await waitFor(() => expect(result.current.isSaved('rome')).toBe(true));
+    // In one go, so that nothing is drawn in between.
+    act(() => {
+      for (let i = 0; i < presses; i++) result.current.toggle('paris');
+    });
+    const wanted = presses % 2 === 1;
+    await waitFor(() => expect(result.current.isSaved('paris')).toBe(wanted));
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(saved).toBe(wanted);
+    expect(result.current.isSaved('paris')).toBe(wanted);
+    expect(result.current.keys).toEqual(wanted ? ['rome', 'paris'] : ['rome']);
+  });
+
+  it('shows what is really stored after several presses that all fail', async () => {
+    let online = true;
+    const offline = async () => {
+      await new Promise((done) => setTimeout(done, 30));
+      throw new TypeError('Failed to fetch');
+    };
+    fakeServer({
+      'GET /api/v1/me': () => (online ? ME : offline()),
+      'DELETE /api/v1/me/saved-cities/rome': offline,
+      'PUT /api/v1/me/saved-cities/rome': offline,
+    });
+    const result = use(() => useToggleSaved('city'));
+    await waitFor(() => expect(result.current.isSaved('rome')).toBe(true));
+    online = false;
+    act(() => {
+      result.current.toggle('rome');
+      result.current.toggle('rome');
+      result.current.toggle('rome');
+    });
+    await waitFor(() => expect(result.current.isSaved('rome')).toBe(false));
+    await screen.findByText(/could not be changed/);
+    await waitFor(() => expect(result.current.isSaved('rome')).toBe(true));
   });
 
   it('puts it back and says so when saving fails', async () => {

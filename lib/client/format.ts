@@ -16,6 +16,9 @@ export function formatMoney(minor: number, currency: string): string {
   }).format(minor / 10 ** digits);
 }
 
+/** The catalogue's costs, which are whole rupees. */
+export const formatRupees = (inr: number): string => formatMoney(inr * 10 ** minorDigits('INR'), 'INR');
+
 /**
  * A typed amount in whole minor units, or null when it is not clearly one. Both
  * `1,200.50` and `1.200,50` are read; `1.200` could mean either, so it is not.

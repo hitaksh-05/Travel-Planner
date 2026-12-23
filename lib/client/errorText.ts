@@ -29,15 +29,24 @@ const FIELD_ISSUES: Record<string, Record<string, Issue>> = {
   email: { invalid_format: 'email' },
   photoUrl: { '*': 'link' },
   coverUrl: { '*': 'link' },
+  imageUrl: { '*': 'link' },
+  key: { invalid_format: 'key', too_small: 'required' },
+  countryCode: { invalid_format: 'country_code' },
+  countryName: { too_small: 'required' },
+  country: { too_small: 'required' },
+  region: { too_small: 'required' },
+  bestTime: { too_small: 'required' },
+  cityKey: { '*': 'unknown' },
 };
 
 /**
  * Text for each field that was refused, by the name the server knows it by, such
- * as `email` or `stops.0.nights`. Empty for errors that are not about a field.
+ * as `email` or `days.0.title`. Empty for errors that are not about a field.
  */
 export function fieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   if (error.code === 'EMAIL_TAKEN') return { email: errorText(error) };
+  if (error.code === 'WRONG_PASSWORD') return { password: errorText(error), currentPassword: errorText(error) };
   const { issues = [] } = (error.details ?? {}) as { issues?: { path: string; code: string }[] };
   const texts: Record<string, string> = {};
   if (error.code !== 'BAD_INPUT') return texts;
@@ -46,7 +55,8 @@ export function fieldErrors(error: unknown): Record<string, string> {
 }
 
 function issueText(path: string, code: string): string {
-  const own = FIELD_ISSUES[path];
+  // In a list, such as `days.0.title`, the last part is the field.
+  const own = FIELD_ISSUES[path.slice(path.lastIndexOf('.') + 1)];
   const issue = own?.[code] ?? own?.['*'] ?? (Object.hasOwn(en.errors.issues, code) ? (code as Issue) : 'other');
   return t(`issues.${issue}`);
 }
