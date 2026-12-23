@@ -26,7 +26,6 @@ jobs:
     # Dummy values for a throwaway database. No real secrets belong here.
     env:
       APP_URL: http://localhost:3000
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
       DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
       DIRECT_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test

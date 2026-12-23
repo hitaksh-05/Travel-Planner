@@ -153,6 +153,20 @@ describe('useToggleSaved', () => {
     expect(result.current.isSaved('alps')).toBe(false);
   });
 
+  it('says so when it is not known who is logged in, and asks again', async () => {
+    let broken = true;
+    const sent = fakeServer({ 'GET /api/v1/me': () => (broken ? refused('BAD_INPUT', 400) : ME) });
+    const result = use(() => ({ ...useToggleSaved('city'), error: useMe().error }));
+    act(() => result.current.toggle('paris'));
+    await screen.findByText(/still being loaded/);
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    broken = false;
+    act(() => result.current.toggle('paris'));
+    await screen.findByText(/could not be changed/);
+    await waitFor(() => expect(result.current.isSaved('rome')).toBe(true));
+    expect(sent.filter(({ method }) => method !== 'GET')).toHaveLength(0);
+  });
+
   it('asks a visitor to log in, and returns to the same page', async () => {
     const goTo = vi.spyOn(navigate, 'goTo').mockImplementation(() => {});
     window.history.replaceState(null, '', '/explore?q=rome');

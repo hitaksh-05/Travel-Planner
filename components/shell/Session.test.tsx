@@ -152,17 +152,30 @@ describe('defect 16: logging out', () => {
     other.close();
   });
 
-  it('loads a protected page again when Back shows a stored copy', async () => {
+  it.each(['/explore', '/trips'])('hides %s when it is left, and loads it again when Back shows the stored copy', async (path) => {
+    at(path);
     fakeServer(trips, ME);
-    at('/explore');
     show(<Page />);
     await screen.findByText('Secret trip');
-    const back = () => fireEvent(window, Object.assign(new Event('pageshow'), { persisted: true }));
-    act(() => void back());
+    const event = (name: string) => fireEvent(window, Object.assign(new Event(name), { persisted: true }));
+    event('pagehide');
+    expect(screen.getByText('Secret trip')).not.toBeVisible();
     expect(reload).not.toHaveBeenCalled();
-    at('/trips');
-    act(() => void back());
+    event('pageshow');
     expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Secret trip')).not.toBeVisible();
+    document.body.hidden = false;
+  });
+
+  it('leaves the page of an emailed link as it is, because its secret would be lost', async () => {
+    at('/reset-password');
+    fakeServer();
+    show(<p>form</p>);
+    for (const name of ['pagehide', 'pageshow']) {
+      fireEvent(window, Object.assign(new Event(name), { persisted: true }));
+      expect(screen.getByText('form')).toBeVisible();
+    }
+    expect(reload).not.toHaveBeenCalled();
   });
 });
 

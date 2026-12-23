@@ -53,7 +53,7 @@ Configure your secrets:
 MONGODB_URI=mongodb://127.0.0.1:27017/globetrotter
 JWT_ACCESS_SECRET=your_jwt_access_secret_key_here
 JWT_REFRESH_SECRET=your_jwt_refresh_secret_key_here
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+APP_URL=http://localhost:3000
 ```
 
 ### 3. Install Dependencies
@@ -77,10 +77,9 @@ npm run start
 
 ## 🔑 Demo Credentials
 
-A seeded demo account is pre-configured out of the box:
-- **Email**: `alex.morgan@globetrotter.io`
-- **Password**: `demo123456`
-*(Or click the "One-Click Demo Account" shortcut on the login page)*
+`npm run db:seed` adds made-up people to a database on your own computer, never to a live one:
+- **Email**: `traveller@example.test`
+- **Password**: `local-only-password`
 
 ---
 

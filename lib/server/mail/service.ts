@@ -65,16 +65,19 @@ function mailbox(address: string): string {
  * sent any text through sign-up.
  */
 
-/** Emails a link to a page of this site. */
+/**
+ * Emails a link to a page of this site. The token goes after `#`, which browsers
+ * keep to themselves, so that no log of requests can contain it.
+ */
 export async function sendLink(
   kind: 'confirm' | 'change' | 'reset',
   to: string,
   page: '/confirm-email' | '/reset-password',
-  query: { token: string; returnTo: string | null },
+  { token, returnTo }: { token: string; returnTo: string | null },
 ): Promise<void> {
   const url = new URL(page, env().APP_URL);
-  url.searchParams.set('token', query.token);
-  if (query.returnTo) url.searchParams.set('returnTo', query.returnTo);
+  if (returnTo) url.searchParams.set('returnTo', returnTo);
+  url.hash = new URLSearchParams({ token }).toString();
 
   const { subject, intro, action, note } = en.email[kind];
   await getMailer().send({

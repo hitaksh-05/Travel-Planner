@@ -30,7 +30,8 @@
     "profileOf": "Profile of {name}",
     "privacy": "Privacy",
     "terms": "Terms",
-    "contact": "Contact"
+    "contact": "Contact",
+    "accountFailed": "Your account could not be loaded."
   },
   "ui": {
     "loading": "Loading…",
@@ -40,7 +41,8 @@
     "loadFailed": "This could not be loaded"
   },
   "saved": {
-    "failed": "Your saved places could not be changed. {reason}"
+    "failed": "Your saved places could not be changed. {reason}",
+    "loading": "Your account is still being loaded. Try again in a moment."
   },
   "confirmBar": {
     "text": "Confirm your email address, {email}, to be able to share trips.",
@@ -207,7 +209,7 @@
       "logIn": "Log in",
       "agree": "By creating an account you agree to the <terms>terms</terms>. The <privacy>privacy policy</privacy> says what we store.",
       "unsentTitle": "Your account is ready.",
-      "unsent": "The email to confirm your address could not be sent. You can plan already, and ask for the email again at the top of any page.",
+      "unsent": "The email to confirm your address could not be sent. You can plan already, and ask for the email again at the top of your dashboard.",
       "continue": "Continue"
     },
     "forgot": {

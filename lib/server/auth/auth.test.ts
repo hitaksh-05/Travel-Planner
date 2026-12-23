@@ -93,7 +93,7 @@ function link(sent: Mail): URL {
   expect(sent.html).toContain(url.replaceAll('&', '&amp;'));
   return new URL(url);
 }
-const token = (sent: Mail) => link(sent).searchParams.get('token')!;
+const token = (sent: Mail) => new URLSearchParams(link(sent).hash.slice(1)).get('token')!;
 const confirm = (sent: Mail) => post('verify-email', { token: token(sent) });
 
 const changeEmail = (cookie: string, email: string, password = PASSWORD) =>
@@ -192,6 +192,19 @@ describe('signing up', () => {
     log.mockRestore();
   });
 
+  it('keeps secrets of emailed links out of what is sent to the server, and so out of its logs', async () => {
+    const cookie = await signUp({ returnTo: '/trips' });
+    await post('request-password-reset', { email: EMAIL, returnTo: '/trips' });
+    await changeEmail(cookie, 'new@example.test');
+    const links = mail.filter(({ text }) => text.includes('http')).map(link);
+    expect(links.map(({ pathname, search }) => pathname + search)).toEqual([
+      '/confirm-email?returnTo=%2Ftrips',
+      '/reset-password?returnTo=%2Ftrips',
+      '/confirm-email',
+    ]);
+    for (const { hash } of links) expect(hash).toMatch(/^#token=[\w%.~-]{20,}$/);
+  });
+
   it('puts the page to return to in the link, but only one on this site', async () => {
     await signUp({ returnTo: '/shared/abc?x=1&y=2' });
     expect(link(mail[0]).searchParams.get('returnTo')).toBe('/shared/abc?x=1&y=2');
@@ -266,6 +279,35 @@ describe('sessions', () => {
     const cookie = await signUp();
     await db.update(sessions).set({ expiresAt: sql`now() - interval '1 second'` });
     expect((await me(cookie)).status).toBe(401);
+  });
+});
+
+describe('what is kept about a login', () => {
+  it('never says which browser or address it came from', async () => {
+    const check = async (count: number) => {
+      const rows = await db.select().from(sessions);
+      expect(rows.map(({ userAgent, ipAddress }) => [userAgent, ipAddress])).toEqual(Array(count).fill([null, null]));
+    };
+    const address = '192.0.2.7';
+    let cookie = jar((await post('sign-up/email', ana, { address })).cookies);
+    await check(1);
+    expect((await logIn(PASSWORD, { address })).status).toBe(200);
+    await check(2);
+    const passwords = { currentPassword: PASSWORD, newPassword: 'a new password 2' };
+    const changed = await post('change-password', passwords, { cookie, address });
+    expect(changed.status).toBe(200);
+    cookie = jar(changed.cookies);
+    await check(1);
+    expect((await changeEmail(cookie, 'new@example.test', 'a new password 2')).status).toBe(200);
+    expect((await confirm(mail.at(-1)!)).status).toBe(200);
+    expect((await me(cookie)).json.email).toBe('new@example.test');
+    await check(1);
+    await post('request-password-reset', { email: 'new@example.test' }, { address });
+    const reset = { token: token(mail.at(-1)!), password: 'a third password 3' };
+    expect((await post('reset-password', reset, { address })).status).toBe(200);
+    await check(0);
+    await post('sign-in/email', { email: 'new@example.test', password: 'a third password 3' }, { address });
+    await check(1);
   });
 });
 

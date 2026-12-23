@@ -54,6 +54,10 @@ export function createAuth() {
         role: { type: ['user', 'admin'], input: false, required: false },
       },
     },
+    // Neither the browser nor the address is stored, as the privacy policy says.
+    databaseHooks: {
+      session: { create: { before: async (session) => ({ data: { ...session, userAgent: null, ipAddress: null } }) } },
+    },
     verification: { storeIdentifier: 'hashed' },
     advanced: {
       database: { generateId: 'uuid' },

@@ -736,7 +736,7 @@ export const SEED_TRIPS: Trip[] = [
 export const DEFAULT_USER: User = {
   id: 'usr-demo-1',
   name: 'Alex Morgan',
-  email: 'alex.morgan@globetrotter.io',
+  email: 'alex.morgan@example.test',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
   currency: 'INR',
   language: 'en',

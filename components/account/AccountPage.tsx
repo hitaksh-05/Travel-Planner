@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { Copyright } from '@/components/shell/Copyright';
 import { Picture } from '@/components/ui/Picture';
 
 /** The dark page around the forms for accounts. `aside` stands beside the form on wide screens. */
@@ -15,7 +16,7 @@ export function AccountPage({ picture, aside, children }: { picture: string; asi
           {t('name')}
         </Link>
         <div className="relative space-y-4">{aside}</div>
-        <p className="relative text-xs">{t('copyright', { year: '2026' })}</p>
+        <p className="relative text-xs"><Copyright /></p>
       </div>
       <div className="flex-1 min-w-0 flex items-center justify-center px-5 py-10 sm:p-8">
         <div className="w-full max-w-md space-y-8">

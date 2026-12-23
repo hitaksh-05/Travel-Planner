@@ -90,7 +90,7 @@ const SAVED = {
  */
 export function useToggleSaved(kind: keyof typeof SAVED): { isSaved(key: string): boolean; toggle(key: string): void } {
   const { field, path } = SAVED[kind];
-  const { me } = useMe();
+  const { me, error: unknown, retry } = useMe();
   const client = useQueryClient();
   const showStatus = useStatus();
   const t = useTranslations('saved');
@@ -127,6 +127,10 @@ export function useToggleSaved(kind: keyof typeof SAVED): { isSaved(key: string)
   const toggle = (key: string) => {
     if (me) mutate({ key, saved: !isSaved(key) });
     else if (me === null) goTo(accountPage('/login', currentPage()));
+    else if (unknown) {
+      showStatus(t('failed', { reason: errorText(unknown) }), 'error');
+      retry();
+    } else showStatus(t('loading'));
   };
   return { isSaved, toggle };
 }

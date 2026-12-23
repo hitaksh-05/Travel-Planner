@@ -1,14 +1,11 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { env } from '@/lib/server/env';
+
+/** The address is a setting of the running server, not of the build. */
+export const dynamic = 'force-dynamic';
+
+const PUBLIC_PAGES = ['/', '/explore', '/itineraries', '/login', '/signup', '/privacy', '/terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://globetrotter.io';
-
-  const staticRoutes = ['', '/login', '/signup', '/dashboard', '/trips', '/privacy', '/terms'];
-
-  return staticRoutes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString(),
-    changeFrequency: route === '' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : 0.8,
-  }));
+  return PUBLIC_PAGES.map((page) => ({ url: new URL(page, env().APP_URL).href }));
 }

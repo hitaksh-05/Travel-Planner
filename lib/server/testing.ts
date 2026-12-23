@@ -81,6 +81,7 @@ export async function callRoute(
   const request = new Request(url, {
     method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
     headers: {
+      'user-agent': 'Test Browser',
       ...(origin === null ? {} : { origin }),
       ...(opts.cookie === undefined ? {} : { cookie: opts.cookie }),
       ...(opts.authorization === undefined ? {} : { authorization: opts.authorization }),

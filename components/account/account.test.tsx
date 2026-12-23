@@ -152,15 +152,40 @@ const PAGES = [
 
 describe.each(PAGES)('the emailed link to %s', (path, Form, title) => {
   it('takes the secret out of the address and keeps the rest', async () => {
-    window.history.replaceState(null, '', `${path}?token=secret&returnTo=%2Ftrips`);
+    window.history.replaceState(null, '', `${path}?returnTo=%2Ftrips#token=secret`);
     fakeServer();
     show(<Form />);
     await screen.findByRole('heading', { name: title });
     expect(window.location.href).toBe(`http://localhost:3000${path}?returnTo=%2Ftrips`);
   });
 
+  it('loads afresh when a second link is opened in the same tab', async () => {
+    const reload = vi.spyOn(navigate, 'reload').mockImplementation(() => {});
+    window.history.replaceState(null, '', `${path}#token=secret`);
+    fakeServer();
+    show(<Form />);
+    await screen.findByRole('heading', { name: title });
+    // Only the part after `#` differs, so the browser itself does not load the page.
+    window.location.hash = 'token=second';
+    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  });
+
+  it('stays usable when someone logs out in another tab', async () => {
+    window.history.replaceState(null, '', `${path}#token=secret`);
+    fakeServer({}, ME);
+    show(<Form />);
+    await screen.findByRole('heading', { name: title });
+    localStorage.setItem('old', 'x');
+    const other = new BroadcastChannel('session');
+    other.postMessage('logged-out');
+    await waitFor(() => expect(localStorage).toHaveLength(0));
+    other.close();
+    expect(goTo).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+
   it('is not used up by opening it, as mail scanners do', async () => {
-    window.history.replaceState(null, '', `${path}?token=secret`);
+    window.history.replaceState(null, '', `${path}#token=secret`);
     const sent = fakeServer();
     show(<Form />);
     await screen.findByRole('heading', { name: title });
@@ -176,7 +201,7 @@ describe.each(PAGES)('the emailed link to %s', (path, Form, title) => {
   });
 
   it('never leads to another site', async () => {
-    window.history.replaceState(null, '', `${path}?token=secret&returnTo=%2F%2Fevil.com`);
+    window.history.replaceState(null, '', `${path}?returnTo=%2F%2Fevil.com#token=secret`);
     fakeServer({ 'POST /api/auth/verify-email': () => null, 'POST /api/auth/reset-password': () => null });
     show(<Form />);
     await screen.findByRole('heading', { name: title });
@@ -191,7 +216,7 @@ describe.each(PAGES)('the emailed link to %s', (path, Form, title) => {
 });
 
 it('a reset sends the new password with the secret', async () => {
-  window.history.replaceState(null, '', '/reset-password?token=secret&returnTo=%2Ftrips');
+  window.history.replaceState(null, '', '/reset-password?returnTo=%2Ftrips#token=secret');
   const sent = fakeServer({ 'POST /api/auth/reset-password': () => null });
   show(<ResetPasswordForm />);
   await screen.findByLabelText('New password');
@@ -203,7 +228,7 @@ it('a reset sends the new password with the secret', async () => {
 });
 
 it('an old confirmation link says what to do', async () => {
-  window.history.replaceState(null, '', '/confirm-email?token=secret');
+  window.history.replaceState(null, '', '/confirm-email#token=secret');
   fakeServer({ 'POST /api/auth/verify-email': () => refused('LINK_INVALID', 400) });
   show(<ConfirmEmailForm />);
   await screen.findByRole('heading', { name: 'Confirm email.' });

@@ -9,6 +9,7 @@ import { CITIES } from '@/lib/data/cities';
 import { DEMO_SHARE_KEY, DEMO_TRIP } from '@/lib/data/demoTrip';
 import { GlobeStage } from './GlobeStage';
 
+/** Link to it with `prefetch={false}`: each load counts towards the visitor's limit. */
 const DEMO_PAGE = `/shared/${DEMO_SHARE_KEY}`;
 const DEMO_STOPS = DEMO_TRIP.stops.map(({ cityKey, nights, activities }) => ({
   city: CITIES.find(({ key }) => key === cityKey)!,
@@ -51,7 +52,7 @@ export function Hero() {
             {t('start')}
             <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
-          <Link href={DEMO_PAGE} className={buttonClass('ghost')}>
+          <Link href={DEMO_PAGE} prefetch={false} className={buttonClass('ghost')}>
             {t('demo')}
           </Link>
         </div>
@@ -93,7 +94,7 @@ export function Journey() {
         </ol>
         <div className="mt-12 text-center space-y-4">
           <p className="text-sm text-[var(--text-muted)]">{t('note')}</p>
-          <Link href={DEMO_PAGE} className={buttonClass('dark')}>
+          <Link href={DEMO_PAGE} prefetch={false} className={buttonClass('dark')}>
             {t('open')}
             <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
@@ -229,7 +230,7 @@ export function Share() {
                 {DEMO_STOPS.map(({ city }) => city.name).join(' · ')}
               </p>
             </div>
-            <Link href={DEMO_PAGE} className={buttonClass('primary', 'w-full')}>
+            <Link href={DEMO_PAGE} prefetch={false} className={buttonClass('primary', 'w-full')}>
               {t('open')}
             </Link>
           </div>

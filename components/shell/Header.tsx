@@ -20,7 +20,8 @@ interface NavLink {
 export function Header({ landing }: { landing: boolean }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const { me } = useMe();
+  const account = useMe();
+  const { me } = account;
   const scrolled = useScrolled();
   const links = useLinks(landing, me);
   // The menu belongs to the page it was opened on, so going to another one closes it.
@@ -46,16 +47,16 @@ export function Header({ landing }: { landing: boolean }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Logo landing={landing} />
-        <nav aria-label={t('main')} className="hidden md:flex items-center gap-1">
+        <nav aria-label={t('main')} className="hidden xl:flex items-center gap-1">
           <Links links={links} pathname={pathname} />
         </nav>
-        <div className="hidden md:flex items-center gap-3 min-h-11">
-          <Account me={me} />
+        <div className="hidden xl:flex items-center gap-3 min-h-11">
+          <Account {...account} />
         </div>
         <button
           ref={toggle}
           type="button"
-          className="icon-button md:hidden"
+          className="icon-button xl:hidden"
           style={{ color: 'var(--link)' }}
           aria-label={open ? t('closeMenu') : t('menu')}
           aria-expanded={open}
@@ -66,10 +67,10 @@ export function Header({ landing }: { landing: boolean }) {
         </button>
       </div>
       {open && (
-        <nav id="site-menu" aria-label={t('main')} className="site-menu md:hidden">
+        <nav id="site-menu" aria-label={t('main')} className="site-menu xl:hidden">
           <Links links={links} pathname={pathname} onFollow={close} />
           <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col gap-3">
-            <Account me={me} onFollow={close} />
+            <Account {...account} onFollow={close} />
           </div>
         </nav>
       )}
@@ -137,18 +138,30 @@ function Links({ links, pathname, onFollow }: { links: NavLink[]; pathname: stri
 }
 
 /** Nothing until it is known whether someone is logged in, so that the wrong buttons never flash up. */
-function Account({ me, onFollow }: { me: Me | null | undefined; onFollow?(): void }) {
-  const t = useTranslations('nav');
+function Account({ me, error, retry, onFollow }: ReturnType<typeof useMe> & { onFollow?(): void }) {
+  const t = useTranslations();
   const { logOut, busy } = useLogOut();
+  if (error) {
+    return (
+      <>
+        <p role="alert" className="text-sm text-[var(--link)]">
+          {t('nav.accountFailed')}
+        </p>
+        <Button variant="outline" onClick={retry}>
+          {t('ui.retry')}
+        </Button>
+      </>
+    );
+  }
   if (me === undefined) return null;
   if (me === null) {
     return (
       <>
         <Link href="/login" className="site-link justify-center" onClick={onFollow}>
-          {t('logIn')}
+          {t('nav.logIn')}
         </Link>
         <Link href="/signup" className={buttonClass('primary')} onClick={onFollow}>
-          {t('signUp')}
+          {t('nav.signUp')}
         </Link>
       </>
     );
@@ -157,14 +170,14 @@ function Account({ me, onFollow }: { me: Me | null | undefined; onFollow?(): voi
     <>
       <Link href="/trips/new" className={buttonClass('primary')} onClick={onFollow}>
         <Plus className="w-4 h-4" aria-hidden />
-        {t('newTrip')}
+        {t('nav.newTrip')}
       </Link>
-      <Link href="/profile" className="hidden md:block" aria-label={t('profileOf', { name: me.name })}>
+      <Link href="/profile" className="hidden xl:block" aria-label={t('nav.profileOf', { name: me.name })}>
         <Avatar name={me.name} photoUrl={me.photoUrl} />
       </Link>
       <Button variant="outline" busy={busy} onClick={logOut}>
         <LogOut className="w-4 h-4" aria-hidden />
-        {busy ? t('loggingOut') : t('logOut')}
+        {busy ? t('nav.loggingOut') : t('nav.logOut')}
       </Button>
     </>
   );

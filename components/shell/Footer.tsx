@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Copyright } from './Copyright';
 
 export function Footer({ dark }: { dark: boolean }) {
   const t = useTranslations();
@@ -33,7 +34,7 @@ export function Footer({ dark }: { dark: boolean }) {
             </Link>
           ))}
         </nav>
-        <p className="text-xs">{t('site.copyright', { year: '2026' })}</p>
+        <p className="text-xs"><Copyright /></p>
       </div>
     </footer>
   );

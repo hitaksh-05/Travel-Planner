@@ -10,7 +10,7 @@ import { currentPage, goTo, reload } from '@/lib/client/navigate';
 import { useMe } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { forgetPerson, hearOtherTabs, tellOtherTabs } from '@/lib/client/session';
-import { accountPage, isProtectedPage } from '@/lib/domain/pages';
+import { accountPage, isEmailedPage, isProtectedPage } from '@/lib/domain/pages';
 
 interface LogOut {
   logOut(): void;
@@ -61,19 +61,29 @@ export function Session({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       hearOtherTabs((news) => {
-        if (news === 'logged-out') leave(isProtectedPage(window.location.pathname) ? '/login' : currentPage());
+        if (news === 'logged-out' && isEmailedPage(window.location.pathname)) forgetPerson(client);
+        else if (news === 'logged-out') leave(isProtectedPage(window.location.pathname) ? '/login' : currentPage());
         else void client.invalidateQueries({ queryKey: queryKeys.me });
       }),
     [client, leave],
   );
 
   useEffect(() => {
-    // Back can show a stored copy of a page, from before a logout elsewhere.
-    const onShow = ({ persisted }: PageTransitionEvent) => {
-      if (persisted && isProtectedPage(window.location.pathname)) reload();
+    // Back can show the copy that the browser kept of a page, from before a logout or
+    // another login. It is kept hidden, so that nothing old is seen before it is loaded again.
+    const isKept = ({ persisted }: PageTransitionEvent) => persisted && !isEmailedPage(window.location.pathname);
+    const onHide = (event: PageTransitionEvent) => {
+      if (isKept(event)) document.body.hidden = true;
     };
+    const onShow = (event: PageTransitionEvent) => {
+      if (isKept(event)) reload();
+    };
+    window.addEventListener('pagehide', onHide);
     window.addEventListener('pageshow', onShow);
-    return () => window.removeEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('pageshow', onShow);
+    };
   }, []);
 
   const logOut = async () => {

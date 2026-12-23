@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -86,6 +86,61 @@ it('Dialog takes the focus, closes on Escape and gives the focus back', async ()
   fireEvent(dialog, new Event('cancel', { cancelable: true }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByText('open')).toHaveFocus();
+});
+
+describe('a dialog that the browser closes by itself', () => {
+  // Chromium does this on repeated Escapes, without asking first.
+  const closeNatively = (dialog: HTMLElement) => {
+    (dialog as HTMLDialogElement).close();
+    fireEvent(dialog, new Event('close'));
+  };
+
+  it('is open again when its owner wants to keep it', () => {
+    fakeServer();
+    const onClose = vi.fn();
+    show(<Dialog title="Saving" onClose={onClose}><button data-autofocus>wait</button></Dialog>);
+    closeNatively(screen.getByRole('dialog'));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog', { name: 'Saving' })).toHaveAttribute('open');
+    expect(screen.getByText('wait')).toHaveFocus();
+  });
+
+  it('is gone for its owner too', () => {
+    fakeServer();
+    function Page() {
+      const [open, setOpen] = useState(true);
+      return open ? <Dialog title="Note" onClose={() => setOpen(false)}>text</Dialog> : 'closed';
+    }
+    show(<Page />);
+    closeNatively(screen.getByRole('dialog'));
+    expect(screen.getByText('closed')).toBeInTheDocument();
+  });
+});
+
+it('messages appear inside an open dialog, where they can be read and dismissed, and outlive it', async () => {
+  fakeServer();
+  function Page() {
+    const showStatus = useStatus();
+    const [open, setOpen] = useState(true);
+    if (!open) return 'closed';
+    return (
+      <Dialog title="Delete" onClose={() => setOpen(false)}>
+        <button onClick={() => showStatus('Broken', 'error')}>go</button>
+      </Dialog>
+    );
+  }
+  show(<Page />);
+  const dialog = screen.getByRole('dialog');
+  // There before its text, or it would not be read out.
+  const inside = within(dialog).getByRole('status');
+  expect(inside).toBeEmptyDOMElement();
+  await userEvent.click(screen.getByText('go'));
+  expect(inside).toHaveTextContent('Broken');
+  expect(screen.getAllByText('Broken')).toHaveLength(1);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Broken');
+  await userEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
+  expect(screen.queryByText('Broken')).not.toBeInTheDocument();
 });
 
 it('LoadError says what happened and offers to try again', async () => {

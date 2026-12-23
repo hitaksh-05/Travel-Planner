@@ -3,11 +3,13 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { DialogStatus } from './Status';
 
 /**
  * A window over the page, there for as long as it is rendered. The browser keeps
  * the focus inside; it starts on the element with `data-autofocus`, if any, and
- * goes back to where it was at the end. Escape and the cross call `onClose`.
+ * goes back to where it was at the end. Escape and the cross call
+ * `onClose`, sometimes twice for one press.
  */
 export function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
   const t = useTranslations('ui');
@@ -17,8 +19,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
   useEffect(() => {
     const element = dialog.current!;
     const before = document.activeElement;
-    element.showModal();
-    element.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    open(element);
     return () => {
       element.close();
       if (before instanceof HTMLElement) before.focus();
@@ -35,6 +36,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
         event.preventDefault();
         onClose();
       }}
+      onClose={({ currentTarget }) => {
+        // Chromium closes it on repeated Escapes, whatever `onCancel` does. Only the owner may, so it opens again.
+        if (currentTarget.open) return;
+        open(currentTarget);
+        onClose();
+      }}
     >
       <div className="flex items-start justify-between gap-4 mb-4">
         <h2 id={titleId} className="font-display text-2xl font-bold min-w-0 break-words">
@@ -45,6 +52,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
         </button>
       </div>
       {children}
+      <DialogStatus />
     </dialog>
   );
+}
+
+function open(dialog: HTMLDialogElement): void {
+  dialog.showModal();
+  dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
 }

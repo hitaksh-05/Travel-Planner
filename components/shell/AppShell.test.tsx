@@ -1,8 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
 import { fakeServer, ME, refused, sentTo, show } from '@/lib/client/testing';
 import { AppShell } from './AppShell';
+import { Copyright } from './Copyright';
+import { Providers } from './Providers';
 
 const open = (path: string) => {
   window.history.replaceState(null, '', path);
@@ -17,6 +20,17 @@ describe('the header', () => {
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     expect(screen.queryByRole('link', { name: 'My trips' })).not.toBeInTheDocument();
+  });
+
+  it('says when it cannot tell who is logged in, and tries again', async () => {
+    let broken = true;
+    fakeServer({ 'GET /api/v1/me': () => (broken ? refused('BAD_INPUT', 400) : ME) });
+    open('/explore');
+    expect(await screen.findByText('Your account could not be loaded.')).toBeInTheDocument();
+    broken = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'Log out' })).toBeInTheDocument();
+    expect(screen.queryByText('Your account could not be loaded.')).not.toBeInTheDocument();
   });
 
   it('marks the current page, and shows Admin only to admins', async () => {
@@ -72,6 +86,18 @@ describe('the bar for unconfirmed addresses', () => {
     await screen.findByRole('link', { name: 'My trips' });
     expect(screen.queryByText(bar)).not.toBeInTheDocument();
   });
+});
+
+it('the year in the footer is the current one, and the server leaves it to the browser', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2031-06-01') });
+  try {
+    fakeServer();
+    expect(renderToString(<Providers><Copyright /></Providers>)).toMatch(/^©\s+GlobeTrotter</);
+    open('/explore');
+    expect(screen.getByText('© 2031 GlobeTrotter')).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it('account pages stand alone', async () => {
