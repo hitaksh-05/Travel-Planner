@@ -15,6 +15,8 @@ import { getSharedTrip } from './service';
 
 // Pages run inside a request, which a test does not have.
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
+let visitor = '192.0.2.1';
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-forwarded-for': visitor }) }));
 
 let db: Db;
 let reset: () => Promise<void>;
@@ -242,6 +244,21 @@ describe('what others see', () => {
     const { shareKey } = await published(json);
     expect(await getSharedTrip(shareKey)).toMatchObject({ totalMinor: 0, stops: [] });
     expect(await page(shareKey)).toContain('Day out');
+  });
+
+  it('is not read from the database without end for one address', async () => {
+    const { shareKey } = await published(await parisAndRome(api));
+    for (let i = 0; i < 60; i++) expect(await page(shareKey)).toContain('Paris and Rome');
+    const refused = await page(shareKey);
+    expect(refused).toContain('Too many visits');
+    expect(refused).not.toContain('Paris and Rome');
+    const { title, robots } = await generateMetadata(props(shareKey));
+    expect(title).toBe('Too many visits just now');
+    expect(robots).toMatchObject({ index: false });
+    // Guessing keys counts as well, and says nothing about them.
+    expect(await page('no-such-key')).toBe(refused);
+    visitor = '192.0.2.2';
+    expect(await page(shareKey)).toContain('Paris and Rome');
   });
 
   it('loads pictures without telling their sites which page they are on', async () => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Picture } from '@/components/ui/Picture';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import { addDays, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
@@ -13,16 +14,8 @@ export function SharedTripView({ trip }: { trip: SharedTrip }) {
   const { startDate, endDate, currency } = trip;
   return (
     <div style={{ background: 'var(--warm-ivory)' }}>
-      <header className="relative overflow-hidden" style={{ background: 'var(--deep-forest)' }}>
-        {trip.coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- covers come from any site, which next/image refuses
-          <img
-            src={trip.coverUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        )}
+      <header className="on-dark relative overflow-hidden" style={{ background: 'var(--deep-forest)' }}>
+        {trip.coverUrl && <Picture src={trip.coverUrl} alt="" eager className="absolute inset-0 w-full h-full [&_svg]:hidden" />}
         <div
           className="absolute inset-0"
           style={{ background: 'linear-gradient(to bottom, rgba(16,38,31,0.55), rgba(16,38,31,0.92))' }}

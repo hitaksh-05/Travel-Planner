@@ -124,7 +124,7 @@ function checkOrigin(request: Request): void {
  * with the address that connected to it, so visitors cannot choose it. Another
  * host must do the same. Next.js fills it in when there is no proxy.
  */
-function clientNetwork(headers: Headers): string {
+export function clientNetwork(headers: Headers): string {
   const address = headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
   return isIPv6(address) ? ipv6Network(address) : address;
 }

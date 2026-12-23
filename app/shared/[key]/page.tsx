@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
@@ -6,6 +7,8 @@ import { SharedTripView } from '@/components/SharedTripView';
 import { formatDate } from '@/lib/client/format';
 import type { SharedTrip } from '@/lib/domain/types';
 import { AppError } from '@/lib/server/errors';
+import { clientNetwork } from '@/lib/server/http';
+import { rateLimit } from '@/lib/server/rateLimit';
 import { getSharedTrip } from '@/lib/server/sharing/service';
 import en from '@/messages/en.json';
 
@@ -17,12 +20,21 @@ interface Props {
 const DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80';
 
-/** Read once per request, for the page and its metadata. Never stored, so unpublishing works at once. */
-const loadTrip = cache(async (key: string): Promise<SharedTrip> => {
+/** Per network address. Plenty for an office or school that opens the same link together. */
+const LIMIT = { max: 60, windowSec: 60 };
+
+/**
+ * Read once per request, for the page and its metadata. Never stored, so
+ * unpublishing works at once. Null after too many visits: a page cannot answer
+ * with status 429, so it says so instead.
+ */
+const loadTrip = cache(async (key: string): Promise<SharedTrip | null> => {
   await connection();
   try {
+    await rateLimit('shared-page', clientNetwork(await headers()), LIMIT);
     return await getSharedTrip(key);
   } catch (error) {
+    if (error instanceof AppError && error.code === 'RATE_LIMITED') return null;
     if (error instanceof AppError && error.code === 'NOT_FOUND') notFound();
     throw error;
   }
@@ -31,6 +43,8 @@ const loadTrip = cache(async (key: string): Promise<SharedTrip> => {
 /** What chat apps show for a link. Search engines are asked not to list it. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const trip = await loadTrip((await params).key);
+  const robots = { index: false, follow: false };
+  if (!trip) return { title: en.sharedLimit.title, robots };
   const { title } = trip;
   const route = trip.stops.map(({ city }) => city.name).join(' → ');
   const dates = `${formatDate(trip.startDate, 'date')} – ${formatDate(trip.endDate, 'date')}`;
@@ -40,12 +54,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    robots: { index: false, follow: false },
-    openGraph: { title, description, images, siteName: en.sharedTrip.site, type: 'website' },
+    robots,
+    openGraph: { title, description, images, siteName: en.site.name, type: 'website' },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
 export default async function SharedTripPage({ params }: Props) {
-  return <SharedTripView trip={await loadTrip((await params).key)} />;
+  const trip = await loadTrip((await params).key);
+  if (trip) return <SharedTripView trip={trip} />;
+  return (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
+      <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{en.sharedLimit.title}</h1>
+      <p className="max-w-md text-[var(--text-secondary)]">{en.sharedLimit.text}</p>
+    </div>
+  );
 }

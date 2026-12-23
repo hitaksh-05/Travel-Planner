@@ -415,7 +415,6 @@
     }
   },
   "sharedTrip": {
-    "site": "GlobeTrotter",
     "badge": "Shared trip",
     "by": "Planned by",
     "dates": "Dates",
