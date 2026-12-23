@@ -5,7 +5,7 @@ import { AppError } from '../errors';
 import { insertPlannedActivities } from '../trips/activityQueries';
 import { findStops } from '../trips/queries';
 import { MAX_ACTIVITIES } from '../trips/schemas';
-import { createTrip } from '../trips/service';
+import { createTrip, findCreatedTrip } from '../trips/service';
 import { findDays, findItineraries, findItinerary } from './queries';
 import type { ItinerarySearch, ItineraryUse } from './schemas';
 import { stopsFromDays, type DaysStop } from './stopsFromDays';
@@ -36,6 +36,8 @@ export async function createFromItinerary(
   key: string,
   { startDate, clientToken }: ItineraryUse,
 ): Promise<TripView> {
+  const existing = await findCreatedTrip(user.id, clientToken);
+  if (existing) return existing;
   const { row, days } = await requireItinerary(key);
   const route = stopsFromDays(days.map(({ city }) => ({ cityKey: city.key })));
   const trip = {

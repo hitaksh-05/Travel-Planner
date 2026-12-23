@@ -35,11 +35,16 @@ export async function insertTrip(
     await tx.insert(tripMembers).values({ tripId: added.id, userId: values.createdBy, role: 'owner' });
     return { id: added.id, isNew: true };
   }
-  const [existing] = await tx
+  return { id: (await findTripByToken(tx, values.createdBy, values.clientToken))!, isNew: false };
+}
+
+/** The id of the trip this person already made with the token. */
+export async function findTripByToken(tx: Tx, userId: string, clientToken: string): Promise<string | undefined> {
+  const [row] = await tx
     .select({ id: trips.id })
     .from(trips)
-    .where(and(eq(trips.createdBy, values.createdBy), eq(trips.clientToken, values.clientToken)));
-  return { id: existing.id, isNew: false };
+    .where(and(eq(trips.createdBy, userId), eq(trips.clientToken, clientToken)));
+  return row?.id;
 }
 
 export async function updateTripRow(tx: Tx, id: string, values: Partial<typeof trips.$inferInsert>): Promise<void> {

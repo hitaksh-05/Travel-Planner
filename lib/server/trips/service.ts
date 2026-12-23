@@ -4,12 +4,14 @@ import type { TripView } from '@/lib/domain/types';
 import { getDb, type Tx } from '../db/client';
 import { AppError } from '../errors';
 import { badInput } from '../http';
+import { isTripDate } from '../inputs';
 import { latestInrRate } from '../rates/service';
 import { lockTrip, mutateTrip, requireConfirm, requireTrip } from './mutate';
 import {
   deleteTripRow,
   findCityIds,
   findStops,
+  findTripByToken,
   insertStops,
   insertTrip,
   setStopNights,
@@ -23,6 +25,17 @@ export function getTrip(userId: string, tripId: string): Promise<TripView> {
 }
 
 /**
+ * The trip this person already made with the token, if any. For copies: what
+ * was copied may be gone when the request is sent again.
+ */
+export function findCreatedTrip(userId: string, clientToken: string): Promise<TripView | undefined> {
+  return readTogether(async (tx) => {
+    const id = await findTripByToken(tx, userId, clientToken);
+    return id === undefined ? undefined : loadTripView(tx, await requireTrip(tx, userId, id));
+  });
+}
+
+/**
  * Sending the same `clientToken` again returns the trip as it is now. `fill` can
  * add more to a new trip and its stops; if it throws, there is no trip.
  */
@@ -33,6 +46,8 @@ export async function createTrip(
 ): Promise<TripView> {
   const { stops = [], currency = user.currency, ...details } = input;
   requireWindow(input.startDate, input.endDate);
+  // Dates that were typed in are checked already. The end of a copy is worked out from its start.
+  if (!isTripDate(input.endDate)) badInput([{ path: 'startDate', code: 'too_late' }]);
   if (stops.length > MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
   const planned = stops.reduce((sum, stop) => sum + stop.nights, 0);
   if (planned > nightsBetween(input.startDate, input.endDate)) badInput([{ path: 'stops', code: 'too_many_nights' }]);

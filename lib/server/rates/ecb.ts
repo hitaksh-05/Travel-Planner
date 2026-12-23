@@ -5,7 +5,7 @@ const SOURCE = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 const TIMEOUT_MS = 10_000;
 /** The bank lists about 30. Far fewer means rows have gone missing. */
 const MIN_CURRENCIES = 20;
-const ROW = /<Cube\s+currency=(['"])([A-Z]{3})\1\s+rate=(['"])(\d+(?:\.\d+)?)\3\s*\/>/g;
+const ROW = /<Cube\s+currency\s*=\s*(['"])([A-Z]{3})\1\s+rate\s*=\s*(['"])(\d+(?:\.\d+)?)\3\s*\/>/g;
 
 /** The European Central Bank's reference rates of its last working day, as XML. */
 export async function downloadEcbRates(): Promise<string> {
@@ -20,7 +20,7 @@ export async function downloadEcbRates(): Promise<string> {
  */
 export function parseEcbRates(xml: string): { date: DateStr; perInr: Record<string, number> } {
   // The dated block holds the rows. It and two closing tags end the file, so a file cut short does not match.
-  const file = /<Cube\s+time=(['"])([^'"]*)\1\s*>([\s\S]*)<\/Cube>\s*<\/Cube>\s*<\/gesmes:Envelope>\s*$/.exec(xml);
+  const file = /<Cube\s+time\s*=\s*(['"])([^'"]*)\1\s*>([\s\S]*)<\/Cube>\s*<\/Cube>\s*<\/gesmes:Envelope>\s*$/.exec(xml);
   if (!/<gesmes:Envelope\s/.test(xml) || !file) throw new Error('Not a complete rate file.');
   // Rows that are commented out are not rates.
   if (/<!--(?:(?!-->)[\s\S])*<Cube/.test(xml)) throw new Error('The rate file has rows in a comment.');

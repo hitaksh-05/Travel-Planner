@@ -30,8 +30,10 @@ export const shortText = (max: number) => z.string().trim().min(1).superRefine(o
 /** Free text, kept exactly as typed. May be empty. */
 export const longText = (max: number) => z.string().superRefine(atMost(max));
 
-/** A calendar date. The years leave room for date arithmetic and catch slips such as 20270. */
-export const calendarDate = z.string().refine((date) => isDateStr(date) && date >= '1900' && date < '2200');
+/** Whether a trip can have this date. The years leave room for date arithmetic and catch slips such as 20270. */
+export const isTripDate = (date: string): boolean => isDateStr(date) && date >= '1900' && date < '2200';
+
+export const calendarDate = z.string().refine(isTripDate);
 
 export const MAX_AMOUNT = 1_000_000_000_000;
 

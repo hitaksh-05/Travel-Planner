@@ -8,7 +8,7 @@ import { READY_MADE_TRIPS } from '@/lib/data/readyMade';
 import { addDays } from '@/lib/domain/dates';
 import type { ItinerarySummary, TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { itineraries, plannedActivities, stops, tripMembers, trips } from '../db/schema';
+import { cities, itineraries, itineraryDays, plannedActivities, stops, tripMembers, trips } from '../db/schema';
 import { callRoute, testDb } from '../testing';
 import { addUsers } from '../trips/testTrips';
 import { stopsFromDays } from './stopsFromDays';
@@ -126,6 +126,72 @@ describe('using a ready-made trip', () => {
     }
     expect(await db.$count(trips)).toBe(1);
     expect(await db.$count(plannedActivities)).toBe(8);
+  });
+
+  it('answers a resend with the trip even after the ready-made one was unpublished', async () => {
+    const clientToken = randomUUID();
+    const first = await copy('italy-classics', { clientToken });
+    await db.update(itineraries).set({ published: false }).where(eq(itineraries.key, 'italy-classics'));
+    const again = await copy('italy-classics', { clientToken });
+    expect(again.status).toBe(200);
+    expect(again.json).toEqual(first.json);
+    // The token is only this person's.
+    expect(errorOf(await copy('italy-classics', { clientToken }, other))).toEqual([404, 'NOT_FOUND']);
+    expect(await db.$count(trips)).toBe(1);
+  });
+
+  it('puts the days of a city visited twice on two stops', async () => {
+    const [{ id }] = await db
+      .insert(itineraries)
+      .values({ ...READY_MADE_TRIPS[0], key: 'there-and-back', title: 'There and back' })
+      .returning();
+    const cityIds = new Map((await db.select().from(cities)).map((city) => [city.key, city.id]));
+    await db.insert(itineraryDays).values(
+      ['rome', 'florence', 'rome'].map((key, i) => ({
+        itineraryId: id,
+        dayNumber: i + 1,
+        cityId: cityIds.get(key)!,
+        title: `Day ${i + 1}`,
+        description: '',
+        activities: [`Morning ${i + 1}`, `Evening ${i + 1}`],
+      })),
+    );
+    const { status, json } = await copy('there-and-back');
+    expect(status).toBe(200);
+    const planned = (json as TripView).stops.map(({ city, arrival, departure, activities }) => ({
+      city: city.key,
+      arrival,
+      departure,
+      activities: activities.map(({ name, dayOffset }) => `${addDays(arrival, dayOffset!)} ${name}`),
+    }));
+    expect(planned).toEqual([
+      {
+        city: 'rome',
+        arrival: '2027-12-28',
+        departure: '2027-12-29',
+        activities: ['2027-12-28 Morning 1', '2027-12-28 Evening 1'],
+      },
+      {
+        city: 'florence',
+        arrival: '2027-12-29',
+        departure: '2027-12-30',
+        activities: ['2027-12-29 Morning 2', '2027-12-29 Evening 2'],
+      },
+      {
+        city: 'rome',
+        arrival: '2027-12-30',
+        departure: '2027-12-30',
+        activities: ['2027-12-30 Morning 3', '2027-12-30 Evening 3'],
+      },
+    ]);
+  });
+
+  it('refuses a start date from which the trip would pass the last date a trip can have', async () => {
+    const late = await copy('italy-classics', { startDate: '2199-12-30' });
+    expect(errorOf(late)).toEqual([400, 'BAD_INPUT']);
+    expect(late.json.error.details.issues).toEqual([{ path: 'startDate', code: 'too_late' }]);
+    await nothingMade();
+    expect((await copy('italy-classics', { startDate: '2199-12-24' })).json.endDate).toBe('2199-12-31');
   });
 
   it('leaves no trip when saving the last stop fails', async () => {

@@ -84,6 +84,14 @@ describe('the daily job', () => {
     expect(await stored()).toEqual(rates);
   });
 
+  it('reads a file with spaces around its equals signs', async () => {
+    download.mockImplementation(
+      async () => new Response(SAMPLE.replace(/\b(time|currency|rate)=/g, '$1 = ').replace("currency = 'USD'", "currency\n=\t'USD'")),
+    );
+    expect(await run()).toMatchObject({ status: 200, json: { date: '2026-12-22', currencies: 30 } });
+    expect((await stored()).USD.rate).toBe(1.0683 / 99.2015);
+  });
+
   it('gives up after 10 seconds', async () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');
     await run();
@@ -139,6 +147,8 @@ describe('the daily job', () => {
     ['a broken row', swap("rate='1.0683'/>", 'rate=')],
     ['a currency listed twice', swap("currency='JPY'", "currency='USD'")],
     ['a row with its attributes the other way round', swap("currency='USD' rate='1.0683'", "rate='1.0683' currency='USD'")],
+    ['spaces inside a rate', swap("'1.0683'", "'1 .0683'")],
+    ['a row without its equals sign', swap("rate='1.0683'", "rate '1.0683'")],
     ['a misspelt row', swap("<Cube currency='USD'", "<Cub currency='USD'")],
     ['a row in a comment', swap("<Cube currency='USD' rate='1.0683'/>", "<!-- <Cube currency='USD' rate='1.0683'/> -->")],
     ['all rows in a comment', async () => new Response(SAMPLE.replace('<Cube>', '<!--<Cube>').replace('</gesmes:Envelope>', '--></gesmes:Envelope>'))],
