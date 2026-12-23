@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useRef, useState, useMemo, Suspense, useSyncExternalStore } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sphere, OrbitControls, Html, Line, Stars } from '@react-three/drei';
 import * as THREE from 'three';
@@ -219,6 +219,25 @@ function GlobeLoader() {
   );
 }
 
+/* ── Device capabilities ────────────────────────────────────── */
+// Read once when the globe appears; neither is watched for changes.
+const subscribeToNothing = () => () => {};
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let webglSupport: boolean | undefined;
+function hasWebGL() {
+  if (webglSupport === undefined) {
+    try {
+      const canvas = document.createElement('canvas');
+      webglSupport = Boolean(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+    } catch {
+      webglSupport = false;
+    }
+  }
+  return webglSupport;
+}
+
 /* ── Main Export ────────────────────────────────────────────── */
 interface ImmersiveGlobeProps {
   onCitySelect?: (dest: Destination) => void;
@@ -227,23 +246,8 @@ interface ImmersiveGlobeProps {
 export function ImmersiveGlobe({ onCitySelect }: ImmersiveGlobeProps) {
   const [hoveredDest, setHoveredDest] = useState<Destination | null>(null);
   const [selectedDest, setSelectedDest] = useState<Destination | null>(null);
-  const [webglOk, setWebglOk] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    // Check reduced motion
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-
-    // Check WebGL
-    try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (!gl) setWebglOk(false);
-    } catch {
-      setWebglOk(false);
-    }
-  }, []);
+  const webglOk = useSyncExternalStore(subscribeToNothing, hasWebGL, () => true);
+  const reducedMotion = useSyncExternalStore(subscribeToNothing, prefersReducedMotion, () => false);
 
   const handleCityClick = (dest: Destination) => {
     setSelectedDest(dest);
@@ -317,7 +321,7 @@ export function ImmersiveGlobe({ onCitySelect }: ImmersiveGlobeProps) {
         >
           <p className="font-display text-xl font-bold" style={{ color: '#F5F1E8' }}>{selectedDest.name}</p>
           <p className="text-xs mt-0.5 mb-2" style={{ color: '#D8C8AA' }}>{selectedDest.country}</p>
-          <p className="text-xs italic mb-3" style={{ color: '#8A8075' }}>"{selectedDest.tagline}"</p>
+          <p className="text-xs italic mb-3" style={{ color: '#8A8075' }}>&quot;{selectedDest.tagline}&quot;</p>
           <button
             onClick={() => setSelectedDest(null)}
             className="text-xs px-4 py-1.5 rounded-lg font-semibold transition-colors"

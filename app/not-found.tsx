@@ -36,12 +36,12 @@ export default function NotFound() {
             className="font-display text-5xl sm:text-6xl font-bold leading-tight"
             style={{ color: 'var(--deep-forest)', letterSpacing: '-0.02em' }}
           >
-            Looks like you've
+            Looks like you&apos;ve
             <br />
             <em style={{ fontStyle: 'italic' }}>wandered off route.</em>
           </h1>
           <p className="text-lg" style={{ color: 'var(--text-secondary)' }}>
-            The page you're looking for doesn't exist or has been moved.
+            The page you&apos;re looking for doesn&apos;t exist or has been moved.
           </p>
         </div>
 

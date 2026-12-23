@@ -1,0 +1,412 @@
+import { sql, type SQL } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  check,
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgSchema,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  type AnyPgColumn,
+} from 'drizzle-orm/pg-core';
+import type { Category } from '../../domain/budget';
+import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
+
+// Never `public`: Supabase can expose that schema to anyone with the site's public key.
+export const app = pgSchema('app');
+
+const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
+const USER_ROLES = ['user', 'admin'] as const;
+const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
+const COST_BASES = ['person', 'group'] as const;
+
+const id = () => uuid().primaryKey().defaultRandom();
+const moment = () => timestamp({ withTimezone: true });
+const createdAt = () => moment().notNull().defaultNow();
+const updatedAt = () =>
+  moment()
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+/** Whole minor units. JavaScript numbers hold them exactly up to 9 × 10^15. */
+const money = () => bigint({ mode: 'number' });
+
+const oneOf = (column: AnyPgColumn, values: readonly string[]): SQL =>
+  sql`${column} in (${sql.raw(values.map((value) => `'${value}'`).join(', '))})`;
+const currencyCode = (column: AnyPgColumn): SQL => sql`${column} ~ '^[A-Z]{3}$'`;
+/** Also refuses NaN, which PostgreSQL sorts above infinity. */
+const validRate = (column: AnyPgColumn): SQL => sql`${column} > 0 and ${column} < 'infinity'`;
+
+// Accounts. The first four tables are Better Auth's (1.7). It finds columns by
+// the property names here, so do not rename them. It must be told to make UUIDs.
+
+export const users = app.table(
+  'users',
+  {
+    id: id(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    /** Photo link. */
+    image: text(),
+    currency: text().notNull().default('INR'),
+    role: text({ enum: USER_ROLES }).notNull().default('user'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [check('users_currency', currencyCode(t.currency)), check('users_role', oneOf(t.role, USER_ROLES))],
+);
+const userId = () =>
+  uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' });
+
+export const sessions = app.table(
+  'sessions',
+  {
+    id: id(),
+    userId: userId(),
+    token: text().notNull().unique(),
+    expiresAt: moment().notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const accounts = app.table(
+  'accounts',
+  {
+    id: id(),
+    userId: userId(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: moment(),
+    refreshTokenExpiresAt: moment(),
+    scope: text(),
+    /** Hashed. */
+    password: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const verifications = app.table(
+  'verifications',
+  {
+    id: id(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: moment().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index().on(t.identifier)],
+);
+
+// Catalogue. `key` is stable and used in links; ids stay internal.
+
+export const cities = app.table(
+  'cities',
+  {
+    id: id(),
+    key: text().notNull().unique(),
+    name: text().notNull(),
+    /** Other names that search should find. */
+    aliases: text().array().notNull().default([]),
+    countryName: text().notNull(),
+    countryCode: text().notNull(),
+    region: text().notNull(),
+    lat: doublePrecision().notNull(),
+    lng: doublePrecision().notNull(),
+    imageUrl: text(),
+    description: text().notNull(),
+    costLevel: text({ enum: COST_LEVELS }).notNull(),
+    dailyCostInr: integer().notNull(),
+    popularity: integer().notNull().default(0),
+  },
+  (t) => [
+    check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
+    check('cities_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
+    check('cities_cost_level', oneOf(t.costLevel, COST_LEVELS)),
+    check('cities_daily_cost', sql`${t.dailyCostInr} >= 0`),
+    check('cities_popularity', sql`${t.popularity} between 0 and 100`),
+  ],
+);
+
+export const activities = app.table(
+  'activities',
+  {
+    id: id(),
+    key: text().notNull().unique(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    category: text({ enum: ACTIVITY_CATEGORIES }).notNull(),
+    description: text().notNull(),
+    imageUrl: text(),
+    /** Per person. */
+    costInr: integer().notNull(),
+    durationMin: integer().notNull(),
+  },
+  (t) => [
+    index().on(t.cityId),
+    check('activities_category', oneOf(t.category, ACTIVITY_CATEGORIES)),
+    check('activities_cost', sql`${t.costInr} >= 0`),
+    check('activities_duration', sql`${t.durationMin} > 0`),
+  ],
+);
+
+export const itineraries = app.table(
+  'itineraries',
+  {
+    id: id(),
+    key: text().notNull().unique(),
+    title: text().notNull(),
+    description: text().notNull(),
+    country: text().notNull(),
+    region: text().notNull(),
+    coverUrl: text(),
+    travelStyles: text().array().notNull().default([]),
+    bestTime: text().notNull(),
+    budgetCategory: text({ enum: BUDGET_CATEGORIES }).notNull(),
+    guidePriceInr: integer().notNull(),
+    costBreakdown: jsonb().$type<CostBreakdown>().notNull(),
+    featured: boolean().notNull().default(false),
+    published: boolean().notNull().default(true),
+  },
+  (t) => [
+    check('itineraries_budget_category', oneOf(t.budgetCategory, BUDGET_CATEGORIES)),
+    check('itineraries_guide_price', sql`${t.guidePriceInr} >= 0`),
+  ],
+);
+
+export const itineraryDays = app.table(
+  'itinerary_days',
+  {
+    itineraryId: uuid()
+      .notNull()
+      .references(() => itineraries.id, { onDelete: 'cascade' }),
+    dayNumber: integer().notNull(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'restrict' }),
+    title: text().notNull(),
+    description: text().notNull(),
+    /** Names only. */
+    activities: text().array().notNull().default([]),
+    costInr: integer().notNull().default(0),
+    foodInr: integer().notNull().default(0),
+    transportInr: integer().notNull().default(0),
+    note: text().notNull().default(''),
+  },
+  (t) => [
+    primaryKey({ columns: [t.itineraryId, t.dayNumber] }),
+    index().on(t.cityId),
+    check('itinerary_days_number', sql`${t.dayNumber} >= 1`),
+    check('itinerary_days_costs', sql`${t.costInr} >= 0 and ${t.foodInr} >= 0 and ${t.transportInr} >= 0`),
+  ],
+);
+
+export const savedCities = app.table(
+  'saved_cities',
+  {
+    userId: userId(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.cityId] }), index().on(t.cityId)],
+);
+
+export const savedItineraries = app.table(
+  'saved_itineraries',
+  {
+    userId: userId(),
+    itineraryId: uuid()
+      .notNull()
+      .references(() => itineraries.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itineraryId] }), index().on(t.itineraryId)],
+);
+
+// Trips
+
+export const trips = app.table(
+  'trips',
+  {
+    id: id(),
+    /** Also the owner in stage 1. Deleting this user deletes the trip. */
+    createdBy: userId(),
+    /** Chosen by the browser, so that sending the same trip twice creates it once. */
+    clientToken: uuid().notNull(),
+    title: text().notNull(),
+    note: text().notNull().default(''),
+    coverUrl: text(),
+    startDate: date({ mode: 'string' }).notNull(),
+    endDate: date({ mode: 'string' }).notNull(),
+    travellers: integer().notNull().default(1),
+    currency: text().notNull().default('INR'),
+    /** Trip-currency units per 1 INR, kept from when the currency was chosen. */
+    inrRate: doublePrecision().notNull().default(1),
+    targetMinor: money(),
+    estimateAccommodation: boolean().notNull().default(true),
+    estimateFood: boolean().notNull().default(true),
+    isPublic: boolean().notNull().default(false),
+    shareKey: text().unique('trips_share_key_unique'),
+    version: integer().notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('trips_client_token').on(t.createdBy, t.clientToken),
+    check('trips_dates', sql`${t.endDate} >= ${t.startDate} and ${t.endDate} - ${t.startDate} <= 365`),
+    check('trips_travellers', sql`${t.travellers} between 1 and 50`),
+    check('trips_currency', currencyCode(t.currency)),
+    check('trips_inr_rate', validRate(t.inrRate)),
+    check('trips_target', sql`${t.targetMinor} >= 0`),
+    check('trips_public', sql`not ${t.isPublic} or ${t.shareKey} is not null`),
+  ],
+);
+const tripId = () =>
+  uuid()
+    .notNull()
+    .references(() => trips.id, { onDelete: 'cascade' });
+
+export const tripMembers = app.table(
+  'trip_members',
+  {
+    tripId: tripId(),
+    userId: userId(),
+    role: text({ enum: TRIP_ROLES }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tripId, t.userId] }),
+    index().on(t.userId),
+    uniqueIndex('trip_members_one_owner')
+      .on(t.tripId)
+      .where(sql`${t.role} = 'owner'`),
+    check('trip_members_role', oneOf(t.role, TRIP_ROLES)),
+  ],
+);
+
+export const expenses = app.table(
+  'expenses',
+  {
+    id: id(),
+    tripId: tripId(),
+    title: text().notNull(),
+    category: text({ enum: EXPENSE_CATEGORIES }).notNull(),
+    /** For the whole group. */
+    amountMinor: money().notNull(),
+    date: date({ mode: 'string' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.tripId),
+    check('expenses_category', oneOf(t.category, EXPENSE_CATEGORIES)),
+    check('expenses_amount', sql`${t.amountMinor} >= 0`),
+  ],
+);
+
+/**
+ * `(trip_id, position)` is unique, checked when the transaction commits so that
+ * stops can swap places. Drizzle cannot express that, so the constraint is
+ * written by hand in the first migration.
+ */
+export const stops = app.table(
+  'stops',
+  {
+    id: id(),
+    tripId: tripId(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'restrict' }),
+    position: integer().notNull(),
+    nights: integer().notNull(),
+  },
+  (t) => [
+    index().on(t.cityId),
+    check('stops_position', sql`${t.position} >= 0`),
+    check('stops_nights', sql`${t.nights} between 0 and 365`),
+  ],
+);
+
+export const plannedActivities = app.table(
+  'planned_activities',
+  {
+    id: id(),
+    stopId: uuid()
+      .notNull()
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    /** Empty for the traveller's own activities. */
+    activityId: uuid().references(() => activities.id, { onDelete: 'set null' }),
+    name: text().notNull(),
+    category: text({ enum: ACTIVITY_CATEGORIES }).notNull().default('other'),
+    imageUrl: text(),
+    /** Days after arriving at the stop. Empty means not scheduled. */
+    dayOffset: integer(),
+    /** `HH:MM`. */
+    startTime: text(),
+    durationMin: integer(),
+    costMinor: money().notNull().default(0),
+    costBasis: text({ enum: COST_BASES }).notNull().default('person'),
+    note: text().notNull().default(''),
+    position: integer().notNull(),
+  },
+  (t) => [
+    index().on(t.stopId),
+    index().on(t.activityId),
+    check('planned_activities_category', oneOf(t.category, ACTIVITY_CATEGORIES)),
+    check('planned_activities_day_offset', sql`${t.dayOffset} >= 0`),
+    check('planned_activities_start_time', sql`${t.startTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check('planned_activities_duration', sql`${t.durationMin} > 0`),
+    check('planned_activities_cost', sql`${t.costMinor} >= 0`),
+    check('planned_activities_cost_basis', oneOf(t.costBasis, COST_BASES)),
+    check('planned_activities_position', sql`${t.position} >= 0`),
+  ],
+);
+
+// Housekeeping
+
+/** The latest known rate of each currency. */
+export const exchangeRates = app.table(
+  'exchange_rates',
+  {
+    currency: text().primaryKey(),
+    /** Units of the currency per 1 INR. */
+    rate: doublePrecision().notNull(),
+    date: date({ mode: 'string' }).notNull(),
+  },
+  (t) => [check('exchange_rates_currency', currencyCode(t.currency)), check('exchange_rates_rate', validRate(t.rate))],
+);
+
+export const rateLimits = app.table(
+  'rate_limits',
+  {
+    key: text().primaryKey(),
+    count: integer().notNull(),
+    resetsAt: moment().notNull(),
+  },
+  (t) => [index().on(t.resetsAt)],
+);
+
+/** Emails sent per UTC day, to stay under the provider's daily limit. */
+export const emailUsage = app.table('email_usage', {
+  day: date({ mode: 'string' }).primaryKey(),
+  count: integer().notNull().default(0),
+});
