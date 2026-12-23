@@ -54,9 +54,25 @@ export interface CostBreakdown {
   miscellaneous: number;
 }
 
+/** The logged-in person, as sent to their own browser. */
+export interface Me {
+  id: string;
+  name: string;
+  email: string;
+  emailConfirmed: boolean;
+  currency: string;
+  role: 'user' | 'admin';
+  photoUrl: string | null;
+  savedCityKeys: string[];
+  savedItineraryKeys: string[];
+}
+
 export type ErrorCode =
   | 'BAD_INPUT'
   | 'LOGIN_REQUIRED'
+  | 'LOGIN_FAILED'
+  | 'WRONG_PASSWORD'
+  | 'LINK_INVALID'
   | 'EMAIL_UNCONFIRMED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'

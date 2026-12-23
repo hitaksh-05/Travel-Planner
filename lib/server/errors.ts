@@ -3,6 +3,12 @@ import type { ErrorCode } from '@/lib/domain/types';
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   BAD_INPUT: 400,
   LOGIN_REQUIRED: 401,
+  /** Wrong email or password; never says which. */
+  LOGIN_FAILED: 401,
+  /** The logged-in person's current password was wrong. */
+  WRONG_PASSWORD: 403,
+  /** An emailed link that was used, replaced, has expired or never existed. */
+  LINK_INVALID: 400,
   EMAIL_UNCONFIRMED: 403,
   FORBIDDEN: 403,
   NOT_FOUND: 404,

@@ -8,28 +8,23 @@ import { migrateDatabase } from './db/migrate';
 import * as schema from './db/schema';
 import { env } from './env';
 import type { RouteHandler } from './http';
-
-export interface SentMail {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-}
+import * as mailer from './mail/mailer';
 
 /**
  * The migrated test database, emptied and with the catalogue loaded. `reset`
  * does the same again. Emails sent by the code under test appear in `mail`.
  */
-export async function testDb(): Promise<{ db: Db; mail: SentMail[]; reset(): Promise<void> }> {
+export async function testDb(): Promise<{ db: Db; mail: mailer.Mail[]; reset(): Promise<void> }> {
   const url = env().DATABASE_URL;
   if (!new URL(url).pathname.endsWith('_test')) throw new Error('Tests need a database whose name ends in _test.');
   await migrateDatabase(url);
   const db = getDb();
-  const mail: SentMail[] = [];
+  const mail: mailer.Mail[] = [];
   const tables = Object.values(schema).filter((value) => is(value, Table));
   const names = sql.join(tables.map((table) => sql`app.${sql.identifier(getTableName(table))}`), sql`, `);
   const reset = async () => {
     mail.length = 0;
+    vi.spyOn(mailer, 'getMailer').mockReturnValue({ send: async (message) => void mail.push(message) });
     await db.execute(sql`truncate ${names}`);
     await loadCatalogue(db);
   };
@@ -46,7 +41,9 @@ async function asUser<T>(id: string, work: () => Promise<T>): Promise<T> {
   const [row] = await getDb().select().from(users).where(eq(users.id, id));
   if (!row) throw new Error(`No user ${id} in the test database.`);
   if (!vi.isMockFunction(session.getSessionUser)) {
-    vi.spyOn(session, 'getSessionUser').mockImplementation(async () => testUser.getStore() ?? realGetSessionUser());
+    vi.spyOn(session, 'getSessionUser').mockImplementation(
+      async (...args) => testUser.getStore() ?? realGetSessionUser(...args),
+    );
   }
   const { name, email, emailVerified, role, currency, image } = row;
   return testUser.run({ id, name, email, emailConfirmed: emailVerified, role, currency, photoUrl: image }, work);
@@ -55,6 +52,7 @@ async function asUser<T>(id: string, work: () => Promise<T>): Promise<T> {
 /**
  * Calls a route as the browser would. `user` is a user id. The method is POST
  * with a body and GET without, unless given. `origin: null` sends none.
+ * `cookie` is a request header; `cookies` are the ones the route set.
  */
 export async function callRoute(
   handler: RouteHandler,
@@ -65,17 +63,24 @@ export async function callRoute(
     query?: Record<string, string>;
     params?: Record<string, string>;
     origin?: string | null;
+    cookie?: string;
+    /** The visitor's network address, for rate limits. */
+    address?: string;
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests read many shapes
-): Promise<{ status: number; json: any }> {
+): Promise<{ status: number; json: any; cookies: string[] }> {
   const origin = opts.origin === undefined ? env().APP_URL : opts.origin;
   const url = new URL(`/api/v1/test?${new URLSearchParams(opts.query)}`, env().APP_URL);
   const request = new Request(url, {
     method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
-    headers: origin === null ? {} : { origin },
+    headers: {
+      ...(origin === null ? {} : { origin }),
+      ...(opts.cookie === undefined ? {} : { cookie: opts.cookie }),
+      ...(opts.address === undefined ? {} : { 'x-forwarded-for': opts.address }),
+    },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });
   const call = () => handler(request, { params: Promise.resolve(opts.params ?? {}) });
   const response = opts.user === undefined ? await call() : await asUser(opts.user, call);
-  return { status: response.status, json: await response.json() };
+  return { status: response.status, json: await response.json(), cookies: response.headers.getSetCookie() };
 }

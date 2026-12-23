@@ -34,6 +34,10 @@ interface Context<B, Q, A> {
   body: B;
   query: Q;
   params: Params;
+  /** Of the request. */
+  headers: Headers;
+  /** Of the response. Add cookies here. */
+  reply: Headers;
 }
 
 /**
@@ -49,18 +53,20 @@ export function route<T, B = undefined, Q = undefined, A extends Auth | undefine
   requireStrict(opts.query);
 
   return async (request, context) => {
+    const { headers } = request;
+    const reply = new Headers({ 'Cache-Control': 'no-store' });
     try {
       checkOrigin(request);
       const { name, ...limit } = opts.limit ?? DEFAULT_LIMIT;
-      await rateLimit(name, clientAddress(request.headers), limit);
-      const user = opts.auth ? await requireUser(opts.auth) : null;
+      await rateLimit(name, clientAddress(headers), limit);
+      const user = opts.auth ? await requireUser(opts.auth, headers, reply) : null;
       const params = readParams(await context.params);
       const query = opts.query && parse(opts.query, readQuery(request.url));
       const body = opts.body && parse(opts.body, await readJson(request));
-      const result = await handler({ user, params, query, body } as Context<B, Q, A>);
-      return json(result ?? null, 200);
+      const result = await handler({ user, params, query, body, headers, reply } as Context<B, Q, A>);
+      return Response.json(result ?? null, { headers: reply });
     } catch (error) {
-      return errorResponse(error, request);
+      return errorResponse(error, request, reply);
     }
   };
 }
@@ -80,11 +86,7 @@ function requireStrict(part: unknown, seen = new Set<unknown>()): void {
   }
 }
 
-function json(data: unknown, status: number, headers: Record<string, string> = {}): Response {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
-}
-
-function errorResponse(error: unknown, request: Request): Response {
+function errorResponse(error: unknown, request: Request, headers: Headers): Response {
   const ref = randomUUID();
   const code: ErrorCode = error instanceof AppError ? error.code : 'INTERNAL';
   const details = error instanceof AppError ? error.details : undefined;
@@ -97,8 +99,8 @@ function errorResponse(error: unknown, request: Request): Response {
     });
   }
   const wait = code === 'RATE_LIMITED' && (details as { retryAfterSec?: number } | undefined)?.retryAfterSec;
-  const headers: Record<string, string> = wait ? { 'Retry-After': String(wait) } : {};
-  return json({ error: { code, details, ref } }, ERROR_STATUS[code], headers);
+  if (wait) headers.set('Retry-After', String(wait));
+  return Response.json({ error: { code, details, ref } }, { status: ERROR_STATUS[code], headers });
 }
 
 /** The addresses this site is served from. */
@@ -122,8 +124,8 @@ export function clientAddress(headers: Headers): string {
   return headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
 }
 
-async function requireUser(auth: Auth): Promise<SessionUser> {
-  const user = await getSessionUser();
+async function requireUser(auth: Auth, headers: Headers, reply: Headers): Promise<SessionUser> {
+  const user = await getSessionUser(headers, reply);
   if (!user) throw new AppError('LOGIN_REQUIRED');
   if (auth === 'admin' && user.role !== 'admin') throw new AppError('FORBIDDEN');
   return user;
@@ -183,11 +185,16 @@ function parse<S>(schema: ZodType<S>, value: unknown): S {
   return badInput(
     result.error.issues.flatMap((issue) => {
       const paths = issue.code === 'unrecognized_keys' ? issue.keys.map((key) => [...issue.path, key]) : [issue.path];
-      return paths.map((path) => ({ path: path.join('.'), code: issue.code }));
+      return paths.map((path) => ({ path: path.join('.'), code: customCode(issue) ?? issue.code }));
     }),
   );
 }
 
-function badInput(issues: { path: string; code: string }[]): never {
+/** A schema's own checks can name their code: `{ code: 'custom', params: { code: 'too_common' } }`. */
+function customCode(issue: z.core.$ZodIssue): string | undefined {
+  return issue.code === 'custom' ? issue.params?.code : undefined;
+}
+
+export function badInput(issues: { path: string; code: string }[]): never {
   throw new AppError('BAD_INPUT', { issues });
 }
