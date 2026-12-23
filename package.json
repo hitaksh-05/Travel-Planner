@@ -11,21 +11,24 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "db:up": "docker compose up -d --wait",
-    "db:migrate": "tsx lib/server/db/migrate.ts",
-    "db:seed": "tsx scripts/seedDev.ts",
-    "catalogue:load": "tsx scripts/loadCatalogue.ts",
-    "make-admin": "tsx scripts/makeAdmin.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env.local lib/server/db/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seedDev.ts",
+    "catalogue:load": "tsx --env-file-if-exists=.env.local scripts/loadCatalogue.ts",
+    "make-admin": "tsx --env-file-if-exists=.env.local scripts/makeAdmin.ts",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@types/leaflet": "^1.9.22",
     "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.33.0",
     "mongoose": "^9.13.6",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "recharts": "^3.10.1",
@@ -37,14 +40,21 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.185.4",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
   }
 }

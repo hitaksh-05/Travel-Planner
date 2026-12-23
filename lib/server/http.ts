@@ -1,0 +1,179 @@
+import { randomUUID } from 'node:crypto';
+import { z, type ZodType } from 'zod';
+import type { ErrorCode } from '@/lib/domain/types';
+import { getSessionUser, type SessionUser } from './auth/session';
+import { env, type Env } from './env';
+import { AppError, ERROR_STATUS } from './errors';
+import { describeError, logger } from './logger';
+import { rateLimit } from './rateLimit';
+
+const MAX_BODY_BYTES = 100 * 1024;
+
+/** How many requests one address may make. */
+export interface Limit {
+  name: string;
+  max: number;
+  windowSec: number;
+}
+const DEFAULT_LIMIT: Limit = { name: 'api', max: 600, windowSec: 60 };
+
+type Auth = 'user' | 'admin';
+type Params = Record<string, string>;
+
+/** What Next.js calls for a route. */
+export type RouteHandler = (
+  request: Request,
+  context: { params: Promise<Record<string, string | string[] | undefined>> },
+) => Promise<Response>;
+
+interface Context<B, Q, A> {
+  /** Null on routes without `auth`, even for someone who is logged in. */
+  user: A extends Auth ? SessionUser : null;
+  body: B;
+  query: Q;
+  params: Params;
+}
+
+/**
+ * Wraps a route: checks origin, rate limit, login and input, then turns the
+ * result or error into JSON. A body or query without a schema never reaches the
+ * handler. Schemas must be `z.strictObject`.
+ */
+export function route<T, B = undefined, Q = undefined, A extends Auth | undefined = undefined>(
+  opts: { body?: ZodType<B>; query?: ZodType<Q>; auth?: A; limit?: Limit },
+  handler: (context: Context<B, Q, A>) => Promise<T>,
+): RouteHandler {
+  for (const schema of [opts.body, opts.query]) {
+    if (schema instanceof z.ZodObject && !(schema.def.catchall instanceof z.ZodNever)) {
+      throw new Error('Use z.strictObject for route input, so that unknown fields are refused.');
+    }
+  }
+
+  return async (request, context) => {
+    try {
+      checkOrigin(request);
+      const { name, ...limit } = opts.limit ?? DEFAULT_LIMIT;
+      await rateLimit(name, clientAddress(request.headers), limit);
+      const user = opts.auth ? await requireUser(opts.auth) : null;
+      const params = readParams(await context.params);
+      const query = opts.query && parse(opts.query, readQuery(request.url));
+      const body = opts.body && parse(opts.body, await readJson(request));
+      const result = await handler({ user, params, query, body } as Context<B, Q, A>);
+      return json(result ?? null, 200);
+    } catch (error) {
+      return errorResponse(error, request);
+    }
+  };
+}
+
+function json(data: unknown, status: number, headers: Record<string, string> = {}): Response {
+  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+}
+
+function errorResponse(error: unknown, request: Request): Response {
+  const ref = randomUUID();
+  const code: ErrorCode = error instanceof AppError ? error.code : 'INTERNAL';
+  const details = error instanceof AppError ? error.details : undefined;
+  if (code === 'INTERNAL') {
+    logger.error('request_failed', {
+      ref,
+      method: request.method,
+      path: new URL(request.url).pathname,
+      error: describeError(error),
+    });
+  }
+  const headers: Record<string, string> =
+    code === 'RATE_LIMITED' ? { 'Retry-After': String((details as { retryAfterSec: number }).retryAfterSec) } : {};
+  return json({ error: { code, details, ref } }, ERROR_STATUS[code], headers);
+}
+
+/** The addresses this site is served from. */
+export function allowedOrigins({ APP_URL, VERCEL_URL, VERCEL_BRANCH_URL }: Env): string[] {
+  const vercel = [VERCEL_URL, VERCEL_BRANCH_URL].filter((host) => host !== undefined);
+  return [new URL(APP_URL).origin, ...vercel.map((host) => `https://${host}`)];
+}
+
+function checkOrigin(request: Request): void {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return;
+  const origin = request.headers.get('origin');
+  if (origin === null || !allowedOrigins(env()).includes(origin)) throw new AppError('FORBIDDEN');
+}
+
+/**
+ * The visitor's address, for rate limits. Vercel overwrites `x-forwarded-for`
+ * with the address that connected to it, so visitors cannot choose it. Another
+ * host must do the same. Next.js fills it in when there is no proxy.
+ */
+export function clientAddress(headers: Headers): string {
+  return headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+}
+
+async function requireUser(auth: Auth): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) throw new AppError('LOGIN_REQUIRED');
+  if (auth === 'admin' && user.role !== 'admin') throw new AppError('FORBIDDEN');
+  return user;
+}
+
+/** PostgreSQL text cannot hold NUL characters or half of an emoji. */
+function isStorable(value: unknown): boolean {
+  if (typeof value === 'string') return !value.includes('\0') && value.isWellFormed();
+  if (typeof value !== 'object' || value === null) return true;
+  return Object.values(value).every(isStorable);
+}
+
+function readParams(params: Record<string, string | string[] | undefined>): Params {
+  if (!isStorable(params)) throw new AppError('NOT_FOUND');
+  return params as Params;
+}
+
+function readQuery(url: string): Params {
+  const query = new URL(url).searchParams;
+  const repeated = [...new Set(query.keys())].filter((key) => query.getAll(key).length > 1);
+  if (repeated.length > 0) badInput(repeated.map((path) => ({ path, code: 'repeated' })));
+  return Object.fromEntries(query);
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const text = await readText(request);
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new AppError('BAD_INPUT');
+  }
+}
+
+/** Stops reading as soon as the body is too large. */
+async function readText(request: Request): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString('utf8');
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new AppError('TOO_LARGE');
+    }
+    chunks.push(value);
+  }
+}
+
+function parse<S>(schema: ZodType<S>, value: unknown): S {
+  if (!isStorable(value)) throw new AppError('BAD_INPUT');
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  // Codes only: the browser chooses the words.
+  return badInput(
+    result.error.issues.flatMap((issue) => {
+      const paths = issue.code === 'unrecognized_keys' ? issue.keys.map((key) => [...issue.path, key]) : [issue.path];
+      return paths.map((path) => ({ path: path.join('.'), code: issue.code }));
+    }),
+  );
+}
+
+function badInput(issues: { path: string; code: string }[]): never {
+  throw new AppError('BAD_INPUT', { issues });
+}
