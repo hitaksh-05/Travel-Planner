@@ -27,8 +27,7 @@ const eslintConfig = defineConfig([
     ignores: [
       "**/*.test.tsx",
       // Old screens and their parts. Remove each entry with its rewrite, as below.
-      "app/trips/\\[id\\]/**",
-      "components/{ActivityCard,BudgetChart,DestinationCard,Globe3D,TripMap}.tsx",
+      "components/Globe3D.tsx",
     ],
     rules: {
       "react/jsx-no-literals": [
@@ -48,13 +47,6 @@ const eslintConfig = defineConfig([
   // worth fixing. Listed one by one (brackets escaped) so that new files are
   // always linted. Remove each entry with its file; the list ends with Task 12.
   globalIgnores([
-    // Rewritten by Task 10
-    "app/trips/\\[id\\]/page.tsx",
-
-    // Rewritten by Task 11
-    "components/BudgetChart.tsx",
-    "components/TripMap.tsx",
-
     // Deleted by Task 12
     "app/api/activities/route.ts",
     "app/api/cities/route.ts",
@@ -62,10 +54,8 @@ const eslintConfig = defineConfig([
     "app/api/trips/\\[id\\]/route.ts",
     "app/api/trips/\\[id\\]/copy/route.ts",
     "components/Globe3D.tsx", // imported nowhere
-    "lib/apiClient.ts",
     "lib/db/mongoose.ts",
     "lib/services/tripService.ts",
-    "lib/store.ts",
   ]),
 ]);
 

@@ -11,6 +11,9 @@ export const queryKeys = {
   admin: ['admin'],
 } as const;
 
+/** One trip with everything in it. Below `trips`, so that loading all trips again includes it. */
+export const tripKey = (id: string) => [...queryKeys.trips, 'one', id];
+
 /** Trying again helps against lost connections and passing faults, never against a refusal. */
 function mayRetry(failures: number, error: Error): boolean {
   const refused = error instanceof ApiError && error.status >= 400 && error.status < 500;

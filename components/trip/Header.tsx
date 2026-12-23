@@ -1,0 +1,42 @@
+import { Calendar, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Cover } from '@/components/catalogue/Cover';
+import { formatDate } from '@/lib/client/format';
+import { useToday } from '@/lib/client/useToday';
+import { nightsBetween } from '@/lib/domain/dates';
+import { timingOf } from '@/lib/domain/timing';
+import type { TripView } from '@/lib/domain/types';
+
+/** The top of the page, the same on every tab. */
+export function Header({ trip }: { trip: TripView }) {
+  const t = useTranslations('trips.card');
+  const common = useTranslations('common');
+  const today = useToday();
+  const { startDate, endDate } = trip;
+  const cover = trip.coverUrl ?? trip.stops.find(({ city }) => city.imageUrl)?.city.imageUrl ?? null;
+  return (
+    <Cover src={cover} className="min-h-[260px] flex items-end">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-3">
+        {today && (
+          <p className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--terracotta)] text-[var(--warm-ivory)]">
+            {t(`timing.${timingOf(trip, today)}`)}
+          </p>
+        )}
+        <h1 dir="auto" className="font-display text-4xl sm:text-5xl font-bold tracking-tight break-words text-[var(--warm-ivory)]">
+          {trip.title}
+        </h1>
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--soft-sand)]">
+          <span className="flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 shrink-0" aria-hidden />
+            {t('dates', { start: formatDate(startDate, 'date'), end: formatDate(endDate, 'date') })} ·{' '}
+            {common('nights', { count: nightsBetween(startDate, endDate) })}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Users className="w-4 h-4 shrink-0" aria-hidden />
+            {common('travellers', { count: trip.travellers })}
+          </span>
+        </p>
+      </div>
+    </Cover>
+  );
+}

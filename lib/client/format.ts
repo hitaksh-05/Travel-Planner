@@ -16,6 +16,20 @@ export function formatMoney(minor: number, currency: string): string {
   }).format(minor / 10 ** digits);
 }
 
+/** An amount as someone would type it, which `parseMoneyInput` reads back. */
+export function moneyInput(minor: number, currency: string): string {
+  const digits = minorDigits(currency);
+  return (minor / 10 ** digits).toFixed(minor % 10 ** digits === 0 ? 0 : digits);
+}
+
+/** Such as `45 min`, `2 hr` or `1 hr 30 min`. */
+export function formatDuration(minutes: number): string {
+  const unit = (value: number, name: 'hour' | 'minute') =>
+    new Intl.NumberFormat(LOCALE, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours > 0 && unit(hours, 'hour'), rest > 0 && unit(rest, 'minute')].filter(Boolean).join(' ');
+}
+
 const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency' });
 /** For a choice of currency, such as `EUR – Euro`. */
 export const CURRENCY_OPTIONS = CURRENCIES.map((code) => ({ value: code, label: `${code} – ${currencyNames.of(code)}` }));

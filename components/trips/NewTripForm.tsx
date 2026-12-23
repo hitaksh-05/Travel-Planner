@@ -9,19 +9,20 @@ import { useEffect, useState } from 'react';
 import { Cover } from '@/components/catalogue/Cover';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/Feedback';
-import { Field, SelectField, TextField } from '@/components/ui/Field';
+import { SelectField } from '@/components/ui/Field';
 import { ApiError } from '@/lib/client/api';
 import { dropDraft, keepDraft, readDraft } from '@/lib/client/draft';
-import { CURRENCY_OPTIONS, parseMoneyInput } from '@/lib/client/format';
+import { CURRENCY_OPTIONS } from '@/lib/client/format';
 import { useSend } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { useClientToken } from '@/lib/client/useClientToken';
-import { FieldProblem, useForm } from '@/lib/client/useForm';
-import { addDays, isDateStr, nightsBetween, type DateStr } from '@/lib/domain/dates';
+import { useForm } from '@/lib/client/useForm';
+import type { DateStr } from '@/lib/domain/dates';
 import { splitEvenly } from '@/lib/domain/money';
 import { startingDates } from '@/lib/domain/timing';
 import type { City, Me, TripView } from '@/lib/domain/types';
 import { CityPicker, type ChosenCity } from './CityPicker';
+import { readTripValues, TripFields, useNights, type TripValues } from './TripFields';
 
 export interface FormStart {
   me: Me;
@@ -31,15 +32,8 @@ export interface FormStart {
 }
 
 /** As typed. */
-interface Values {
-  title: string;
-  startDate: string;
-  endDate: string;
-  travellers: string;
+interface Values extends TripValues {
   currency: string;
-  target: string;
-  note: string;
-  coverUrl: string;
   cities: ChosenCity[];
 }
 
@@ -70,20 +64,14 @@ export function NewTripForm({ me, today, city }: FormStart) {
   );
   const change = (changes: Partial<Values>) => setValues((current) => ({ ...current, ...changes }));
 
-  const { startDate, endDate, cities } = values;
-  // The last length that made sense. Half-typed dates come by on the way to a new one.
-  const [nights, setNights] = useState(() => lengthOf(startDate, endDate) ?? 0);
-  const stops = splitEvenly(nights, cities.length);
+  const { cities } = values;
+  const stops = splitEvenly(useNights(values), cities.length);
 
   const { onSubmit, busy, error, fields } = useForm(async () => {
-    const { target, travellers, cities, coverUrl, ...rest } = values;
-    const targetMinor = target.trim() === '' ? null : parseMoneyInput(target, values.currency);
-    if (target.trim() !== '' && targetMinor === null) throw new FieldProblem({ targetMinor: t('fields.targetWrong') });
+    const { currency, cities } = values;
     const trip = {
-      ...rest,
-      travellers: Number(travellers),
-      targetMinor,
-      coverUrl: coverUrl.trim() || null,
+      ...readTripValues(values, currency),
+      currency,
       stops: cities.map(({ key }, i) => ({ cityKey: key, nights: stops[i] })),
     };
     try {
@@ -101,12 +89,6 @@ export function NewTripForm({ me, today, city }: FormStart) {
   // The link counts once it is complete, so that no half-typed address is asked for.
   const [cover, setCover] = useState(values.coverUrl);
   const picture = cover.startsWith('https://') ? cover : (cities.find(({ imageUrl }) => imageUrl)?.imageUrl ?? null);
-  const input = (name: 'title' | 'startDate' | 'endDate' | 'travellers' | 'currency' | 'coverUrl') => ({
-    name,
-    value: values[name],
-    error: fields[name],
-    onChange: (event: { target: { value: string } }) => change({ [name]: event.target.value }),
-  });
 
   return (
     <div className="rounded-3xl overflow-hidden bg-white border border-[var(--border-subtle)]">
@@ -121,65 +103,16 @@ export function NewTripForm({ me, today, city }: FormStart) {
       <form onSubmit={onSubmit} className="p-5 sm:p-8 space-y-8">
         {draft && <p className="field-hint" role="status">{t('restored')}</p>}
         {!draft && city === 'missing' && <p className="field-hint">{t('cityMissing')}</p>}
-        <TextField label={t('fields.title')} placeholder={t('fields.titleExample')} dir="auto" required {...input('title')} />
-        <div className="grid sm:grid-cols-2 gap-5">
-          <TextField
-            label={t('fields.startDate')}
-            type="date"
-            required
-            {...input('startDate')}
-            onChange={({ target: { value } }) =>
-              change({ startDate: value, ...(isDateStr(value) && { endDate: addDays(value, nights) }) })
-            }
-          />
-          <TextField
-            label={t('fields.endDate')}
-            type="date"
-            required
-            {...input('endDate')}
-            onChange={({ target: { value } }) => {
-              change({ endDate: value });
-              setNights(lengthOf(startDate, value) ?? nights);
-            }}
-          />
-          <TextField label={t('fields.travellers')} type="number" min={1} max={50} step={1} required {...input('travellers')} />
+        <TripFields values={values} change={change} fields={fields} onCoverDone={setCover}>
           <SelectField
             label={t('fields.currency')}
+            name="currency"
             options={CURRENCY_OPTIONS}
-            {...input('currency')}
+            value={values.currency}
+            error={fields.currency}
+            onChange={(event) => change({ currency: event.target.value })}
           />
-        </div>
-        <TextField
-          label={t('fields.target')}
-          hint={t('fields.targetHint')}
-          name="targetMinor"
-          inputMode="decimal"
-          autoComplete="off"
-          value={values.target}
-          error={fields.targetMinor}
-          onChange={(event) => change({ target: event.target.value })}
-        />
-        <Field label={t('fields.note')} error={fields.note}>
-          {(props) => (
-            <textarea
-              {...props}
-              name="note"
-              rows={3}
-              dir="auto"
-              placeholder={t('fields.noteExample')}
-              value={values.note}
-              onChange={(event) => change({ note: event.target.value })}
-            />
-          )}
-        </Field>
-        <TextField
-          label={t('fields.cover')}
-          hint={t('fields.coverHint')}
-          inputMode="url"
-          autoComplete="off"
-          {...input('coverUrl')}
-          onBlur={() => setCover(values.coverUrl.trim())}
-        />
+        </TripFields>
         <CityPicker chosen={cities} nights={stops} onChange={(cities) => change({ cities })} />
         <FormError>{error}</FormError>
         <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
@@ -194,11 +127,4 @@ export function NewTripForm({ me, today, city }: FormStart) {
       </form>
     </div>
   );
-}
-
-/** In nights, or null while the dates make no trip. */
-function lengthOf(start: string, end: string): number | null {
-  if (!isDateStr(start) || !isDateStr(end)) return null;
-  const nights = nightsBetween(start, end);
-  return nights >= 0 ? nights : null;
 }

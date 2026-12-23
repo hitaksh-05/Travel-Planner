@@ -382,6 +382,23 @@ body {
   border-radius: 1rem;
   padding: 1.5rem;
 }
+/* Between buttons for less and more, so without arrows of its own. */
+.plain-number {
+  appearance: textfield;
+}
+.plain-number::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* "Saved" goes away by itself. */
+@keyframes saved-note {
+  80% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.saved-note {
+  animation: saved-note 4s forwards;
+}
+
 .spinner {
   width: 2rem;
   height: 2rem;

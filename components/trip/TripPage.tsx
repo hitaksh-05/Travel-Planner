@@ -1,0 +1,77 @@
+'use client';
+
+import { CalendarDays, Compass, MapPin, Sparkles, type LucideIcon } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import type { ComponentType } from 'react';
+import { NotFoundPage } from '@/components/shell/NotFoundPage';
+import { LoadError, Loading } from '@/components/ui/Feedback';
+import { Page } from '@/components/ui/Page';
+import { Tabs } from '@/components/ui/Tabs';
+import { ApiError } from '@/lib/client/api';
+import { useMe } from '@/lib/client/queries';
+import { useTrip } from '@/lib/client/useTrip';
+import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
+import type { Me, TripView } from '@/lib/domain/types';
+import { Activities } from './Activities';
+import { Destinations } from './Destinations';
+import { Header } from './Header';
+import { Itinerary } from './Itinerary';
+import { Overview } from './Overview';
+import { ConfirmEdit, Saving } from './Saving';
+import { tabPage } from './tabPage';
+
+/** What every tab gets. */
+export interface TabProps {
+  me: Me;
+  /** With the edits that are still being saved. */
+  trip: TripView;
+  edit: TripEditor;
+}
+
+// A new tab needs a line here and its name in messages/en.json.
+const TABS = {
+  overview: { icon: Compass, Content: Overview },
+  destinations: { icon: MapPin, Content: Destinations },
+  activities: { icon: Sparkles, Content: Activities },
+  itinerary: { icon: CalendarDays, Content: Itinerary },
+} satisfies Record<string, { icon: LucideIcon; Content: ComponentType<TabProps> }>;
+export type TabName = keyof typeof TABS;
+const TAB_NAMES = Object.keys(TABS) as TabName[];
+
+/** One trip. `?tab=` says which part of it. */
+export function TripPage({ id }: { id: string }) {
+  const { trip, error, retry } = useTrip(id);
+  const { me } = useMe();
+  const edit = useTripEdit(id);
+  if (error instanceof ApiError && error.code === 'NOT_FOUND') return <NotFoundPage />;
+  if (!trip || !me) return <Page>{error ? <LoadError error={error} retry={retry} /> : <Loading />}</Page>;
+  return <Loaded me={me} trip={edit.show(trip)} edit={edit} />;
+}
+
+function Loaded(props: TabProps) {
+  const t = useTranslations('trip');
+  const { trip, edit } = props;
+  const asked = useSearchParams().get('tab');
+  const current = TAB_NAMES.find((name) => name === asked) ?? 'overview';
+  const { Content } = TABS[current];
+  return (
+    <>
+      <Header trip={trip} />
+      <Page>
+        <Tabs
+          label={t('sections')}
+          tabs={TAB_NAMES.map((name) => ({
+            href: tabPage(trip.id, name),
+            label: t(`tabs.${name}`),
+            icon: TABS[name].icon,
+            current: name === current,
+          }))}
+        />
+        <Saving edit={edit} />
+        <Content key={current} {...props} />
+      </Page>
+      {edit.confirm && <ConfirmEdit details={edit.confirm} trip={trip} edit={edit} />}
+    </>
+  );
+}

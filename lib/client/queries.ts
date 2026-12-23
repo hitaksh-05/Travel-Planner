@@ -116,7 +116,7 @@ export const useItinerary = (key: string): Loaded<ItineraryDetail> =>
   useGet([...queryKeys.itineraries, 'one', key], `/api/v1/itineraries/${encodeURIComponent(key)}`);
 
 /** Like `api`, for changes: if the session has ended, the whole page learns of it and leads to the login. */
-export function useSend(): <T>(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown) => Promise<T> {
+export function useSend(): <T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) => Promise<T> {
   const { mutateAsync } = useMutation({
     mutationFn: ({ method, path, body }: { method: string; path: string; body?: unknown }) => api<unknown>(method, path, body),
   });

@@ -1,0 +1,156 @@
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { Minus, Plus, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+import { Panel } from '@/components/ui/Panel';
+import { Picture } from '@/components/ui/Picture';
+import { formatDate } from '@/lib/client/format';
+import { moveStop, removeStop, setNights } from '@/lib/client/tripEdits';
+import type { StopView } from '@/lib/domain/types';
+import { AddCity } from './AddCity';
+import { useDragging, useDragRow } from './dragging';
+import { DragHandle } from './DragHandle';
+import { StepButtons } from './StepButtons';
+import { StillToPlan } from './StillToPlan';
+import type { TabProps } from './TripPage';
+
+/** The route: which cities, in which order, for how many nights. */
+export function Destinations({ trip, edit }: TabProps) {
+  const t = useTranslations('trip.route');
+  const { stops } = trip;
+  const list = useRef<HTMLOListElement>(null);
+  const nameOf = (id: string) => stops.find((stop) => stop.id === id)?.city.name ?? '';
+  const dragging = useDragging(nameOf);
+
+  const move = (id: string, to: number) => void edit.run(moveStop(trip, id, to));
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (over && over.id !== active.id && !edit.adding) move(String(active.id), stops.findIndex(({ id }) => id === over.id));
+  };
+  const remove = async (stop: StopView) => {
+    // The button that had the focus is gone.
+    if ((await edit.run(removeStop(stop))) === 'saved' && document.activeElement === document.body) list.current?.focus();
+  };
+
+  return (
+    <div className="space-y-8">
+      <Panel title={t('title')}>
+        <p className="text-sm text-[var(--text-muted)]">{stops.length > 0 ? t('hint') : t('none')}</p>
+        <DndContext collisionDetection={closestCenter} onDragEnd={onDragEnd} {...dragging}>
+          <SortableContext items={stops} strategy={verticalListSortingStrategy}>
+            <ol ref={list} tabIndex={-1} aria-label={t('title')} className="space-y-3 outline-none">
+              {stops.map((stop, i) => (
+                <StopRow
+                  key={stop.id}
+                  stop={stop}
+                  number={i + 1}
+                  up={i > 0 && !edit.adding ? () => move(stop.id, i - 1) : null}
+                  down={i < stops.length - 1 && !edit.adding ? () => move(stop.id, i + 1) : null}
+                  setNights={(nights) => void edit.run(setNights(stop, nights))}
+                  remove={() => void remove(stop)}
+                />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+        <StillToPlan nights={trip.unplannedNights} />
+      </Panel>
+      <AddCity trip={trip} edit={edit} />
+    </div>
+  );
+}
+
+interface StopRowProps {
+  stop: StopView;
+  number: number;
+  up: (() => void) | null;
+  down: (() => void) | null;
+  setNights(nights: number): void;
+  remove(): void;
+}
+
+function StopRow({ stop, number, up, down, setNights, remove }: StopRowProps) {
+  const t = useTranslations('trip.route');
+  const { city, arrival, departure } = stop;
+  const { row, handle, isDragging } = useDragRow(stop.id);
+  return (
+    <li
+      {...row}
+      className={`flex flex-wrap items-center gap-x-4 gap-y-3 p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
+    >
+      <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
+        <DragHandle name={city.name} handle={handle} />
+        <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
+          {number}
+        </span>
+        <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
+          <p className="text-xs text-[var(--text-muted)]">{city.countryName}</p>
+          <p className="text-xs text-[var(--text-secondary)]">
+            {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
+        <NightsStepper city={city.name} nights={stop.nights} onChange={setNights} />
+        <div className="flex">
+          <StepButtons name={city.name} up={up} down={down} />
+          <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
+            <Trash2 className="w-4 h-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+const MAX_NIGHTS = 365;
+
+/** A number typed into the middle counts once it is complete. */
+function NightsStepper({ city, nights, onChange }: { city: string; nights: number; onChange(nights: number): void }) {
+  const t = useTranslations('trip.route');
+  const [typed, setTyped] = useState<string | null>(null);
+  const finish = () => {
+    if (typed === null) return;
+    setTyped(null);
+    const wanted = Number(typed);
+    if (typed !== '' && Number.isInteger(wanted) && wanted >= 0 && wanted <= MAX_NIGHTS && wanted !== nights) onChange(wanted);
+  };
+  const step = (label: string, by: number, Icon: typeof Plus) => {
+    const possible = nights + by >= 0 && nights + by <= MAX_NIGHTS;
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        aria-disabled={possible ? undefined : true}
+        onClick={() => possible && onChange(nights + by)}
+        className="icon-button !m-0 aria-disabled:opacity-30 aria-disabled:cursor-default"
+      >
+        <Icon className="w-4 h-4" aria-hidden />
+      </button>
+    );
+  };
+  return (
+    <div className="flex items-center gap-1">
+      <div role="group" aria-label={t('nightsIn', { name: city })} className="flex items-center rounded-xl bg-white border border-[var(--border)]">
+        {step(t('less', { name: city }), -1, Minus)}
+        <input
+          type="number"
+          min={0}
+          max={MAX_NIGHTS}
+          aria-label={t('nightsIn', { name: city })}
+          value={typed ?? nights}
+          onChange={(event) => setTyped(event.target.value)}
+          onBlur={finish}
+          onKeyDown={(event) => event.key === 'Enter' && finish()}
+          className="plain-number w-11 h-11 text-center text-base font-semibold text-[var(--deep-forest)]"
+        />
+        {step(t('more', { name: city }), 1, Plus)}
+      </div>
+      <span aria-hidden className="text-xs text-[var(--text-muted)]">
+        {t('unit', { count: nights })}
+      </span>
+    </div>
+  );
+}

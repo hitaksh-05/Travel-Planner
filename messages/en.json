@@ -444,6 +444,169 @@
     "submit": "Create trip",
     "busy": "Creating…"
   },
+  "trip": {
+    "pageTitle": "Your trip",
+    "sections": "Parts of the trip",
+    "tabs": {
+      "overview": "Overview",
+      "destinations": "Cities",
+      "activities": "Add activities",
+      "itinerary": "Day by day"
+    },
+    "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
+    "restored": "You were logged out before this was saved. Here is what you had typed.",
+    "saving": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Couldn’t save",
+      "retry": "Try again",
+      "dismiss": "Forget it",
+      "apply": "{count, plural, one {Apply my change} other {Apply my changes}}",
+      "discard": "Discard",
+      "reasons": {
+        "stale": {
+          "title": "This trip was changed somewhere else",
+          "text": "The latest version is shown now. This change of yours is not saved yet:"
+        },
+        "unanswered": {
+          "title": "This may be saved already",
+          "text": "The connection was lost while saving. Look at the trip first, and apply this only if it is missing:"
+        },
+        "logged-out": {
+          "title": "You were logged out before this was saved",
+          "text": "Do you still want to make this change?"
+        }
+      }
+    },
+    "confirm": {
+      "extendTitle": "Extend the trip?",
+      "extendText": "This makes your trip {count, plural, one {# night} other {# nights}} longer. Extend it?",
+      "extend": "Extend the trip",
+      "shortenTitle": "Make the trip shorter?",
+      "shortenText": "These cities lose nights:",
+      "shorterStop": "{city}: {to, plural, one {# night} other {# nights}} instead of {from}",
+      "shorten": "Go ahead",
+      "unscheduleTitle": "Leave out these days?",
+      "unscheduled": "{count, plural, one {# activity loses its day and moves} other {# activities lose their day and move}} to “Not scheduled”. Nothing is deleted.",
+      "removeStopText": "{count, plural, one {Its # activity} other {Its # activities}} will be removed with it. This cannot be undone.",
+      "removeStop": "Remove"
+    },
+    "drag": {
+      "role": "drag handle",
+      "handle": "Drag {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "help": "Press space or enter to pick this up. Move it with the arrow keys, put it down with space or enter, or press escape to cancel.",
+      "start": "Picked up {name}.",
+      "over": "{name} is over {over}.",
+      "end": "{name} was put down at {over}.",
+      "cancel": "{name} is back in its place."
+    },
+    "overview": {
+      "cities": "Cities",
+      "activities": "Activities",
+      "total": "Estimated total",
+      "totalNote": "A rough estimate. Travel costs are not included until you add them.",
+      "target": "Your target: {amount}",
+      "over": "{amount} over your target",
+      "route": "The route",
+      "noCities": "No cities yet. Add the first one to start your route.",
+      "manage": "Change the cities",
+      "details": "About this trip",
+      "noNote": "No note yet.",
+      "edit": "Edit details"
+    },
+    "route": {
+      "title": "Your route",
+      "hint": "Drag a city, or use the arrows, to change the order. All dates follow.",
+      "none": "No cities yet. Add the first one below.",
+      "remove": "Remove {name}",
+      "nightsIn": "Nights in {name}",
+      "less": "One night less in {name}",
+      "more": "One more night in {name}",
+      "unit": "{count, plural, one {night} other {nights}}"
+    },
+    "addCity": {
+      "title": "Add a city",
+      "nights": "Nights there",
+      "add": "Add {name}",
+      "added": "{name} was added to your route.",
+      "onRoute": "On your route"
+    },
+    "days": {
+      "day": "Day {number} · {date}",
+      "notScheduled": "Not scheduled",
+      "from": "You arrive from {city}",
+      "to": "You leave for {city}",
+      "add": "Add",
+      "addTo": "Add an activity: {day}",
+      "empty": "Nothing planned yet.",
+      "allScheduled": "Activities without a day are kept here.",
+      "listOf": "{city}, {day}"
+    },
+    "activity": {
+      "name": "Name",
+      "nameExample": "For example: dinner with Mia",
+      "category": "Type",
+      "categories": {
+        "sightseeing": "Sightseeing",
+        "food": "Food",
+        "culture": "Culture",
+        "adventure": "Adventure",
+        "shopping": "Shopping",
+        "entertainment": "Entertainment",
+        "other": "Other"
+      },
+      "startTime": "Start time",
+      "duration": "Duration in minutes",
+      "cost": "Cost",
+      "costHint": "In {currency}",
+      "basis": "The cost is",
+      "perPerson": "per person",
+      "perGroup": "for the group",
+      "note": "Note",
+      "moveTo": "Move “{name}” to",
+      "edit": "Edit {name}",
+      "remove": "Remove {name}",
+      "removeTitle": "Remove this activity?",
+      "removeText": "“{name}” will be removed from your trip with everything you noted about it. This cannot be undone.",
+      "removeAction": "Remove"
+    },
+    "pick": {
+      "noCities": "Add a city first",
+      "addCities": "Add cities",
+      "where": "Where does it go?",
+      "city": "City",
+      "day": "Day",
+      "own": "Add your own",
+      "ownText": "A dinner, a visit to friends, or anything that is not in the list.",
+      "noneListed": "No activities are listed for {city} yet, so start with your own.",
+      "goesTo": "It goes to {city}, {day}.",
+      "addOwn": "Add activity",
+      "listed": "Ideas for {city}",
+      "search": "Search",
+      "maxCost": "Maximum cost per person (₹)",
+      "noMatch": "No activity matches. Try other filters, or add your own.",
+      "planned": "In your plan",
+      "add": "Add {name}",
+      "addShort": "Add",
+      "added": "“{name}” was added: {day}."
+    }
+  },
+  "tripEdit": {
+    "details": "Changes to the trip’s details",
+    "addStop": "Add {city}",
+    "nights": "{city}: {count, plural, one {# night} other {# nights}}",
+    "moveStop": "Move {city} to place {number}",
+    "removeStop": "Remove {city}",
+    "addActivity": "Add “{name}” to {city}",
+    "changeActivity": "Changes to “{name}”",
+    "moveActivity": "Move “{name}” to {date}",
+    "unschedule": "Take “{name}” off its day",
+    "removeActivity": "Remove “{name}”",
+    "orderActivities": "New order of activities in {city}",
+    "lost": "{text}: this could not be saved. {reason}"
+  },
   "explore": {
     "pageTitle": "Explore destinations",
     "eyebrow": "The world, catalogued",

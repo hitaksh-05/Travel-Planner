@@ -37,6 +37,7 @@ const FIELD_ISSUES: Record<string, Record<string, Issue>> = {
   region: { too_small: 'required' },
   bestTime: { too_small: 'required' },
   cityKey: { '*': 'unknown' },
+  nights: { too_big: 'too_long' },
 };
 
 /**
@@ -53,6 +54,9 @@ export function fieldErrors(error: unknown): Record<string, string> {
   for (const { path, code } of issues) texts[path] ??= issueText(path, code);
   return texts;
 }
+
+/** For changes made without a form: the reason itself, not that something in a form is wrong. */
+export const problemText = (error: unknown): string => Object.values(fieldErrors(error))[0] ?? errorText(error);
 
 function issueText(path: string, code: string): string {
   // In a list, such as `days.0.title`, the last part is the field.
