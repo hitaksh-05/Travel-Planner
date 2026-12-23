@@ -2,6 +2,7 @@ import { AlertCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { errorText } from '@/lib/client/errorText';
+import type { Loaded } from '@/lib/client/queries';
 import { Button } from './Button';
 
 /** Instead of content that is on its way. */
@@ -25,6 +26,26 @@ export function LoadError({ error, retry }: { error: unknown; retry(): void }) {
       <Button variant="dark" onClick={retry}>
         {t('retry')}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * What became of a request: its data, or that it is loading or has failed. Data
+ * from before a change of filters is faded.
+ */
+export function WhenLoaded<T>({
+  of: { data, error, retry, updating },
+  children,
+}: {
+  of: Pick<Loaded<T>, 'data' | 'error' | 'retry'> & { updating?: boolean };
+  children(data: T): ReactNode;
+}) {
+  if (data === undefined) return error ? <LoadError error={error} retry={retry} /> : <Loading />;
+  if (updating === undefined) return children(data);
+  return (
+    <div aria-busy={updating} className={`transition-opacity ${updating ? 'opacity-60' : ''}`}>
+      {children(data)}
     </div>
   );
 }

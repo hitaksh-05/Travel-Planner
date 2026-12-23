@@ -1,5 +1,5 @@
 import type { DateStr } from '@/lib/domain/dates';
-import { MAX_AMOUNT, minorDigits } from '@/lib/domain/money';
+import { CURRENCIES, MAX_AMOUNT, minorDigits } from '@/lib/domain/money';
 
 // Until there are translations, everything is written the same way for everyone.
 const LOCALE = 'en-US';
@@ -15,6 +15,10 @@ export function formatMoney(minor: number, currency: string): string {
     trailingZeroDisplay: 'stripIfInteger',
   }).format(minor / 10 ** digits);
 }
+
+const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency' });
+/** For a choice of currency, such as `EUR – Euro`. */
+export const CURRENCY_OPTIONS = CURRENCIES.map((code) => ({ value: code, label: `${code} – ${currencyNames.of(code)}` }));
 
 /** The catalogue's costs, which are whole rupees. */
 export const formatRupees = (inr: number): string => formatMoney(inr * 10 ** minorDigits('INR'), 'INR');

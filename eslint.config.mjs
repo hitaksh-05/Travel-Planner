@@ -27,8 +27,9 @@ const eslintConfig = defineConfig([
     ignores: [
       "**/*.test.tsx",
       // Old screens and their parts. Remove each entry with its rewrite, as below.
-      "app/{admin,dashboard,explore,itineraries,profile,trips}/**",
-      "components/{ActivityCard,BudgetChart,DestinationCard,Globe3D,TripCard,TripMap}.tsx",
+      "app/{admin,explore,itineraries,profile}/**",
+      "app/trips/\\[id\\]/**",
+      "components/{ActivityCard,BudgetChart,DestinationCard,Globe3D,TripMap}.tsx",
     ],
     rules: {
       "react/jsx-no-literals": [

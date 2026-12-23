@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, parseMoneyInput } from './format';
+import { CURRENCY_OPTIONS, formatDate, formatMoney, formatRupees, parseMoneyInput } from './format';
 
 const zone = process.env.TZ;
 afterEach(() => {
@@ -69,4 +69,9 @@ describe('typed amounts', () => {
   it.each(['INR', 'JPY', 'CHF', 'SEK'])('reads back what is shown in %s', (currency) => {
     expect(parseMoneyInput(formatMoney(123_456, currency), currency)).toBe(123_456);
   });
+});
+
+it('formatRupees writes whole rupees, and currencies have a name', () => {
+  expect(formatRupees(37800)).toBe('₹37,800');
+  expect(CURRENCY_OPTIONS).toContainEqual({ value: 'EUR', label: 'EUR – Euro' });
 });
