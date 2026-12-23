@@ -14,7 +14,8 @@ const common = z.object({
   APP_URL: z.url({ protocol: /^https?$/ }),
   AUTH_SECRET: z.string().min(32),
   MAIL_FROM: text,
-  CONTACT_EMAIL: text,
+  /** Shown to visitors and in emails. */
+  CONTACT_EMAIL: z.email(),
   SENTRY_DSN: text.optional(),
   /** Set by Vercel: the addresses of this deployment, without `https://`. */
   VERCEL_URL: text.optional(),

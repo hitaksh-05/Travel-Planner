@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatDate, formatMoney } from './format';
+import { formatDate, formatMoney, parseMoneyInput } from './format';
 
 const zone = process.env.TZ;
 afterEach(() => {
@@ -23,5 +23,50 @@ describe('dates', () => {
     process.env.TZ = TZ;
     expect(formatDate('2027-03-01', 'date')).toBe('Mar 1, 2027');
     expect(formatDate('2027-03-01', 'day')).toBe('Mon, Mar 1');
+  });
+});
+
+describe('typed amounts', () => {
+  it.each([
+    ['1200', 'INR', 120_000],
+    ['1,200', 'INR', 120_000],
+    ['1,20,000', 'INR', 12_000_000],
+    ['₹ 1,200.50', 'INR', 120_050],
+    ['INR 5', 'INR', 500],
+    ['$0.1', 'USD', 10],
+    ['1.1', 'USD', 110],
+    ['12,50', 'EUR', 1_250],
+    ['1.200,50', 'EUR', 120_050],
+    ['1 200,5', 'EUR', 120_050],
+    ['1\u202f200', 'EUR', 120_000],
+    ["1'200", 'CHF', 120_000],
+    ['１２００', 'JPY', 1_200],
+    ['1,200', 'JPY', 1_200],
+    ['0', 'EUR', 0],
+    ['10,000,000,000', 'EUR', 1_000_000_000_000],
+  ])('reads %j in %s', (text, currency, minor) => {
+    expect(parseMoneyInput(text, currency)).toBe(minor);
+  });
+
+  it.each([
+    ['', 'EUR'],
+    [' ', 'EUR'],
+    ['abc', 'EUR'],
+    ['-5', 'EUR'],
+    ['1.234', 'EUR'],
+    ['1.5', 'JPY'],
+    ['1,5', 'JPY'],
+    ['1.2.3', 'EUR'],
+    ['1,2,3', 'EUR'],
+    ['5 USD', 'EUR'],
+    ['1e3', 'EUR'],
+    ['.', 'EUR'],
+    ['10,000,000,000.01', 'EUR'],
+  ])('refuses %j in %s rather than guess', (text, currency) => {
+    expect(parseMoneyInput(text, currency)).toBeNull();
+  });
+
+  it.each(['INR', 'JPY', 'CHF', 'SEK'])('reads back what is shown in %s', (currency) => {
+    expect(parseMoneyInput(formatMoney(123_456, currency), currency)).toBe(123_456);
   });
 });

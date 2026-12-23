@@ -1,4 +1,419 @@
 {
+  "site": {
+    "name": "GlobeTrotter",
+    "initials": "GT",
+    "title": "GlobeTrotter: Plan less. Travel more.",
+    "titleTemplate": "%s | GlobeTrotter",
+    "description": "Plan a trip through several cities, day by day. See what it may cost and share it with a link.",
+    "copyright": "© {year} GlobeTrotter",
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "main": "Main",
+    "footer": "Footer",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "home": "Home",
+    "explore": "Explore",
+    "itineraries": "Itineraries",
+    "dashboard": "Dashboard",
+    "trips": "My trips",
+    "profile": "Profile",
+    "admin": "Admin",
+    "destinations": "Destinations",
+    "journey": "Build a journey",
+    "newTrip": "New trip",
+    "logIn": "Log in",
+    "signUp": "Start planning",
+    "logOut": "Log out",
+    "loggingOut": "Logging out…",
+    "profileOf": "Profile of {name}",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact"
+  },
+  "ui": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "dismiss": "Dismiss message",
+    "loadFailed": "This could not be loaded"
+  },
+  "saved": {
+    "failed": "Your saved places could not be changed. {reason}"
+  },
+  "confirmBar": {
+    "text": "Confirm your email address, {email}, to be able to share trips.",
+    "send": "Send the link again",
+    "sending": "Sending…",
+    "sent": "We sent a new link to {email}. It works for 24 hours."
+  },
+  "notFound": {
+    "eyebrow": "404: off the route",
+    "title": "Looks like you’ve <em>wandered off route.</em>",
+    "text": "This page does not exist, has moved, or is not open to you.",
+    "home": "Back to the start",
+    "dashboard": "Go to the dashboard",
+    "pageTitle": "Page not found"
+  },
+  "crash": {
+    "eyebrow": "Unexpected problem",
+    "title": "Something went off track",
+    "text": "This page could not be shown. Try again, or come back in a few minutes.",
+    "reference": "Reference: {ref}",
+    "retry": "Try again",
+    "home": "Back to the start"
+  },
+  "sharedLimit": {
+    "title": "Too many visits just now",
+    "text": "Shared trips were opened too often from your network. Wait a minute, then reload this page."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "A travel planning experience",
+      "title": "Plan less. <em>Travel more.</em>",
+      "text": "Build a trip through several cities, find things to do, keep an eye on the cost, and share the finished plan.",
+      "start": "Start planning",
+      "demo": "See an example trip",
+      "scroll": "Scroll"
+    },
+    "destinations": {
+      "eyebrow": "Featured destinations",
+      "plan": "Plan a trip",
+      "choose": "Choose a destination",
+      "coordinates": "{lat} · {lng}",
+      "taglines": {
+        "rome": "History, food, and streets worth getting lost in.",
+        "tokyo": "Bustling neighbourhoods, quiet temples, incredible food.",
+        "paris": "Art, cafés, architecture, and long evenings."
+      }
+    },
+    "journey": {
+      "eyebrow": "The route",
+      "title": "Build a journey, <em>stop by stop.</em>",
+      "text": "Choose the cities and how long to stay. Change the order or the nights, and all the dates follow.",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "activities": "{count, plural, one {# activity} other {# activities}}",
+      "note": "This is our example trip.",
+      "open": "Open the example trip"
+    },
+    "budget": {
+      "eyebrow": "The budget",
+      "title": "Know your <em>numbers.</em>",
+      "text": "Rooms and food start as rough estimates. Add your own costs, and compare the total with your target.",
+      "example": "Example figures",
+      "target": "Target budget",
+      "total": "Total",
+      "left": "Left",
+      "perDay": "Per day",
+      "accommodation": "Accommodation",
+      "transport": "Transport",
+      "activities": "Activities",
+      "food": "Food",
+      "miscellaneous": "Miscellaneous",
+      "share": "{percent}%"
+    },
+    "day": {
+      "eyebrow": "Day by day",
+      "title": "Every day, <em>in one place.</em>",
+      "text": "Put activities on a day, with a time or without one. Move them when plans change. Empty days stay visible.",
+      "example": "An example day in Rome",
+      "items": {
+        "breakfast": {
+          "time": "08:00",
+          "title": "Breakfast at Campo de’ Fiori",
+          "type": "Food",
+          "duration": "1 hr"
+        },
+        "forum": {
+          "time": "10:00",
+          "title": "Colosseum and Roman Forum",
+          "type": "Sightseeing",
+          "duration": "3 hrs"
+        },
+        "lunch": {
+          "time": "13:30",
+          "title": "Lunch in Trastevere",
+          "type": "Food",
+          "duration": "1.5 hrs"
+        },
+        "vatican": {
+          "time": "16:00",
+          "title": "Vatican Museums",
+          "type": "Culture",
+          "duration": "2.5 hrs"
+        },
+        "dinner": {
+          "time": "20:00",
+          "title": "Dinner in Prati",
+          "type": "Food",
+          "duration": "2 hrs"
+        }
+      }
+    },
+    "share": {
+      "eyebrow": "Share your journey",
+      "title": "One link. <em>Simply shared.</em>",
+      "text": "Publish a trip to get a link. Anyone who has it can see the plan, and copy it with a free account. Your own costs and notes on activities stay private.",
+      "open": "Open the example trip"
+    },
+    "cta": {
+      "title": "Your next adventure <em>starts here.</em>",
+      "text": "Sign up and plan your first trip through several cities.",
+      "start": "Start planning",
+      "note": "Free to use. No credit card needed."
+    }
+  },
+  "account": {
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "repeat": "Repeat password",
+      "emailExample": "you@example.com",
+      "passwordHint": "At least 8 characters. Very common passwords are refused.",
+      "mismatch": "The passwords are not the same."
+    },
+    "aside": {
+      "loginTitle": "Every great trip <em>starts somewhere.</em>",
+      "loginText": "Log in to continue with your trips.",
+      "signupTitle": "Your journey <em>begins today.</em>",
+      "signupText": "Create a free account and plan a trip through several cities.",
+      "points": {
+        "route": "Several cities in one trip",
+        "days": "A plan for every day",
+        "budget": "Estimated and actual costs",
+        "share": "A link to share your plan"
+      }
+    },
+    "login": {
+      "pageTitle": "Log in",
+      "title": "Welcome back.",
+      "text": "Log in to your account to continue.",
+      "submit": "Log in",
+      "busy": "Logging in…",
+      "forgot": "Forgot password?",
+      "noAccount": "No account?",
+      "signUp": "Create one for free"
+    },
+    "signup": {
+      "pageTitle": "Create an account",
+      "title": "Create account.",
+      "text": "It is free.",
+      "submit": "Create account",
+      "busy": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in",
+      "agree": "By creating an account you agree to the <terms>terms</terms>. The <privacy>privacy policy</privacy> says what we store.",
+      "unsentTitle": "Your account is ready.",
+      "unsent": "The email to confirm your address could not be sent. You can plan already, and ask for the email again at the top of any page.",
+      "continue": "Continue"
+    },
+    "forgot": {
+      "pageTitle": "Forgot password",
+      "title": "Reset password.",
+      "text": "We will email you a link to choose a new one.",
+      "submit": "Send link",
+      "busy": "Sending…",
+      "back": "Back to log in",
+      "sentTitle": "Check your email.",
+      "sent": "If there is an account for {email}, a link is on its way. It works once, for 1 hour. Look in your spam folder too."
+    },
+    "reset": {
+      "pageTitle": "Choose a new password",
+      "title": "New password.",
+      "text": "This logs out every device.",
+      "submit": "Save new password",
+      "busy": "Saving…",
+      "doneTitle": "Password changed.",
+      "done": "Log in with your new password.",
+      "logIn": "Log in",
+      "again": "Ask for a new link"
+    },
+    "confirm": {
+      "pageTitle": "Confirm your email address",
+      "title": "Confirm email.",
+      "text": "Press the button to confirm that this email address is yours.",
+      "submit": "Confirm email address",
+      "busy": "Confirming…",
+      "doneTitle": "Email confirmed.",
+      "done": "Your email address is confirmed. Use it to log in.",
+      "continue": "Continue",
+      "again": "Log in to ask for a new link"
+    },
+    "link": {
+      "missingTitle": "Link incomplete.",
+      "missing": "Open the link in your email again. If that does not help, ask for a new one."
+    }
+  },
+  "errors": {
+    "codes": {
+      "BAD_INPUT": "Something in the form is not right. Check it and try again.",
+      "LOGIN_REQUIRED": "You are logged out. Log in to continue.",
+      "LOGIN_FAILED": "The email address or password is wrong.",
+      "WRONG_PASSWORD": "Your current password is wrong.",
+      "LINK_INVALID": "This link no longer works. It was used, replaced or is too old.",
+      "EMAIL_UNCONFIRMED": "Confirm your email address first. The link is in the email we sent you.",
+      "FORBIDDEN": "You are not allowed to do this.",
+      "NOT_FOUND": "This does not exist, or it is not open to you.",
+      "EMAIL_TAKEN": "There is already an account with this email address.",
+      "CONFIRM_REQUIRED": "This also changes other parts of your trip. Confirm it first.",
+      "STALE_VERSION": "This trip was changed somewhere else. The latest version is shown now.",
+      "LIMIT_REACHED": "There is no room for more.",
+      "IN_USE": "This is still being used, so it cannot be deleted.",
+      "TOO_LARGE": "That is too much to save at once.",
+      "RATE_LIMITED": "Too many attempts. Wait a while, then try again.",
+      "RATES_UNAVAILABLE": "There is no exchange rate for this currency at the moment. Try again later.",
+      "EMAIL_QUOTA": "We cannot send more emails today. Try again tomorrow.",
+      "INTERNAL": "Something went wrong on our side. Try again in a moment.",
+      "NETWORK": "No connection. Check your internet and try again."
+    },
+    "limit": "The limit of {max} is reached.",
+    "waitMinutes": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
+    "waitHours": "Too many attempts. Try again in {count, plural, one {# hour} other {# hours}}.",
+    "reference": "{text} Reference: {ref}",
+    "issues": {
+      "other": "Check this.",
+      "required": "Fill this in.",
+      "too_small": "This is too small.",
+      "too_big": "This is too long or too large.",
+      "too_common": "This password is too common. Choose another one.",
+      "password_too_small": "Use at least 8 characters.",
+      "password_too_big": "Use at most 128 characters.",
+      "email": "Enter an email address, such as you@example.com.",
+      "link": "Enter a link that starts with https://.",
+      "unchanged": "This is already your address.",
+      "line_break": "Use one line only.",
+      "invisible": "Use at least one letter or number.",
+      "before_start": "The end date is before the start date.",
+      "too_long": "A trip can last 365 nights at most.",
+      "too_late": "This date is too far in the future.",
+      "taken": "This is already in use."
+    }
+  },
+  "legal": {
+    "back": "Back to the start",
+    "draft": "Draft. The site owner has not reviewed this text yet.",
+    "updated": "Last changed: {date}",
+    "contactTitle": "Contact",
+    "contactText": "Questions or requests: <mail>{address}</mail>",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What GlobeTrotter stores about you, where, and how to delete it.",
+      "intro": "This page says what GlobeTrotter stores about you, who handles it for us, and what you can do about it.",
+      "sections": {
+        "stored": {
+          "title": "What we store",
+          "items": {
+            "1": "Your account: name, email address, whether it is confirmed, preferred currency, and a link to a photo if you add one.",
+            "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
+            "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, and the cities and ready-made trips you save.",
+            "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
+            "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses for up to a day or so."
+          }
+        },
+        "why": {
+          "title": "Why we use it",
+          "items": {
+            "1": "To run your account and show, calculate and share your trips.",
+            "2": "To email you links to confirm your address or reset your password, and warnings about your account. We send no advertising.",
+            "3": "To keep the site safe and find faults."
+          }
+        },
+        "shared": {
+          "title": "Trips you share",
+          "items": {
+            "1": "Trips are private until you publish them. Then anyone with the link can see the trip’s name, note, picture, dates, cities, activities with their costs, number of travellers, estimated total and your name, and can copy it.",
+            "2": "Your expenses, target budget, notes on activities and email address are never shown.",
+            "3": "The link stops working when you unpublish the trip. Copies that others made stay theirs."
+          }
+        },
+        "others": {
+          "title": "Who handles data for us",
+          "items": {
+            "1": "Vercel runs the website. It sees technical details of each visit, such as your network address.",
+            "2": "Supabase runs the database.",
+            "3": "Google (Gmail) delivers our emails, so it handles your email address and their content.",
+            "4": "Sentry receives reports of technical faults. We remove passwords, email addresses and the contents of forms from them.",
+            "5": "Pictures come from other sites, such as Unsplash and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
+            "6": "Maps come from OpenStreetMap in the same way."
+          }
+        },
+        "where": {
+          "title": "Where it is kept",
+          "items": {
+            "1": "The website’s server and database are in central Europe. The companies above may handle some data in other countries, including the United States.",
+            "2": "We keep encrypted backups for 14 days."
+          }
+        },
+        "cookies": {
+          "title": "Cookies",
+          "items": {
+            "1": "We use one cookie, which keeps you logged in. There are no advertising or tracking cookies.",
+            "2": "Your browser may keep a change that was not saved yet. It is removed when you log out."
+          }
+        },
+        "rights": {
+          "title": "Your choices",
+          "items": {
+            "1": "You can see and change your details in your profile.",
+            "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days.",
+            "3": "You can ask us for a copy of your data, or for it to be corrected or deleted. You can also complain to your data protection authority."
+          }
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The rules for using GlobeTrotter.",
+      "intro": "By using GlobeTrotter you agree to these terms.",
+      "sections": {
+        "account": {
+          "title": "Your account",
+          "items": {
+            "1": "Use an email address that is yours, and keep your password to yourself.",
+            "2": "You can delete your account at any time. We may close accounts that break these terms."
+          }
+        },
+        "use": {
+          "title": "Fair use",
+          "items": {
+            "1": "Do not use the site for anything unlawful, to harm or mislead others, to send unwanted messages, or to try to reach other people’s data.",
+            "2": "Do not overload the site or collect its content automatically."
+          }
+        },
+        "content": {
+          "title": "What you add",
+          "items": {
+            "1": "Your trips stay yours. You allow us to store and show them as far as the site needs.",
+            "2": "When you publish a trip, anyone with its link may see it and make their own copy.",
+            "3": "Only add text and pictures that you may use."
+          }
+        },
+        "estimates": {
+          "title": "Costs and information",
+          "items": {
+            "1": "City costs, activity prices and guide prices are rough estimates. Exchange rates come from the European Central Bank and may be out of date.",
+            "2": "We do not sell or book travel. Check prices, opening times, entry rules and safety with the providers and authorities before you travel."
+          }
+        },
+        "liability": {
+          "title": "No guarantee",
+          "items": {
+            "1": "The site is free and offered as it is. It may be unavailable or contain mistakes, so keep your own copy of important plans.",
+            "2": "As far as the law allows, we are not liable for losses from using it. Your legal rights as a consumer stay as they are."
+          }
+        },
+        "changes": {
+          "title": "Changes",
+          "items": {
+            "1": "We may change these terms. The date at the top shows when we last did."
+          }
+        }
+      }
+    }
+  },
   "sharedTrip": {
     "site": "GlobeTrotter",
     "badge": "Shared trip",
@@ -32,7 +447,7 @@
     "changeNotice": {
       "subject": "Your email address is being changed",
       "intro": "Someone who knows your password asked to use a different email address for your GlobeTrotter account. It changes once the new address is confirmed.",
-      "note": "If this was not you, reset your password on the login page now. That cancels the change and logs out every device."
+      "note": "If this was not you, reset your password on the login page now. That logs out every device, and it cancels the change if the new address is not confirmed yet. If it is already confirmed, write to {contact}."
     },
     "reset": {
       "subject": "Reset your password",

@@ -511,6 +511,9 @@ describe('changing an email address', () => {
     const [notice] = sentTo(EMAIL);
     expect(notice.subject).toMatch(/being changed/);
     expect(notice.text).toMatch(/reset your password/i);
+    // A reset does not undo a change that is confirmed already, so there is someone to write to.
+    expect(notice.text).toMatch(/if the new address is not confirmed yet/);
+    for (const part of [notice.text, notice.html]) expect(part).toContain('write to contact@example.test');
     expect(notice.text + notice.html).not.toMatch(/https?:|href|thief/);
   });
 

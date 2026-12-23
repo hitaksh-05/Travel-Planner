@@ -1,7 +1,6 @@
-import { convertMinor } from '@/lib/domain/money';
+import { convertMinor, MAX_AMOUNT } from '@/lib/domain/money';
 import type { TripView } from '@/lib/domain/types';
 import { badInput } from '../http';
-import { MAX_AMOUNT } from '../inputs';
 import { latestRateBetween } from '../rates/service';
 import { convertAmounts } from './moneyQueries';
 import { mutateTrip } from './mutate';

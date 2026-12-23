@@ -1,4 +1,5 @@
 import { lte, sql } from 'drizzle-orm';
+import { createTranslator } from 'next-intl';
 import en from '@/messages/en.json';
 import { getDb } from '../db/client';
 import { emailUsage } from '../db/schema';
@@ -86,6 +87,8 @@ export async function sendLink(
 
 /** Warns the current address while a password reset can still cancel the change. */
 export async function sendChangeNotice(to: string): Promise<void> {
-  const { subject, intro, note } = en.email.changeNotice;
+  const { subject, intro } = en.email.changeNotice;
+  const t = createTranslator({ locale: 'en', messages: en, namespace: 'email.changeNotice' });
+  const note = t('note', { contact: env().CONTACT_EMAIL });
   await getMailer().send({ to, subject, text: `${intro}\n\n${note}`, html: `<p>${intro}</p>\n<p>${note}</p>` });
 }

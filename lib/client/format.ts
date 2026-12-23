@@ -1,5 +1,5 @@
 import type { DateStr } from '@/lib/domain/dates';
-import { minorDigits } from '@/lib/domain/money';
+import { MAX_AMOUNT, minorDigits } from '@/lib/domain/money';
 
 // Until there are translations, everything is written the same way for everyone.
 const LOCALE = 'en-US';
@@ -14,6 +14,42 @@ export function formatMoney(minor: number, currency: string): string {
     maximumFractionDigits: digits,
     trailingZeroDisplay: 'stripIfInteger',
   }).format(minor / 10 ** digits);
+}
+
+/**
+ * A typed amount in whole minor units, or null when it is not clearly one. Both
+ * `1,200.50` and `1.200,50` are read; `1.200` could mean either, so it is not.
+ */
+export function parseMoneyInput(text: string, currency: string): number | null {
+  const number = withoutCurrency(text.normalize('NFKC'), currency).replace(/[\s'’]/g, '');
+  const digits = minorDigits(currency);
+  // Commas after every third digit, or as in India: 1,20,000.
+  const commas = '\\d{1,3}(?:,\\d{2,3})*,\\d{3}';
+  const dots = '\\d{1,3}(?:\\.\\d{3})+';
+  const part = `(\\d{1,${digits}})`;
+  const forms = ['(\\d+)', `(${commas})`];
+  if (digits > 0) forms.push(`(\\d*)[.,]${part}`, `(${commas})\\.${part}`, `(${dots}),${part}`);
+  const match = forms.map((form) => new RegExp(`^${form}$`).exec(number)).find((found) => found !== null);
+  if (!match) return null;
+  const [, whole, decimals = ''] = match;
+  const minor = Number(whole.replace(/\D/g, '') + decimals.padEnd(digits, '0'));
+  return minor <= MAX_AMOUNT ? minor : null;
+}
+
+/** Removes the currency's own code or sign from either end. */
+function withoutCurrency(text: string, currency: string): string {
+  const signs = (['symbol', 'narrowSymbol', 'code'] as const).map(
+    (currencyDisplay) =>
+      new Intl.NumberFormat(LOCALE, { style: 'currency', currency, currencyDisplay })
+        .formatToParts(0)
+        .find(({ type }) => type === 'currency')!.value,
+  );
+  const trimmed = text.trim();
+  for (const sign of signs) {
+    if (trimmed.toUpperCase().startsWith(sign.toUpperCase())) return trimmed.slice(sign.length);
+    if (trimmed.toUpperCase().endsWith(sign.toUpperCase())) return trimmed.slice(0, -sign.length);
+  }
+  return trimmed;
 }
 
 const DATE_STYLES = {

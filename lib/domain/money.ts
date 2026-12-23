@@ -8,6 +8,9 @@ export const CURRENCIES: readonly string[] = [
 // ISO 4217. Fixed here because Intl's display digits differ between runtimes.
 const NO_DECIMALS = new Set(['ISK', 'JPY', 'KRW']);
 
+/** The largest amount that can be entered, in minor units. */
+export const MAX_AMOUNT = 1_000_000_000_000;
+
 export function minorDigits(currency: string): number {
   return NO_DECIMALS.has(currency) ? 0 : 2;
 }

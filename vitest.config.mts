@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import react from '@vitejs/plugin-react';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 // Tests empty the database, so they only ever use TEST_DATABASE_URL.
@@ -11,13 +12,29 @@ const testDatabaseUrl =
   local.TEST_DATABASE_URL ||
   'postgresql://postgres:postgres@localhost:5433/globetrotter_test';
 
+const exclude = [...configDefaults.exclude, 'e2e/**', '.next/**'];
+
 export default defineConfig({
+  plugins: [react()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('.', import.meta.url)) },
   },
   test: {
-    include: ['**/*.test.{ts,tsx}'],
-    exclude: [...configDefaults.exclude, 'e2e/**', '.next/**'],
+    // Tests of components are `.test.tsx` and get a pretend browser.
+    projects: [
+      { extends: true, test: { name: 'server', include: ['**/*.test.ts'], exclude } },
+      {
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['**/*.test.tsx'],
+          exclude,
+          environment: 'jsdom',
+          environmentOptions: { jsdom: { url: 'http://localhost:3000/' } },
+          setupFiles: ['lib/client/testSetup.ts'],
+        },
+      },
+    ],
     // Test files share one database.
     fileParallelism: false,
     // Fake values, the same on every computer.

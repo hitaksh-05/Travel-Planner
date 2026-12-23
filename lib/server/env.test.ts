@@ -49,6 +49,12 @@ describe('loadEnv', () => {
     expect(loadEnv(production).SMTP_PORT).toBe(587);
   });
 
+  it('needs a contact address that people can write to', () => {
+    expect(failure({ ...production, CONTACT_EMAIL: undefined })).toContain('CONTACT_EMAIL');
+    expect(failure({ ...base, CONTACT_EMAIL: 'our office' })).toContain('CONTACT_EMAIL');
+    expect(loadEnv(production).CONTACT_EMAIL).toBe('contact@example.test');
+  });
+
   it('refuses unusable values without repeating them', () => {
     const message = failure({ ...base, APP_URL: 'not-a-url', AUTH_SECRET: 'tooshort' });
     expect(message).toContain('APP_URL');

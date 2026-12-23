@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isCommonPassword } from '@/lib/data/commonPasswords';
 import { isDateStr } from '@/lib/domain/dates';
-import { CURRENCIES } from '@/lib/domain/money';
+import { CURRENCIES, MAX_AMOUNT } from '@/lib/domain/money';
 import { safeReturnTo } from '@/lib/domain/returnTo';
 
 const MIN_PASSWORD = 8;
@@ -36,8 +36,6 @@ export const longText = (max: number) => z.string().superRefine(atMost(max));
 export const isTripDate = (date: string): boolean => isDateStr(date) && date >= '1900' && date < '2200';
 
 export const calendarDate = z.string().refine(isTripDate);
-
-export const MAX_AMOUNT = 1_000_000_000_000;
 
 /** Whole minor units. */
 export const amount = z.int().min(0).max(MAX_AMOUNT);
