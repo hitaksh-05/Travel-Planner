@@ -1,18 +1,22 @@
 import { AlertCircle, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
 import { problemText } from '@/lib/client/errorText';
 import type { TripEditor } from '@/lib/client/useTripEdit';
 import type { ConfirmDetails, TripView } from '@/lib/domain/types';
 
+/** Of `top-20`. */
+const STICKY_TOP = 80;
+
 /** Says what becomes of the edits. It stays in view while the page scrolls. */
 export function Saving({ edit }: { edit: TripEditor }) {
   const t = useTranslations('trip.saving');
   const { status, conflict } = edit;
+  const problems = useUncovered(status === 'failed' || conflict !== null);
   return (
-    <div className="sticky top-20 z-30 !my-0">
+    <div ref={problems} data-problems className="sticky top-20 z-30 !my-0">
       {/* Takes no room, so that nothing moves when it comes and goes. */}
       <div role="status" className="h-0 flex justify-end pointer-events-none">
         {(status === 'saving' || status === 'saved') && (
@@ -47,6 +51,40 @@ export function Saving({ edit }: { edit: TripEditor }) {
       )}
     </div>
   );
+}
+
+/** Between the message and what is being edited. */
+const GAP = 16;
+
+/**
+ * For an element that stays at the top while the page scrolls. When it is shown,
+ * the page moves so that it does not cover what is being edited, which on a phone
+ * it easily does. Until it is gone, the browser also keeps what gets the focus below it.
+ */
+function useUncovered(shown: boolean) {
+  const cover = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!shown) return;
+    const root = document.documentElement;
+    // The browser first makes up for the room that the message takes in the page.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const { bottom, height } = cover.current!.getBoundingClientRect();
+        root.style.scrollPaddingTop = `${STICKY_TOP + height + GAP}px`;
+        const { activeElement } = document;
+        // After a press on "Save", the form as a whole.
+        const edited = activeElement?.matches('input, select, textarea') ? activeElement : activeElement?.closest('form, li');
+        if (!edited || cover.current!.contains(edited)) return;
+        const covered = bottom + GAP - edited.getBoundingClientRect().top;
+        if (covered > 0) window.scrollBy({ top: -covered, behavior: 'instant' });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      root.style.scrollPaddingTop = '';
+    };
+  }, [shown]);
+  return cover;
 }
 
 function Problem({ title, text, edits, children }: { title: string; text: string; edits: string[]; children: ReactNode }) {

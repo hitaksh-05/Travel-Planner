@@ -1,7 +1,10 @@
 import type { ErrorCode } from '@/lib/domain/types';
 
-/** `NETWORK`: the server was not reached, or its answer never arrived. */
-export type ApiErrorCode = ErrorCode | 'NETWORK';
+/**
+ * `NETWORK`: the server was not reached, or its answer never arrived.
+ * `CURRENCY_CHANGED`: not sent, because its amounts are in the trip's old currency.
+ */
+export type ApiErrorCode = ErrorCode | 'NETWORK' | 'CURRENCY_CHANGED';
 
 /** A request that failed. `errorText` puts it into words. */
 export class ApiError extends Error {

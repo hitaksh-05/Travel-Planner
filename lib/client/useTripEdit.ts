@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 import { useStatus } from '@/components/ui/Status';
 import type { ConfirmDetails, Me, TripView } from '@/lib/domain/types';
+import { ApiError } from './api';
 import { dropDraft, keepDraft, readDraft } from './draft';
 import { EditQueue, type OfferReason, type Outcome, type TripEdit } from './editQueue';
 import { problemText } from './errorText';
@@ -50,7 +51,10 @@ export function useTripEdit(id: string): TripEditor {
     const key = tripKey(id);
     return new EditQueue({
       version: () => client.getQueryData<TripView>(key)!.version,
-      send: ({ method, path }, body) => send<TripView>(method, tripPath(id) + path, body),
+      send: async ({ method, path, currency }, body) => {
+        if (currency && currency !== client.getQueryData<TripView>(key)!.currency) throw new ApiError(409, 'CURRENCY_CHANGED');
+        return send<TripView>(method, tripPath(id) + path, body);
+      },
       store: async (trip) => {
         // An answer from before this change would undo it on screen.
         await client.cancelQueries({ queryKey: key });
@@ -84,11 +88,18 @@ export function useTripEdit(id: string): TripEditor {
     return () => onLeave();
   }, [queue]);
 
+  /** An amount means nothing without the currency that it was typed in. */
+  const inCurrency = (edit: TripEdit): TripEdit => {
+    const hasAmount = Object.entries(edit.body ?? {}).some(([name, value]) => name.endsWith('Minor') && value);
+    const currency = client.getQueryData<TripView>(tripKey(id))?.currency;
+    return hasAmount && currency ? { currency, ...edit } : edit;
+  };
+
   const { queue: items, asking, failed, offer, saved } = state;
   const calm = asking === null && offer === null;
   return {
-    run: (edit) => queue.add(edit, false),
-    submit: (edit) => queue.add(edit, true),
+    run: (edit) => queue.add(inCurrency(edit), false),
+    submit: (edit) => queue.add(inCurrency(edit), true),
     show: (trip) => items.reduce((shown, { edit }) => edit.preview?.(shown) ?? shown, trip),
     status: items.length > 0 && !asking ? 'saving' : failed ? 'failed' : saved && calm ? 'saved' : 'idle',
     adding: items.some(({ edit }) => edit.method === 'POST'),

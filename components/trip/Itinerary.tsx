@@ -1,24 +1,34 @@
 import { closestCorners, DndContext, useDroppable, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Plus } from 'lucide-react';
+import { Building2, CalendarDays, List, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
+import { Tabs } from '@/components/ui/Tabs';
 import { dayPlace, dropActivity, ofDay } from '@/lib/client/tripEdits';
 import type { StopView } from '@/lib/domain/types';
 import { ActivityRow } from './ActivityRow';
+import { Calendar } from './Calendar';
+import { DayList } from './DayList';
 import { dayValue, daysOf, useDayName } from './days';
 import { useDragging } from './dragging';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
 
-/** Every day of every city. A travel day belongs to two cities, so it is in both. */
+const VIEWS = { timeline: Building2, list: List, calendar: CalendarDays };
+const VIEW_NAMES = Object.keys(VIEWS) as (keyof typeof VIEWS)[];
+
+/** The days of the trip. `&view=` says how: by city, where they can be changed, or by date in a list or calendar. */
 export function Itinerary(props: TabProps) {
   const t = useTranslations('trip.pick');
+  const views = useTranslations('trip.views');
+  const asked = useSearchParams().get('view');
+  const current = VIEW_NAMES.find((name) => name === asked) ?? 'timeline';
   const { trip } = props;
   if (trip.stops.length === 0) {
     return (
@@ -29,6 +39,28 @@ export function Itinerary(props: TabProps) {
       </EmptyState>
     );
   }
+  return (
+    <section aria-label={views('label')} className="space-y-8">
+      <Tabs
+        label={views('label')}
+        tabs={VIEW_NAMES.map((name) => ({
+          href: tabPage(trip.id, 'itinerary', name === 'timeline' ? {} : { view: name }),
+          label: views(name),
+          icon: VIEWS[name],
+          current: name === current,
+        }))}
+      />
+      {current !== 'timeline' && <p className="text-sm text-[var(--text-muted)]">{views('hint')}</p>}
+      {current === 'timeline' && <Timeline {...props} />}
+      {current === 'list' && <DayList trip={trip} />}
+      {current === 'calendar' && <Calendar trip={trip} />}
+    </section>
+  );
+}
+
+/** Every day of every city. A travel day belongs to two cities, so it is in both. */
+function Timeline(props: TabProps) {
+  const { trip } = props;
   return (
     <div className="space-y-8">
       {trip.stops.map((stop, i) => (

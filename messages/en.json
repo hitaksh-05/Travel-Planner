@@ -269,7 +269,8 @@
       "RATES_UNAVAILABLE": "There is no exchange rate for this currency at the moment. Try again later.",
       "EMAIL_QUOTA": "We cannot send more emails today. Try again tomorrow.",
       "INTERNAL": "Something went wrong on our side. Try again in a moment.",
-      "NETWORK": "No connection. Check your internet and try again."
+      "NETWORK": "No connection. Check your internet and try again.",
+      "CURRENCY_CHANGED": "The currency of the trip has changed. Enter the amount again, in the new one."
     },
     "limit": "The limit of {max} is reached.",
     "waitMinutes": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
@@ -296,7 +297,8 @@
       "before_start": "The end date is before the start date.",
       "too_long": "A trip can last 365 nights at most.",
       "too_late": "This date is too far in the future.",
-      "taken": "This is already in use."
+      "taken": "This is already in use.",
+      "amount_too_big": "An amount would become too large in this currency."
     }
   },
   "common": {
@@ -451,7 +453,10 @@
       "overview": "Overview",
       "destinations": "Cities",
       "activities": "Add activities",
-      "itinerary": "Day by day"
+      "itinerary": "Day by day",
+      "budget": "Budget",
+      "map": "Map",
+      "share": "Share"
     },
     "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
     "restored": "You were logged out before this was saved. Here is what you had typed.",
@@ -506,7 +511,7 @@
       "cities": "Cities",
       "activities": "Activities",
       "total": "Estimated total",
-      "totalNote": "A rough estimate. Travel costs are not included until you add them.",
+      "totalNote": "A rough estimate where you have not entered costs yourself.",
       "target": "Your target: {amount}",
       "over": "{amount} over your target",
       "route": "The route",
@@ -591,6 +596,143 @@
       "add": "Add {name}",
       "addShort": "Add",
       "added": "“{name}” was added: {day}."
+    },
+    "views": {
+      "label": "Views of your days",
+      "timeline": "By city",
+      "list": "List",
+      "calendar": "Calendar",
+      "hint": "To change, move or remove an activity, open the view by city.",
+      "noCity": "No city on this day yet.",
+      "nothing": "Nothing planned yet.",
+      "choose": "Choose a day to see its details."
+    },
+    "budget": {
+      "summary": "Budget",
+      "total": "Estimated total",
+      "perDay": "Average per day",
+      "target": "Your target",
+      "noTarget": "No target set",
+      "setTarget": "Set one in the trip’s details",
+      "left": "{amount} left of your target of {target}",
+      "over": "{amount} over your target of {target}",
+      "travelMissing": "Travel costs aren’t included until you add them.",
+      "breakdown": "Where it goes",
+      "categories": {
+        "accommodation": "Accommodation",
+        "transport": "Transport",
+        "food": "Food",
+        "activities": "Activities",
+        "misc": "Miscellaneous"
+      },
+      "allEstimate": "Rough estimate",
+      "partEstimate": "{amount} of it is a rough estimate",
+      "share": "{percent}%",
+      "estimates": {
+        "title": "Rough estimates",
+        "text": "Worked out from each city’s average daily cost for everyone on the trip. Switch one off once your own expenses cover it.",
+        "accommodation": "Accommodation, per night",
+        "food": "Food, per day",
+        "off": "Off",
+        "amount": "{amount}, rough estimate"
+      },
+      "days": {
+        "title": "Day by day",
+        "chart": "Cost of each day of the trip, in a chart. The table below it has the same amounts.",
+        "table": "Show as a table",
+        "day": "Day",
+        "cost": "Cost",
+        "unscheduled": "The total also has {amount} for activities without a day."
+      },
+      "expenses": {
+        "title": "Expenses",
+        "text": "What you paid or expect to pay, for the whole group.",
+        "none": "No expenses yet. Add bookings, tickets or anything else you pay for.",
+        "add": "Add an expense",
+        "name": "What is it for?",
+        "nameExample": "For example: train to Rome",
+        "amount": "Amount",
+        "amountHint": "In {currency}, for the whole group",
+        "category": "Category",
+        "day": "Day (optional)",
+        "noDay": "No day: spread over the trip",
+        "outside": "{date}, outside the trip, so spread over all days",
+        "outsideOption": "{date} (outside the trip)",
+        "spread": "Spread over all days",
+        "submit": "Add expense",
+        "added": "“{name}” was added.",
+        "edit": "Edit {name}",
+        "remove": "Remove {name}",
+        "removeTitle": "Remove this expense?",
+        "removeText": "“{name}” ({amount}) will be removed. Rough estimates stay as they are now. This cannot be undone.",
+        "removeAction": "Remove",
+        "replace": "Does this replace the rough estimate for {category}?",
+        "replaceAmount": "Does this replace the rough estimate for {category} ({amount})?",
+        "replaceYes": "Yes, count only what I enter",
+        "replaceNo": "No, keep the estimate and add this to it",
+        "replaceNames": {
+          "accommodation": "accommodation",
+          "food": "food"
+        }
+      },
+      "save": {
+        "title": "Ways to save",
+        "text": "These are your largest costs, so changing one of them makes the most difference. Nothing is changed until you do it.",
+        "none": "There are no costs yet.",
+        "estimate": "{category}, rough estimate",
+        "expense": "Expense",
+        "activity": "Activity in {city}"
+      },
+      "currency": {
+        "title": "Currency",
+        "text": "All amounts of this trip are in {currency}.",
+        "label": "Currency",
+        "change": "Change to {currency}",
+        "confirmTitle": "Change the currency to {currency}?",
+        "confirmText": "This converts every amount of the trip once, at the latest exchange rate: activities, expenses, estimates and your target. Changing back later can give slightly different amounts.",
+        "convert": "Convert"
+      }
+    },
+    "map": {
+      "title": "The route on a map",
+      "label": "Map of the route",
+      "text": "The numbers give the order of your cities. The lines only connect them, they are not travel routes.",
+      "stop": "{numbers}. {city}",
+      "none": "Add a city first",
+      "credit": "© OpenStreetMap contributors"
+    },
+    "share": {
+      "title": "Share this trip",
+      "private": "Only you can see this trip. Create a link to show it to others; they need no account.",
+      "unconfirmed": "Confirm your email address first. The link is in the email we sent you, and you can have it sent again at the top of this page.",
+      "start": "Share this trip",
+      "create": "Create the link",
+      "dialogTitle": "Share “{title}”?",
+      "anyone": "Anyone who has the link can open the trip and make a copy of it.",
+      "public": "Anyone with this link can see the trip as it is now, also after later changes.",
+      "link": "Link to this trip",
+      "copy": "Copy the link",
+      "copied": "Copied.",
+      "copyFailed": "The link could not be copied. Select it and copy it yourself.",
+      "open": "Open the shared page",
+      "stop": "Stop sharing",
+      "stopTitle": "Stop sharing this trip?",
+      "stopText": "The link stops working at once. Copies that others made stay theirs. If you share the trip again, the same link works again.",
+      "seen": "What others can see",
+      "seenItems": {
+        "1": "The trip’s name, note, picture and dates",
+        "2": "Cities, and activities with their times and costs",
+        "3": "The number of travellers and an estimated total",
+        "4": "Your name"
+      },
+      "hidden": "What stays private",
+      "hiddenItems": {
+        "1": "Your expenses",
+        "2": "Your target budget",
+        "3": "Notes on activities",
+        "4": "Your email address"
+      },
+      "total": "The total that others see is a rough estimate. It leaves out your expenses and always includes both rough estimates, for accommodation and food, so it can differ from yours."
     }
   },
   "tripEdit": {
@@ -605,7 +747,15 @@
     "unschedule": "Take “{name}” off its day",
     "removeActivity": "Remove “{name}”",
     "orderActivities": "New order of activities in {city}",
-    "lost": "{text}: this could not be saved. {reason}"
+    "lost": "{text}: this could not be saved. {reason}",
+    "addExpense": "Add the expense “{name}” of {amount}",
+    "changeExpense": "Changes to the expense “{name}”",
+    "removeExpense": "Remove the expense “{name}”",
+    "estimateOn": "Switch on the rough estimate: {category}",
+    "estimateOff": "Switch off the rough estimate: {category}",
+    "currency": "Change the currency to {currency}",
+    "publish": "Share the trip",
+    "unpublish": "Stop sharing the trip"
   },
   "explore": {
     "pageTitle": "Explore destinations",
@@ -688,7 +838,8 @@
       "submit": "Use this itinerary",
       "busy": "Creating your trip…",
       "logIn": "Log in to use it",
-      "logInText": "You need a free account to make it yours."
+      "logInText": "You need a free account to make it yours.",
+      "signUp": "Sign up"
     }
   },
   "profile": {
@@ -932,7 +1083,7 @@
             "3": "Google (Gmail) delivers our emails, so it handles your email address and their content.",
             "4": "Sentry receives reports of technical faults. We remove passwords, email addresses and the contents of forms from them.",
             "5": "Pictures come from other sites, such as Unsplash and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
-            "6": "Maps come from OpenStreetMap in the same way."
+            "6": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
           }
         },
         "where": {
@@ -1015,7 +1166,7 @@
     "dates": "Dates",
     "travellers": "Travellers",
     "total": "Estimated total",
-    "totalNote": "A rough estimate of rooms and food, plus the activities on this page. Travel costs are not included.",
+    "totalNote": "A rough estimate of accommodation and food, plus the activities on this page. The planner’s own expenses and travel costs are not included.",
     "about": "About this trip",
     "route": "The route",
     "plan": "Day by day",
@@ -1023,7 +1174,19 @@
     "noActivities": "No activities planned here.",
     "notScheduled": "Not scheduled",
     "perPerson": "per person",
-    "perGroup": "for the group"
+    "perGroup": "for the group",
+    "copyLink": "Copy this trip",
+    "copy": {
+      "title": "Copy this trip",
+      "text": "Makes a private trip of your own with the same cities, nights, activities, travellers and currency. The planner’s private figures are not copied. Notes, expenses and target budget start empty, and are yours to fill in.",
+      "startDate": "Start date",
+      "ends": "Ends on {date}",
+      "submit": "Copy this trip",
+      "busy": "Copying the trip…",
+      "logIn": "Log in",
+      "signUp": "Sign up to copy it",
+      "logInText": "You need a free account to copy this trip. You will come back to this page."
+    }
   },
   "email": {
     "confirm": {

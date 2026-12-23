@@ -16,6 +16,19 @@ export function formatMoney(minor: number, currency: string): string {
   }).format(minor / 10 ** digits);
 }
 
+/** For the axis of a chart whose highest amount is `most`: short, such as `€1.2K`, once that is long. */
+export function formatAxisMoney(minor: number, currency: string, most: number): string {
+  const unit = 10 ** minorDigits(currency);
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    notation: most / unit >= 10_000 ? 'compact' : 'standard',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: most / unit < 10 ? minorDigits(currency) : 1,
+  }).format(minor / unit);
+}
+
 /** An amount as someone would type it, which `parseMoneyInput` reads back. */
 export function moneyInput(minor: number, currency: string): string {
   const digits = minorDigits(currency);
@@ -78,6 +91,12 @@ const DATE_STYLES = {
   date: { day: 'numeric', month: 'short', year: 'numeric' },
   /** `Mon, Mar 1` */
   day: { weekday: 'short', day: 'numeric', month: 'short' },
+  /** `Mar 1` */
+  short: { day: 'numeric', month: 'short' },
+  /** `Mar` */
+  month: { month: 'short' },
+  /** `Mon` */
+  weekday: { weekday: 'short' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 /** The date is the same for every viewer, whatever their time zone. */

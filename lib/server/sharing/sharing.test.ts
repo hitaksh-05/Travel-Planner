@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as publishRoute } from '@/app/api/v1/trips/[id]/publish/route';
@@ -9,6 +10,7 @@ import SharedTripPage, { generateMetadata } from '@/app/shared/[key]/page';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
 import { cities, exchangeRates, expenses, plannedActivities, stops, tripMembers, trips, users } from '../db/schema';
+import { Providers } from '@/components/shell/Providers';
 import { callRoute, testDb } from '../testing';
 import { addUsers, fullTrip, parisAndRome, tripApi, type TripApi } from '../trips/testTrips';
 import { getSharedTrip } from './service';
@@ -48,7 +50,7 @@ const copy = (key: string, body: object = {}, user: string | undefined = ben) =>
 const errorOf = ({ status, json }: { status: number; json: { error: { code: string } } }) => [status, json.error.code];
 
 const props = (key: string) => ({ params: Promise.resolve({ key }) });
-const page = async (key: string) => renderToStaticMarkup(await SharedTripPage(props(key)));
+const page = async (key: string) => renderToStaticMarkup(createElement(Providers, null, await SharedTripPage(props(key))));
 /** What Next.js answers with a 404. */
 const isMissing = async (key: string) => {
   for (const part of [SharedTripPage, generateMetadata]) {

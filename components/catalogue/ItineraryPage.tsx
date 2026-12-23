@@ -3,6 +3,7 @@
 import { ArrowLeft, Check, Clock, MapPin, WalletCards } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { MakeYours } from '@/components/trips/MakeYours';
 import { NotFoundPage } from '@/components/shell/NotFoundPage';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { MORE_LINK, Page, PageTitle } from '@/components/ui/Page';
@@ -13,7 +14,6 @@ import type { ItineraryDay, ItineraryDetail } from '@/lib/domain/types';
 import { Cover } from './Cover';
 import { placeOf } from './options';
 import { SaveButton } from './SaveButton';
-import { UseItinerary } from './UseItinerary';
 
 /** One ready-made trip, day by day. */
 export function ItineraryPage({ itineraryKey }: { itineraryKey: string }) {
@@ -55,7 +55,7 @@ function Detail({ itinerary }: { itinerary: ItineraryDetail }) {
         </section>
         {/* First on phones, beside the route on wide screens. */}
         <aside className="space-y-5 max-lg:order-first">
-          <UseItinerary itineraryKey={key} dayCount={days.length} />
+          <MakeYours texts="itineraries.use" path={`/api/v1/itineraries/${encodeURIComponent(key)}/use`} nights={days.length - 1} />
         </aside>
         <div className="space-y-5">
           <Costs itinerary={itinerary} />

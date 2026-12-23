@@ -14,6 +14,8 @@ export interface TripEdit {
   text: string;
   /** What someone typed, shown with `text` so that it is never lost from sight. */
   typed?: string[];
+  /** Of the amounts in `body`. It is not sent once the trip has another one, or €50 would become ¥50. */
+  currency?: string;
   /** The trip as it will be. It may be applied twice, so it must set values, not add to them. */
   preview?(trip: TripView): TripView;
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import { CalendarDays, Compass, MapPin, Sparkles, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Compass, Map, MapPin, Share2, Sparkles, Wallet, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { NotFoundPage } from '@/components/shell/NotFoundPage';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { Page } from '@/components/ui/Page';
@@ -14,11 +14,13 @@ import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
 import type { Me, TripView } from '@/lib/domain/types';
 import { Activities } from './Activities';
+import { Budget } from './Budget';
 import { Destinations } from './Destinations';
 import { Header } from './Header';
 import { Itinerary } from './Itinerary';
 import { Overview } from './Overview';
 import { ConfirmEdit, Saving } from './Saving';
+import { Share } from './Share';
 import { tabPage } from './tabPage';
 
 /** What every tab gets. */
@@ -29,12 +31,18 @@ export interface TabProps {
   edit: TripEditor;
 }
 
+// Leaflet is large, so it is only loaded for its tab.
+const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
+
 // A new tab needs a line here and its name in messages/en.json.
 const TABS = {
   overview: { icon: Compass, Content: Overview },
   destinations: { icon: MapPin, Content: Destinations },
   activities: { icon: Sparkles, Content: Activities },
   itinerary: { icon: CalendarDays, Content: Itinerary },
+  budget: { icon: Wallet, Content: Budget },
+  map: { icon: Map, Content: MapTab },
+  share: { icon: Share2, Content: Share },
 } satisfies Record<string, { icon: LucideIcon; Content: ComponentType<TabProps> }>;
 export type TabName = keyof typeof TABS;
 const TAB_NAMES = Object.keys(TABS) as TabName[];
@@ -69,7 +77,9 @@ function Loaded(props: TabProps) {
           }))}
         />
         <Saving edit={edit} />
-        <Content key={current} {...props} />
+        <Suspense key={current} fallback={<Loading />}>
+          <Content {...props} />
+        </Suspense>
       </Page>
       {edit.confirm && <ConfirmEdit details={edit.confirm} trip={trip} edit={edit} />}
     </>

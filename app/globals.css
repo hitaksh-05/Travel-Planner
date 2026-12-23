@@ -3,7 +3,6 @@
 @import "@fontsource-variable/playfair-display";
 @import "@fontsource-variable/playfair-display/wght-italic.css";
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
 /* ============================================================
    GLOBETROTTER — DESIGN SYSTEM v2
@@ -109,10 +108,19 @@ body {
   color: var(--warm-ivory);
 }
 
-/* ── Leaflet map fix ───────────────────────────────────────── */
-.custom-leaflet-marker {
-  background: transparent;
-  border: none;
+/* ── Map ───────────────────────────────────────────────────── */
+/* Stronger than Leaflet's own rules, which are loaded later. */
+.leaflet-container .map-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid white;
+  background: var(--terracotta);
+  color: var(--warm-ivory);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(16, 38, 31, 0.4);
 }
 
 /* ── Keyframes ─────────────────────────────────────────────── */

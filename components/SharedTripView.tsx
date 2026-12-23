@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { MakeYours } from '@/components/trips/MakeYours';
+import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
 import { formatDate, formatMoney } from '@/lib/client/format';
-import { addDays, type DateStr } from '@/lib/domain/dates';
+import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
 import en from '@/messages/en.json';
 
@@ -9,8 +11,10 @@ const text = en.sharedTrip;
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
 
-/** A shared trip, for reading only. */
-export function SharedTripView({ trip }: { trip: SharedTrip }) {
+const COPY_ID = 'copy';
+
+/** A shared trip, for reading and copying. */
+export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey: string }) {
   const { startDate, endDate, currency } = trip;
   return (
     <div style={{ background: 'var(--warm-ivory)' }}>
@@ -42,6 +46,9 @@ export function SharedTripView({ trip }: { trip: SharedTrip }) {
           <p className="text-xs" style={{ color: 'var(--soft-sand)' }}>
             {text.totalNote}
           </p>
+          <a href={`#${COPY_ID}`} className={buttonClass('primary')}>
+            {text.copyLink}
+          </a>
         </div>
       </header>
 
@@ -74,6 +81,13 @@ export function SharedTripView({ trip }: { trip: SharedTrip }) {
             ))}
           </Section>
         )}
+        {/* It runs in the browser, so its props are in the page for anyone to read. */}
+        <MakeYours
+          id={COPY_ID}
+          texts="sharedTrip.copy"
+          path={`/api/v1/shared/${encodeURIComponent(shareKey)}/copy`}
+          nights={nightsBetween(startDate, endDate)}
+        />
       </div>
     </div>
   );

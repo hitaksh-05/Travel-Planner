@@ -6,7 +6,7 @@ import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
 import { formatDate } from './format';
 
-// Every change that a traveller can make to the route and its activities: what
+// Every change that a traveller can make to the route, its activities and who sees them: what
 // to send, how to say it, and what the trip looks like until the server answers.
 // Amounts are the exception. They follow with the answer.
 
@@ -160,6 +160,10 @@ export const ofDay = ({ activities }: StopView, dayOffset: number | null) =>
 /** Those that the traveller puts in order. On a day, the others go by their time. */
 const movable = (activities: PlannedActivity[]) =>
   activities.filter(({ dayOffset, startTime }) => dayOffset === null || startTime === null);
+
+/** No preview for these two: the page must never say that a link works, or stopped working, before it does. */
+export const publish = (): TripEdit => ({ method: 'POST', path: '/publish', body: {}, text: t('publish') });
+export const unpublish = (): TripEdit => ({ method: 'POST', path: '/unpublish', body: {}, text: t('unpublish') });
 
 function withStops(trip: TripView, stops: StopView[]): TripView {
   const dates = layoutStops(trip.startDate, stops);

@@ -1,19 +1,42 @@
 import { useTranslations } from 'next-intl';
 import { formatDate } from '@/lib/client/format';
-import { addDays, nightsBetween } from '@/lib/domain/dates';
-import type { StopView, TripView } from '@/lib/domain/types';
+import { ofDay } from '@/lib/client/tripEdits';
+import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
+import { tripDays } from '@/lib/domain/itinerary';
+import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
 
 /** The days of a stop, from arrival to departure, as days after arriving. */
 export const daysOf = ({ nights }: StopView): number[] => Array.from({ length: nights + 1 }, (_, day) => day);
 
+export interface TripDay {
+  date: DateStr;
+  /** The cities of that day: two on a travel day, none on one that is still to plan. */
+  places: { stop: StopView; dayOffset: number; activities: PlannedActivity[] }[];
+}
+
+/** Every day of the trip with what is planned, for the views that go by date. */
+export function datesOf({ startDate, endDate, stops }: TripView): TripDay[] {
+  const byId = new Map(stops.map((stop) => [stop.id, stop]));
+  return tripDays(startDate, endDate, stops).map(({ date, stops: here }) => ({
+    date,
+    places: here.map(({ id, dayOffset }) => {
+      const stop = byId.get(id)!;
+      return { stop, dayOffset, activities: ofDay(stop, dayOffset) };
+    }),
+  }));
+}
+
 /** Puts a day of a stop into words, numbered from the start of the trip: `Day 5 · Fri, Mar 5`. */
 export function useDayName(trip: TripView): (stop: StopView, dayOffset: number | null) => string {
   const t = useTranslations('trip.days');
-  return (stop, dayOffset) => {
-    if (dayOffset === null) return t('notScheduled');
-    const date = addDays(stop.arrival, dayOffset);
-    return t('day', { number: nightsBetween(trip.startDate, date) + 1, date: formatDate(date, 'day') });
-  };
+  const dateName = useDateName(trip);
+  return (stop, dayOffset) => (dayOffset === null ? t('notScheduled') : dateName(addDays(stop.arrival, dayOffset)));
+}
+
+/** The same for a date. */
+export function useDateName({ startDate }: TripView): (date: DateStr) => string {
+  const t = useTranslations('trip.days');
+  return (date) => t('day', { number: nightsBetween(startDate, date) + 1, date: formatDate(date, 'day') });
 }
 
 /** For a `<select>`: every day of the stop, and "Not scheduled" at the end. */

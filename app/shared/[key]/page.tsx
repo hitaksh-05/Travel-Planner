@@ -61,8 +61,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SharedTripPage({ params }: Props) {
-  const trip = await loadTrip((await params).key);
-  if (trip) return <SharedTripView trip={trip} />;
+  const { key } = await params;
+  const trip = await loadTrip(key);
+  if (trip) return <SharedTripView trip={trip} shareKey={key} />;
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{en.sharedLimit.title}</h1>

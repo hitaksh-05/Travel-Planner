@@ -50,11 +50,12 @@ export function ActivityRow(props: ActivityProps) {
   return (
     <li
       {...row}
-      className={`p-3 rounded-xl space-y-2 bg-[var(--ivory-dim)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
+      id={`activity-${activity.id}`}
+      className={`scroll-mt-32 p-3 rounded-xl space-y-2 bg-[var(--ivory-dim)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
     >
       <div className="flex items-start gap-3">
         {!editing && <DragHandle name={name} handle={handle} />}
-        <Summary activity={activity} currency={trip.currency} />
+        <ActivitySummary activity={activity} currency={trip.currency} />
       </div>
       {editing ? (
         <EditForm {...props} onClose={() => setEditing(false)} />
@@ -106,7 +107,8 @@ export function ActivityRow(props: ActivityProps) {
   );
 }
 
-function Summary({ activity, currency }: { activity: PlannedActivity; currency: string }) {
+/** What there is to know about an activity, for reading only. */
+export function ActivitySummary({ activity, currency }: { activity: PlannedActivity; currency: string }) {
   const t = useTranslations('trip.activity');
   const { name, category, startTime, durationMin, costMinor, costBasis, note } = activity;
   const facts = [

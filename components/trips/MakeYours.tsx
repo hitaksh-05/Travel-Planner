@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError, Loading } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
@@ -20,28 +20,38 @@ import { accountPage } from '@/lib/domain/pages';
 import { startingDates } from '@/lib/domain/timing';
 import type { TripView } from '@/lib/domain/types';
 
-interface UseItineraryProps {
-  itineraryKey: string;
-  dayCount: number;
+interface MakeYoursProps {
+  /** Of this part of the page. With one, people who had to log in come back to it and not to the top. */
+  id?: string;
+  /** Where its texts are. */
+  texts: 'itineraries.use' | 'sharedTrip.copy';
+  /** Takes the start date and answers with the new trip. */
+  path: string;
+  nights: number;
 }
 
-/** Makes a ready-made trip one's own. */
-export function UseItinerary(props: UseItineraryProps) {
-  const t = useTranslations('itineraries.use');
-  const pathname = usePathname();
+/** Makes a trip of one's own from a ready-made or shared one. */
+export function MakeYours(props: MakeYoursProps) {
+  const { id } = props;
+  const titleId = useId();
+  const t = useTranslations(props.texts);
+  const returnTo = usePathname() + (id ? `#${id}` : '');
   const { me, error } = useMe();
   const today = useToday();
   return (
-    <section aria-labelledby="use-itinerary" className="panel space-y-4">
-      <h2 id="use-itinerary" className="font-display text-2xl font-bold text-[var(--deep-forest)]">
+    <section id={id} aria-labelledby={titleId} className="panel scroll-mt-24 space-y-4">
+      <h2 id={titleId} className="font-display text-2xl font-bold text-[var(--deep-forest)]">
         {t('title')}
       </h2>
       <p className="text-sm text-[var(--text-secondary)]">{t('text')}</p>
       {me === null ? (
         <>
           <p className="text-sm text-[var(--text-secondary)]">{t('logInText')}</p>
-          <Link href={accountPage('/login', pathname)} className={buttonClass('primary', 'w-full')}>
-            {t('logIn')} <ArrowRight className="w-4 h-4" aria-hidden />
+          <Link href={accountPage('/signup', returnTo)} className={buttonClass('primary', 'w-full')}>
+            {t('signUp')} <ArrowRight className="w-4 h-4" aria-hidden />
+          </Link>
+          <Link href={accountPage('/login', returnTo)} className={buttonClass('outline', 'w-full')}>
+            {t('logIn')}
           </Link>
         </>
       ) : today && (me || error) ? (
@@ -53,8 +63,8 @@ export function UseItinerary(props: UseItineraryProps) {
   );
 }
 
-function Form({ itineraryKey, dayCount, today }: UseItineraryProps & { today: DateStr }) {
-  const t = useTranslations('itineraries.use');
+function Form({ texts, path, nights, today }: MakeYoursProps & { today: DateStr }) {
+  const t = useTranslations(texts);
   const router = useRouter();
   const client = useQueryClient();
   const send = useSend();
@@ -62,10 +72,7 @@ function Form({ itineraryKey, dayCount, today }: UseItineraryProps & { today: Da
   const [startDate, setStartDate] = useState(() => startingDates(today).startDate);
   const { onSubmit, busy, error, fields } = useForm(async () => {
     const trip = { startDate };
-    const { id } = await send<TripView>('POST', `/api/v1/itineraries/${encodeURIComponent(itineraryKey)}/use`, {
-      ...trip,
-      clientToken: token.tokenFor(trip),
-    });
+    const { id } = await send<TripView>('POST', path, { ...trip, clientToken: token.tokenFor(trip) });
     token.renew();
     void client.invalidateQueries({ queryKey: queryKeys.trips });
     router.push(`/trips/${id}`);
@@ -80,7 +87,7 @@ function Form({ itineraryKey, dayCount, today }: UseItineraryProps & { today: Da
         required
         value={startDate}
         onChange={(event) => setStartDate(event.target.value)}
-        hint={isDateStr(startDate) ? t('ends', { date: formatDate(addDays(startDate, dayCount - 1), 'date') }) : undefined}
+        hint={isDateStr(startDate) ? t('ends', { date: formatDate(addDays(startDate, nights), 'date') }) : undefined}
         error={fields.startDate}
       />
       <FormError>{error}</FormError>
