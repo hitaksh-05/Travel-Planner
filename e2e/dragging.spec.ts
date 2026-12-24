@@ -5,8 +5,8 @@ import { expect, test } from './support/test';
 /** Drags with the mouse, or with a finger on a phone. */
 async function drag(page: Page, from: Locator, to: Locator, isMobile: boolean): Promise<void> {
   // Both have to be in view, or the finger would point beside the screen.
-  await to.scrollIntoViewIfNeeded();
-  await from.scrollIntoViewIfNeeded();
+  const middle = ((await middleOf(from)).y + (await middleOf(to)).y) / 2;
+  await page.evaluate((y) => window.scrollBy({ top: y - window.innerHeight / 2, behavior: 'instant' }), middle);
   const [start, end] = [await middleOf(from), await middleOf(to)];
   const steps = Array.from({ length: 10 }, (_, i) => ({
     x: start.x + ((end.x - start.x) * (i + 1)) / 10,

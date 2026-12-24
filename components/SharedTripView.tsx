@@ -1,3 +1,4 @@
+import { createTranslator } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
@@ -8,6 +9,8 @@ import type { SharedStop, SharedTrip } from '@/lib/domain/types';
 import en from '@/messages/en.json';
 
 const text = en.sharedTrip;
+// Texts with something to fill in are not plain text in the built app.
+const leg = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
 
@@ -78,7 +81,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
           <Section title={text.plan}>
             {trip.legs.length > 0 && (
               <p className="text-sm" style={MUTED}>
-                {en.trip.leg.note}
+                {leg('note')}
               </p>
             )}
             {trip.stops.map((stop, i) => (
@@ -108,9 +111,8 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
 /** Such as `Paris → Rome: Train, about 5 hr (rough estimate)`. The first leg is 0. */
 function legText({ stops, legs }: SharedTrip, i: number): string {
   const { mode, estimatedMinutes } = legs[i];
-  const { modes, estimate, noEstimate } = en.trip.leg;
-  const time = estimatedMinutes === null ? noEstimate : estimate.replace('{duration}', formatDuration(estimatedMinutes));
-  return `${stops[i].city.name} → ${stops[i + 1].city.name}: ${modes[mode]}, ${time}`;
+  const time = estimatedMinutes === null ? leg('noEstimate') : leg('estimate', { duration: formatDuration(estimatedMinutes) });
+  return `${stops[i].city.name} → ${stops[i + 1].city.name}: ${leg(`modes.${mode}`)}, ${time}`;
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {

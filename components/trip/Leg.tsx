@@ -37,9 +37,9 @@ export function Leg(props: LegProps) {
       id={`leg-${leg.fromStopId}`}
       role="group"
       aria-label={t('name', names)}
-      className="scroll-mt-32 ml-4 sm:ml-8 pl-4 py-1 space-y-3 text-sm border-l-2 border-dashed border-[var(--border)]"
+      className="scroll-mt-32 ml-1 sm:ml-8 pl-3 sm:pl-4 py-1 space-y-3 text-sm border-l-2 border-dashed border-[var(--border)]"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
           <Icon className="w-4 h-4 shrink-0 text-[var(--terracotta)]" aria-hidden />
           <label htmlFor={modeId} className="sr-only">
@@ -58,7 +58,7 @@ export function Leg(props: LegProps) {
             ))}
           </select>
         </div>
-        <div className="flex-1 basis-48 min-w-0">
+        <div className="flex-1 min-w-0 max-sm:order-last max-sm:basis-full">
           <p className="text-[var(--deep-forest)]">{time(leg)}</p>
           <p className="text-xs text-[var(--text-muted)]">
             {t('km', { km: leg.km })}
@@ -70,9 +70,9 @@ export function Leg(props: LegProps) {
             type="button"
             aria-label={t(isKnown ? 'editTo' : 'addTo', names)}
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1 px-3 min-h-11 rounded-xl font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
+            className="inline-flex items-center gap-1 px-2 sm:px-3 min-h-11 rounded-xl font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
           >
-            <EditIcon className="w-4 h-4" aria-hidden /> {t(isKnown ? 'edit' : 'add')}
+            <EditIcon className="w-4 h-4" aria-hidden /> {t('details')}
           </button>
         )}
       </div>
