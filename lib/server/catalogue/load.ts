@@ -23,6 +23,13 @@ const unlessTown = {
   timeZone: sql`case when ${cities.geonameId} is null then excluded.time_zone else ${cities.timeZone} end`,
   population: sql`case when ${cities.geonameId} is null then excluded.population else ${cities.population} end`,
 };
+/** A picture that was found for a city stays until the catalogue has one of its own. */
+const imageValues = {
+  imageUrl: sql`coalesce(excluded.image_url, ${cities.imageUrl})`,
+  imageCredit: sql`case when excluded.image_url is null then ${cities.imageCredit} end`,
+  imageLicence: sql`case when excluded.image_url is null then ${cities.imageLicence} end`,
+  imageCheckedAt: sql`${cities.imageCheckedAt}`,
+};
 /** The new other names, then those that `loadTowns` added. */
 const allAliases = sql`excluded.aliases || array(
   select old.name from unnest(${cities.aliases}) with ordinality as old (name, place)
@@ -46,7 +53,7 @@ export async function loadCatalogue(db: Db): Promise<void> {
     if (cityRows.length > 0) {
       await tx.insert(cities).values(cityRows).onConflictDoUpdate({
         target: cities.key,
-        set: { ...newValues(cities, [...KEPT, ...TOWN_COLUMNS]), aliases: allAliases, ...unlessTown },
+        set: { ...newValues(cities, [...KEPT, ...TOWN_COLUMNS]), aliases: allAliases, ...unlessTown, ...imageValues },
         setWhere: isNull(cities.adminEditedAt),
       });
     }

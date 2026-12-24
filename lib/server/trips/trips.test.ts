@@ -101,6 +101,7 @@ describe('creating a trip', () => {
       lat: paris.lat,
       lng: paris.lng,
       imageUrl: paris.imageUrl,
+      imageCredit: null,
     });
     // 3 nights at 40%, 4 days of food at 30%, for 2 people, in paise.
     expect(json.budget.categories.accommodation.estimateMinor).toBe(Math.round(paris.dailyCostInr * 0.4 * 3 * 2 * 100));

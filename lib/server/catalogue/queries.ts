@@ -5,8 +5,10 @@ import { getDb } from '../db/client';
 import { activities, cities } from '../db/schema';
 import { contains, nameSearch } from '../db/search';
 
-/** The columns of a `CitySummary`. */
-export const citySummaryFields = {
+const creditOf = ({ imageCredit, imageLicence }: typeof cities | typeof activities) =>
+  sql<string | null>`${imageCredit} || ', ' || ${imageLicence}`;
+
+const cityPlainFields = {
   key: cities.key,
   name: cities.name,
   countryName: cities.countryName,
@@ -17,9 +19,12 @@ export const citySummaryFields = {
   imageUrl: cities.imageUrl,
 };
 
+/** The columns of a `CitySummary`. */
+export const citySummaryFields = { ...cityPlainFields, imageCredit: creditOf(cities) };
+
 /** The columns that a `City` and an `AdminCity` share. */
 export const cityBaseFields = {
-  ...citySummaryFields,
+  ...cityPlainFields,
   region: cities.region,
   description: cities.description,
   costLevel: cities.costLevel,
@@ -30,6 +35,7 @@ export const cityBaseFields = {
 /** The columns of a `City`. */
 export const cityFields = {
   ...cityBaseFields,
+  imageCredit: creditOf(cities),
   // Only the keys of towns from the big list end with their number.
   costFromCountry: sql<boolean>`${cities.adminEditedAt} is null and coalesce(${cities.key} like '%-' || ${cities.geonameId}, false)`,
 };
@@ -40,6 +46,7 @@ const activityFields = {
   category: activities.category,
   description: activities.description,
   imageUrl: activities.imageUrl,
+  imageCredit: creditOf(activities),
   costInr: activities.costInr,
   durationMin: activities.durationMin,
   source: activities.source,

@@ -7,6 +7,7 @@ import { AppError } from '../errors';
 import { describeError, logger } from '../logger';
 import { rateLimit } from '../rateLimit';
 import { CREDITS_PER_FETCH, fetchPlaces, PlacesError } from './geoapify';
+import { addCityPhoto, addPlacePhotos } from './photoService';
 import { endFetch, findFetch, savePlaces, spendCredits, startFetch } from './queries';
 
 const TIMEOUT_MS = 8_000;
@@ -26,8 +27,11 @@ interface Place {
 /** What there is to do in a city, for someone who is logged in. The first time, this looks for places. */
 export async function openCity(cityKey: string, userId: string): Promise<CityPlaces> {
   const { id } = await requireCity(cityKey);
-  const status = await placesFor(cityKey, userId);
-  return { status, activities: await findActivities(id, {}) };
+  const [status] = await Promise.all([placesFor(cityKey, userId), addCityPhoto(id)]);
+  // There can be many, so the reply does not wait for them.
+  afterReply(() => addPlacePhotos(id));
+  const { city } = await requireCity(cityKey);
+  return { status, city, activities: await findActivities(id, {}) };
 }
 
 /**

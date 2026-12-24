@@ -10,7 +10,7 @@ import { ItineraryPage } from './ItineraryPage';
 import { ItineraryList } from './ItineraryList';
 
 const city = (key: string, name: string, more: Partial<City> = {}): City => ({
-  key, name, countryName: 'Italy', countryCode: 'IT', admin: '', region: 'Europe', lat: 0, lng: 0, imageUrl: null,
+  key, name, countryName: 'Italy', countryCode: 'IT', admin: '', region: 'Europe', lat: 0, lng: 0, imageUrl: null, imageCredit: null,
   description: `About ${name}`, costLevel: 'moderate', dailyCostInr: 6000, costFromCountry: false, popularity: 50, ...more,
 });
 const ROME = city('rome', 'Rome');

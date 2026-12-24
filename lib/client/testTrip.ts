@@ -18,7 +18,7 @@ export function testTrip(parts: StopParts[], more: Partial<TripView> = {}): Trip
   const stops = parts.map(([key, name, nights, activities = []]): StopView => {
     const stop = {
       id: `s-${key}`, nights, arrival, departure: addDays(arrival, nights), activities,
-      city: { key, name, countryName: 'Italy', countryCode: 'IT', admin: '', lat: 0, lng: 0, imageUrl: null },
+      city: { key, name, countryName: 'Italy', countryCode: 'IT', admin: '', lat: 0, lng: 0, imageUrl: null, imageCredit: null },
     };
     arrival = stop.departure;
     return stop;

@@ -160,7 +160,7 @@ describe('what others see', () => {
     const city = (key: string) => {
       const found = trip.stops.find((stop) => stop.city.key === key)!.city;
       expect(Object.keys(found).sort()).toEqual(
-        ['admin', 'countryCode', 'countryName', 'imageUrl', 'key', 'lat', 'lng', 'name'].sort(),
+        ['admin', 'countryCode', 'countryName', 'imageCredit', 'imageUrl', 'key', 'lat', 'lng', 'name'].sort(),
       );
       return found;
     };

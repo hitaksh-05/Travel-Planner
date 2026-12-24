@@ -34,6 +34,8 @@ export interface City {
   lat: number;
   lng: number;
   imageUrl: string | null;
+  /** Author and licence of the picture, to be shown with it. Null if it needs no credit. */
+  imageCredit: string | null;
   description: string;
   costLevel: CostLevel;
   /** Rough estimate per person. */
@@ -50,6 +52,8 @@ export interface Activity {
   category: ActivityCategory;
   description: string;
   imageUrl: string | null;
+  /** As for a city. */
+  imageCredit: string | null;
   /** Per person. Null means unknown, never free. */
   costInr: number | null;
   durationMin: number;
@@ -71,6 +75,8 @@ export type PlacesStatus = 'ready' | 'stale' | 'limit' | 'unavailable';
 
 export interface CityPlaces {
   status: PlacesStatus;
+  /** With its picture, if one was found just now. */
+  city: City;
   activities: Activity[];
 }
 
@@ -136,7 +142,7 @@ export interface Me {
 }
 
 /** What a trip shows of a city. */
-export type CitySummary = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'countryCode' | 'lat' | 'lng' | 'imageUrl'>;
+export type CitySummary = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'countryCode' | 'lat' | 'lng' | 'imageUrl' | 'imageCredit'>;
 
 export type TripRole = 'owner' | 'editor' | 'viewer';
 
@@ -272,7 +278,7 @@ export interface AdminUser extends Pick<Me, 'id' | 'name' | 'email' | 'emailConf
 }
 
 /** Everything an admin can change. All but the key can be sent back. */
-export interface AdminCity extends Omit<City, 'costFromCountry'> {
+export interface AdminCity extends Omit<City, 'costFromCountry' | 'imageCredit'> {
   /** Other names that search finds. */
   aliases: string[];
 }

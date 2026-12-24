@@ -11,7 +11,7 @@ import { NewTrip } from './NewTrip';
 import { TripList } from './TripList';
 
 const city = (key: string, name: string, countryName = 'Italy') => ({
-  key, name, admin: '', countryName, countryCode: 'IT', region: 'Europe', lat: 0, lng: 0, imageUrl: null,
+  key, name, admin: '', countryName, countryCode: 'IT', region: 'Europe', lat: 0, lng: 0, imageUrl: null, imageCredit: null,
   description: `About ${name}`, costLevel: 'moderate', dailyCostInr: 6000, popularity: 50,
 });
 const ROME = city('rome', 'Rome');

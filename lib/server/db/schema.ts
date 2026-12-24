@@ -43,6 +43,13 @@ const adminEditedAt = () => moment();
 /** Whole minor units. JavaScript numbers hold them exactly up to 9 × 10^15. */
 const money = () => bigint({ mode: 'number' });
 
+/** For a picture found at Wikimedia: its author and licence, which must be shown with it, and when one was looked for last. */
+const foundImage = () => ({
+  imageCredit: text(),
+  imageLicence: text(),
+  imageCheckedAt: moment(),
+});
+
 const oneOf = (column: AnyPgColumn, values: readonly string[]): SQL =>
   sql`${column} in (${sql.raw(values.map((value) => `'${value}'`).join(', '))})`;
 const currencyCode = (column: AnyPgColumn): SQL => sql`${column} ~ '^[A-Z]{3}$'`;
@@ -145,6 +152,7 @@ export const cities = app.table(
     lat: doublePrecision().notNull(),
     lng: doublePrecision().notNull(),
     imageUrl: text(),
+    ...foundImage(),
     description: text().notNull(),
     costLevel: text({ enum: COST_LEVELS }).notNull(),
     dailyCostInr: integer().notNull(),
@@ -186,6 +194,7 @@ export const activities = app.table(
     category: text({ enum: ACTIVITY_CATEGORIES }).notNull(),
     description: text().notNull(),
     imageUrl: text(),
+    ...foundImage(),
     /** Per person. Null means unknown, never free. */
     costInr: integer(),
     durationMin: integer().notNull(),

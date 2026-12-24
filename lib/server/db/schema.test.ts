@@ -131,6 +131,7 @@ describe('schema', () => {
         { ...before[0], is_system: false },
         {
           ...before[1], admin_edited_at: null, geoname_id: null, time_zone: null, admin: '', population: 0,
+          image_credit: null, image_licence: null, image_checked_at: null,
           search: '\nrome\n\n\titaly\n',
         },
       ]);

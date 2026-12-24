@@ -49,7 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = trip.stops.map(({ city }) => city.name).join(' → ');
   const dates = `${formatDate(trip.startDate, 'date')} – ${formatDate(trip.endDate, 'date')}`;
   const description = [route, dates].filter(Boolean).join(' · ');
-  const cityImage = trip.stops.find(({ city }) => city.imageUrl)?.city.imageUrl;
+  // There is no room for a credit there, so no picture that needs one.
+  const cityImage = trip.stops.find(({ city }) => city.imageUrl && !city.imageCredit)?.city.imageUrl;
   const images = [trip.coverUrl ?? cityImage ?? DEFAULT_IMAGE];
   return {
     title,

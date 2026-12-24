@@ -258,7 +258,7 @@ describe('cities', () => {
     const created = await cityApi.create();
     expect(created).toMatchObject({ status: 200, json: city });
     const { aliases, ...seen } = city;
-    expect((await callRoute(getCity, { params: { key: 'porto' } })).json).toEqual({ ...seen, costFromCountry: false });
+    expect((await callRoute(getCity, { params: { key: 'porto' } })).json).toEqual({ ...seen, costFromCountry: false, imageCredit: null });
 
     const edited = await cityApi.update('porto', { name: 'Porto e Gaia', imageUrl: '' });
     expect(edited.json).toEqual({ ...city, name: 'Porto e Gaia', imageUrl: null });

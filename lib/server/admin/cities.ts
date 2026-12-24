@@ -45,6 +45,15 @@ export async function createCity(input: NewCity): Promise<AdminCity> {
   }
 }
 
+/** The credit belongs to the picture that was there. */
+function creditFor(imageUrl: string | null) {
+  const same = sql`${cities.imageUrl} is not distinct from ${imageUrl}`;
+  return {
+    imageCredit: sql`case when ${same} then ${cities.imageCredit} end`,
+    imageLicence: sql`case when ${same} then ${cities.imageLicence} end`,
+  };
+}
+
 /** Changes only what was sent. From then on the catalogue load leaves the city alone. */
 export async function updateCity(key: string, changes: CityChanges): Promise<AdminCity> {
   const db = getDb();
@@ -54,7 +63,7 @@ export async function updateCity(key: string, changes: CityChanges): Promise<Adm
       ? await db.select(adminCityFields).from(cities).where(isIt)
       : await db
           .update(cities)
-          .set({ ...changes, adminEditedAt: sql`now()` })
+          .set({ ...changes, ...(changes.imageUrl !== undefined && creditFor(changes.imageUrl)), adminEditedAt: sql`now()` })
           .where(isIt)
           .returning(adminCityFields);
   if (!city) throw new AppError('NOT_FOUND');

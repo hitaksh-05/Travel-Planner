@@ -67,6 +67,7 @@ describe('GET /cities', () => {
       lat: 35.6762,
       lng: 139.6503,
       imageUrl: expect.stringMatching(/^https:/),
+      imageCredit: null,
       description: expect.any(String),
       costLevel: 'moderate',
       dailyCostInr: 10500,

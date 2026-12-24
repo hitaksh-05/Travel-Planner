@@ -1,6 +1,6 @@
 import type { City } from '../domain/types';
 
-export interface CityData extends Omit<City, 'admin' | 'costFromCountry'> {
+export interface CityData extends Omit<City, 'imageCredit' | 'admin' | 'costFromCountry'> {
   /** Only for places that are not in the town list, such as an island. The others get theirs from it. */
   timeZone?: string;
   population?: number;

@@ -1,6 +1,6 @@
 import type { Activity } from '../domain/types';
 
-export interface ActivityData extends Omit<Activity, 'source' | 'lat' | 'lng' | 'openingHours'> {
+export interface ActivityData extends Omit<Activity, 'imageCredit' | 'source' | 'lat' | 'lng' | 'openingHours'> {
   cityKey: string;
 }
 
