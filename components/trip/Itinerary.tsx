@@ -16,6 +16,7 @@ import { Calendar } from './Calendar';
 import { DayList } from './DayList';
 import { dayValue, daysOf, useDayName } from './days';
 import { useDragging } from './dragging';
+import { isTravel, useLegText } from './legText';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
@@ -89,9 +90,11 @@ function StopDays({ from, to, ...props }: StopProps & { from?: StopView; to?: St
     if (!over || edit.adding) return;
     for (const change of dropActivity(stop, String(active.id), String(over.id))) void edit.run(change);
   };
+  const legText = useLegText(trip.currency);
+  const leg = trip.legs.find(({ fromStopId }) => fromStopId === stop.id);
   const travel = (day: number | null) => [
     ...(from && day === 0 ? [t('from', { city: from.city.name })] : []),
-    ...(to && day === stop.nights ? [t('to', { city: to.city.name })] : []),
+    ...(to && day === stop.nights ? [[t('to', { city: to.city.name }), ...(leg && isTravel(trip, leg) ? [legText(leg)] : [])].join(' · ')] : []),
   ];
   return (
     <Panel title={stop.city.name}>

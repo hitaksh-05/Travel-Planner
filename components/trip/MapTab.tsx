@@ -4,6 +4,7 @@ import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
 import { formatDate } from '@/lib/client/format';
+import { LegLine } from './LegLine';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
 import { TripMap } from './TripMap';
@@ -32,6 +33,7 @@ export function MapTab({ trip }: TabProps) {
             <span className="text-xs text-[var(--text-secondary)]">
               {formatDate(arrival, 'short')} – {formatDate(departure, 'short')}
             </span>
+            {i > 0 && <LegLine trip={trip} toStopId={id} />}
           </li>
         ))}
       </ol>

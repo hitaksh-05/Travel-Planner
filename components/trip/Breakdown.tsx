@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Panel } from '@/components/ui/Panel';
 import { formatMoney } from '@/lib/client/format';
 import type { TripView } from '@/lib/domain/types';
+import { isTravel } from './legText';
 import { CATEGORIES, CATEGORY_COLOURS } from './categories';
 
 /** The total by category, as one bar and as a list that has all the figures. */
@@ -51,5 +52,8 @@ function Estimated({ total, estimate, currency }: { total: number; estimate: num
 /** Travel has no estimate, so a total without any travel costs is too low. */
 export function TravelCostNote({ trip }: { trip: TripView }) {
   const t = useTranslations('trip.budget');
-  return trip.expenses.some(({ category }) => category === 'transport') ? null : <p>{t('travelMissing')}</p>;
+  const legs = trip.legs.filter((leg) => isTravel(trip, leg));
+  const unknown = legs.filter(({ costMinor }) => costMinor === null).length;
+  if (trip.expenses.some(({ category }) => category === 'transport') || (legs.length > 0 && unknown === 0)) return null;
+  return <p>{unknown < legs.length ? t('travelPartly', { count: unknown }) : t('travelMissing')}</p>;
 }

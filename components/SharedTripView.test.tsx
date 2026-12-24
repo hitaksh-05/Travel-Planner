@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeServer, ME, sentTo, show } from '@/lib/client/testing';
+import { testTrip } from '@/lib/client/testTrip';
 import { navigation } from '@/lib/client/testNavigation';
 import type { SharedTrip } from '@/lib/domain/types';
 import { SharedTripView } from './SharedTripView';
@@ -37,6 +38,17 @@ describe('copying a shared trip', () => {
     await userEvent.dblClick(screen.getByRole('button', { name: 'Copy this trip' }));
     expect(sentTo(sent, COPY).map(({ body }) => body)).toEqual([{ startDate: '2028-02-28', clientToken: expect.any(String) }]);
     expect(navigation.useRouter().push).toHaveBeenCalledWith('/trips/t9');
+  });
+
+  it('shows how to get from city to city, with an estimate that says it is one', () => {
+    const [rome, bari] = testTrip([['rome', 'Rome', 2], ['bari', 'Bari', 2]]).stops;
+    const legs: SharedTrip['legs'] = [{ km: 370, mode: 'train', estimatedMinutes: 330 }];
+    fakeServer({}, null);
+    const { unmount } = show(<SharedTripView trip={{ ...TRIP, stops: [rome, bari], legs }} shareKey="abc" />);
+    expect(screen.getByText('Rome → Bari: Train, about 5 hr 30 min (rough estimate)')).toBeInTheDocument();
+    unmount();
+    show(<SharedTripView trip={{ ...TRIP, stops: [rome, bari], legs: [{ km: 370, mode: 'ferry', estimatedMinutes: null }] }} shareKey="abc" />);
+    expect(screen.getByText('Rome → Bari: Ferry, no time estimate')).toBeInTheDocument();
   });
 
   it('labels the total as an estimate that leaves out expenses', () => {

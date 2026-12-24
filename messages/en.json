@@ -541,6 +541,38 @@
       "more": "One more night in {name}",
       "unit": "{count, plural, one {night} other {nights}}"
     },
+    "leg": {
+      "note": "Travel times are rough estimates from the distance in a straight line. We cannot tell whether a road, a line or a flight exists, for example across the sea, so check before you book.",
+      "name": "From {from} to {to}",
+      "line": "From {from} to {to}: {way}",
+      "km": "{km, number} km in a straight line",
+      "mode": "Travel by",
+      "modes": {
+        "car": "Car",
+        "train": "Train",
+        "flight": "Flight",
+        "bus": "Bus",
+        "ferry": "Ferry",
+        "other": "Other"
+      },
+      "estimate": "about {duration} (rough estimate)",
+      "noEstimate": "no time estimate",
+      "times": "{depart} to {arrive}",
+      "departs": "leaves {depart}",
+      "arrives": "arrives {arrive}",
+      "add": "Add times and cost",
+      "edit": "Edit times and cost",
+      "addTo": "Add times and cost: {from} to {to}",
+      "editTo": "Edit times and cost: {from} to {to}",
+      "departDate": "Departure date",
+      "departTime": "Departure time",
+      "arriveDate": "Arrival date",
+      "arriveTime": "Arrival time",
+      "localTime": "Local time in {city}",
+      "both": "Enter both the date and the time, or neither.",
+      "cost": "Cost (optional)",
+      "costHint": "In {currency}, for the whole group. Leave it empty if you do not know it."
+    },
     "addCity": {
       "title": "Add a city",
       "nights": "Nights there",
@@ -627,6 +659,7 @@
       "left": "{amount} left of your target of {target}",
       "over": "{amount} over your target of {target}",
       "travelMissing": "Travel costs aren’t included until you add them.",
+      "travelPartly": "{count, plural, one {The cost of # journey between cities is unknown and not included.} other {The costs of # journeys between cities are unknown and not included.}}",
       "breakdown": "Where it goes",
       "categories": {
         "accommodation": "Accommodation",
@@ -691,7 +724,8 @@
         "none": "There are no costs yet.",
         "estimate": "{category}, rough estimate",
         "expense": "Expense",
-        "activity": "Activity in {city}"
+        "activity": "Activity in {city}",
+        "travel": "Travel"
       },
       "currency": {
         "title": "Currency",
@@ -731,7 +765,7 @@
       "seen": "What others can see",
       "seenItems": {
         "1": "The trip’s name, note, picture and dates",
-        "2": "Cities, and activities with their times and costs",
+        "2": "Cities, how you travel between them, and activities with their times and costs",
         "3": "The number of travellers and an estimated total",
         "4": "Your name"
       },
@@ -739,10 +773,10 @@
       "hiddenItems": {
         "1": "Your expenses",
         "2": "Your target budget",
-        "3": "Notes on activities",
+        "3": "Notes on activities, and your times and costs of travel",
         "4": "Your email address"
       },
-      "total": "The total that others see is a rough estimate. It leaves out your expenses and always includes both rough estimates, for accommodation and food, so it can differ from yours."
+      "total": "The total that others see is a rough estimate. It leaves out your expenses and costs of travel, and always includes both rough estimates, for accommodation and food, so it can differ from yours."
     }
   },
   "tripEdit": {
@@ -765,7 +799,9 @@
     "estimateOff": "Switch off the rough estimate: {category}",
     "currency": "Change the currency to {currency}",
     "publish": "Share the trip",
-    "unpublish": "Stop sharing the trip"
+    "unpublish": "Stop sharing the trip",
+    "legMode": "Travel from {from} to {to}: {mode}",
+    "legDetails": "Times and cost of travel from {from} to {to}"
   },
   "explore": {
     "pageTitle": "Explore destinations",
@@ -934,7 +970,7 @@
     "copyLink": "Copy this trip",
     "copy": {
       "title": "Copy this trip",
-      "text": "Makes a private trip of your own with the same cities, nights, activities, travellers and currency. The planner’s private figures are not copied. Notes, expenses and target budget start empty, and are yours to fill in.",
+      "text": "Makes a private trip of your own with the same cities, nights, ways of travelling, activities, travellers and currency. The planner’s private figures are not copied. Notes, expenses and target budget start empty, and are yours to fill in.",
       "startDate": "Start date",
       "ends": "Ends on {date}",
       "submit": "Copy this trip",

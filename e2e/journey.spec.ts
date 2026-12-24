@@ -60,6 +60,21 @@ test('a trip from signing up to a copy made by someone else', async ({ page, new
     await expect(page.getByRole('list', { name: 'Your route' }).getByRole('listitem').first()).toContainText('May 1 – Sat, May 3');
   });
 
+  await test.step('enter how to get to the second city', async () => {
+    const way = page.getByRole('group', { name: 'From London to Rome' });
+    await expect(way).toContainText(/about .* \(rough estimate\)/);
+    await saving(page, () => way.getByLabel('Travel by').selectOption('train'));
+    await way.getByRole('button', { name: 'Add times and cost' }).click();
+    await way.getByLabel('Departure time').fill('06:17');
+    await way.getByLabel('Arrival time').fill('22:43');
+    await way.getByLabel('Cost (optional)').fill('1,357.91');
+    await expectNoSidewaysScroll(page);
+    await saving(page, () => way.getByRole('button', { name: 'Save changes' }).click());
+    // The clocks in Rome are an hour ahead.
+    await expect(way).toContainText('15 hr 26 min');
+    await expect(way).toContainText('€1,357.91');
+  });
+
   await test.step('add activities', async () => {
     await openTab(page, 'Add activities');
     await page.getByLabel('City').selectOption({ label: '1. London' });
@@ -112,6 +127,7 @@ test('a trip from signing up to a copy made by someone else', async ({ page, new
     await open(visitor, link);
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(TITLE);
     await expect(visitor.getByText('Dinner with Mia')).toBeVisible();
+    await expect(visitor.getByText(/^London → Rome: Train, about/)).toBeVisible();
     await expect(visitor.getByRole('link', { name: 'Sign up to copy it' })).toBeVisible();
     await expectNoSidewaysScroll(visitor);
 
@@ -146,6 +162,9 @@ test('a trip from signing up to a copy made by someone else', async ({ page, new
 
   await test.step('change the copy and not the original', async () => {
     await openTab(visitor, 'Cities');
+    const way = visitor.getByRole('group', { name: 'From London to Rome' });
+    await expect(way.getByLabel('Travel by')).toHaveValue('train');
+    await expect(way.getByRole('button', { name: 'Add times and cost' })).toBeVisible();
     await saving(visitor, () => visitor.getByRole('button', { name: 'Remove Rome' }).click());
     await expect(routeOf(visitor)).toHaveText(['London', 'Paris']);
     await visitor.reload();
@@ -202,6 +221,10 @@ function secretsOf(trip: TripView, userId: string, email: string): string[] {
     '432109',
     '98,765.43',
     '9876543',
+    '06:17',
+    '22:43',
+    '1,357.91',
+    '135791',
     email,
     userId,
     trip.id,

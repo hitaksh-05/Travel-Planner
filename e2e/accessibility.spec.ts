@@ -121,6 +121,7 @@ test('every part of a trip', async ({ page, context, db }) => {
 
   await open(page, `${at}?tab=destinations`);
   await expect(page.getByRole('button', { name: 'Add Tokyo' })).toBeVisible();
+  await page.getByRole('button', { name: /^Add times and cost/ }).first().click();
   await check(page, 'Cities');
   await page.getByRole('button', { name: 'Remove Rome' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

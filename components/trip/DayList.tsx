@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useId, type ReactNode } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import { ofDay } from '@/lib/client/tripEdits';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
 import { ActivitySummary } from './ActivityRow';
 import { datesOf, dayValue, useDateName, type TripDay } from './days';
+import { LegLine } from './LegLine';
 import { tabPage } from './tabPage';
 
 /** Every date of the trip in turn, for reading and printing. */
@@ -27,8 +28,11 @@ export function DayPlan({ trip, day: { date, places } }: { trip: TripView; day: 
   return (
     <DaySection title={name}>
       {places.length === 0 && <p className="text-sm text-[var(--text-muted)]">{t('noCity')}</p>}
-      {places.map(({ stop, dayOffset, activities }) => (
-        <CityPlan key={stop.id} trip={trip} stop={stop} dayOffset={dayOffset} dayName={name} activities={activities} />
+      {places.map(({ stop, dayOffset, activities }, i) => (
+        <Fragment key={stop.id}>
+          {i > 0 && <LegLine trip={trip} toStopId={stop.id} />}
+          <CityPlan trip={trip} stop={stop} dayOffset={dayOffset} dayName={name} activities={activities} />
+        </Fragment>
       ))}
     </DaySection>
   );

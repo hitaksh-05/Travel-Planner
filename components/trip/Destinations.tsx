@@ -2,7 +2,7 @@ import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { formatDate } from '@/lib/client/format';
@@ -12,14 +12,18 @@ import type { StopView } from '@/lib/domain/types';
 import { AddCity } from './AddCity';
 import { useDragging, useDragRow } from './dragging';
 import { DragHandle } from './DragHandle';
+import { Leg } from './Leg';
+import { isTravel } from './legText';
 import { StepButtons } from './StepButtons';
 import { StillToPlan } from './StillToPlan';
 import type { TabProps } from './TripPage';
 
 /** The route: which cities, in which order, for how many nights. */
-export function Destinations({ trip, edit }: TabProps) {
+export function Destinations(props: TabProps) {
+  const { trip, edit } = props;
   const t = useTranslations('trip.route');
-  const { stops } = trip;
+  const { stops, legs } = trip;
+  const legTexts = useTranslations('trip.leg');
   const list = useRef<HTMLOListElement>(null);
   const nameOf = (id: string) => stops.find((stop) => stop.id === id)?.city.name ?? '';
   const dragging = useDragging(nameOf);
@@ -33,10 +37,12 @@ export function Destinations({ trip, edit }: TabProps) {
     if ((await edit.run(removeStop(stop))) === 'saved' && document.activeElement === document.body) list.current?.focus();
   };
 
+  const isTravelling = legs.some((leg) => isTravel(trip, leg));
   return (
     <div className="space-y-8">
       <Panel title={t('title')}>
         <p className="text-sm text-[var(--text-muted)]">{stops.length > 0 ? t('hint') : t('none')}</p>
+        {isTravelling && <p className="text-sm text-[var(--text-muted)]">{legTexts('note')}</p>}
         <DndContext collisionDetection={closestCenter} onDragEnd={onDragEnd} {...dragging}>
           <SortableContext items={stops} strategy={verticalListSortingStrategy}>
             <ol ref={list} tabIndex={-1} aria-label={t('title')} className="space-y-3 outline-none">
@@ -50,7 +56,9 @@ export function Destinations({ trip, edit }: TabProps) {
                   version={trip.version}
                   setNights={(nights, opened) => void edit.run(setNights(stop, nights), opened)}
                   remove={() => void remove(stop)}
-                />
+                >
+                  {legs[i] && isTravel(trip, legs[i]) && <Leg key={legs[i].toStopId} {...props} leg={legs[i]} />}
+                </StopRow>
               ))}
             </ol>
           </SortableContext>
@@ -71,40 +79,44 @@ interface StopRowProps {
   version: number;
   setNights(nights: number, opened: Opened): void;
   remove(): void;
+  /** The way to the next stop. */
+  children: ReactNode;
 }
 
-function StopRow({ stop, number, up, down, version, setNights, remove }: StopRowProps) {
+function StopRow({ stop, number, up, down, version, setNights, remove, children }: StopRowProps) {
   const t = useTranslations('trip.route');
   const { city, arrival, departure } = stop;
   const { row, handle, isDragging } = useDragRow(stop.id);
   return (
-    <li
-      {...row}
-      className={`flex flex-wrap items-center gap-x-4 gap-y-3 p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
-    >
-      <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
-        <DragHandle name={city.name} handle={handle} />
-        <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
-          {number}
-        </span>
-        <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
-          <p className="text-xs text-[var(--text-muted)]">{city.countryName}</p>
-          <p className="text-xs text-[var(--text-secondary)]">
-            {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}
-          </p>
+    <li {...row} className={`space-y-3 ${isDragging ? 'relative z-10' : ''}`}>
+      <div
+        className={`flex flex-wrap items-center gap-x-4 gap-y-3 p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'shadow-xl' : ''}`}
+      >
+        <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
+          <DragHandle name={city.name} handle={handle} />
+          <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
+            {number}
+          </span>
+          <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
+          <div className="min-w-0">
+            <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
+            <p className="text-xs text-[var(--text-muted)]">{city.countryName}</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
+          <NightsStepper city={city.name} nights={stop.nights} version={version} onChange={setNights} />
+          <div className="flex">
+            <StepButtons name={city.name} up={up} down={down} />
+            <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
+              <Trash2 className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
-        <NightsStepper city={city.name} nights={stop.nights} version={version} onChange={setNights} />
-        <div className="flex">
-          <StepButtons name={city.name} up={up} down={down} />
-          <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
-            <Trash2 className="w-4 h-4" aria-hidden />
-          </button>
-        </div>
-      </div>
+      {children}
     </li>
   );
 }

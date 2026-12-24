@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Panel } from '@/components/ui/Panel';
 import { formatMoney } from '@/lib/client/format';
+import { legNames } from '@/lib/client/tripEdits';
 import type { TripView } from '@/lib/domain/types';
 import { ESTIMATES_ID } from './Estimates';
 import { tabPage } from './tabPage';
@@ -22,6 +23,7 @@ interface Cost {
 /** The largest costs, with the way to each. It changes nothing and promises nothing. */
 export function WaysToSave({ trip }: { trip: TripView }) {
   const t = useTranslations('trip.budget');
+  const legs = useTranslations('trip.leg');
   const { currency, travellers } = trip;
   const budgetTab = tabPage(trip.id, 'budget');
   const costs: Cost[] = [
@@ -37,6 +39,13 @@ export function WaysToSave({ trip }: { trip: TripView }) {
       kind: t('save.expense'),
       minor: amountMinor,
       href: `${budgetTab}#expense-${id}`,
+    })),
+    ...trip.legs.map((leg) => ({
+      id: `leg-${leg.fromStopId}`,
+      name: legs('name', legNames(trip, leg)),
+      kind: t('save.travel'),
+      minor: leg.costMinor ?? 0,
+      href: `${tabPage(trip.id, 'destinations')}#leg-${leg.fromStopId}`,
     })),
     ...trip.stops.flatMap(({ city, activities }) =>
       activities.map(({ id, name, costMinor, costBasis }) => ({

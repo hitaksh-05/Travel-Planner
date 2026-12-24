@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { addDays } from '@/lib/domain/dates';
+import { estimateMinutes, legsBetween, type LegView, type LocalMoment, type TravelMode } from '@/lib/domain/travel';
 import { layoutStops, sortDay, unplannedNights } from '@/lib/domain/itinerary';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
 import en from '@/messages/en.json';
@@ -11,6 +12,7 @@ import { formatDate, formatMoney } from './format';
 // Amounts are the exception. They follow with the answer.
 
 const t = createTranslator({ locale: 'en', messages: en, namespace: 'tripEdit' });
+const modeName = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
 
 type Fields = Record<string, unknown>;
 
@@ -55,6 +57,45 @@ export function removeStop({ id, city }: StopView): TripEdit {
     body: {},
     text: t('removeStop', { city: city.name }),
     preview: (trip) => withStops(trip, trip.stops.filter((stop) => stop.id !== id)),
+  };
+}
+
+/** Its two cities by name, for texts. */
+export function legNames({ stops }: Pick<TripView, 'stops'>, { fromStopId, toStopId }: LegView): { from: string; to: string } {
+  const nameOf = (id: string) => stops.find((stop) => stop.id === id)?.city.name ?? '';
+  return { from: nameOf(fromStopId), to: nameOf(toStopId) };
+}
+
+const legEdit = ({ fromStopId, toStopId }: LegView, changes: Fields) => ({
+  method: 'PUT' as const,
+  path: '/legs',
+  target: `${fromStopId}:${toStopId}`,
+  body: { fromStopId, toStopId, ...changes },
+});
+
+export function setLegMode(trip: TripView, leg: LegView, mode: TravelMode): TripEdit {
+  const isIt = (each: LegView) => each.fromStopId === leg.fromStopId && each.toStopId === leg.toStopId;
+  return {
+    ...legEdit(leg, { mode }),
+    text: t('legMode', { ...legNames(trip, leg), mode: modeName(`modes.${mode}`) }),
+    preview: (now) => ({
+      ...now,
+      legs: now.legs.map((each) => (isIt(each) ? { ...each, mode, estimatedMinutes: estimateMinutes(each.km, mode) } : each)),
+    }),
+  };
+}
+
+/** What the traveller knows of a leg. What is left out stays, and null takes it away. */
+export type LegDetails = Partial<Pick<LegView, 'depart' | 'arrive' | 'costMinor'>>;
+
+export function changeLeg(trip: TripView, leg: LegView, changes: LegDetails, currency: string): TripEdit {
+  const { depart, arrive, costMinor } = changes;
+  const inWords = (moment?: LocalMoment | null) => moment && `${formatDate(moment.date, 'date')}, ${moment.time}`;
+  return {
+    ...legEdit(leg, changes),
+    text: t('legDetails', legNames(trip, leg)),
+    typed: texts(inWords(depart), inWords(arrive), amount(costMinor, currency)),
+    currency,
   };
 }
 
@@ -174,6 +215,7 @@ function withStops(trip: TripView, stops: StopView[]): TripView {
   return {
     ...trip,
     stops: stops.map((stop, i) => ({ ...stop, arrival: dates[i].arrival, departure: dates[i].departure })),
+    legs: legsBetween(stops, trip.legs),
     unplannedNights: unplannedNights(trip.startDate, trip.endDate, stops),
   };
 }

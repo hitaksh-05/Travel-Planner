@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
 import en from '@/messages/en.json';
@@ -76,8 +76,20 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
         </Section>
         {trip.stops.length > 0 && (
           <Section title={text.plan}>
+            {trip.legs.length > 0 && (
+              <p className="text-sm" style={MUTED}>
+                {en.trip.leg.note}
+              </p>
+            )}
             {trip.stops.map((stop, i) => (
-              <Stop key={i} stop={stop} currency={currency} />
+              <Fragment key={i}>
+                {i > 0 && trip.stops[i - 1].city.key !== stop.city.key && (
+                  <p className="px-6 text-sm" style={MUTED}>
+                    {legText(trip, i - 1)}
+                  </p>
+                )}
+                <Stop stop={stop} currency={currency} />
+              </Fragment>
             ))}
           </Section>
         )}
@@ -91,6 +103,14 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
       </div>
     </div>
   );
+}
+
+/** Such as `Paris → Rome: Train, about 5 hr (rough estimate)`. The first leg is 0. */
+function legText({ stops, legs }: SharedTrip, i: number): string {
+  const { mode, estimatedMinutes } = legs[i];
+  const { modes, estimate, noEstimate } = en.trip.leg;
+  const time = estimatedMinutes === null ? noEstimate : estimate.replace('{duration}', formatDuration(estimatedMinutes));
+  return `${stops[i].city.name} → ${stops[i + 1].city.name}: ${modes[mode]}, ${time}`;
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {

@@ -5,11 +5,12 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 ## What it does
 
 - **Trips:** cities in order, each with a number of nights. Dates follow the order and the nights. Stops can be reordered by dragging or with buttons.
+- **Travel between cities:** distance and a rough estimate of the time by car, train or flight. Your own times and cost can be entered.
 - **Day by day:** activities on a day, with or without a time, in timeline, list and calendar views.
 - **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a picture and description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
 - **Map:** the route on an OpenStreetMap map.
-- **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes or email addresses, and can copy it with a free account.
+- **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
 

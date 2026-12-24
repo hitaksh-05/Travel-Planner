@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as navigate from '@/lib/client/navigate';
 import { fakeServer, loadTripsAgain, ME, refused, sentTo, show, type Sent } from '@/lib/client/testing';
 import { testActivity, testTrip } from '@/lib/client/testTrip';
+import { legsBetween, type LegView } from '@/lib/domain/travel';
 import type { TripView } from '@/lib/domain/types';
 import { TripPage } from './TripPage';
 
@@ -253,6 +254,109 @@ describe('cities', () => {
   });
 });
 
+describe('travel between cities', () => {
+  const PUT = `PUT ${BASE}/legs`;
+  const placed = (trip: TripView, ...places: [number, number][]): TripView => {
+    const stops = trip.stops.map((stop, i) => ({ ...stop, city: { ...stop.city, lat: places[i][0], lng: places[i][1] } }));
+    return { ...trip, stops, legs: legsBetween(stops, []) };
+  };
+  const ROUTE = placed(TRIP, [48.86, 2.35], [41.9, 12.5]);
+  const withLeg = (changes: Partial<LegView>): TripView => ({ ...ROUTE, legs: [{ ...ROUTE.legs[0], ...changes }] });
+  const PAIR = { fromStopId: 's-paris', toStopId: 's-rome' };
+  const leg = () => screen.getByRole('group', { name: 'From Paris to Rome' });
+  const DEPART = { date: '2027-03-04', time: '10:00' };
+  const ARRIVE = { date: '2027-03-04', time: '12:05' };
+
+  it('shows distance, a suggestion and a rough estimate, and says what it cannot tell', async () => {
+    await open('destinations', {}, ROUTE);
+    expect(leg()).toHaveTextContent(/1,10\d km in a straight line/);
+    expect(within(leg()).getByLabelText('Travel by')).toHaveValue('flight');
+    expect(leg()).toHaveTextContent('about 4 hr 30 min (rough estimate)');
+    expect(screen.getByText(/cannot tell whether a road, a line or a flight exists/)).toBeInTheDocument();
+    // Nothing is known of the cost, so nothing is said that looks like 0.
+    expect(leg()).not.toHaveTextContent('€');
+    expect(screen.getAllByRole('group', { name: /^From / })).toHaveLength(1);
+  });
+
+  it('shows none between two stays in the same city', async () => {
+    await open('destinations', {}, testTrip([['rome', 'Rome', 2], ['rome', 'Rome', 1]].map(([key, name, nights]) => [key, name, nights] as [string, string, number])));
+    expect(screen.queryByRole('group', { name: /^From / })).toBeNull();
+    expect(screen.queryByText(/cannot tell whether/)).toBeNull();
+  });
+
+  it('changes the way of travelling at once, and has no estimate for a bus', async () => {
+    const { sent } = await open('destinations', { [PUT]: () => new Promise(() => {}) }, ROUTE);
+    await userEvent.selectOptions(within(leg()).getByLabelText('Travel by'), 'bus');
+    expect(leg()).toHaveTextContent('no time estimate');
+    expect(leg()).not.toHaveTextContent('rough estimate');
+    expect(bodies(sent, PUT)).toEqual([{ version: 1, ...PAIR, mode: 'bus' }]);
+  });
+
+  it('sends the times and cost that were entered, and then shows them in place of the estimate', async () => {
+    const after = { ...withLeg({ depart: DEPART, arrive: ARRIVE, minutes: 125, costMinor: 8_050 }), version: 2 };
+    const { sent } = await open('destinations', { [PUT]: () => after }, ROUTE);
+    await userEvent.click(button('Add times and cost: Paris to Rome'));
+    fireEvent.change(screen.getByLabelText('Departure time'), { target: { value: '10:00' } });
+    // The day is the one of the route, until another is chosen.
+    expect(screen.getByLabelText('Departure date')).toHaveValue('2027-03-04');
+    fireEvent.change(screen.getByLabelText('Arrival time'), { target: { value: '12:05' } });
+    await userEvent.type(screen.getByLabelText('Cost (optional)'), '80.50');
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(leg()).toHaveTextContent('2 hr 5 min · Thu, Mar 4, 10:00 to Thu, Mar 4, 12:05'));
+    expect(bodies(sent, PUT)).toEqual([{ version: 1, ...PAIR, depart: DEPART, arrive: ARRIVE, costMinor: 8_050 }]);
+    expect(leg()).toHaveTextContent('€80.50');
+    expect(leg()).not.toHaveTextContent('estimate');
+    expect(screen.queryByLabelText('Departure time')).toBeNull();
+  });
+
+  it('asks for a date with a time, and sends only what changed', async () => {
+    const { sent } = await open('destinations', { [PUT]: () => ({ ...ROUTE, version: 2 }) }, withLeg({ depart: DEPART, arrive: ARRIVE, costMinor: 8_050 }));
+    await userEvent.click(button('Edit times and cost: Paris to Rome'));
+    fireEvent.change(screen.getByLabelText('Arrival time'), { target: { value: '' } });
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText('Enter both the date and the time, or neither.')).toBeInTheDocument();
+    expect(sentTo(sent, PUT)).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Arrival date'), { target: { value: '' } });
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(bodies(sent, PUT)).toEqual([{ version: 1, ...PAIR, arrive: null }]));
+  });
+
+  it('shows what the server refuses beside its input', async () => {
+    await open('destinations', { [PUT]: () => refused('BAD_INPUT', 400, { issues: [{ path: 'arrive.date', code: 'before_departure' }] }) }, ROUTE);
+    await userEvent.click(button('Add times and cost: Paris to Rome'));
+    fireEvent.change(screen.getByLabelText('Arrival time'), { target: { value: '01:00' } });
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText(/The arrival is not after the departure/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Arrival date')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('review focus 3: says how many lose their times when cities are separated', async () => {
+    const REORDER = `PUT ${BASE}/stops/order`;
+    const { sent } = await open('destinations', {
+      [REORDER]: ({ body }) => (body as { confirm?: true }).confirm ? { ...ROUTE, version: 2 } : refused('CONFIRM_REQUIRED', 409, { kind: 'dropLegs', count: 2 }),
+      [`DELETE ${BASE}/stops/s-rome`]: () => refused('CONFIRM_REQUIRED', 409, { kind: 'removeStop', activities: 4, legs: 1 }),
+    }, withLeg({ costMinor: 8_050 }));
+    await userEvent.click(button('Move Rome up'));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Move Rome to place 1?');
+    expect(dialog).toHaveTextContent('for 2 journeys between cities will be removed');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Go ahead' }));
+    await waitFor(() => expect(bodies(sent, REORDER).at(-1)).toEqual({ version: 1, stopIds: ['s-rome', 's-paris'], confirm: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await userEvent.click(button('Remove Rome'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/Its 4 activities will be removed.*for 1 journey between/);
+  });
+
+  it('is also in both lists of days', async () => {
+    const trip = withLeg({ mode: 'train', estimatedMinutes: 900 });
+    for (const tab of ['itinerary', 'itinerary&view=list']) {
+      const { view } = await open(tab, {}, trip);
+      expect(screen.getAllByText(/Train, about 15 hr \(rough estimate\)/).length).toBeGreaterThan(0);
+      view.unmount();
+    }
+  });
+});
+
 describe('days', () => {
   const day = (name: RegExp) => screen.getByRole('list', { name });
   const FIRST = /Rome.*Thu, Mar 4/;
@@ -456,6 +560,25 @@ describe('a form that is open while the trip changes elsewhere', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
     await waitFor(() => expect(screen.queryByLabelText(/^Target budget/)).toBeNull());
     expect(bodies(sent, PATCH)).toEqual([{ version: 1, targetMinor: 80_000 }, { version: 2, targetMinor: 80_000 }]);
+  });
+
+  it('keeps the currency and the version that a journey was opened with', async () => {
+    const PUT = `PUT ${BASE}/legs`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('destinations', { ...get, [PUT]: change });
+    await userEvent.click(button('Add times and cost: Paris to Rome'));
+    await userEvent.type(screen.getByLabelText('Cost (optional)'), '50');
+    await elsewhere(inYen());
+    expect(screen.getByLabelText('Cost (optional)')).toHaveAccessibleDescription(/In EUR/);
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(bodies(sent, PUT)).toEqual([]);
+    await userEvent.type(screen.getByLabelText('Cost (optional)'), '8000');
+    await userEvent.click(button('Save changes'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
+    await waitFor(() => expect(screen.queryByLabelText('Cost (optional)')).toBeNull());
+    const body = { fromStopId: 's-paris', toStopId: 's-rome', costMinor: 8_000 };
+    expect(bodies(sent, PUT)).toEqual([{ version: 1, ...body }, { version: 2, ...body }]);
   });
 
   it('refuses the amount also when only the answer tells of the new currency', async () => {
