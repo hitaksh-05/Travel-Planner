@@ -50,6 +50,13 @@
       "when": 1798099362713,
       "tag": "0006_unknown_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798099789201,
+      "tag": "0007_places",
+      "breakpoints": true
     }
   ]
 }

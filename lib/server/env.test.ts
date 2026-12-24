@@ -35,6 +35,10 @@ describe('loadEnv', () => {
     expect(message).not.toContain('SMTP_HOST');
   });
 
+  it('does without a key for places', () => {
+    expect(loadEnv({ ...production, GEOAPIFY_API_KEY: '' }).GEOAPIFY_API_KEY).toBeUndefined();
+  });
+
   it('counts an empty value as missing', () => {
     expect(failure({ ...base, AUTH_SECRET: '' })).toContain('AUTH_SECRET');
   });

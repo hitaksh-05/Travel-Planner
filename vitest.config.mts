@@ -46,6 +46,8 @@ export default defineConfig({
       MAIL_FROM: 'no-reply@example.test',
       CONTACT_EMAIL: 'contact@example.test',
       CRON_SECRET: 'test-only-cron-secret',
+      // A real key on this computer must not be used.
+      GEOAPIFY_API_KEY: '',
     },
   },
 });

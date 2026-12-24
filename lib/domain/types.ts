@@ -53,6 +53,25 @@ export interface Activity {
   /** Per person. Null means unknown, never free. */
   costInr: number | null;
   durationMin: number;
+  /** Whose list it is from, to be credited. Null for those of the app itself. */
+  source: 'geoapify' | null;
+  /** Where it is, if known. */
+  lat: number | null;
+  lng: number | null;
+  /** As OpenStreetMap writes them, such as `Mo-Fr 09:00-17:00`. Null if unknown. */
+  openingHours: string | null;
+}
+
+/**
+ * How it went to look for places in a city: `ready`; `stale` when the list is old
+ * and a new one is on its way; `limit` when today's allowance is used up; or
+ * `unavailable`. Whatever was saved before is there in any case.
+ */
+export type PlacesStatus = 'ready' | 'stale' | 'limit' | 'unavailable';
+
+export interface CityPlaces {
+  status: PlacesStatus;
+  activities: Activity[];
 }
 
 /** A ready-made trip's guide price, split up. */

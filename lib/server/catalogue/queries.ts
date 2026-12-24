@@ -42,6 +42,10 @@ const activityFields = {
   imageUrl: activities.imageUrl,
   costInr: activities.costInr,
   durationMin: activities.durationMin,
+  source: activities.source,
+  lat: activities.lat,
+  lng: activities.lng,
+  openingHours: activities.openingHours,
 };
 
 /** The order of the index `cities_by_popularity`: keep them the same, or every visit sorts all towns. */
@@ -87,6 +91,7 @@ export async function findCity(key: string): Promise<{ id: string; city: City } 
   return row;
 }
 
+/** Those of the app itself first. */
 export async function findActivities(
   cityId: string,
   filter: { category?: ActivityCategory; maxInr?: number; q?: string },
@@ -103,5 +108,5 @@ export async function findActivities(
         q ? or(contains(activities.name, q), contains(activities.description, q)) : undefined,
       ),
     )
-    .orderBy(asc(activities.name));
+    .orderBy(sql`${activities.source} is not null`, asc(activities.name), asc(activities.key));
 }

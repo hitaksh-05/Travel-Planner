@@ -19,6 +19,8 @@ const common = z.object({
   /** Shown to visitors and in emails. */
   CONTACT_EMAIL: z.email(),
   SENTRY_DSN: text.optional(),
+  /** For places to visit. Without it, cities only have the activities that are saved already. */
+  GEOAPIFY_API_KEY: text.optional(),
   /** Set by Vercel: the addresses of this deployment, without `https://`. */
   VERCEL_URL: text.optional(),
   VERCEL_BRANCH_URL: text.optional(),

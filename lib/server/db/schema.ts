@@ -26,6 +26,7 @@ export const app = pgSchema('app');
 export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
 const USER_ROLES = ['user', 'admin'] as const;
 const CATALOGUE_KINDS = ['city', 'itinerary'] as const;
+const PLACE_SOURCES = ['geoapify'] as const;
 const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
 export const COST_BASES = ['person', 'group'] as const;
 
@@ -188,14 +189,46 @@ export const activities = app.table(
     /** Per person. Null means unknown, never free. */
     costInr: integer(),
     durationMin: integer().notNull(),
+    /** Where a place was found. Null for those in `lib/data`, and then so is everything below. */
+    source: text({ enum: PLACE_SOURCES }),
+    /** Its id there. Two towns near each other can both have it, each with a row of its own. */
+    placeId: text(),
+    lat: doublePrecision(),
+    lng: doublePrecision(),
+    /** As OpenStreetMap writes them, such as `Mo-Fr 09:00-17:00`. */
+    openingHours: text(),
+    /** Its entry at Wikidata, such as `Q243`. */
+    wikidataId: text(),
   },
   (t) => [
     index().on(t.cityId),
+    uniqueIndex('activities_place').on(t.cityId, t.placeId),
+    check('activities_source', oneOf(t.source, PLACE_SOURCES)),
+    check('activities_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
     check('activities_category', oneOf(t.category, ACTIVITY_CATEGORIES)),
     check('activities_cost', sql`${t.costInr} >= 0`),
     check('activities_duration', sql`${t.durationMin} > 0`),
   ],
 );
+
+/** When the places of a city were fetched. Also makes sure that only one server does so at a time. */
+export const cityPlaceFetches = app.table('city_place_fetches', {
+  cityId: uuid()
+    .primaryKey()
+    .references(() => cities.id, { onDelete: 'cascade' }),
+  /** Set while a fetch is under way. */
+  startedAt: moment(),
+  /** The last one that worked. */
+  fetchedAt: moment(),
+  /** Set after one that failed: not again before then. */
+  retryAt: moment(),
+});
+
+/** Credits spent at the places service per UTC day, to stay within its free plan. */
+export const dailyCredits = app.table('daily_credits', {
+  day: date({ mode: 'string' }).primaryKey(),
+  credits: integer().notNull().default(0),
+});
 
 export const itineraries = app.table(
   'itineraries',
