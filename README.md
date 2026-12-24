@@ -119,7 +119,22 @@ Gmail limits how many emails an account may send a day (about 500), so the app s
 
 Create an account at <https://sentry.io> with its data in the European Union, and a project of the type Next.js. Skip the installation steps and copy only the **DSN**. In the project's security settings, turn on **Prevent Storing of IP Addresses**. Sentry emails you when something breaks. Without Sentry, also take it out of the privacy page (in `messages/en.server.json`).
 
-### 4. Website (Vercel)
+### 4. Protect the live version (GitHub)
+
+Vercel puts whatever is on `master` live at once, also when a test fails. This rule keeps changes away from `master` until the tests have passed. Set it up before the first deployment.
+
+1. The tests must have run once, or GitHub does not know their names: push any branch and wait until **Actions** shows a finished run of **CI**.
+2. On GitHub, open **Settings** of this repository, then **Rules**, **Rulesets**. Select **New ruleset**, **New branch ruleset**.
+3. Name it `Protect master` and set **Enforcement status** to **Active**. Leave the **Bypass list** empty, so that the rule counts for you too.
+4. Under **Target branches**, select **Add target**, **Include default branch**. It must show `master`.
+5. Leave **Restrict deletions** and **Block force pushes** ticked, and also tick:
+   - **Require a pull request before merging**. Keep **Required approvals** at **0**, because you cannot approve your own pull request, and leave the options below it unticked.
+   - **Require status checks to pass**. Tick **Require branches to be up to date before merging**. Then select **Add checks**, type `checks` and choose it, and do the same with `browser`. If GitHub shows where they come from, it is **GitHub Actions**.
+6. Select **Create**.
+
+From now on, push changes to another branch and open a pull request. It lists the two as **CI / checks (push)** and **CI / browser (push)**, and the merge button works once both are green. If one stays at "Waiting for status to be reported", its name in the rule is wrong: it must be exactly `checks` or `browser`, the names of the jobs in `.github/workflows/ci.yml`.
+
+### 5. Website (Vercel)
 
 1. Sign up at <https://vercel.com> with your GitHub account, choose the Hobby plan and import this repository. Vercel puts the default branch, `master`, live. Leave the build settings alone; they are in `vercel.json`.
 2. Before the first deployment, add these environment variables. Tick **Production** only, for every one of them.
@@ -141,14 +156,14 @@ Create an account at <https://sentry.io> with its data in the European Union, an
 3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why.
 4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.
 
-### 5. Check it
+### 6. Check it
 
 1. `https://<address>/api/v1/health` answers `{"ok":true}`. A free uptime service can check that address and email you when it fails.
 2. Sign up on the site. The confirmation email arrives. Ask for a password reset too.
 3. In Vercel, under **Observability** and **Schedules**, run `exchange-rates` once. It must succeed. After that it runs daily between 16:30 and 16:45 UTC. This is a beta feature of Vercel; if it is not there, any scheduler can send `GET /api/v1/jobs/exchange-rates` with the header `Authorization: Bearer <CRON_SECRET>`.
 4. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
 
-### 6. Make yourself an admin
+### 7. Make yourself an admin
 
 Sign up on the site and confirm your email address. Then open the **SQL Editor** in Supabase and run this with your address, in small letters:
 
@@ -158,7 +173,7 @@ update app.users set role = 'admin' where email = 'you@example.com' and email_ve
 
 It must show one line. `npm run make-admin -- <email>` does the same from a computer with `DIRECT_URL` and `DATABASE_CA` in `.env.local`.
 
-### 7. Backups
+### 8. Backups
 
 Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one every night and keeps it for 14 days. Anyone can download it from this public repository, so it is encrypted, and only the passphrase protects it.
 
@@ -168,13 +183,14 @@ Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one eve
 
 GitHub emails you when a backup fails. It also switches the nightly run off after 60 days without any change to the repository; turn it on again under **Actions**, **Backup**.
 
-### 8. Restore a backup
+### 9. Restore a backup
 
 You need Docker and a copy of this repository. Try it once before you rely on it.
 
 1. On GitHub, open a run of **Backup**, download the artifact and unzip it. Put `globetrotter.dump.gpg` into the folder of this repository, and do not commit it.
-2. Create a **new** Supabase project as in step 1. The restore refuses a database that holds the app already.
-3. In a terminal in that folder (on Windows, WSL), with the values of the new project:
+2. Supabase's free plan allows two active projects. If you have a second one for previews, pause it first (in its settings, under **General**), or delete it if you do not need it any more. Never pause or delete the live one to make room.
+3. Create a **new** Supabase project as in step 1. The restore refuses a database that holds the app already.
+4. In a terminal in that folder (on Windows, WSL), with the values of the new project:
 
    ```bash
    export DIRECT_URL='<session pooler address of the new project>'
@@ -185,8 +201,8 @@ You need Docker and a copy of this repository. Try it once before you rely on it
    ```
 
    It says how many accounts, trips and cities it restored, and that search works.
-4. Put the new addresses into Vercel and into the GitHub secrets, and deploy again.
-5. Accounts deleted after the backup was made are back. Delete them again; the privacy policy promises it.
+5. Put the new addresses into Vercel and into the GitHub secrets, and deploy again.
+6. Accounts deleted after the backup was made are back. Delete them again; the privacy policy promises it.
 
 ### Previews of other branches (optional)
 
