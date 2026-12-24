@@ -161,6 +161,8 @@ export const cities = app.table(
     adminEditedAt: adminEditedAt(),
   },
   (t) => [
+    // For `POPULAR_FIRST`. PostgreSQL uses it only if the nulls, of which there are none, are where that has them.
+    index('cities_by_popularity').on(t.popularity.desc().nullsFirst(), t.population.desc().nullsFirst(), t.name, t.key),
     index('cities_search').using('gin', sql`${t.search} app.gin_trgm_ops`),
     check('cities_population', sql`${t.population} >= 0`),
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),

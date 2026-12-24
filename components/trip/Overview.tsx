@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { MORE_LINK } from '@/components/ui/Page';
+import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import { hasTyped } from '@/lib/client/useTyped';
@@ -29,7 +30,7 @@ export function Overview({ me, trip, edit }: TabProps) {
               <li key={id} className="p-5 rounded-2xl space-y-1 text-sm bg-[var(--ivory-dim)] border border-[var(--border-subtle)]">
                 <p className="text-xs font-semibold text-[var(--terracotta)]">{i + 1}</p>
                 <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
-                <p className="text-[var(--text-muted)]">{city.countryName}</p>
+                <p className="text-[var(--text-muted)]">{whereIs(city)}</p>
                 <p className="text-[var(--text-secondary)]">
                   {formatDate(arrival, 'day')} – {formatDate(departure, 'day')} · <Nights count={nights} />
                 </p>

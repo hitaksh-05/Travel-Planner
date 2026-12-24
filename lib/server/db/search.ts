@@ -1,4 +1,4 @@
-import { sql, type SQL } from 'drizzle-orm';
+import { and, or, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 /**
@@ -14,13 +14,22 @@ export function contains(value: AnyPgColumn | SQL, text: string): SQL {
 }
 
 /**
- * Finds cities by a column like `cities.search`: one name per line, without
- * capitals and accents. `rank` puts whole names first, then beginnings of names.
+ * Finds cities by a column like `cities.search`, which has one name per line,
+ * then the state and the country on lines that start with a tab. All without
+ * capitals, accents, dots and commas. Every word must be somewhere in it.
+ * `rank` puts whole names first, then beginnings of names and all of a state or
+ * country, then names followed by where they are ("Paris France").
  */
-export function nameSearch(names: AnyPgColumn, text: string): { found: SQL; rank: SQL } {
-  const plain = sql`lower(${wanted(text)})`;
+export function nameSearch(names: AnyPgColumn, words: string[]): { found: SQL; rank: SQL } {
+  const plain = (text: string) => sql`lower(${wanted(text)})`;
+  const isName = (text: string) => sql`${names} like E'%\\n' || ${plain(text)} || E'\\n%'`;
+  const text = words.join(' ');
+  const starts = words.slice(1).map((_, i) => isName(words.slice(0, i + 1).join(' ')));
   return {
-    found: sql`${names} like '%' || ${plain} || '%'`,
-    rank: sql`case when ${names} like E'%\\n' || ${plain} || E'\\n%' then 0 when ${names} like E'%\\n' || ${plain} || '%' then 1 else 2 end`,
+    found: and(...words.map((word) => sql`${names} like '%' || ${plain(word)} || '%'`))!,
+    rank: sql`case when ${isName(text)} then 0
+      when ${names} like E'%\\n' || ${plain(text)} || '%' or ${names} like E'%\\n\\t' || ${plain(text)} || E'\\n%' then 1
+      ${starts.length > 0 ? sql`when ${or(...starts)} then 2` : sql``}
+      else 3 end`,
   };
 }

@@ -47,6 +47,17 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const bodies = (sent: Sent[], route: string) => sentTo(sent, route).map(({ body }) => body);
 const names = (list: HTMLElement) => within(list).getAllByRole('listitem').map((item) => within(item).getByRole('heading').textContent);
 
+describe('towns of one name', () => {
+  it.each(['overview', 'destinations'])('are told apart in %s', async (tab) => {
+    const trip = testTrip([['a', 'Springfield', 2], ['b', 'Springfield', 2]]);
+    trip.stops[0].city.admin = 'Illinois';
+    trip.stops[1].city.admin = 'Missouri';
+    await open(tab, {}, trip);
+    expect(screen.getByText('Illinois, Italy')).toBeInTheDocument();
+    expect(screen.getByText('Missouri, Italy')).toBeInTheDocument();
+  });
+});
+
 describe('opening a trip', () => {
   it('defect 15: a link opened directly shows loading, then the trip, and never "not found"', async () => {
     let answer: (trip: TripView) => void = () => {};

@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
@@ -145,7 +146,7 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
     <article className="rounded-2xl p-6 space-y-4" style={{ background: 'white', border: '1px solid var(--border-subtle)' }}>
       <div>
         <h3 className="text-lg font-semibold" style={FOREST}>
-          {city.name}, {city.countryName}
+          {city.name}, {whereIs(city)}
         </h3>
         <p className="text-sm" style={MUTED}>
           {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}

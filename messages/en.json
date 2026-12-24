@@ -813,6 +813,7 @@
     "region": "Region",
     "cost": "Cost level",
     "found": "{count, plural, one {# destination} other {# destinations}}",
+    "foundFirst": "The first {count} destinations. There may be more: search by town, state or country.",
     "saved": "View saved",
     "none": "No matching destinations",
     "noneText": "Try a different city, country or region.",

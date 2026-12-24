@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, lte, or, sql, type SQL } from 'drizzle-orm';
+import { cityLimit, searchWords } from '@/lib/domain/citySearch';
 import type { Activity, ActivityCategory, City, CostLevel } from '@/lib/domain/types';
 import { getDb } from '../db/client';
 import { activities, cities } from '../db/schema';
@@ -10,6 +11,7 @@ export const citySummaryFields = {
   name: cities.name,
   countryName: cities.countryName,
   countryCode: cities.countryCode,
+  admin: cities.admin,
   lat: cities.lat,
   lng: cities.lng,
   imageUrl: cities.imageUrl,
@@ -18,7 +20,6 @@ export const citySummaryFields = {
 /** The columns that a `City` and an `AdminCity` share. */
 export const cityBaseFields = {
   ...citySummaryFields,
-  admin: cities.admin,
   region: cities.region,
   description: cities.description,
   costLevel: cities.costLevel,
@@ -43,13 +44,14 @@ const activityFields = {
   durationMin: activities.durationMin,
 };
 
-const MAX_CITIES = 60;
-const MAX_FOUND = 30;
+/** The order of the index `cities_by_popularity`: keep them the same, or every visit sorts all towns. */
+export const POPULAR_FIRST = [desc(cities.popularity), desc(cities.population), asc(cities.name), asc(cities.key)];
 
-/** Undefined for a text too short to search with. Counts letters, so that one emoji is one. */
+/** Undefined for a text too short to search with. */
 export function citySearch(q: string | undefined): { found: SQL; order: SQL[] } | undefined {
-  if (!q || [...q].length < 2) return undefined;
-  const { found, rank } = nameSearch(cities.search, q);
+  const words = searchWords(q);
+  if (words.length === 0) return undefined;
+  const { found, rank } = nameSearch(cities.search, words);
   return { found, order: [rank, desc(cities.population), desc(cities.popularity), asc(cities.name), asc(cities.key)] };
 }
 
@@ -73,8 +75,8 @@ export async function findCities(filter: {
         costLevel ? eq(cities.costLevel, costLevel) : undefined,
       ),
     )
-    .orderBy(...(search?.order ?? [desc(cities.popularity), desc(cities.population), asc(cities.name), asc(cities.key)]))
-    .limit(filter.limit ?? (search ? MAX_FOUND : MAX_CITIES));
+    .orderBy(...(search?.order ?? POPULAR_FIRST))
+    .limit(filter.limit ?? cityLimit(q));
 }
 
 export async function findCity(key: string): Promise<{ id: string; city: City } | undefined> {

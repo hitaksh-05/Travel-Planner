@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GET as getActivities } from '@/app/api/v1/cities/[key]/activities/route';
 import { GET as getCity } from '@/app/api/v1/cities/[key]/route';
@@ -9,7 +9,7 @@ import type { Activity, City } from '@/lib/domain/types';
 import type { Db } from '../db/client';
 import { activities, cities, itineraries, itineraryDays } from '../db/schema';
 import { callRoute, testDb } from '../testing';
-import { findCities } from './queries';
+import { findCities, POPULAR_FIRST } from './queries';
 import { loadCatalogue } from './load';
 import { loadTowns, type TownRow } from './towns';
 
@@ -82,7 +82,7 @@ describe('GET /cities', () => {
 
   it('lists everything as usual for a text too short to search with', async () => {
     const all = await search({});
-    for (const q of ['r', '%', '東', '🗼', ' ']) expect(await search({ q })).toEqual(all);
+    for (const q of ['r', '%', '東', '🗼', ' ', '., ,', 'r.']) expect(await search({ q })).toEqual(all);
   });
 
   it('ignores case and accents', async () => {
@@ -90,6 +90,24 @@ describe('GET /cities', () => {
     for (const q of ['turkiye', 'TÜRKİYE', 'türkiye', ' Turkey ', 'TÜRKİYE'.normalize('NFD')]) {
       expect(await search({ q })).toEqual(['istanbul']);
     }
+  });
+
+  it('reads the usual list from an index', async () => {
+    const plan = await db.transaction(async (tx) => {
+      await tx.execute(sql`set local enable_seqscan = off`);
+      await tx.execute(sql`set local enable_sort = off`);
+      const { rows } = await tx.execute(sql`explain ${tx.select().from(cities).orderBy(...POPULAR_FIRST).limit(60)}`);
+      return rows.map((row) => row['QUERY PLAN']).join('\n');
+    });
+    expect(plan).toContain('Index Scan using cities_by_popularity');
+    expect(plan).not.toContain('Sort');
+  });
+
+  it('lets one address search 120 times a minute', async () => {
+    const statuses = [];
+    for (let i = 0; i < 121; i++) statuses.push((await callRoute(getCities, { query: { q: 'rome' }, address: '192.0.2.77' })).status);
+    expect(statuses).toEqual([...Array(120).fill(200), 429]);
+    expect((await callRoute(getCity, { params: { key: 'rome' }, address: '192.0.2.77' })).status).toBe(200);
   });
 
   it('filters by region and cost', async () => {
@@ -118,6 +136,15 @@ describe('GET /cities with towns', () => {
         town(5, 'West Springfield', { population: 990_000 }),
         town(6, 'Zürich', { asciiName: 'Zurich', countryCode: 'CH', population: 341_730 }),
         town(7, 'Tokyo', { aliases: ['東京'], countryCode: 'JP', lat: 35.7, lng: 139.7, population: 9_700_000 }),
+        town(8, 'Paris', { countryCode: 'FR', admin: 'Île-de-France', lat: 48.86, lng: 2.35, population: 800_000 }),
+        town(9, 'Paris', { admin: 'Texas', population: 24_000 }),
+        town(10, 'Cormeilles-en-Parisis', { countryCode: 'FR', admin: 'Île-de-France', population: 900_000 }),
+        town(11, 'Washington', { aliases: ['D.C.'], admin: 'District of Columbia', population: 690_000 }),
+        town(12, 'Washington', { admin: 'Utah', population: 24_000 }),
+        town(13, 'Kollam', { countryCode: 'IN', admin: 'Kerala', population: 390_000 }),
+        town(14, 'Kerala Bend', { population: 5_000 }),
+        town(15, 'New Kerala', { population: 950_000 }),
+        town(16, 'St. Louis', { admin: 'Missouri', population: 300_000 }),
         ...Array.from({ length: 80 }, (_, i) => town(100 + i, `Manytown ${i}`, { population: i })),
       ],
       '1',
@@ -132,6 +159,33 @@ describe('GET /cities with towns', () => {
     expect((json as City[]).slice(0, 3).map(({ admin, countryName }) => [admin, countryName])).toEqual([
       ['Missouri', 'United States'], ['Illinois', 'United States'], ['Queensland', 'Australia'],
     ]);
+  });
+
+  it('finds each word by itself, in the name, state or country', async () => {
+    for (const q of ['Paris France', 'paris, france', 'paris ile-de-france']) expect((await search({ q }))[0]).toBe('paris');
+    expect(await search({ q: 'france paris' })).toContain('paris');
+    expect(await search({ q: 'paris texas' })).toEqual(['paris-9']);
+    for (const q of ['washington dc', 'Washington, D.C.', 'washington columbia']) expect(await search({ q })).toEqual(['washington-11']);
+    for (const q of ['st louis', 'St. Louis', 'louis st']) expect(await search({ q })).toEqual(['st-louis-16']);
+    expect(await search({ q: 'springfield illinois' })).toEqual(['springfield-1']);
+    expect(await search({ q: 'paris nowhere' })).toEqual([]);
+  });
+
+  it('puts a name before other matches of its words', async () => {
+    // The other one is larger and has both words.
+    expect(await search({ q: 'paris france' })).toEqual(['paris', 'cormeilles-en-parisis-10']);
+  });
+
+  it('finds the towns of a state, the largest first, before those with its name inside theirs', async () => {
+    const found = await search({ q: 'kerala' });
+    expect(found.slice(0, 1)).toEqual(['kollam-13']);
+    expect(found.indexOf('kerala-bend-14')).toBeLessThan(found.indexOf('new-kerala-15'));
+    expect(found.at(-1)).toBe('new-kerala-15');
+  });
+
+  it('follows a change of the state', async () => {
+    await db.update(cities).set({ admin: 'Zeeland' }).where(eq(cities.key, 'manytown-3-103'));
+    expect(await search({ q: 'zeeland' })).toEqual(['manytown-3-103']);
   });
 
   it('finds names without accents and in other scripts, and towns by country', async () => {

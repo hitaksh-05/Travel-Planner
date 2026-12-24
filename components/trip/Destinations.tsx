@@ -3,6 +3,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { formatDate } from '@/lib/client/format';
@@ -100,7 +101,7 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
           <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
           <div className="min-w-0">
             <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
-            <p className="text-xs text-[var(--text-muted)]">{city.countryName}</p>
+            <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
             <p className="text-xs text-[var(--text-secondary)]">
               {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}
             </p>

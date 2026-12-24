@@ -51,6 +51,17 @@ describe('copying a shared trip', () => {
     expect(screen.getByText('Rome → Bari: Ferry, no time estimate')).toBeInTheDocument();
   });
 
+  it('tells towns of one name apart', () => {
+    const { stops, legs } = testTrip([['a', 'Springfield', 2], ['b', 'Springfield', 2]]);
+    const [first, second] = stops;
+    first.city = { ...first.city, admin: 'Illinois', countryName: 'United States' };
+    second.city = { ...second.city, admin: 'Missouri', countryName: 'United States' };
+    fakeServer({}, null);
+    show(<SharedTripView trip={{ ...TRIP, stops, legs }} shareKey="abc" />);
+    expect(screen.getByRole('heading', { name: 'Springfield, Illinois, United States' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Springfield, Missouri, United States' })).toBeInTheDocument();
+  });
+
   it('labels the total as an estimate that leaves out expenses', () => {
     open(null);
     expect(screen.getByText('Estimated total')).toBeInTheDocument();

@@ -95,6 +95,7 @@ describe('creating a trip', () => {
     expect(json.stops[0].city).toEqual({
       key: 'paris',
       name: 'Paris',
+      admin: '',
       countryName: 'France',
       countryCode: 'FR',
       lat: paris.lat,

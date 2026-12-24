@@ -44,6 +44,20 @@ describe('explore', () => {
   const cities = { 'GET /api/v1/cities': ({ path }: { path: string }) => (path.includes('Asia') ? [OSAKA] : [ROME, OSAKA]) };
   beforeEach(() => at('/explore'));
 
+  it('says when there are more places than it shows', async () => {
+    const many = (count: number) => Array.from({ length: count }, (_, i) => city(`c${i}`, `City ${i}`));
+    fakeServer({ 'GET /api/v1/cities': ({ path }) => (path.includes('few') ? many(29) : many(path.includes('q=') ? 30 : 60)) });
+    const view = show(<Explore />);
+    expect(await screen.findByText(/^The first 60 destinations\. .*search/i)).toBeInTheDocument();
+    for (const [q, text] of [['san', /^The first 30 destinations\. .*search/i], ['few', /^29 destinations$/]] as const) {
+      view.unmount();
+      at(`/explore?q=${q}`);
+      const next = show(<Explore />);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      next.unmount();
+    }
+  });
+
   it('shows on first load what is saved, and changes it both ways', async () => {
     let savedCityKeys = ['rome'];
     const answer = () => ({ ...ME, savedCityKeys });

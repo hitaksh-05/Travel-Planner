@@ -9,6 +9,7 @@ import { SelectField, TextField } from '@/components/ui/Field';
 import { MORE_LINK, Page, PageTitle } from '@/components/ui/Page';
 import { useCities } from '@/lib/client/queries';
 import { useFilters } from '@/lib/client/useFilters';
+import { cityLimit } from '@/lib/domain/citySearch';
 import { COST_LEVELS, REGIONS } from '@/lib/domain/types';
 import { CityCard } from './CityCard';
 import { distinct, filterOptions, oneOf } from './options';
@@ -62,7 +63,9 @@ export function Explore() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
               <p role="status" className="text-sm text-[var(--text-muted)]">
-                {cities.updating ? common('updating') : t('found', { count: data.length })}
+                {cities.updating
+                  ? common('updating')
+                  : t(data.length < cityLimit(filters.q) ? 'found' : 'foundFirst', { count: data.length })}
               </p>
               <Link href="/profile?tab=saved" className={MORE_LINK}>
                 {t('saved')} <ArrowRight className="w-4 h-4" aria-hidden />

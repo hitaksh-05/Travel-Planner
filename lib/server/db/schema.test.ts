@@ -119,7 +119,7 @@ describe('schema', () => {
         { ...before[0], is_system: false },
         {
           ...before[1], admin_edited_at: null, geoname_id: null, time_zone: null, admin: '', population: 0,
-          search: '\nrome\n\n\titaly',
+          search: '\nrome\n\n\titaly\n',
         },
       ]);
     } finally {

@@ -117,7 +117,7 @@ export interface Me {
 }
 
 /** What a trip shows of a city. */
-export type CitySummary = Pick<City, 'key' | 'name' | 'countryName' | 'countryCode' | 'lat' | 'lng' | 'imageUrl'>;
+export type CitySummary = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'countryCode' | 'lat' | 'lng' | 'imageUrl'>;
 
 export type TripRole = 'owner' | 'editor' | 'viewer';
 
