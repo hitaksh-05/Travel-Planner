@@ -14,6 +14,15 @@ interface Place {
   numbers: number[];
 }
 
+/** A planned activity whose position is known. */
+interface Spot {
+  name: string;
+  at: L.LatLngTuple;
+}
+
+export const spotsOf = ({ activities }: StopView): Spot[] =>
+  activities.flatMap(({ name, lat, lng }) => (lat === null || lng === null ? [] : [{ name, at: [lat, lng] }]));
+
 function placesOf(stops: StopView[]): Place[] {
   const places = new Map<string, Place>();
   for (const [i, { city }] of stops.entries()) {
@@ -29,11 +38,11 @@ export function TripMap({ stops }: { stops: StopView[] }) {
   const t = useTranslations('trip.map');
   const credit = `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('credit')}</a>`;
   const container = useRef<HTMLDivElement>(null);
-  // As text, so that the map is only made anew when a city changes.
-  const drawn = JSON.stringify(placesOf(stops));
+  // As text, so that the map is only made anew when something on it changes.
+  const drawn = JSON.stringify({ places: placesOf(stops), spots: stops.flatMap(spotsOf) });
 
   useEffect(() => {
-    const places = JSON.parse(drawn) as Place[];
+    const { places, spots } = JSON.parse(drawn) as { places: Place[]; spots: Spot[] };
     const map = L.map(container.current!, {
       // Leaflet would go on with it after the map is gone, and fail.
       zoomAnimation: false,
@@ -52,7 +61,10 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       .flatMap(({ at, numbers }) => numbers.map((number) => ({ at, number })))
       .sort((a, b) => a.number - b.number)
       .map(({ at }) => at);
-    const showRoute = () => map.fitBounds(L.latLngBounds(route), { padding: [40, 40], maxZoom: 10, animate: false });
+    const bounds = L.latLngBounds([...route, ...spots.map(({ at }) => at)]);
+    // Closer for places within a city than for a city alone.
+    const maxZoom = spots.length > 0 ? 14 : 10;
+    const showRoute = () => map.fitBounds(bounds, { padding: [40, 40], maxZoom, animate: false });
     showRoute();
     // The page may still be taking shape now, or change it when a phone is turned.
     const resizing = new ResizeObserver(() => {
@@ -61,16 +73,20 @@ export function TripMap({ stops }: { stops: StopView[] }) {
     });
     resizing.observe(container.current!);
     L.polyline(route, { color: '#A35839', weight: 3, dashArray: '6 6', interactive: false }).addTo(map);
+    const addMarker = (name: string, at: L.LatLngTuple, icon: L.DivIcon, zIndexOffset = 0) => {
+      // As an element: Leaflet would read a string as HTML.
+      const popup = document.createElement('strong');
+      popup.textContent = name;
+      const marker = L.marker(at, { icon, title: name, zIndexOffset }).addTo(map).bindPopup(popup);
+      // Otherwise screen readers would only read the number, or nothing.
+      marker.getElement()?.setAttribute('aria-label', name);
+    };
     for (const { name, at, numbers } of places) {
       const label = numbers.join(', ');
       const icon = L.divIcon({ className: 'map-marker', html: label, iconSize: [Math.max(32, 16 + 8 * label.length), 32] });
-      // As an element: Leaflet would read a string as HTML.
-      const popup = document.createElement('strong');
-      popup.textContent = `${label}. ${name}`;
-      const marker = L.marker(at, { icon, title: popup.textContent }).addTo(map).bindPopup(popup);
-      // Otherwise screen readers would only read the number.
-      marker.getElement()?.setAttribute('aria-label', popup.textContent);
+      addMarker(`${label}. ${name}`, at, icon, 1_000);
     }
+    for (const { name, at } of spots) addMarker(name, at, L.divIcon({ className: 'map-place', iconSize: [24, 24] }));
     return () => {
       resizing.disconnect();
       map.remove();

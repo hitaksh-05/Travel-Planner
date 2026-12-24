@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
@@ -7,7 +8,8 @@ import { formatDate } from '@/lib/client/format';
 import { LegLine } from './LegLine';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
-import { TripMap } from './TripMap';
+import { spotsOf, TripMap } from './TripMap';
+import type { StopView } from '@/lib/domain/types';
 import type { TabProps } from './TripPage';
 
 /** The route on a map, and as a list for those who cannot see or load it. */
@@ -27,17 +29,29 @@ export function MapTab({ trip }: TabProps) {
       <p className="text-sm text-[var(--text-muted)]">{t('map.text')}</p>
       <TripMap stops={trip.stops} />
       <ol className="flex flex-wrap gap-2 text-sm">
-        {trip.stops.map(({ id, city, arrival, departure }, i) => (
-          <li key={id} className="px-4 py-2 rounded-xl bg-[var(--ivory-dim)]">
-            <span className="font-semibold text-[var(--deep-forest)]">{t('map.stop', { numbers: String(i + 1), city: city.name })}</span>{' '}
-            <span className="text-xs text-[var(--text-secondary)]">
-              {formatDate(arrival, 'short')} – {formatDate(departure, 'short')}
-            </span>
-            {i > 0 && <LegLine trip={trip} toStopId={id} />}
-          </li>
-        ))}
+        {trip.stops.map((stop, i) => {
+          const { id, city, arrival, departure } = stop;
+          return (
+            <li key={id} className="px-4 py-2 rounded-xl bg-[var(--ivory-dim)]">
+              <span className="font-semibold text-[var(--deep-forest)]">{t('map.stop', { numbers: String(i + 1), city: city.name })}</span>{' '}
+              <span className="text-xs text-[var(--text-secondary)]">
+                {formatDate(arrival, 'short')} – {formatDate(departure, 'short')}
+              </span>
+              <Places of={stop} />
+              {i > 0 && <LegLine trip={trip} toStopId={id} />}
+            </li>
+          );
+        })}
       </ol>
+      {trip.stops.some((stop) => spotsOf(stop).length > 0) && <PlacesCredit of={[{ source: 'geoapify' }]} />}
       <StillToPlan nights={trip.unplannedNights} />
     </Panel>
   );
+}
+
+/** The planned places that are on the map as dots. */
+function Places({ of }: { of: StopView }) {
+  const t = useTranslations('trip.map');
+  const names = spotsOf(of).map(({ name }) => name);
+  return names.length > 0 && <p className="text-xs break-words text-[var(--text-secondary)]">{t('places', { names: names.join(', ') })}</p>;
 }

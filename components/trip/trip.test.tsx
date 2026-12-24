@@ -599,6 +599,60 @@ describe('activity picker', () => {
     expect(await screen.findByText(/No activity matches/)).toBeInTheDocument();
   });
 
+  const place = (n: number, more: object = {}) => ({
+    ...listed(`place-${n}`, `Place ${String(n).padStart(2, '0')}`, 'sightseeing', 0), costInr: null, source: 'geoapify', openingHours: null, imageCredit: null, lat: 1, lng: 1, ...more,
+  });
+  const PLACES = 'POST /api/v1/cities/rome/places';
+  const withPlaces = (status: string, activities: object[]) => ({ [PLACES]: () => ({ status, city: TRIP.stops[1].city, activities }) });
+
+  it('shows what is saved at once, and then the places that were looked up', async () => {
+    let answer: (found: unknown) => void = () => {};
+    const { sent } = await inRome({ [PLACES]: () => new Promise((done) => (answer = done)), [POST]: () => ({ ...TRIP, version: 2 }) });
+    expect(screen.getByText('Looking for places to visit…')).toBeInTheDocument();
+    expect(screen.queryByText(/Powered by/)).toBeNull();
+    const imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Old_Tower.jpg/960px-Old_Tower.jpg';
+    act(() => answer({
+      status: 'ready', city: TRIP.stops[1].city,
+      activities: [listed('museum', 'Museum', 'culture', 1500), place(1, { openingHours: 'Mo-Fr 09:00-17:00', imageUrl, imageCredit: 'Ana, CC BY 4.0' })],
+    }));
+    const card = (await screen.findByRole('heading', { name: 'Place 01' })).closest('li')!;
+    expect(card).toHaveTextContent('price unknown');
+    expect(card).toHaveTextContent('Opening hours: Mo-Fr 09:00-17:00');
+    expect(within(card).getByRole('link', { name: 'Photo: Ana, CC BY 4.0' })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Old_Tower.jpg');
+    expect(screen.queryByText(/Looking for places/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Powered by Geoapify' })).toHaveAttribute('href', 'https://www.geoapify.com/');
+    expect(screen.getByRole('link', { name: '© OpenStreetMap contributors' })).toBeInTheDocument();
+    await userEvent.click(button('Add Place 01'));
+    await waitFor(() => expect(bodies(sent, POST)).toEqual([{ version: 1, activityKey: 'place-1', dayOffset: 2 }]));
+  });
+
+  it.each([['limit', /try again tomorrow/], ['unavailable', /cannot be looked up right now/]])('says so when the answer is %s, and keeps the rest', async (status, text) => {
+    await inRome(withPlaces(status, [listed('museum', 'Museum', 'culture', 1500)]));
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(button('Add Museum')).toBeInTheDocument();
+    expect(button('Add your own')).toBeInTheDocument();
+  });
+
+  it('says so when the server fails, and says nothing about an old list', async () => {
+    const { view } = await inRome({ [PLACES]: () => refused('INTERNAL', 500) });
+    expect(await screen.findByText(/cannot be looked up right now/)).toBeInTheDocument();
+    view.unmount();
+    await inRome(withPlaces('stale', [listed('museum', 'Museum', 'culture', 1500), place(1)]));
+    expect(await screen.findByRole('button', { name: 'Add Place 01' })).toBeInTheDocument();
+    expect(screen.queryByText(/looked up|Looking/)).toBeNull();
+  });
+
+  it('shows a long list in part first, and leaves unknown prices out below a maximum cost', async () => {
+    await inRome(withPlaces('ready', [listed('museum', 'Museum', 'culture', 1500), ...Array.from({ length: 60 }, (_, i) => place(i))]));
+    await screen.findByRole('button', { name: 'Add Place 05' });
+    expect(screen.queryByRole('button', { name: 'Add Place 50' })).toBeNull();
+    await userEvent.click(button('Show all 61'));
+    expect(button('Add Place 50')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Maximum cost/), { target: { value: '2000' } });
+    expect(screen.queryByRole('button', { name: 'Add Place 05' })).toBeNull();
+    expect(button('Add Museum')).toBeInTheDocument();
+  });
+
   it('leads with "Add your own" in a city without listed activities', async () => {
     await open('activities&stop=s-paris');
     expect(await screen.findByText(/No activities are listed for Paris yet/)).toBeInTheDocument();

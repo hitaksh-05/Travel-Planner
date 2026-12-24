@@ -4,7 +4,7 @@ import { addDays } from '@/lib/domain/dates';
 
 export const testActivity = (id: string, name: string, more: Partial<PlannedActivity> = {}): PlannedActivity => ({
   id, name, activityKey: null, category: 'other', imageUrl: null, dayOffset: 0, startTime: null, durationMin: null,
-  costMinor: 0, costBasis: 'person', note: '', position: 0, ...more,
+  costMinor: 0, costBasis: 'person', note: '', position: 0, lat: null, lng: null, ...more,
 });
 
 /** Stops as `[key, name, nights, activities]`, from the first day of the trip on. */

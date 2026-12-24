@@ -200,6 +200,9 @@ export interface PlannedActivity {
   costBasis: 'person' | 'group';
   note: string;
   position: number;
+  /** Where it is, for places of the catalogue whose position is known. */
+  lat: number | null;
+  lng: number | null;
 }
 
 export interface ExpenseView {
@@ -246,7 +249,7 @@ export interface SharedTrip
 
 export interface SharedStop extends Pick<StopView, 'city' | 'arrival' | 'departure'> {
   /** Ordered as in `StopView`. */
-  activities: Omit<PlannedActivity, 'id' | 'note'>[];
+  activities: Omit<PlannedActivity, 'id' | 'note' | 'lat' | 'lng'>[];
 }
 
 /** Part of a long list. */

@@ -81,6 +81,14 @@ describe('the map', () => {
     expect(screen.getByRole('link', { name: /OpenStreetMap contributors/ })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
   });
 
+  it('has a dot for each planned place whose position is known', () => {
+    const [rome] = stops;
+    const activities = [testActivity('a', 'Tower', { lat: 48.86, lng: 2.36 }), testActivity('b', 'Dinner')];
+    const { container } = show(<TripMap stops={[{ ...rome, activities }]} />);
+    const dots = [...container.querySelectorAll('.map-place')];
+    expect(dots.map((dot) => dot.getAttribute('aria-label'))).toEqual(['Tower']);
+  });
+
   it('shows names as text in its popups', () => {
     const [stop] = stops;
     const { container } = show(<TripMap stops={[{ ...stop, city: { ...stop.city, name: '<img src=x>' } }]} />);

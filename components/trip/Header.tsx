@@ -1,6 +1,8 @@
 import { Calendar, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Cover } from '@/components/catalogue/Cover';
+import { coverOf } from '@/components/catalogue/coverOf';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { formatDate } from '@/lib/client/format';
 import { useToday } from '@/lib/client/useToday';
 import { nightsBetween } from '@/lib/domain/dates';
@@ -13,9 +15,9 @@ export function Header({ trip }: { trip: TripView }) {
   const common = useTranslations('common');
   const today = useToday();
   const { startDate, endDate } = trip;
-  const cover = trip.coverUrl ?? trip.stops.find(({ city }) => city.imageUrl)?.city.imageUrl ?? null;
+  const cover = coverOf(trip.coverUrl, trip.stops.map(({ city }) => city));
   return (
-    <Cover src={cover} className="min-h-[260px] flex items-end">
+    <Cover src={cover.imageUrl} className="min-h-[260px] flex items-end">
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-3">
         {today && (
           <p className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--terracotta)] text-[var(--warm-ivory)]">
@@ -36,6 +38,7 @@ export function Header({ trip }: { trip: TripView }) {
             {common('travellers', { count: trip.travellers })}
           </span>
         </p>
+        <PhotoCredit of={cover} className="text-[var(--soft-sand)]" />
       </div>
     </Cover>
   );

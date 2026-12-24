@@ -162,7 +162,7 @@ describe('POST /cities/:key/places', () => {
     const trip = await parisAndRome(api);
     const activityKey = list.find(({ name }) => name === 'Planned')!.key;
     const { json: planned } = await api.addActivity(trip.id, trip.stops[0].id, { version: 1, activityKey, dayOffset: 0 });
-    expect(planned.stops[0].activities[0]).toMatchObject({ name: 'Planned', activityKey, costMinor: null, costBasis: 'person', durationMin: 90 });
+    expect(planned.stops[0].activities[0]).toMatchObject({ name: 'Planned', activityKey, costMinor: null, costBasis: 'person', durationMin: 90, lat: 48.86, lng: 2.35 });
 
     await makeOld();
     geoapify(one('c', 'New name'));

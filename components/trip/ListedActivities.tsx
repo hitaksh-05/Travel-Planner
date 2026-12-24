@@ -1,6 +1,8 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
+import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { usePriceText } from '@/components/catalogue/usePriceText';
 import { filterOptions } from '@/components/catalogue/options';
 import { Button } from '@/components/ui/Button';
@@ -15,16 +17,22 @@ import { ACTIVITY_CATEGORIES, type Activity } from '@/lib/domain/types';
 import type { PickerProps } from './Activities';
 import { useDayName } from './days';
 
+/** A city can have more than a hundred. */
+const SHOWN = 24;
+
 /** The activities that the catalogue has for a city. */
 export function ListedActivities({ trip, edit, stop, day, activities }: PickerProps & { activities: Activity[] }) {
   const t = useTranslations('trip.pick');
   const common = useTranslations('common');
   const activity = useTranslations('trip.activity');
+  const card = useTranslations('cityCard');
   const priceText = usePriceText();
   const dayName = useDayName(trip);
   const showStatus = useStatus();
   const [filters, setFilters] = useState({ q: '', category: '', maxCost: '' });
-  const shown = activities.filter((each) => matches(each, filters));
+  const [all, setAll] = useState(false);
+  const found = activities.filter((each) => matches(each, filters));
+  const shown = all ? found : found.slice(0, SHOWN);
 
   const add = async ({ key, name }: Activity) => {
     // Else a double press would add it twice.
@@ -63,11 +71,13 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
             <Picture src={each.imageUrl} alt="" className="w-full h-36" />
             <div className="p-4 flex-1 flex flex-col gap-2 text-sm">
               <p className="text-xs font-semibold text-[var(--terracotta-dim)]">{activity(`categories.${each.category}`)}</p>
-              <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{each.name}</h3>
+              <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]" dir="auto">{each.name}</h3>
               <p className="flex-1 line-clamp-3 text-[var(--text-secondary)]">{each.description}</p>
               <p className="text-xs text-[var(--text-muted)]">
                 {formatDuration(each.durationMin)} · {priceText(each.costInr)}
               </p>
+              {each.openingHours && <p className="text-xs break-words text-[var(--text-muted)]">{card('hours', { hours: each.openingHours })}</p>}
+              <PhotoCredit of={each} />
               {stop.activities.some(({ activityKey }) => activityKey === each.key) && (
                 <p className="text-xs font-semibold text-[var(--deep-forest)]">{t('planned')}</p>
               )}
@@ -78,6 +88,12 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
           </li>
         ))}
       </ul>
+      {found.length > shown.length && (
+        <Button variant="outline" onClick={() => setAll(true)}>
+          {card('showAll', { count: found.length })}
+        </Button>
+      )}
+      <PlacesCredit of={activities} />
     </Panel>
   );
 }

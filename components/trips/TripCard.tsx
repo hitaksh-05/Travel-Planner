@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Cover } from '@/components/catalogue/Cover';
+import { coverOf } from '@/components/catalogue/coverOf';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { buttonClass } from '@/components/ui/Button';
 import { CARD } from '@/components/ui/Page';
 import { formatDate, formatMoney } from '@/lib/client/format';
@@ -20,10 +22,11 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
   const [deleting, setDeleting] = useState(false);
   const { title, cities } = trip;
   const timing = timingOf(trip, today);
+  const cover = coverOf(trip.coverUrl, cities);
   const badge = 'px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--warm-ivory)] border border-[rgba(245,241,232,0.2)]';
   return (
     <article className={`${CARD} min-w-0 flex flex-col transition-shadow hover:shadow-xl`}>
-      <Cover src={trip.coverUrl ?? cities.find(({ imageUrl }) => imageUrl)?.imageUrl ?? null} className="h-52">
+      <Cover src={cover.imageUrl} className="h-52">
         <p className="absolute top-3 left-3 flex gap-2">
           <span className={`${badge} ${timing === 'ongoing' ? 'bg-[var(--terracotta)]' : 'bg-[var(--deep-forest)]'}`}>
             {t(`timing.${timing}`)}
@@ -38,6 +41,7 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
             <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden />
             {t('dates', { start: formatDate(trip.startDate, 'date'), end: formatDate(trip.endDate, 'date') })}
           </p>
+          <PhotoCredit of={cover} className="mt-1 text-[var(--soft-sand)]" />
         </div>
       </Cover>
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">

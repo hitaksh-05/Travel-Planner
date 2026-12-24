@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { PlacesNote } from '@/components/catalogue/PlacesNote';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState, WhenLoaded } from '@/components/ui/Feedback';
 import { SelectField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
-import { useCityActivities } from '@/lib/client/queries';
+import { useCityPlaces } from '@/lib/client/queries';
 import { useFilters } from '@/lib/client/useFilters';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { StopView } from '@/lib/domain/types';
@@ -64,15 +65,20 @@ export function Activities(props: TabProps) {
 
 function Choices(props: PickerProps) {
   const { me, stop } = props;
-  const listed = useCityActivities(stop.city.key);
+  const { status, ...listed } = useCityPlaces(stop.city.key);
   // Typed before the login ended, so not to be missed, whatever becomes of the list.
   const typed = hasTyped(me.id, ownDraft(stop.id));
-  const own = <OwnActivity {...props} first={listed.data?.length === 0} startsOpen={typed} />;
+  const own = <OwnActivity {...props} first={listed.data?.length === 0 && status !== 'looking'} startsOpen={typed} />;
   return (
     <>
       {own}
       <WhenLoaded of={listed}>
-        {(activities) => activities.length > 0 && <ListedActivities {...props} activities={activities} />}
+        {(activities) => (
+          <>
+            {activities.length > 0 && <ListedActivities {...props} activities={activities} />}
+            <PlacesNote status={status} />
+          </>
+        )}
       </WhenLoaded>
     </>
   );

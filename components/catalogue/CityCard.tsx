@@ -8,14 +8,20 @@ import { Button, buttonClass } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { CARD } from '@/components/ui/Page';
 import { formatRupees } from '@/lib/client/format';
-import { useCityActivities } from '@/lib/client/queries';
+import { useCityPlaces, useFoundCity } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
 import { whereIs } from './options';
+import { PhotoCredit } from './PhotoCredit';
+import { PlacesCredit, PlacesNote } from './PlacesNote';
 import { SaveButton } from './SaveButton';
 import { usePriceText } from './usePriceText';
 
-export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2' | 'h3' }) {
+/** So many are shown until someone asks for all. */
+const SHOWN = 8;
+
+export function CityCard({ city: given, heading: Heading }: { city: City; heading: 'h2' | 'h3' }) {
+  const city = useFoundCity(given);
   const t = useTranslations('cityCard');
   const [open, setOpen] = useState(false);
   const { key, name } = city;
@@ -34,6 +40,7 @@ export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2'
       </Cover>
       <SaveButton kind="city" itemKey={key} name={name} />
       <div className="p-5 space-y-4">
+        <PhotoCredit of={city} />
         {city.description && <p className="text-sm line-clamp-2 text-[var(--text-secondary)]">{city.description}</p>}
         <p className="text-xs text-[var(--text-muted)]">
           <span className="block text-sm font-semibold text-[var(--deep-forest)]">
@@ -67,25 +74,33 @@ export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2'
 
 function Activities({ cityKey }: { cityKey: string }) {
   const t = useTranslations('cityCard');
-  const activities = useCityActivities(cityKey);
+  const { status, ...activities } = useCityPlaces(cityKey);
   const priceText = usePriceText();
+  const [all, setAll] = useState(false);
   return (
-    <div className="pt-4 border-t border-[var(--border-subtle)] text-sm">
+    <div className="pt-4 space-y-3 border-t border-[var(--border-subtle)] text-sm">
       <WhenLoaded of={activities}>
-        {(data) =>
-          data.length === 0 ? (
-            <p className="text-[var(--text-muted)]">{t('noActivities')}</p>
-          ) : (
+        {(data) => (
+          <>
+            {data.length === 0 && status !== 'looking' && <p className="text-[var(--text-muted)]">{t('noActivities')}</p>}
             <ul className="space-y-2">
-              {data.map(({ key, name, costInr }) => (
+              {data.slice(0, all ? undefined : SHOWN).map(({ key, name, costInr, openingHours }) => (
                 <li key={key} className="flex flex-wrap justify-between gap-x-3">
-                  <span className="font-semibold text-[var(--deep-forest)]">{name}</span>
+                  <span dir="auto" className="min-w-0 break-words font-semibold text-[var(--deep-forest)]">{name}</span>
                   <span className="text-[var(--text-muted)]">{priceText(costInr)}</span>
+                  {openingHours && <span className="w-full break-words text-xs text-[var(--text-muted)]">{t('hours', { hours: openingHours })}</span>}
                 </li>
               ))}
             </ul>
-          )
-        }
+            {!all && data.length > SHOWN && (
+              <Button variant="outline" onClick={() => setAll(true)}>
+                {t('showAll', { count: data.length })}
+              </Button>
+            )}
+            <PlacesNote status={status} />
+            <PlacesCredit of={data} />
+          </>
+        )}
       </WhenLoaded>
     </div>
   );

@@ -17,7 +17,7 @@
             "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
             "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, and the cities and ready-made trips you save.",
             "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
-            "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses for up to a day or so."
+            "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses and account numbers for up to a day or so."
           }
         },
         "why": {
@@ -44,7 +44,7 @@
             "3": "GitHub keeps our backups. They are encrypted, so it cannot read them.",
             "4": "Google (Gmail) delivers our emails, so it handles your email address and their content.",
             "5": "Sentry receives reports of technical faults, some of them straight from your browser, so it can see your network address. We ask it not to keep that, and leave out cookies, email addresses, the contents of forms and the secret parts of links.",
-            "6": "Pictures come from other sites, such as Unsplash and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
+            "6": "Pictures come from other sites, such as Unsplash, Wikimedia Commons and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
             "7": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
           }
         },
@@ -53,6 +53,14 @@
           "items": {
             "1": "The list of towns comes from GeoNames (www.geonames.org) under the licence CC BY 4.0. We shortened it and added rough costs.",
             "2": "We keep a copy of it, so GeoNames does not learn what you search for."
+          }
+        },
+        "places": {
+          "title": "Where places and their pictures come from",
+          "items": {
+            "1": "When someone who is logged in opens a city, our server asks Geoapify (www.geoapify.com) for sights, museums, restaurants and parks near it. It sends the position of the city and those types, and nothing about you. The data is from OpenStreetMap (© OpenStreetMap contributors).",
+            "2": "Our server also asks Wikipedia, Wikidata and Wikimedia Commons for a free picture. It sends the name and position of the city, or the Wikidata number of the place, and nothing about you. The author and licence are shown with the picture.",
+            "3": "We keep the answers, so most visits ask nobody."
           }
         },
         "where": {

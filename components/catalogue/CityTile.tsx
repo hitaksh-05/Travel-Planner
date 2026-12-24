@@ -4,6 +4,7 @@ import { formatRupees } from '@/lib/client/format';
 import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
 import { whereIs } from './options';
+import { PhotoCredit } from './PhotoCredit';
 import { SaveButton } from './SaveButton';
 
 /** A small picture of a city that leads to a new trip there. */
@@ -26,6 +27,8 @@ export function CityTile({ city }: { city: City }) {
           <p>{whereIs(city)}</p>
           {city.description && <p className="mt-1 line-clamp-1 text-[#D8D2C2]">{city.description}</p>}
           <p className="mt-1 font-semibold">{t('daily', { amount: formatRupees(city.dailyCostInr) })}</p>
+          {/* Above the link that covers the tile. */}
+          <PhotoCredit of={city} className="relative mt-1 text-[var(--soft-sand)]" />
         </div>
       </Cover>
       <SaveButton kind="city" itemKey={city.key} name={city.name} />

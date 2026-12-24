@@ -34,6 +34,7 @@
     "accountFailed": "Your account could not be loaded."
   },
   "ui": {
+    "photo": "Photo: {credit}",
     "loading": "Loading…",
     "retry": "Try again",
     "close": "Close",
@@ -336,7 +337,16 @@
     "noActivities": "No activities listed yet. You can add your own to your trip.",
     "price": "{amount} per person",
     "priceUnknown": "price unknown",
-    "free": "free"
+    "free": "free",
+    "hours": "Opening hours: {hours}",
+    "showAll": "Show all {count}"
+  },
+  "places": {
+    "looking": "Looking for places to visit…",
+    "limit": "No more new places can be looked up today. Please try again tomorrow. You can still add your own activities to a trip.",
+    "unavailable": "New places cannot be looked up right now. You can still add your own activities to a trip.",
+    "visitor": "Log in to look for more places here.",
+    "credit": "<geoapify>Powered by Geoapify</geoapify> · <osm>© OpenStreetMap contributors</osm>. Opening hours can be out of date."
   },
   "dashboard": {
     "pageTitle": "Dashboard",
@@ -744,7 +754,8 @@
     "map": {
       "title": "The route on a map",
       "label": "Map of the route",
-      "text": "The numbers give the order of your cities. The lines only connect them, they are not travel routes.",
+      "text": "The numbers give the order of your cities. The lines only connect them, they are not travel routes. Small dots are places in your plan.",
+      "places": "In your plan: {names}",
       "stop": "{numbers}. {city}",
       "none": "Add a city first",
       "credit": "© OpenStreetMap contributors"

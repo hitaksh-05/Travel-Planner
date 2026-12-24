@@ -26,6 +26,9 @@ export const APP_ENV = {
   CONTACT_EMAIL: 'contact@example.test',
   CRON_SECRET: 'e2e-only-not-a-secret',
   SENTRY_DSN: '',
+  GEOAPIFY_API_KEY: 'e2e-only-not-a-key',
+  // Pretends to be the sites that the server asks.
+  NODE_OPTIONS: '--import ./e2e/support/outside.mjs',
 };
 
 /** The people whom `scripts/seedDev.ts` adds. */

@@ -142,6 +142,43 @@ describe('explore', () => {
   });
 });
 
+describe('places of a city', () => {
+  const place = (n: number) => ({ key: `p${n}`, name: `Place ${n}`, costInr: null, source: 'geoapify', openingHours: n === 0 ? 'Mo-Su 10:00-18:00' : null });
+  const saved = { 'GET /api/v1/cities/rome/activities': () => [place(0)] };
+  const cities = { 'GET /api/v1/cities': () => [ROME] };
+  const openRome = async () => {
+    show(<Explore />);
+    const [rome] = await screen.findAllByRole('article');
+    await userEvent.click(within(rome).getByRole('button', { name: 'Activities in Rome' }));
+    await within(rome).findByText('Place 0');
+    return rome;
+  };
+
+  it('are only those that are saved for a visitor, without asking for more', async () => {
+    const sent = fakeServer({ ...cities, ...saved });
+    const rome = await openRome();
+    expect(rome).toHaveTextContent('price unknown');
+    expect(rome).toHaveTextContent('Opening hours: Mo-Su 10:00-18:00');
+    expect(await within(rome).findByText('Log in to look for more places here.')).toBeInTheDocument();
+    expect(within(rome).getByRole('link', { name: 'Powered by Geoapify' })).toBeInTheDocument();
+    expect(sent.filter(({ method }) => method === 'POST')).toEqual([]);
+  });
+
+  it('are looked up for someone who is logged in, with a picture of the city and its credit', async () => {
+    const found = { ...ROME, imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Rome.jpg', imageCredit: 'Bo, CC0' };
+    fakeServer({
+      ...cities, ...saved, 'GET /api/v1/cities': () => [{ ...ROME, imageUrl: null }],
+      'POST /api/v1/cities/rome/places': () => ({ status: 'ready', city: found, activities: Array.from({ length: 12 }, (_, i) => place(i)) }),
+    }, ME);
+    const rome = await openRome();
+    expect(await within(rome).findByRole('link', { name: 'Photo: Bo, CC0' })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Rome.jpg');
+    expect(rome.querySelector('img')).toHaveAttribute('src', found.imageUrl);
+    expect(within(rome).queryByText('Place 11')).toBeNull();
+    await userEvent.click(within(rome).getByRole('button', { name: 'Show all 12' }));
+    expect(within(rome).getByText('Place 11')).toBeInTheDocument();
+  });
+});
+
 describe('ready-made trips', () => {
   const list = { 'GET /api/v1/itineraries': () => [ALPS, COAST, PLAINS] };
   beforeEach(() => at('/itineraries'));

@@ -7,14 +7,15 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Trips:** cities in order, each with a number of nights. Dates follow the order and the nights. Stops can be reordered by dragging or with buttons.
 - **Travel between cities:** distance and a rough estimate of the time by car, train or flight. Your own times and cost can be entered.
 - **Day by day:** activities on a day, with or without a time, in timeline, list and calendar views.
-- **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a picture and description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
+- **Places:** sights, museums, restaurants and parks around any town, with opening hours where known, from Geoapify. They are looked up when someone who is logged in opens a city for the first time, then saved for 90 days. Free pictures come from Wikimedia, with their author and licence.
+- **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
-- **Map:** the route on an OpenStreetMap map.
+- **Map:** the route and the planned places on an OpenStreetMap map.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
 
-City costs (one value per country for most towns), activity prices and guide prices are rough estimates. Nothing is booked or sold.
+City costs (one value per country for most towns), activity prices and guide prices are rough estimates. Places from Geoapify have no price: the app says that it is unknown until someone enters one. Nothing is booked or sold.
 
 ## Built with
 
@@ -32,6 +33,8 @@ npm run db:migrate   # create the tables
 npm run db:seed      # catalogue and example data, about 10 seconds
 npm run dev
 ```
+
+Places to visit need a free key from Geoapify in `GEOAPIFY_API_KEY` (step 4 of the deployment). Without it everything else works.
 
 Open <http://localhost:3000>. Without SMTP settings, emails are printed in the terminal, including confirmation and password reset links.
 
@@ -120,7 +123,15 @@ Gmail limits how many emails an account may send a day (about 500), so the app s
 
 Create an account at <https://sentry.io> with its data in the European Union, and a project of the type Next.js. Skip the installation steps and copy only the **DSN**. In the project's security settings, turn on **Prevent Storing of IP Addresses**. Sentry emails you when something breaks. Without Sentry, also take it out of the privacy page (in `messages/en.server.json`).
 
-### 4. Protect the live version (GitHub)
+### 4. Places to visit (Geoapify, optional)
+
+1. Sign up at <https://www.geoapify.com>. The free plan needs no payment card and has 3,000 credits a day. Looking up a new city costs 5, and the app stops at 2,500 a day and at 20 new cities a day for each person.
+2. Create a project. Its API key is `GEOAPIFY_API_KEY`. If the key can be limited to certain websites, leave that off: the site's server uses it, not browsers.
+3. Before you make the site known, ask Geoapify's support by email two things: whether the free plan allows a public website like yours, also if it ever earns money, and whether places may be stored for 90 days and longer in trips. Their pages allow both, storing with credit and commercial use "with some limitations", without saying which.
+
+Without a key, cities have no suggestions beyond the few in the catalogue. Pictures come from Wikimedia, which needs no key. It asks programs to name a contact address in their requests. `HEADERS` in `lib/server/places/photos.ts` has only a general name; add the address of your site there if Wikimedia refuses requests.
+
+### 5. Protect the live version (GitHub)
 
 Vercel puts whatever is on `master` live at once, also when a test fails. This rule keeps changes away from `master` until the tests have passed. Set it up before the first deployment.
 
@@ -135,7 +146,7 @@ Vercel puts whatever is on `master` live at once, also when a test fails. This r
 
 From now on, push changes to another branch and open a pull request. It lists the two as **CI / checks (push)** and **CI / browser (push)**, and the merge button works once both are green. If one stays at "Waiting for status to be reported", its name in the rule is wrong: it must be exactly `checks` or `browser`, the names of the jobs in `.github/workflows/ci.yml`.
 
-### 5. Website (Vercel)
+### 6. Website (Vercel)
 
 1. Sign up at <https://vercel.com> with your GitHub account, choose the Hobby plan and import this repository. Vercel puts the default branch, `master`, live. Leave the build settings alone; they are in `vercel.json`.
 2. Before the first deployment, add these environment variables. Tick **Production** only, for every one of them.
@@ -153,18 +164,24 @@ From now on, push changes to another branch and open a pull request. It lists th
    | `MAIL_FROM` | `GlobeTrotter <the Gmail address>` |
    | `CONTACT_EMAIL` | An address you read. Everyone can see it, on the privacy and terms pages and in emails |
    | `SENTRY_DSN` | From step 3, or leave it out |
+   | `GEOAPIFY_API_KEY` | From step 4, or leave it out |
 
 3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why.
 4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.
 
-### 6. Check it
+### 7. Check it
 
 1. `https://<address>/api/v1/health` answers `{"ok":true}`. A free uptime service can check that address and email you when it fails.
 2. Sign up on the site. The confirmation email arrives. Ask for a password reset too.
 3. In Vercel, under **Observability** and **Schedules**, run `exchange-rates` once. It must succeed. After that it runs daily between 16:30 and 16:45 UTC. This is a beta feature of Vercel; if it is not there, any scheduler can send `GET /api/v1/jobs/exchange-rates` with the header `Authorization: Bearer <CRON_SECRET>`.
-4. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
+4. Log in, open **Explore destinations**, search a town that is not famous and select **Activities**. The tests only use made-up answers, so check this with real ones:
+   - Places with a name appear within a few seconds, of several types and not only restaurants, with "Powered by Geoapify" below them. Opened again, they are there at once.
+   - Geoapify's own statistics show 5 credits for it, not more.
+   - A town without a picture gets one, or stays without. Opened again after a minute, some places have pictures too. Each has a credit that leads to its page at Wikimedia Commons.
+   - If the app says that places cannot be looked up, look for `places_failed` or `photos_failed` in Vercel's logs.
+5. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
 
-### 7. Make yourself an admin
+### 8. Make yourself an admin
 
 Sign up on the site and confirm your email address. Then open the **SQL Editor** in Supabase and run this with your address, in small letters:
 
@@ -174,7 +191,7 @@ update app.users set role = 'admin' where email = 'you@example.com' and email_ve
 
 It must show one line. `npm run make-admin -- <email>` does the same from a computer with `DIRECT_URL` and `DATABASE_CA` in `.env.local`.
 
-### 8. Backups
+### 9. Backups
 
 Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one every night and keeps it for 14 days. Anyone can download it from this public repository, so it is encrypted, and only the passphrase protects it.
 
@@ -184,7 +201,7 @@ Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one eve
 
 GitHub emails you when a backup fails. It also switches the nightly run off after 60 days without any change to the repository; turn it on again under **Actions**, **Backup**.
 
-### 9. Restore a backup
+### 10. Restore a backup
 
 You need Docker and a copy of this repository. Try it once before you rely on it.
 
@@ -219,5 +236,6 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 
 - Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Towns: [GeoNames](https://www.geonames.org), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, with costs added. `scripts/buildTowns.ts` makes the file.
+- Places to visit: Powered by [Geoapify](https://www.geoapify.com/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
-- Pictures: [Unsplash](https://unsplash.com).
+- Pictures: [Unsplash](https://unsplash.com), and [Wikimedia Commons](https://commons.wikimedia.org) with the author and licence beside each.

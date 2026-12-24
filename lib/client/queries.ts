@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useStatus } from '@/components/ui/Status';
 import { accountPage } from '@/lib/domain/pages';
-import type { Activity, City, CostLevel, ItineraryDetail, ItinerarySummary, Me, TripSummary } from '@/lib/domain/types';
+import type { Activity, City, CityPlaces, CostLevel, ItineraryDetail, ItinerarySummary, Me, PlacesStatus, TripSummary } from '@/lib/domain/types';
 import { api, ApiError } from './api';
 import { errorText } from './errorText';
 import { currentPage, goTo } from './navigate';
@@ -118,6 +118,37 @@ export function useSavedCities(): LoadedList<City[]> {
 
 export const useCityActivities = (key: string): Loaded<Activity[]> =>
   useGet([...queryKeys.cities, 'activities', key], `/api/v1/cities/${encodeURIComponent(key)}/activities`);
+
+const placesKey = (key: string) => [...queryKeys.cities, 'places', key];
+
+/**
+ * What there is to do in a city. It gives what is saved at once. For someone who
+ * is logged in, the server also looks for places, which can take some seconds:
+ * `looking` until then. Undefined for visitors, who only get what is saved.
+ */
+export function useCityPlaces(key: string): Loaded<Activity[]> & { status: PlacesStatus | 'looking' | undefined } {
+  const { me } = useMe();
+  const saved = useCityActivities(key);
+  const found = useQuery({
+    queryKey: placesKey(key),
+    queryFn: ({ signal }) => api<CityPlaces>('POST', `/api/v1/cities/${encodeURIComponent(key)}/places`, undefined, signal),
+    enabled: Boolean(me),
+    // The list must not change under someone who is choosing.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  });
+  if (found.data) return { ...saved, data: found.data.activities, error: null, loading: false, status: found.data.status };
+  const waiting = found.error ? 'unavailable' : 'looking';
+  return { ...saved, status: me === null ? undefined : waiting };
+}
+
+/** The city with the picture that was found when its places were opened, if one was. */
+export function useFoundCity(city: City): City {
+  const { data } = useQuery<CityPlaces>({ queryKey: placesKey(city.key), enabled: false });
+  return city.imageUrl || !data ? city : { ...city, imageUrl: data.city.imageUrl, imageCredit: data.city.imageCredit };
+}
 
 export const useItinerary = (key: string): Loaded<ItineraryDetail> =>
   useGet([...queryKeys.itineraries, 'one', key], `/api/v1/itineraries/${encodeURIComponent(key)}`);

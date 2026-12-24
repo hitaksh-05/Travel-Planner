@@ -95,6 +95,8 @@ function findActivities(tx: Tx, tripId: string): Promise<(PlannedActivity & { st
       costBasis: planned.costBasis,
       note: planned.note,
       position: planned.position,
+      lat: activities.lat,
+      lng: activities.lng,
     })
     .from(planned)
     .innerJoin(stops, eq(stops.id, planned.stopId))

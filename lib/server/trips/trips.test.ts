@@ -519,6 +519,8 @@ it('shows a planned catalogue activity with its key', async () => {
       costBasis: 'person',
       note: '',
       position: 0,
+      lat: null,
+      lng: null,
     },
   ]);
 });

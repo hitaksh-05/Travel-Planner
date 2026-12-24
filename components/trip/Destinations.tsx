@@ -3,6 +3,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode } from 'react';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
@@ -107,6 +108,8 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
               {/* Beside the number there is no room for it on a phone. */}
               <span aria-hidden className="sm:hidden whitespace-nowrap">· {stop.nights} {t('unit', { count: stop.nights })}</span>
             </p>
+            {/* The picture is not there on phones either. */}
+            <PhotoCredit of={city} className="max-sm:hidden text-[var(--text-muted)]" />
           </div>
         </div>
         {/* On one line also at 360 px, so there the buttons are a little narrower. */}

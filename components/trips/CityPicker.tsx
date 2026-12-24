@@ -9,7 +9,7 @@ import { TextField } from '@/components/ui/Field';
 import { useCities } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 
-export type ChosenCity = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'imageUrl'>;
+export type ChosenCity = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'imageUrl' | 'imageCredit'>;
 
 interface CityPickerProps {
   /** In the order of the route. */
@@ -28,8 +28,8 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
   const hintId = useId();
   const isChosen = (key: string) => chosen.some((city) => city.key === key);
   const remove = (key: string) => onChange(chosen.filter((city) => city.key !== key));
-  const add = ({ key, name, admin, countryName, imageUrl }: City) =>
-    onChange([...chosen, { key, name, admin, countryName, imageUrl }]);
+  const add = ({ key, name, admin, countryName, imageUrl, imageCredit }: City) =>
+    onChange([...chosen, { key, name, admin, countryName, imageUrl, imageCredit }]);
 
   return (
     <fieldset className="space-y-4 min-w-0" aria-describedby={hintId}>

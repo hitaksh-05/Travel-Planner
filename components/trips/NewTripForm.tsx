@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Cover } from '@/components/catalogue/Cover';
+import { coverOf } from '@/components/catalogue/coverOf';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/Feedback';
 import { SelectField } from '@/components/ui/Field';
@@ -88,16 +90,17 @@ export function NewTripForm({ me, today, city }: FormStart) {
 
   // The link counts once it is complete, so that no half-typed address is asked for.
   const [cover, setCover] = useState(values.coverUrl);
-  const picture = cover.startsWith('https://') ? cover : (cities.find(({ imageUrl }) => imageUrl)?.imageUrl ?? null);
+  const picture = coverOf(cover.startsWith('https://') ? cover : null, cities);
 
   return (
     <div className="rounded-3xl overflow-hidden bg-white border border-[var(--border-subtle)]">
-      <Cover src={picture} className="h-52">
+      <Cover src={picture.imageUrl} className="h-52">
         <div className="absolute bottom-6 inset-x-5 sm:inset-x-8">
           <p className="eyebrow">{t('preview')}</p>
           <p dir="auto" className="font-display text-3xl font-bold line-clamp-2 break-words text-[var(--warm-ivory)]">
             {values.title.trim() || t('untitled')}
           </p>
+          <PhotoCredit of={picture} className="mt-1 text-[var(--soft-sand)]" />
         </div>
       </Cover>
       <form onSubmit={onSubmit} className="p-5 sm:p-8 space-y-8">

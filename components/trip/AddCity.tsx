@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { whereIs } from '@/components/catalogue/options';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
@@ -70,6 +71,7 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                       {card('daily', { amount: formatRupees(city.dailyCostInr) })}.{' '}
                       {city.costFromCountry ? card('noteCountry', { country: city.countryName }) : card('note')}
                     </p>
+                    <PhotoCredit of={city} />
                     {trip.stops.some((stop) => stop.city.key === city.key) && (
                       <p className="text-xs font-semibold text-[var(--terracotta-dim)]">{t('onRoute')}</p>
                     )}

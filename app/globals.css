@@ -123,6 +123,17 @@ body {
   box-shadow: 0 2px 8px rgba(16, 38, 31, 0.4);
 }
 
+/* The dot is small, the part that can be pressed is not. */
+.leaflet-container .map-place::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  border: 2px solid white;
+  background: var(--deep-forest);
+  box-shadow: 0 1px 4px rgba(16, 38, 31, 0.5);
+}
+
 /* ── Keyframes ─────────────────────────────────────────────── */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(24px); }
