@@ -147,9 +147,21 @@ export const cities = app.table(
     costLevel: text({ enum: COST_LEVELS }).notNull(),
     dailyCostInr: integer().notNull(),
     popularity: integer().notNull().default(0),
+    /** Its number at GeoNames. Null for a city that is not there, or that an admin made. */
+    geonameId: integer().unique('cities_geoname_id'),
+    /** Such as `Europe/Paris`. */
+    timeZone: text(),
+    /** State or province. */
+    admin: text().notNull().default(''),
+    /** 0 if unknown. */
+    population: integer().notNull().default(0),
+    /** What search looks in. A trigger writes it; see `citySearchRank`. */
+    search: text().notNull().default(''),
     adminEditedAt: adminEditedAt(),
   },
   (t) => [
+    index('cities_search').using('gin', sql`${t.search} app.gin_trgm_ops`),
+    check('cities_population', sql`${t.population} >= 0`),
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
     check('cities_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
     check('cities_cost_level', oneOf(t.costLevel, COST_LEVELS)),
@@ -247,6 +259,12 @@ export const catalogueDeletions = app.table(
   },
   (t) => [primaryKey({ columns: [t.kind, t.key] }), check('catalogue_deletions_kind', oneOf(t.kind, CATALOGUE_KINDS))],
 );
+
+/** Which version of a data file was loaded last, so that a release loads it only when it has changed. */
+export const loadedData = app.table('loaded_data', {
+  name: text().primaryKey(),
+  version: text().notNull(),
+});
 
 export const savedCities = app.table(
   'saved_cities',

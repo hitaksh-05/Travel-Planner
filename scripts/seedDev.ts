@@ -2,6 +2,7 @@ import { hashPassword } from 'better-auth/crypto';
 import { eq } from 'drizzle-orm';
 import { addDays, todayLocal } from '@/lib/domain/dates';
 import { loadCatalogue } from '@/lib/server/catalogue/load';
+import { loadTownFile } from '@/lib/server/catalogue/towns';
 import { createDb, type Db } from '@/lib/server/db/client';
 import { accounts, expenses, users } from '@/lib/server/db/schema';
 import { addRoute, loadDemoTrip } from '@/lib/server/sharing/demoTrip';
@@ -30,6 +31,7 @@ function localDatabaseUrl(): string {
 /** Safe to repeat: people and trips that exist stay as they are. */
 async function seed(db: Db): Promise<void> {
   await loadCatalogue(db);
+  await loadTownFile(db);
   await loadDemoTrip(db);
   const password = await hashPassword(PASSWORD);
   await db.transaction(async (tx) => {

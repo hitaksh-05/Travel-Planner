@@ -1,0 +1,264 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { and, eq, isNull, sql } from 'drizzle-orm';
+import { CITIES } from '@/lib/data/cities';
+import { COUNTRIES } from '@/lib/data/countries';
+import type { Db } from '../db/client';
+import { catalogueDeletions, cities, loadedData } from '../db/schema';
+import { holdDeletions } from './load';
+
+/** Made by `scripts/buildTowns.ts`. One town per line, as `parseTown` reads it. */
+export const TOWNS_FILE = path.join(import.meta.dirname, '../../data/towns.tsv.gz');
+export const MAX_ALIASES = 15;
+
+const BATCH = 2_000;
+/** What admins may enter for one city. */
+const MAX_CITY_ALIASES = 20;
+/** A town this near to a city of the same name and country is that city. */
+const SAME_PLACE_KM = 30;
+
+export interface TownRow {
+  geonameId: number;
+  name: string;
+  /** The name in plain letters, for the key. */
+  asciiName: string;
+  /** Other names that search should find. */
+  aliases: string[];
+  /** State or province, or empty. */
+  admin: string;
+  countryCode: string;
+  lat: number;
+  lng: number;
+  population: number;
+  timeZone: string;
+}
+
+const zones = new Map<string, boolean>();
+function isTimeZone(name: string): boolean {
+  let known = zones.get(name);
+  if (known === undefined) {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: name });
+      known = true;
+    } catch {
+      known = false;
+    }
+    zones.set(name, known);
+  }
+  return known;
+}
+
+/** Throws if anything is not as it should be: the data comes from outside. */
+export function parseTown(line: string): TownRow {
+  const columns = line.split('\t');
+  const [id, name, asciiName, admin, countryCode, lat, lng, population, timeZone, aliases] = columns;
+  const number = (text: string, min: number, max: number): boolean =>
+    /^-?\d+(\.\d+)?$/.test(text) && Number(text) >= min && Number(text) <= max;
+  const isName = (text: string) => text.length <= 100 && !/[\p{Cc}<>]/u.test(text);
+  const names = aliases ? aliases.split(',') : [];
+  const valid =
+    columns.length === 10 &&
+    /^[1-9]\d{0,8}$/.test(id) &&
+    name !== '' &&
+    [name, asciiName, admin].every(isName) &&
+    Object.hasOwn(COUNTRIES, countryCode) &&
+    number(lat, -90, 90) &&
+    number(lng, -180, 180) &&
+    /^\d{1,9}$/.test(population) &&
+    isTimeZone(timeZone) &&
+    names.length <= MAX_ALIASES &&
+    names.every((alias) => alias !== '' && isName(alias));
+  if (!valid) throw new Error(`Not a town: ${JSON.stringify(line.slice(0, 200))}`);
+  return {
+    geonameId: Number(id),
+    name,
+    asciiName: asciiName || name,
+    aliases: names,
+    admin,
+    countryCode,
+    lat: Number(lat),
+    lng: Number(lng),
+    population: Number(population),
+    timeZone,
+  };
+}
+
+/** For comparing names: without case and accents. */
+export const plainName = (name: string): string =>
+  name.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').toLowerCase().trim();
+
+export function townKey({ asciiName, geonameId }: Pick<TownRow, 'asciiName' | 'geonameId'>): string {
+  const slug = plainName(asciiName).replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
+  return `${slug || 'town'}-${geonameId}`;
+}
+
+function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+interface KnownCity {
+  /** Null for one that an admin deleted. */
+  id: string | null;
+  names: string[];
+  countryCode: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * Finds the cities that are towns in the list as well. Each gets the largest
+ * town that fits. `covered` are the towns that must not be added beside them.
+ */
+function matchCities(known: KnownCity[], towns: TownRow[]): { matches: Map<KnownCity, TownRow>; covered: Set<number> } {
+  const byCountry = Map.groupBy(known, ({ countryCode }) => countryCode);
+  const matches = new Map<KnownCity, TownRow>();
+  const covered = new Set<number>();
+  for (const town of towns) {
+    const near = byCountry.get(town.countryCode)?.filter((city) => kmBetween(city, town) <= SAME_PLACE_KM) ?? [];
+    if (near.length === 0) continue;
+    const name = plainName(town.name);
+    const names = new Set([name, ...[town.asciiName, ...town.aliases].map(plainName)]);
+    for (const city of near) {
+      if (!city.names.some((each) => names.has(each))) continue;
+      if (city.names[0] === name) covered.add(town.geonameId);
+      const best = matches.get(city);
+      if (!best || town.population > best.population) matches.set(city, town);
+    }
+  }
+  for (const town of matches.values()) covered.add(town.geonameId);
+  return { matches, covered };
+}
+
+/**
+ * Adds the towns, or updates those from an earlier version, unless `version` was
+ * loaded last. A city that is there already gets the town's number, time zone
+ * and other names instead of a second entry. What admins edited or deleted
+ * stays that way, and nothing is ever deleted here.
+ */
+export async function loadTowns(
+  db: Db,
+  rows: Iterable<TownRow>,
+  version: string,
+): Promise<{ added: number; matched: number }> {
+  return db.transaction(async (tx) => {
+    // Also makes two loads take turns.
+    await holdDeletions(tx);
+    const [loaded] = await tx.select().from(loadedData).where(eq(loadedData.name, 'towns'));
+    if (loaded?.version === version) return { added: 0, matched: 0 };
+
+    const present = await tx
+      .select({
+        id: cities.id,
+        key: cities.key,
+        name: cities.name,
+        aliases: cities.aliases,
+        countryCode: cities.countryCode,
+        lat: cities.lat,
+        lng: cities.lng,
+        geonameId: cities.geonameId,
+        adminEditedAt: cities.adminEditedAt,
+      })
+      .from(cities);
+    const presentKeys = new Set(present.map(({ key }) => key));
+    const deletedKeys = new Set(
+      (await tx.select().from(catalogueDeletions).where(eq(catalogueDeletions.kind, 'city'))).map(({ key }) => key),
+    );
+    const deletedIds = new Set([...deletedKeys].flatMap((key) => key.match(/-(\d+)$/)?.[1] ?? []).map(Number));
+    const linked = new Map(present.flatMap((city) => (city.geonameId === null ? [] : [[city.geonameId, city] as const])));
+
+    const towns = [...rows].filter(({ geonameId }) => !deletedIds.has(geonameId));
+    const asKnown = (id: string | null, { name, aliases, countryCode, lat, lng }: (typeof present)[number] | (typeof CITIES)[number]) => ({
+      id, names: [name, ...aliases].map(plainName), countryCode, lat, lng,
+    });
+    const { matches, covered } = matchCities(
+      [
+        ...present.filter(({ geonameId }) => geonameId === null).map((city) => asKnown(city.id, city)),
+        ...CITIES.filter(({ key }) => deletedKeys.has(key) && !presentKeys.has(key)).map((city) => asKnown(null, city)),
+      ],
+      towns.filter(({ geonameId }) => !linked.has(geonameId)),
+    );
+
+    let matched = 0;
+    for (const [{ id }, town] of matches) {
+      if (!id) continue;
+      const { geonameId, timeZone, admin, population } = town;
+      // One town can fit two cities. The first one gets it.
+      if (linked.has(geonameId)) continue;
+      const city = present.find((each) => each.id === id)!;
+      linked.set(geonameId, city);
+      await tx.update(cities).set({ geonameId, timeZone, admin, population }).where(eq(cities.id, id));
+      await tx
+        .update(cities)
+        .set({ aliases: mergeAliases(city, town) })
+        .where(and(eq(cities.id, id), isNull(cities.adminEditedAt)));
+      matched++;
+    }
+
+    let added = 0;
+    const values = towns.flatMap((town) => {
+      if (covered.has(town.geonameId)) return [];
+      const city = linked.get(town.geonameId);
+      // An admin's, or one that was matched to a town: only rows made here are updated here.
+      if (city && (city.adminEditedAt || !city.key.endsWith(`-${town.geonameId}`))) return [];
+      const key = city?.key ?? townKey(town);
+      if (!city && presentKeys.has(key)) return [];
+      if (!city) added++;
+      const { name: countryName, ...country } = COUNTRIES[town.countryCode];
+      const { asciiName: _, ...rest } = town;
+      return [{ ...rest, ...country, key, countryName, description: '', imageUrl: null }];
+    });
+    for (let i = 0; i < values.length; i += BATCH) {
+      await tx
+        .insert(cities)
+        .values(values.slice(i, i + BATCH))
+        .onConflictDoUpdate({ target: cities.geonameId, set: TOWN_VALUES, setWhere: isNull(cities.adminEditedAt) });
+    }
+    await tx
+      .insert(loadedData)
+      .values({ name: 'towns', version })
+      .onConflictDoUpdate({ target: loadedData.name, set: { version } });
+    return { added, matched };
+  });
+}
+
+/** For an upsert: what a new version of the towns changes. */
+const TOWN_VALUES = {
+  name: sql`excluded.name`,
+  aliases: sql`excluded.aliases`,
+  admin: sql`excluded.admin`,
+  countryName: sql`excluded.country_name`,
+  region: sql`excluded.region`,
+  lat: sql`excluded.lat`,
+  lng: sql`excluded.lng`,
+  population: sql`excluded.population`,
+  timeZone: sql`excluded.time_zone`,
+  costLevel: sql`excluded.cost_level`,
+  dailyCostInr: sql`excluded.daily_cost_inr`,
+};
+
+/** The city's own first. */
+function mergeAliases(city: { name: string; aliases: string[] }, town: TownRow): string[] {
+  const seen = new Set([city.name, ...city.aliases].map(plainName));
+  const more = [town.name, ...town.aliases].filter((name) => {
+    const plain = plainName(name);
+    return !seen.has(plain) && seen.add(plain);
+  });
+  return [...city.aliases, ...more].slice(0, Math.max(MAX_CITY_ALIASES, city.aliases.length));
+}
+
+export function* readTowns(file: Buffer): Generator<TownRow> {
+  for (const line of gunzipSync(file).toString('utf8').split('\n')) yield parseTown(line);
+}
+
+/** Loads the file in `lib/data`, if it or the country values have changed since the last time. */
+export async function loadTownFile(db: Db): Promise<{ added: number; matched: number }> {
+  const file = readFileSync(TOWNS_FILE);
+  const version = createHash('sha256').update(file).update(JSON.stringify(COUNTRIES)).digest('hex');
+  return loadTowns(db, readTowns(file), version);
+}

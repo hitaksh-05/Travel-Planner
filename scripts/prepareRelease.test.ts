@@ -22,13 +22,14 @@ const preview = { ...settings, VERCEL_ENV: 'preview' };
 const cityCount = async () => (await db.execute(sql`select count(*)::int as n from app.cities`)).rows[0].n;
 
 describe('prepareRelease', () => {
+  // The first time, it loads all towns.
   it('fills a database, for production and for a preview with its own', async () => {
     for (const source of [preview, production]) {
       await db.execute(sql`truncate app.cities cascade`);
       expect(await prepareRelease(source)).toBe('ready');
       expect(await cityCount()).toBeGreaterThan(30);
     }
-  });
+  }, 120_000);
 
   it('refuses a preview that would change or use the production database', async () => {
     await prepareRelease(production);

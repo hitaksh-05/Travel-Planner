@@ -1,6 +1,9 @@
 import type { City } from '../domain/types';
 
 export interface CityData extends City {
+  /** Only for places that are not in the town list, such as an island. The others get theirs from it. */
+  timeZone?: string;
+  population?: number;
   /** Other names travellers search for, such as older or local spellings. */
   aliases: string[];
 }
@@ -174,6 +177,8 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4500,
     popularity: 97,
+    timeZone: 'Asia/Makassar',
+    population: 4_300_000,
   },
   {
     key: 'newyork',
@@ -369,6 +374,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 3200,
     popularity: 72,
+    timeZone: 'Asia/Kolkata',
   },
   {
     key: 'north-goa',
@@ -384,6 +390,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 3800,
     popularity: 88,
+    timeZone: 'Asia/Kolkata',
   },
   {
     key: 'south-goa',
@@ -399,6 +406,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4200,
     popularity: 84,
+    timeZone: 'Asia/Kolkata',
   },
   {
     key: 'delhi',
@@ -474,6 +482,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 2600,
     popularity: 74,
+    timeZone: 'Asia/Kolkata',
   },
   {
     key: 'kyoto',
@@ -564,6 +573,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 5200,
     popularity: 83,
+    timeZone: 'Asia/Makassar',
   },
   {
     key: 'nusa-penida',
@@ -579,6 +589,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4000,
     popularity: 82,
+    timeZone: 'Asia/Makassar',
   },
   {
     key: 'abu-dhabi',

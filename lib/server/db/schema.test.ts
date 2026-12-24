@@ -68,7 +68,7 @@ describe('schema', () => {
     await expect(Promise.all([migrateDatabase(url), migrateDatabase(url)])).resolves.toBeDefined();
   });
 
-  it('moves an accent extension that is already installed elsewhere, as Supabase may have done', async () => {
+  it('moves extensions that are already installed elsewhere, as Supabase may have done', async () => {
     const name = 'globetrotter_extension_test';
     const url = new URL(process.env.DATABASE_URL!);
     url.pathname = name;
@@ -78,6 +78,7 @@ describe('schema', () => {
     try {
       await other.execute(sql`create schema extensions`);
       await other.execute(sql`create extension unaccent with schema extensions`);
+      await other.execute(sql`create extension pg_trgm with schema extensions`);
       await migrateDatabase(url.href);
       const { rows } = await other.execute(sql`select app.unaccent('Málaga') as plain`);
       expect(rows).toEqual([{ plain: 'Malaga' }]);
@@ -116,7 +117,10 @@ describe('schema', () => {
       await migrateDatabase(url.href);
       expect(await read()).toEqual([
         { ...before[0], is_system: false },
-        { ...before[1], admin_edited_at: null },
+        {
+          ...before[1], admin_edited_at: null, geoname_id: null, time_zone: null, admin: '', population: 0,
+          search: '\nrome\n\n\titaly',
+        },
       ]);
     } finally {
       rmSync(migrationsFolder, { recursive: true });

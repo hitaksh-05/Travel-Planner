@@ -10,8 +10,8 @@ if [ "${#BACKUP_PASSPHRASE}" -lt 24 ]; then
   exit 1
 fi
 
-# With `--schema` alone the extension that searches without accents would be left out.
-pg_dump "$DIRECT_URL" --schema=app --extension=unaccent --format=custom --no-owner --no-acl | encrypt "$file"
+# With `--schema` alone the extensions that search needs would be left out.
+pg_dump "$DIRECT_URL" --schema=app --extension=unaccent --extension=pg_trgm --format=custom --no-owner --no-acl | encrypt "$file"
 
 # Reads all of it back, so that a broken backup is noticed today.
 tables="$(decrypt "$file" | pg_restore --file=- | grep -c '^COPY app\.')"

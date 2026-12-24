@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 import { loadCatalogue } from '@/lib/server/catalogue/load';
+import { loadTownFile } from '@/lib/server/catalogue/towns';
 import { createDb, type Db } from '@/lib/server/db/client';
 import { migrateDatabase } from '@/lib/server/db/migrate';
 import { loadEnv } from '@/lib/server/env';
@@ -36,6 +37,7 @@ export async function prepareRelease(source: Record<string, string | undefined>)
   await migrateDatabase(settings.DIRECT_URL);
   await withDb(settings.DIRECT_URL, async (db) => {
     await loadCatalogue(db);
+    await loadTownFile(db);
     await loadDemoTrip(db);
   });
   return 'ready';

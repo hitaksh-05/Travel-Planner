@@ -15,6 +15,18 @@ function newValues(table: PgTable, except: string[]): Record<string, SQL> {
 
 /** Columns that a load does not change. */
 const KEPT = ['id', 'key', 'adminEditedAt'];
+/** Those of a city that `loadTowns` or the database itself fills in. */
+const TOWN_COLUMNS = ['geonameId', 'admin', 'search'];
+
+/** For a city that is a town too, the town's values count. */
+const unlessTown = {
+  timeZone: sql`case when ${cities.geonameId} is null then excluded.time_zone else ${cities.timeZone} end`,
+  population: sql`case when ${cities.geonameId} is null then excluded.population else ${cities.population} end`,
+};
+/** The new other names, then those that `loadTowns` added. */
+const allAliases = sql`excluded.aliases || array(
+  select old.name from unnest(${cities.aliases}) with ordinality as old (name, place)
+  where old.name <> all (excluded.aliases) order by old.place)`;
 
 /**
  * Adds the catalogue in `lib/data`, or updates it by key. Ids stay the same and
@@ -34,7 +46,7 @@ export async function loadCatalogue(db: Db): Promise<void> {
     if (cityRows.length > 0) {
       await tx.insert(cities).values(cityRows).onConflictDoUpdate({
         target: cities.key,
-        set: newValues(cities, KEPT),
+        set: { ...newValues(cities, [...KEPT, ...TOWN_COLUMNS]), aliases: allAliases, ...unlessTown },
         setWhere: isNull(cities.adminEditedAt),
       });
     }
