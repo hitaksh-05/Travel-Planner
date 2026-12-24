@@ -104,7 +104,7 @@ function LegForm({ leg, onClose, ...props }: LegProps & { onClose(): void }) {
   const { trip } = props;
   const t = useTranslations('trip.leg');
   const amountWrong = useTranslations('newTrip.fields')('targetWrong');
-  const form = useTripForm(props, legDraft(leg), startValues(leg, trip.currency), 'cost');
+  const form = useTripForm(props, legDraft(leg), startValues(leg, trip.currency), 'cost', true);
   const { values, change } = form;
   const names = legNames(trip, leg);
   const travelDay = trip.stops.find(({ id }) => id === leg.fromStopId)!.departure;
@@ -119,10 +119,14 @@ function LegForm({ leg, onClose, ...props }: LegProps & { onClose(): void }) {
     if (costMinor === null && cost.trim() !== '') throw new FieldProblem({ costMinor: amountWrong });
     return { depart: moment('depart', departDate, departTime), arrive: moment('arrive', arriveDate, arriveTime), costMinor };
   };
+  const close = () => {
+    form.forget();
+    onClose();
+  };
   const { onSubmit, busy, error, fields } = useForm(async () => {
     const changes = form.changed(read);
     if (Object.keys(changes).length > 0) await form.submit(changeLeg(trip, leg, changes, form.currency));
-    onClose();
+    close();
   });
 
   return (
@@ -177,7 +181,7 @@ function LegForm({ leg, onClose, ...props }: LegProps & { onClose(): void }) {
           onChange={(event) => change({ cost: event.target.value })}
         />
       </div>
-      <FormEnd busy={busy} error={error} onCancel={onClose} />
+      <FormEnd busy={busy} error={error} onCancel={close} />
     </form>
   );
 }

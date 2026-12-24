@@ -330,6 +330,18 @@ describe('a form that is open', () => {
     await waitFor(() => expect(hook.now().trip).toMatchObject({ title: 'Mine', travellers: 3, note: 'From the other tab', version: 4 }));
   });
 
+  it('is treated like any other edit once the form is gone', async () => {
+    const { elsewhere } = server(({ version }) => (version === 2 ? refused('BAD_INPUT', 400) : undefined));
+    const hook = await open();
+    elsewhere({ note: 'x' });
+    const opened = { version: 1 };
+    await act(async () => void hook.now().edit.submit(rename('Mine'), opened));
+    await waitFor(() => expect(hook.now().edit.conflict).not.toBeNull());
+    act(() => hook.now().edit.release(opened));
+    act(() => hook.now().edit.conflict!.apply());
+    await waitFor(() => expect(hook.now().edit).toMatchObject({ status: 'failed', unsaved: ['Name: Mine'] }));
+  });
+
   it('counts as opened on the newest trip once its change was applied, also if that is refused', async () => {
     let refuse = false;
     const { sent, elsewhere } = server(() => (refuse ? refused('BAD_INPUT', 400) : undefined));

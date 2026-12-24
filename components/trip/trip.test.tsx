@@ -358,6 +358,83 @@ describe('travel between cities', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent(/Its 4 activities will be removed.*for 1 journey between/);
   });
 
+  describe('with a form open', () => {
+    const REORDER = `PUT ${BASE}/stops/order`;
+    const cost = () => screen.queryByLabelText('Cost (optional)');
+    const reversed = (trip: TripView): TripView => {
+      const stops = trip.stops.toReversed();
+      return { ...trip, stops, legs: legsBetween(stops, []), version: trip.version + 1 };
+    };
+    const typeCost = async (name = 'Add times and cost: Paris to Rome') => {
+      await userEvent.click(button(name));
+      await userEvent.type(screen.getByLabelText('Cost (optional)'), '50');
+    };
+
+    it('has what was typed again when the cities stay as they were after all', async () => {
+      await open('destinations', { [REORDER]: () => refused('CONFIRM_REQUIRED', 409, { kind: 'dropLegs', count: 1 }) }, withLeg({ depart: DEPART }));
+      await userEvent.click(button('Edit times and cost: Paris to Rome'));
+      await userEvent.type(screen.getByLabelText('Cost (optional)'), '50');
+      await userEvent.click(button('Move Rome up'));
+      const dialog = await screen.findByRole('dialog');
+      expect(cost()).toBeNull();
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(cost()).toHaveValue('50'));
+      expect(screen.queryByText(/You were logged out/)).toBeNull();
+    });
+
+    it('has it again when the cities are moved back, and sends also what was dropped meanwhile', async () => {
+      let trip = withLeg({ depart: DEPART });
+      const { sent } = await open('destinations', {
+        [REORDER]: () => (trip = reversed(trip)),
+        [PUT]: () => ({ ...trip, version: trip.version + 1 }),
+      }, trip);
+      await userEvent.click(button('Edit times and cost: Paris to Rome'));
+      await userEvent.type(screen.getByLabelText('Cost (optional)'), '50');
+      await userEvent.click(button('Move Rome up'));
+      await screen.findByText('Saved');
+      expect(cost()).toBeNull();
+      await userEvent.click(button('Move Paris up'));
+      await waitFor(() => expect(cost()).toHaveValue('50'));
+      await userEvent.click(button('Save changes'));
+      await waitFor(() => expect(cost()).toBeNull());
+      expect(bodies(sent, PUT)).toEqual([{ version: 3, ...PAIR, depart: DEPART, costMinor: 5_000 }]);
+    });
+
+    it('forgets it when the form is cancelled', async () => {
+      const { view } = await open('destinations', {}, ROUTE);
+      await typeCost();
+      await userEvent.click(button('Cancel'));
+      expect(cost()).toBeNull();
+      view.unmount();
+      await open('destinations', {}, ROUTE);
+      expect(cost()).toBeNull();
+    });
+
+    it('keeps nothing of it after a logout', async () => {
+      await open('destinations', {}, ROUTE);
+      await typeCost();
+      const otherTab = new BroadcastChannel('session');
+      otherTab.postMessage('logged-out');
+      await waitFor(() => expect(cost()).toBeNull());
+      otherTab.close();
+      expect(Object.keys(sessionStorage)).toEqual([]);
+    });
+
+    it('says what could not be saved when another tab has separated the cities', async () => {
+      const newer = reversed(ROUTE);
+      await open('destinations', {
+        [PUT]: ({ body }) => (body as { version: number }).version === 1
+          ? refused('STALE_VERSION', 409, { trip: newer })
+          : refused('BAD_INPUT', 400, { issues: [{ path: 'toStopId', code: 'not_next' }] }),
+      }, ROUTE);
+      await typeCost();
+      await userEvent.click(button('Save changes'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
+      const alert = await screen.findByText('These two cities no longer follow each other.');
+      expect(alert.closest('[role=alert]')).toHaveTextContent('Times and cost of travel from Paris to Rome · €50');
+    });
+  });
+
   it('is also in both lists of days', async () => {
     const trip = withLeg({ mode: 'train', estimatedMinutes: 900 });
     for (const tab of ['itinerary', 'itinerary&view=list']) {

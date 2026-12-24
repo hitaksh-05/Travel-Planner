@@ -504,7 +504,7 @@
       "unscheduled": "{count, plural, one {# activity loses its day and moves} other {# activities lose their day and move}} to “Not scheduled”. Nothing is deleted.",
       "removeStopText": "{count, plural, one {Its # activity} other {Its # activities}} will be removed with it. This cannot be undone.",
       "removeStop": "Remove",
-      "dropLegsText": "The times and costs that you entered for {count, plural, one {# journey} other {# journeys}} between cities will be removed, because those cities will no longer follow each other. This cannot be undone."
+      "dropLegsText": "The times and costs that you entered for {count, plural, one {# journey} other {# journeys}} between cities will be removed, because those cities will not follow each other. This cannot be undone."
     },
     "drag": {
       "role": "drag handle",

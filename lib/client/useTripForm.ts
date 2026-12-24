@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Me, TripView } from '@/lib/domain/types';
 import { ApiError } from './api';
 import { changedFields } from './changedFields';
@@ -19,6 +19,8 @@ export interface TripForm<T> {
   changed<B extends object>(read: (values: T & InCurrency) => B): Partial<B>;
   /** Sends a change as based on the trip that the form was opened on. For `useForm`. */
   submit(edit: TripEdit): Promise<Outcome>;
+  /** Call it when the form is closed, if it is one that is kept `always`. */
+  forget(): void;
   /** The values are from before the login ended. */
   restored: boolean;
 }
@@ -26,15 +28,17 @@ export interface TripForm<T> {
 /**
  * A form for something in a trip, which can change elsewhere while the form is
  * open. `start` is what the form would start with now, `amount` the name of its amount.
+ * `always` is for forms that a change to the trip can take off the page.
  */
 export function useTripForm<A extends string, T extends Record<A, string>>(
   { me, trip, edit }: { me: Me; trip: TripView; edit: TripEditor },
   name: string,
   start: T,
   amount: A,
+  always = false,
 ): TripForm<T> {
   const now: T & InCurrency = { ...start, currency: trip.currency };
-  const typed = useTyped(me.id, name, now, { opened: { version: trip.version }, upToDate: edit.upToDate });
+  const typed = useTyped(me.id, name, now, { opened: { version: trip.version }, upToDate: edit.upToDate }, always);
   const { values, opened } = typed;
   const hasAmount = values[amount].trim() !== '';
 
@@ -43,8 +47,12 @@ export function useTripForm<A extends string, T extends Record<A, string>>(
     latest.current = now;
   });
 
+  const onGone = useEffectEvent(() => edit.release(opened!));
+  useEffect(() => () => onGone(), []);
+
   return {
     values,
+    forget: typed.forget,
     restored: typed.restored,
     currency: hasAmount ? values.currency : trip.currency,
     // Only an amount that is typed anew is in the currency of now. More digits do not change what the first ones meant.

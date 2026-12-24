@@ -43,7 +43,7 @@ export type OfferReason = 'stale' | 'unanswered' | 'logged-out' | 'unsaved';
 
 interface Item {
   edit: TripEdit;
-  /** Sent by a form, which stays open and shows its own errors. */
+  /** Sent by a form that is still open and shows its own errors. */
   form: boolean;
   /** Without it, the edit is meant for the trip as it is when it is sent. */
   opened?: Opened;
@@ -131,6 +131,14 @@ export class EditQueue {
     for (const item of [...queue, ...(offer?.items ?? [])]) item.form = false;
     this.#set({ saved: false });
     this.#keepFailed();
+  }
+
+  /** The form that was opened on this is gone, so from now on its edits are treated like all others. */
+  release(opened: Opened): void {
+    const { queue, offer } = this.state;
+    const sent = [...queue, ...(offer?.items ?? [])].filter((item) => item.form && item.opened === opened);
+    for (const item of sent) item.form = false;
+    if (sent.length > 0) this.#keepFailed();
   }
 
   /** Offers what was kept when the login ended or the page was left. */

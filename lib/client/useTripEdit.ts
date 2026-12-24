@@ -21,6 +21,8 @@ export interface TripEditor {
   submit(edit: TripEdit, opened: Opened): Promise<Outcome>;
   /** What a form was opened on, moved on by what this tab itself has changed since. */
   upToDate(opened: Opened): Opened;
+  /** Call it when a form is gone, with what it was opened on. The page then shows what becomes of its edits. */
+  release(opened: Opened): void;
   /** The trip with the edits that are still being saved. */
   show(trip: TripView): TripView;
   status: 'idle' | 'saving' | 'saved' | 'failed';
@@ -100,6 +102,10 @@ export function useTripEdit(id: string): TripEditor {
     run: (edit, opened) => queue.add(inCurrency(edit), false, opened),
     submit: (edit, opened) => queue.add(inCurrency(edit), true, opened),
     upToDate: (opened) => queue.upToDate(opened),
+    release: (opened) => {
+      // Once the login has ended, the form keeps what was typed by itself.
+      if (client.getQueryData<Me | null>(queryKeys.me)) queue.release(opened);
+    },
     show: (trip) => items.reduce((shown, { edit }) => edit.preview?.(shown) ?? shown, trip),
     status: items.length > 0 && !asking ? 'saving' : failed ? 'failed' : saved && calm ? 'saved' : 'idle',
     adding: items.some(({ edit }) => edit.method === 'POST'),
