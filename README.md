@@ -7,7 +7,7 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Trips:** cities in order, each with a number of nights. Dates follow the order and the nights. Stops can be reordered by dragging or with buttons.
 - **Travel between cities:** distance and a rough estimate of the time by car, train or flight. Your own times and cost can be entered.
 - **Day by day:** activities on a day, with or without a time, in timeline, list and calendar views.
-- **Places:** sights, museums, restaurants and parks around any town, with opening hours where known, from Geoapify. They are looked up when someone who is logged in opens a city for the first time, then saved for 90 days. Free pictures come from Wikimedia, with their author and licence.
+- **Places:** sights, museums, restaurants and parks around any town, with opening hours where known, from Geoapify. They are looked up when someone who is logged in and has confirmed their email opens a city for the first time, then saved for 90 days. Free pictures come from Wikimedia, with their author and licence.
 - **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
 - **Map:** the route and the planned places on an OpenStreetMap map.
@@ -125,7 +125,7 @@ Create an account at <https://sentry.io> with its data in the European Union, an
 
 ### 4. Places to visit (Geoapify, optional)
 
-1. Sign up at <https://www.geoapify.com>. The free plan needs no payment card and has 3,000 credits a day. Looking up a new city costs 5, and the app stops at 2,500 a day and at 20 new cities a day for each person.
+1. Sign up at <https://www.geoapify.com>. The free plan needs no payment card and has 3,000 credits a day. Looking up a new city costs 5, and the app stops at 2,500 a day, and at 20 new cities a day for each person and 60 for each network address. It keeps at most 150,000 places (about 100 MB); after that, those that were looked up first and that no trip uses make room for new ones.
 2. Create a project. Its API key is `GEOAPIFY_API_KEY`. If the key can be limited to certain websites, leave that off: the site's server uses it, not browsers.
 3. Before you make the site known, ask Geoapify's support by email two things: whether the free plan allows a public website like yours, also if it ever earns money, and whether places may be stored for 90 days and longer in trips. Their pages allow both, storing with credit and commercial use "with some limitations", without saying which.
 
@@ -166,7 +166,7 @@ From now on, push changes to another branch and open a pull request. It lists th
    | `SENTRY_DSN` | From step 3, or leave it out |
    | `GEOAPIFY_API_KEY` | From step 4, or leave it out |
 
-3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why.
+3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why. Release stage 2 (places and unknown prices) at a quiet time and reload any tabs you have open afterwards, because the old version saves unknown prices as 0.
 4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.
 
 ### 7. Check it
@@ -178,7 +178,7 @@ From now on, push changes to another branch and open a pull request. It lists th
    - Places with a name appear within a few seconds, of several types and not only restaurants, with "Powered by Geoapify" below them. Opened again, they are there at once.
    - Geoapify's own statistics show 5 credits for it, not more.
    - A town without a picture gets one, or stays without. Opened again after a minute, some places have pictures too. Each has a credit that leads to its page at Wikimedia Commons.
-   - If the app says that places cannot be looked up, look for `places_failed` or `photos_failed` in Vercel's logs.
+   - If the app says that places cannot be looked up, look for `places_failed`, `places_full` or `photos_failed` in Vercel's logs.
 5. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
 
 ### 8. Make yourself an admin
