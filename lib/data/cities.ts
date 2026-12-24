@@ -4,6 +4,8 @@ export interface CityData extends Omit<City, 'admin' | 'costFromCountry'> {
   /** Only for places that are not in the town list, such as an island. The others get theirs from it. */
   timeZone?: string;
   population?: number;
+  /** An island or district, not a town: never the same as a town of the list. */
+  area?: true;
   /** Other names travellers search for, such as older or local spellings. */
   aliases: string[];
 }
@@ -177,6 +179,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4500,
     popularity: 97,
+    area: true,
     timeZone: 'Asia/Makassar',
     population: 4_300_000,
   },
@@ -390,6 +393,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 3800,
     popularity: 88,
+    area: true,
     timeZone: 'Asia/Kolkata',
     population: 818_000,
   },
@@ -407,6 +411,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4200,
     popularity: 84,
+    area: true,
     timeZone: 'Asia/Kolkata',
     population: 640_000,
   },
@@ -591,6 +596,7 @@ export const CITIES: CityData[] = [
     costLevel: 'budget',
     dailyCostInr: 4000,
     popularity: 82,
+    area: true,
     timeZone: 'Asia/Makassar',
   },
   {

@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { CITIES } from '@/lib/data/cities';
 import { COUNTRIES } from '@/lib/data/countries';
-import type { Db } from '../db/client';
+import type { Db, Tx } from '../db/client';
 import { catalogueDeletions, cities, loadedData } from '../db/schema';
 import { holdDeletions } from './load';
 
@@ -105,7 +105,12 @@ function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 interface KnownCity {
   /** Null for one that an admin deleted. */
   id: string | null;
+  /** Its number, if it was found among the towns before. */
+  geonameId: number | null;
+  /** To find it by. */
   names: string[];
+  /** Its own names, without those that came from a town. */
+  ownNames: string[];
   countryCode: string;
   lat: number;
   lng: number;
@@ -113,9 +118,14 @@ interface KnownCity {
 
 /**
  * Finds the cities that are towns in the list as well. Each gets the largest
- * town that fits. `covered` are the towns that must not be added beside them.
+ * town that fits and is not `taken`. `covered` are the towns that must not be
+ * added beside them.
  */
-function matchCities(known: KnownCity[], towns: TownRow[]): { matches: Map<KnownCity, TownRow>; covered: Set<number> } {
+function matchCities(
+  known: KnownCity[],
+  towns: TownRow[],
+  taken: { has(geonameId: number): boolean },
+): { matches: Map<KnownCity, TownRow>; covered: Set<number> } {
   const byCountry = Map.groupBy(known, ({ countryCode }) => countryCode);
   const matches = new Map<KnownCity, TownRow>();
   const covered = new Set<number>();
@@ -125,8 +135,8 @@ function matchCities(known: KnownCity[], towns: TownRow[]): { matches: Map<Known
     const name = plainName(town.name);
     const names = new Set([name, ...[town.asciiName, ...town.aliases].map(plainName)]);
     for (const city of near) {
-      if (!city.names.some((each) => names.has(each))) continue;
-      if (city.names[0] === name) covered.add(town.geonameId);
+      if (city.ownNames.includes(name)) covered.add(town.geonameId);
+      if (city.geonameId !== null || taken.has(town.geonameId) || !city.names.some((each) => names.has(each))) continue;
       const best = matches.get(city);
       if (!best || town.population > best.population) matches.set(city, town);
     }
@@ -135,101 +145,128 @@ function matchCities(known: KnownCity[], towns: TownRow[]): { matches: Map<Known
   return { matches, covered };
 }
 
+const CURATED = new Map(CITIES.map((city) => [city.key, city]));
+
+/** Gives cities that are towns as well the town's number, time zone and other names. */
+async function linkCities(tx: Tx, rows: TownRow[]) {
+  const present = await tx
+    .select({
+      id: cities.id,
+      key: cities.key,
+      name: cities.name,
+      aliases: cities.aliases,
+      countryCode: cities.countryCode,
+      lat: cities.lat,
+      lng: cities.lng,
+      geonameId: cities.geonameId,
+      adminEditedAt: cities.adminEditedAt,
+    })
+    .from(cities);
+  const presentKeys = new Set(present.map(({ key }) => key));
+  const deletedKeys = new Set(
+    (await tx.select().from(catalogueDeletions).where(eq(catalogueDeletions.kind, 'city'))).map(({ key }) => key),
+  );
+  const deletedIds = new Set([...deletedKeys].flatMap((key) => key.match(/-(\d+)$/)?.[1] ?? []).map(Number));
+  const linked = new Map(present.flatMap((city) => (city.geonameId === null ? [] : [[city.geonameId, city] as const])));
+
+  const towns = rows.filter(({ geonameId }) => !deletedIds.has(geonameId));
+  const known = [
+    ...present.filter(({ key, geonameId }) => !isFromList(key, geonameId)),
+    ...CITIES.filter(({ key }) => deletedKeys.has(key) && !presentKeys.has(key)).map((city) => ({ ...city, id: null, geonameId: null })),
+  ].flatMap(({ id, key, geonameId, name, aliases, countryCode, lat, lng }): KnownCity[] => {
+    const curated = CURATED.get(key);
+    if (curated?.area) return [];
+    return [
+      {
+        id, geonameId, countryCode, lat, lng,
+        names: [name, ...aliases].map(plainName),
+        ownNames: [name, ...(curated?.aliases ?? aliases)].map(plainName),
+      },
+    ];
+  });
+  const { matches, covered } = matchCities(known, towns, linked);
+
+  let matched = 0;
+  for (const [{ id }, town] of matches) {
+    if (!id) continue;
+    const { geonameId, timeZone, admin, population } = town;
+    // One town can fit two cities. The first one gets it.
+    if (linked.has(geonameId)) continue;
+    const city = present.find((each) => each.id === id)!;
+    linked.set(geonameId, city);
+    await tx.update(cities).set({ geonameId, timeZone, admin, population }).where(eq(cities.id, id));
+    await tx
+      .update(cities)
+      .set({ aliases: mergeAliases(city, town) })
+      .where(and(eq(cities.id, id), isNull(cities.adminEditedAt)));
+    matched++;
+  }
+  return { towns, linked, covered, presentKeys, matched };
+}
+
+/** Whether a city was made here from the town of that number. */
+const isFromList = (key: string, geonameId: number | null): boolean => geonameId !== null && key.endsWith(`-${geonameId}`);
+
 /**
  * Adds the towns, or updates those from an earlier version, unless `version` was
- * loaded last. A city that is there already gets the town's number, time zone
- * and other names instead of a second entry. What admins edited or deleted
- * stays that way, and nothing is ever deleted here.
+ * loaded last. A city that is there already is linked to its town instead of
+ * getting a second entry. What admins edited or deleted stays that way, and
+ * nothing is ever deleted here.
  */
 export async function loadTowns(
   db: Db,
   rows: Iterable<TownRow>,
   version: string,
 ): Promise<{ added: number; matched: number }> {
-  return db.transaction(async (tx) => {
-    // Also makes two loads take turns.
-    await holdDeletions(tx);
-    const [loaded] = await tx.select().from(loadedData).where(eq(loadedData.name, 'towns'));
-    if (loaded?.version === version) return { added: 0, matched: 0 };
-
-    const present = await tx
-      .select({
-        id: cities.id,
-        key: cities.key,
-        name: cities.name,
-        aliases: cities.aliases,
-        countryCode: cities.countryCode,
-        lat: cities.lat,
-        lng: cities.lng,
-        geonameId: cities.geonameId,
-        adminEditedAt: cities.adminEditedAt,
-      })
-      .from(cities);
-    const presentKeys = new Set(present.map(({ key }) => key));
-    const deletedKeys = new Set(
-      (await tx.select().from(catalogueDeletions).where(eq(catalogueDeletions.kind, 'city'))).map(({ key }) => key),
-    );
-    const deletedIds = new Set([...deletedKeys].flatMap((key) => key.match(/-(\d+)$/)?.[1] ?? []).map(Number));
-    const linked = new Map(present.flatMap((city) => (city.geonameId === null ? [] : [[city.geonameId, city] as const])));
-
-    const towns = [...rows].filter(({ geonameId }) => !deletedIds.has(geonameId));
-    const asKnown = (id: string | null, { name, aliases, countryCode, lat, lng }: (typeof present)[number] | (typeof CITIES)[number]) => ({
-      id, names: [name, ...aliases].map(plainName), countryCode, lat, lng,
+  /** Does nothing if this version is there. Loads and admin deletions take turns. */
+  const unlessLoaded = <T>(work: (tx: Tx) => Promise<T>): Promise<T | undefined> =>
+    db.transaction(async (tx) => {
+      await holdDeletions(tx);
+      const [loaded] = await tx.select().from(loadedData).where(eq(loadedData.name, 'towns'));
+      return loaded?.version === version ? undefined : work(tx);
     });
-    const { matches, covered } = matchCities(
-      [
-        ...present.filter(({ geonameId }) => geonameId === null).map((city) => asKnown(city.id, city)),
-        ...CITIES.filter(({ key }) => deletedKeys.has(key) && !presentKeys.has(key)).map((city) => asKnown(null, city)),
-      ],
-      towns.filter(({ geonameId }) => !linked.has(geonameId)),
-    );
 
-    let matched = 0;
-    for (const [{ id }, town] of matches) {
-      if (!id) continue;
-      const { geonameId, timeZone, admin, population } = town;
-      // One town can fit two cities. The first one gets it.
-      if (linked.has(geonameId)) continue;
-      const city = present.find((each) => each.id === id)!;
-      linked.set(geonameId, city);
-      await tx.update(cities).set({ geonameId, timeZone, admin, population }).where(eq(cities.id, id));
-      await tx
-        .update(cities)
-        .set({ aliases: mergeAliases(city, town) })
-        .where(and(eq(cities.id, id), isNull(cities.adminEditedAt)));
-      matched++;
-    }
+  // Linking locks those cities, so that no trip can add them, and adding the
+  // towns takes a while. So the links are saved first. If the rest fails, the
+  // next load goes on from there.
+  let all: TownRow[] = [];
+  const first = await unlessLoaded((tx) => linkCities(tx, (all = [...rows])));
+  const second = first && (await unlessLoaded((tx) => addTowns(tx, all, version)));
+  return { added: second?.added ?? 0, matched: (first?.matched ?? 0) + (second?.matched ?? 0) };
+}
 
-    let added = 0;
-    const values = towns.flatMap((town) => {
-      if (covered.has(town.geonameId)) return [];
-      const city = linked.get(town.geonameId);
-      // An admin's, or one that was matched to a town: only rows made here are updated here.
-      if (city && (city.adminEditedAt || !city.key.endsWith(`-${town.geonameId}`))) return [];
-      const key = city?.key ?? townKey(town);
-      if (!city && presentKeys.has(key)) return [];
-      if (!city) added++;
-      const { name: countryName, ...country } = COUNTRIES[town.countryCode];
-      const { geonameId, name, aliases, admin, countryCode, lat, lng, population, timeZone } = town;
-      return [
-        {
-          key, geonameId, name, aliases, admin, countryCode, countryName, lat, lng, population, timeZone,
-          description: '', imageUrl: null, ...country,
-        },
-      ];
-    });
-    for (let i = 0; i < values.length; i += BATCH) {
-      await tx
-        .insert(cities)
-        .values(values.slice(i, i + BATCH))
-        .onConflictDoUpdate({ target: cities.geonameId, set: TOWN_VALUES, setWhere: isNull(cities.adminEditedAt) });
-    }
-    await tx
-      .insert(loadedData)
-      .values({ name: 'towns', version })
-      .onConflictDoUpdate({ target: loadedData.name, set: { version } });
-    return { added, matched };
+async function addTowns(tx: Tx, rows: TownRow[], version: string): Promise<{ added: number; matched: number }> {
+  // Again, for what admins changed in between. Mostly there is nothing left to link.
+  const { towns, linked, covered, presentKeys, matched } = await linkCities(tx, rows);
+  let added = 0;
+  const values = towns.flatMap((town) => {
+    const city = linked.get(town.geonameId);
+    if (!city && covered.has(town.geonameId)) return [];
+    // An admin's, or one that was matched to a town: only rows made here are updated here.
+    if (city && (city.adminEditedAt || !isFromList(city.key, town.geonameId))) return [];
+    const key = city?.key ?? townKey(town);
+    if (!city && presentKeys.has(key)) return [];
+    if (!city) added++;
+    const { name: countryName, ...country } = COUNTRIES[town.countryCode];
+    const { geonameId, name, aliases, admin, countryCode, lat, lng, population, timeZone } = town;
+    return [
+      {
+        key, geonameId, name, aliases, admin, countryCode, countryName, lat, lng, population, timeZone,
+        description: '', imageUrl: null, ...country,
+      },
+    ];
   });
+  for (let i = 0; i < values.length; i += BATCH) {
+    await tx
+      .insert(cities)
+      .values(values.slice(i, i + BATCH))
+      .onConflictDoUpdate({ target: cities.geonameId, set: TOWN_VALUES, setWhere: isNull(cities.adminEditedAt) });
+  }
+  await tx
+    .insert(loadedData)
+    .values({ name: 'towns', version })
+    .onConflictDoUpdate({ target: loadedData.name, set: { version } });
+  return { added, matched };
 }
 
 /** For an upsert: what a new version of the towns changes. */

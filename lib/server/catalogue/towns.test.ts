@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { eq, inArray, sql } from 'drizzle-orm';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq, inArray, sql, TransactionRollbackError } from 'drizzle-orm';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CITIES } from '@/lib/data/cities';
 import { COUNTRIES } from '@/lib/data/countries';
 import { deleteCity, updateCity } from '../admin/cities';
@@ -35,7 +35,7 @@ describe('loadTowns', () => {
     expect(await find('zurich-2657896')).toMatchObject({
       name: 'Zürich', aliases: ['苏黎世'], admin: 'Zurich', countryName: 'Switzerland', countryCode: 'CH', region: 'Europe',
       timeZone: 'Europe/Zurich', population: 341730, geonameId: 2657896, description: '', imageUrl: null, popularity: 0,
-      costLevel: COUNTRIES.CH.costLevel, dailyCostInr: COUNTRIES.CH.dailyCostInr, search: '\nzurich\n苏黎世\n\tswitzerland',
+      costLevel: COUNTRIES.CH.costLevel, dailyCostInr: COUNTRIES.CH.dailyCostInr, search: '\nzurich\n苏黎世\n\tzurich\n\tswitzerland\n',
     });
     expect(await find('rome-4219762')).toMatchObject({ admin: 'Georgia' });
   });
@@ -45,7 +45,7 @@ describe('loadTowns', () => {
     await load();
     expect(await find('rome')).toEqual({
       ...before, geonameId: 3169070, timeZone: 'Europe/Rome', admin: 'Lazio', population: 2318895, aliases: ['Roma', 'Рим'],
-      search: '\nrome\nroma\nрим\n\titaly',
+      search: '\nrome\nroma\nрим\n\tlazio\n\titaly\n',
     });
     expect(await find('alleppey')).toMatchObject({ name: 'Alleppey', geonameId: 1278985, aliases: ['Alappuzha'] });
     expect(await find('rome-3169070')).toBeUndefined();
@@ -84,12 +84,60 @@ describe('loadTowns', () => {
     expect(await db.$count(cities, inArray(cities.key, gone))).toBe(0);
   });
 
-  it('leaves everything as it was when it fails', async () => {
-    const before = await everything();
+  it('never takes an area for a town, and keeps the town', async () => {
+    const mormugao = '1263494\tMormugao\t\tGoa\tIN\t15.38914\t73.81491\t102345\tAsia/Kolkata\tGoa,Marmagao';
+    const areas = ['north-goa', 'south-goa', 'bali', 'nusa-penida'];
+    const inAreas = [
+      ...areas.map((key, i) => {
+        const { name, countryCode, lat, lng, timeZone } = CITIES.find((city) => city.key === key)!;
+        return `${900 + i}\t${name}\t\t\t${countryCode}\t${lat}\t${lng}\t7000\t${timeZone}\t`;
+      }),
+      mormugao,
+    ];
+    const before = await Promise.all(areas.map(find));
+    expect(await load(inAreas)).toEqual({ added: 5, matched: 0 });
+    expect(await Promise.all(areas.map(find))).toEqual(before);
+    expect(await find('mormugao-1263494')).toMatchObject({ name: 'Mormugao', admin: 'Goa' });
+  });
+
+  it('adds no town named like another name of a city beside it, now or in a later version', async () => {
+    const delhi = '1273294\tDelhi\t\tDelhi\tIN\t28.65195\t77.23149\t11034555\tAsia/Kolkata\tNew Delhi';
+    const newDelhi = '1261481\tNew Delhi\t\tDelhi\tIN\t28.62137\t77.2148\t317797\tAsia/Kolkata\t';
+    const farAway = '77\tNew Delhi\t\tKerala\tIN\t9.5\t76.9\t6000\tAsia/Kolkata\t';
+    expect(await load([newDelhi, delhi, farAway])).toEqual({ added: 1, matched: 1 });
+    expect(await find('delhi')).toMatchObject({ geonameId: 1273294, population: 11034555 });
+    expect(await load([newDelhi, delhi, farAway], '2')).toEqual({ added: 0, matched: 0 });
+    expect(await find('new-delhi-1261481')).toBeUndefined();
+    expect(await find('new-delhi-77')).toBeDefined();
+  });
+
+  it('links the cities first, so that adding one to a trip need not wait for the towns', async () => {
+    const rome = (await find('rome'))!;
+    let loading: Promise<unknown> | undefined;
+    const blocking = db.transaction(async (other) => {
+      // The load has to wait for this one when it adds Zürich.
+      await other.insert(cities).values({ ...rome, id: undefined, key: 'other', geonameId: 2657896 });
+      loading = load();
+      await vi.waitFor(async () => expect(await find('rome')).toMatchObject({ geonameId: 3169070 }), 5_000);
+      expect(await find('winterthur-2657970')).toBeUndefined();
+      // What a new stop does to its city.
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`set local lock_timeout = '1s'`);
+        await tx.select().from(cities).where(eq(cities.key, 'rome')).for('key share');
+      });
+      other.rollback();
+    });
+    await expect(blocking).rejects.toThrow(TransactionRollbackError);
+    expect(await loading).toEqual({ added: 4, matched: 2 });
+  });
+
+  it('adds no towns when it fails, and all of them the next time', async () => {
+    const count = await db.$count(cities);
     const twice = [...LINES, LINES[4]];
     await expect(load(twice)).rejects.toThrow();
-    expect(await everything()).toEqual(before);
-    expect(await load()).toEqual({ added: 4, matched: 2 });
+    expect(await db.$count(cities)).toBe(count);
+    expect(await load()).toEqual({ added: 4, matched: 0 });
+    expect(await load()).toEqual({ added: 0, matched: 0 });
   });
 });
 
@@ -121,5 +169,8 @@ describe('the town file', () => {
     const without = await db.select({ key: cities.key }).from(cities).where(sql`${cities.timeZone} is null`);
     expect(without).toEqual([]);
     expect(await db.$count(cities, inArray(cities.key, CITIES.map(({ key }) => key)))).toBe(CITIES.length);
+    expect(await find('north-goa')).toMatchObject({ geonameId: null, aliases: ['Goa'], population: 818_000 });
+    expect(await find('mormugao-1263494')).toBeDefined();
+    expect(await find('new-delhi-1261481')).toBeUndefined();
   }, 120_000);
 });
