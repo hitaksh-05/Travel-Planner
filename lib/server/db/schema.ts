@@ -418,6 +418,8 @@ export const tripLegs = app.table(
     arriveTime: text(),
     /** For the whole group. Empty means unknown. */
     costMinor: money(),
+    /** Of the cost. An older version of the app can change the currency of the trip without it. */
+    costCurrency: text(),
   },
   (t) => [
     index().on(t.tripId),
@@ -428,6 +430,7 @@ export const tripLegs = app.table(
     check('trip_legs_depart_time', sql`${t.departTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
     check('trip_legs_arrive_time', sql`${t.arriveTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
     check('trip_legs_cost', sql`${t.costMinor} >= 0`),
+    check('trip_legs_cost_currency', sql`(${t.costMinor} is null) = (${t.costCurrency} is null)`),
   ],
 );
 

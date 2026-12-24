@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { cities, exchangeRates, plannedActivities, stops, tripLegs, tripMembers } from '../db/schema';
+import { cities, exchangeRates, plannedActivities, stops, tripLegs, tripMembers, trips } from '../db/schema';
 import { testDb } from '../testing';
 import { addUsers, parisAndRome, tripApi, type TripApi } from './testTrips';
 
@@ -152,6 +152,24 @@ describe('the cost of travel', () => {
     expect(status).toBe(200);
     expect((json as TripView).legs.map(({ costMinor }) => costMinor)).toEqual([60, null]);
   });
+
+  it('stays right when an older version of the app changes the currency without it', async () => {
+    await db.insert(exchangeRates).values([
+      { currency: 'USD', rate: 0.012, date: '2027-01-01' },
+      { currency: 'JPY', rate: 2, date: '2027-01-01' },
+    ]);
+    const { id, version } = await booked();
+    await db.update(trips).set({ currency: 'USD', inrRate: 0.012 }).where(eq(trips.id, id));
+    const { json } = await api.get(id);
+    expect(json.legs.map(({ costMinor }: { costMinor: number | null }) => costMinor)).toEqual([60, null]);
+    expect(json.budget.categories.transport.totalMinor).toBe(60);
+    expect((await api.list()).json[0].totalMinor).toBe(json.budget.totalMinor);
+    // ₹50, not $50, and not $0.60 rounded again.
+    const yen = await api.changeCurrency(id, { version, currency: 'JPY' });
+    expect(yen.json.legs[0].costMinor).toBe(100);
+    const entered = await saved(api.setLeg(id, { version: version + 1, ...pair(yen.json, 1), costMinor: 700 }));
+    expect(entered.legs.map(({ costMinor }) => costMinor)).toEqual([100, 700]);
+  });
 });
 
 describe('separating two stops', () => {
@@ -210,7 +228,10 @@ describe('separating two stops', () => {
     const { json } = await api.get(trip.id);
     expect(json.budget.categories.transport.totalMinor).toBe(0);
     expect((await api.list()).json[0].totalMinor).toBe(json.budget.totalMinor);
-    const { legs } = await saved(api.setLeg(trip.id, { version: trip.version, fromStopId: paris, toStopId: london, mode: 'ferry' }));
+    // The bookings are hidden but still there, so they are not deleted without a word.
+    const ferry = { version: trip.version, fromStopId: paris, toStopId: london, mode: 'ferry' };
+    await expectAsked(json, await api.setLeg(trip.id, ferry), { kind: 'dropLegs', count: 2 });
+    const { legs } = await saved(api.setLeg(trip.id, { ...ferry, confirm: true }));
     expect(legs[0]).toMatchObject({ mode: 'ferry', costMinor: null });
   });
 });

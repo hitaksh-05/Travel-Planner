@@ -1,11 +1,13 @@
-import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { convertMinor, MAX_AMOUNT } from '@/lib/domain/money';
 import { distanceKm, realMinutes, suggestMode, type LegView, type LocalMoment } from '@/lib/domain/travel';
 import type { TripView } from '@/lib/domain/types';
 import type { Tx } from '../db/client';
-import { cities, stops, tripLegs } from '../db/schema';
+import { cities, stops, tripLegs, trips } from '../db/schema';
 import { badInput } from '../http';
-import { mutateTrip } from './mutate';
+import { latestRateBetween } from '../rates/service';
+import { mutateTrip, requireConfirm } from './mutate';
 import { findStops } from './queries';
 import type { LegChanges } from './schemas';
 
@@ -16,6 +18,45 @@ export const areNeighbours = sql<boolean>`exists (
 
 /** It has times or a cost, which only the traveller knows. */
 const wasEntered = or(isNotNull(tripLegs.departDate), isNotNull(tripLegs.arriveDate), isNotNull(tripLegs.costMinor));
+
+const costFields = { costMinor: tripLegs.costMinor, costCurrency: tripLegs.costCurrency, currency: trips.currency };
+interface StoredCost {
+  costMinor: number | null;
+  costCurrency: string | null;
+  /** Of the trip. */
+  currency: string;
+}
+
+/** The costs in the currency of their trip, which can be another one than they were entered in. */
+async function inTripCurrency(tx: Tx, rows: StoredCost[]): Promise<(number | null)[]> {
+  const rates = new Map<string, number>();
+  const costs: (number | null)[] = [];
+  for (const { costMinor, costCurrency, currency } of rows) {
+    if (costMinor === null || costCurrency === null || costCurrency === currency) {
+      costs.push(costMinor);
+      continue;
+    }
+    const pair = `${costCurrency}:${currency}`;
+    const rate = rates.get(pair) ?? (await latestRateBetween(tx, costCurrency, currency)).rate;
+    rates.set(pair, rate);
+    costs.push(convertMinor(costMinor, costCurrency, currency, rate));
+  }
+  return costs;
+}
+
+/** Stores every cost of travel in the currency that the trip has now. */
+export async function convertLegCosts(tx: Tx, tripId: string): Promise<void> {
+  const rows = await tx
+    .select({ id: tripLegs.fromStopId, ...costFields })
+    .from(tripLegs)
+    .innerJoin(trips, eq(trips.id, tripLegs.tripId))
+    .where(and(eq(tripLegs.tripId, tripId), isNotNull(tripLegs.costMinor)));
+  const costs = await inTripCurrency(tx, rows);
+  for (const [i, { id, currency }] of rows.entries()) {
+    if (costs[i]! > MAX_AMOUNT) badInput([{ path: 'currency', code: 'amount_too_big' }]);
+    await tx.update(tripLegs).set({ costMinor: costs[i], costCurrency: currency }).where(eq(tripLegs.fromStopId, id));
+  }
+}
 
 /** What was chosen or entered for neighbouring stops. */
 export async function findLegs(tx: Tx, tripId: string): Promise<Omit<LegView, 'km' | 'estimatedMinutes'>[]> {
@@ -29,31 +70,33 @@ export async function findLegs(tx: Tx, tripId: string): Promise<Omit<LegView, 'k
       departTime: tripLegs.departTime,
       arriveDate: tripLegs.arriveDate,
       arriveTime: tripLegs.arriveTime,
-      costMinor: tripLegs.costMinor,
+      ...costFields,
       fromZone: cities.timeZone,
       toZone: toCities.timeZone,
     })
     .from(tripLegs)
+    .innerJoin(trips, eq(trips.id, tripLegs.tripId))
     .innerJoin(stops, eq(stops.id, tripLegs.fromStopId))
     .innerJoin(cities, eq(cities.id, stops.cityId))
     .innerJoin(toStops, eq(toStops.id, tripLegs.toStopId))
     .innerJoin(toCities, eq(toCities.id, toStops.cityId))
     .where(and(eq(tripLegs.tripId, tripId), areNeighbours));
-  return rows.map(({ fromStopId, toStopId, mode, costMinor, fromZone, toZone, ...row }) => {
+  const costs = await inTripCurrency(tx, rows);
+  return rows.map(({ fromStopId, toStopId, mode, fromZone, toZone, ...row }, i) => {
     const depart = moment(row.departDate, row.departTime);
     const arrive = moment(row.arriveDate, row.arriveTime);
     const minutes = depart && arrive && realMinutes(depart, fromZone, arrive, toZone);
-    return { fromStopId, toStopId, mode, minutes, depart, arrive, costMinor };
+    return { fromStopId, toStopId, mode, minutes, depart, arrive, costMinor: costs[i] };
   });
 }
 
 const moment = (date: string | null, time: string | null): LocalMoment | null =>
   date === null || time === null ? null : { date, time };
 
-/** Changes only what was sent. */
+/** Changes only what was sent. Asks before it takes the place of times or a cost that are hidden, because their stops were moved. */
 export function updateLeg(userId: string, tripId: string, input: LegChanges): Promise<TripView> {
-  const { version, fromStopId, toStopId, mode, depart, arrive, costMinor } = input;
-  return mutateTrip(userId, tripId, version, 'edit', async (tx) => {
+  const { version, confirm, fromStopId, toStopId, mode, depart, arrive, costMinor } = input;
+  return mutateTrip(userId, tripId, version, 'edit', async (tx, trip) => {
     const route = await findStops(tx, tripId);
     const from = route.findIndex(({ id }) => id === fromStopId);
     if (from < 0 || route[from + 1]?.id !== toStopId) badInput([{ path: 'toStopId', code: 'not_next' }]);
@@ -64,13 +107,14 @@ export function updateLeg(userId: string, tripId: string, input: LegChanges): Pr
       ...(mode && { mode }),
       ...(depart !== undefined && { departDate: depart?.date ?? null, departTime: depart?.time ?? null }),
       ...(arrive !== undefined && { arriveDate: arrive?.date ?? null, arriveTime: arrive?.time ?? null }),
-      ...(costMinor !== undefined && { costMinor }),
+      ...(costMinor !== undefined && { costMinor, costCurrency: costMinor === null ? null : trip.currency }),
     };
     if (existing) {
       if (Object.keys(values).length > 0) await tx.update(tripLegs).set(values).where(pair);
     } else {
       // Left over from before the stops were moved.
-      await tx.delete(tripLegs).where(or(eq(tripLegs.fromStopId, fromStopId), eq(tripLegs.toStopId, toStopId)));
+      const count = await deleteLegs(tx, or(eq(tripLegs.fromStopId, fromStopId), eq(tripLegs.toStopId, toStopId)));
+      if (count > 0) requireConfirm(confirm, { kind: 'dropLegs', count });
       await insertLegs(tx, [{ mode: mode ?? (await suggestedMode(tx, fromStopId, toStopId)), ...values, tripId, fromStopId, toStopId }]);
     }
     if (depart || arrive) await requireOrder(tx, tripId, fromStopId);
@@ -109,24 +153,23 @@ export function countEnteredLegs(tx: Tx, stopId: string): Promise<number> {
 }
 
 /** Deletes the legs whose stops are no longer neighbours. Returns how many had times or a cost. */
-export async function dropBrokenLegs(tx: Tx, tripId: string): Promise<number> {
-  const dropped = await tx
-    .delete(tripLegs)
-    .where(and(eq(tripLegs.tripId, tripId), sql`not ${areNeighbours}`))
-    .returning({ entered: sql<boolean>`${wasEntered}` });
-  return dropped.filter(({ entered }) => entered).length;
+export function dropBrokenLegs(tx: Tx, tripId: string): Promise<number> {
+  return deleteLegs(tx, and(eq(tripLegs.tripId, tripId), sql`not ${areNeighbours}`));
 }
 
-/** The known costs of travel of each trip together, for lists that only need totals. */
-export function sumLegs(tx: Tx, tripIds: string[]) {
-  return tx
-    .select({
-      tripId: tripLegs.tripId,
-      category: sql<'transport'>`'transport'`,
-      date: sql<null>`null`,
-      amountMinor: sql`sum(${tripLegs.costMinor})`.mapWith(Number),
-    })
+/** Returns how many had times or a cost. */
+async function deleteLegs(tx: Tx, which: SQL | undefined): Promise<number> {
+  const deleted = await tx.delete(tripLegs).where(which).returning({ entered: sql<boolean>`${wasEntered}` });
+  return deleted.filter(({ entered }) => entered).length;
+}
+
+/** The known costs of travel of these trips, for lists that only need totals. */
+export async function findLegCosts(tx: Tx, tripIds: string[]) {
+  const rows = await tx
+    .select({ tripId: tripLegs.tripId, ...costFields })
     .from(tripLegs)
-    .where(and(inArray(tripLegs.tripId, tripIds), isNotNull(tripLegs.costMinor), areNeighbours))
-    .groupBy(tripLegs.tripId);
+    .innerJoin(trips, eq(trips.id, tripLegs.tripId))
+    .where(and(inArray(tripLegs.tripId, tripIds), isNotNull(tripLegs.costMinor), areNeighbours));
+  const costs = await inTripCurrency(tx, rows);
+  return rows.map(({ tripId }, i) => ({ tripId, category: 'transport' as const, date: null, amountMinor: costs[i]! }));
 }

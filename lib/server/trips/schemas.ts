@@ -97,6 +97,7 @@ const localMoment = z.strictObject({ date: calendarDate, time: timeOfDay }).null
 /** What is left out stays as it is. Null takes a time or the cost away. */
 export const legChanges = z.strictObject({
   version,
+  confirm,
   fromStopId: z.string(),
   toStopId: z.string(),
   mode: z.enum(TRAVEL_MODES).optional(),

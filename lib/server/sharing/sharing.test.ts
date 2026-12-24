@@ -138,7 +138,7 @@ async function secretTrip(): Promise<TripView & { shareKey: string }> {
   await db.update(expenses).set({ title: 'SECRET-expense', amountMinor: 7_654_321 }).where(eq(expenses.tripId, id));
   await db.update(trips).set({ targetMinor: 8_765_432 }).where(eq(trips.id, id));
   await db.insert(tripLegs).values({
-    tripId: id, fromStopId: route[0].id, toStopId: route[1].id, mode: 'car', costMinor: 6_543_219,
+    tripId: id, fromStopId: route[0].id, toStopId: route[1].id, mode: 'car', costMinor: 6_543_219, costCurrency: 'INR',
     departDate: '2027-03-04', departTime: '05:41', arriveDate: '2027-03-05', arriveTime: '19:43',
   });
   return published((await api.get(id)).json);

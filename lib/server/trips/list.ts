@@ -5,7 +5,7 @@ import { citySummaryFields } from '../catalogue/queries';
 import type { Tx } from '../db/client';
 import { cities, expenses, plannedActivities, stops, tripMembers, trips } from '../db/schema';
 import { contains } from '../db/search';
-import { sumLegs } from './legs';
+import { findLegCosts } from './legs';
 import { readTogether } from './view';
 
 /** A person's trips, soonest first. Five queries, however many trips there are. */
@@ -17,7 +17,7 @@ export function listTrips(userId: string, search: { q?: string }): Promise<TripS
     const stopsOf = Map.groupBy(await findStops(tx, ids), (stop) => stop.tripId);
     const costsOf = Map.groupBy(await sumActivities(tx, ids), (cost) => cost.stopId);
     const expensesOf = Map.groupBy(await sumExpenses(tx, ids), (expense) => expense.tripId);
-    const travelOf = Map.groupBy(await sumLegs(tx, ids), (travel) => travel.tripId);
+    const travelOf = Map.groupBy(await findLegCosts(tx, ids), (travel) => travel.tripId);
 
     return rows.map(({ inrRate, estimateAccommodation, estimateFood, ...trip }) => {
       const route = stopsOf.get(trip.id) ?? [];
