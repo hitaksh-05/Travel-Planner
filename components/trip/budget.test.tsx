@@ -86,8 +86,16 @@ describe('the numbers', () => {
   it('counts what is known of travel between cities, and says what is not', async () => {
     const route = testTrip([['rome', 'Rome', 2], ['pisa', 'Pisa', 2], ['bari', 'Bari', 2]], { budget: BUDGET });
     const [first, second] = route.legs;
+    const ticket = [expense('t', { category: 'transport' })];
+    for (const expenses of [[], ticket]) {
+      const { view } = await open({}, { ...route, expenses, legs: [{ ...first, costMinor: 4_000 }, second] });
+      expect(screen.getByText(/The cost of 1 journey between cities is unknown/)).toBeInTheDocument();
+      view.unmount();
+    }
+    const none = await open({}, { ...route, expenses: ticket });
+    expect(screen.getByText(/The costs of 2 journeys between cities are unknown/)).toBeInTheDocument();
+    none.view.unmount();
     const { view } = await open({}, { ...route, legs: [{ ...first, costMinor: 4_000 }, second] });
-    expect(screen.getByText(/The cost of 1 journey between cities is unknown/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /From Rome to Pisa.*€40/ })).toHaveAttribute('href', '/trips/t1?tab=destinations#leg-s-rome');
     view.unmount();
     await open({}, { ...route, legs: route.legs.map((leg) => ({ ...leg, costMinor: 4_000 })) });

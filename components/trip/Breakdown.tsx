@@ -49,11 +49,12 @@ function Estimated({ total, estimate, currency }: { total: number; estimate: num
   return estimate === total ? t('allEstimate') : t('partEstimate', { amount: formatMoney(estimate, currency) });
 }
 
-/** Travel has no estimate, so a total without any travel costs is too low. */
+/** Travel has no estimate, so a total without all travel costs is too low. */
 export function TravelCostNote({ trip }: { trip: TripView }) {
   const t = useTranslations('trip.budget');
   const legs = trip.legs.filter((leg) => isTravel(trip, leg));
   const unknown = legs.filter(({ costMinor }) => costMinor === null).length;
-  if (trip.expenses.some(({ category }) => category === 'transport') || (legs.length > 0 && unknown === 0)) return null;
-  return <p>{unknown < legs.length ? t('travelPartly', { count: unknown }) : t('travelMissing')}</p>;
+  const hasExpense = trip.expenses.some(({ category }) => category === 'transport');
+  if (legs.length > 0 ? unknown === 0 : hasExpense) return null;
+  return <p>{hasExpense || unknown < legs.length ? t('travelPartly', { count: unknown }) : t('travelMissing')}</p>;
 }
