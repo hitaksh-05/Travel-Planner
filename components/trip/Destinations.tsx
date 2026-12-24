@@ -7,6 +7,7 @@ import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { formatDate } from '@/lib/client/format';
 import { moveStop, removeStop, setNights } from '@/lib/client/tripEdits';
+import type { Opened } from '@/lib/client/useTripEdit';
 import type { StopView } from '@/lib/domain/types';
 import { AddCity } from './AddCity';
 import { useDragging, useDragRow } from './dragging';
@@ -46,7 +47,8 @@ export function Destinations({ trip, edit }: TabProps) {
                   number={i + 1}
                   up={i > 0 && !edit.adding ? () => move(stop.id, i - 1) : null}
                   down={i < stops.length - 1 && !edit.adding ? () => move(stop.id, i + 1) : null}
-                  setNights={(nights) => void edit.run(setNights(stop, nights))}
+                  version={trip.version}
+                  setNights={(nights, opened) => void edit.run(setNights(stop, nights), opened)}
                   remove={() => void remove(stop)}
                 />
               ))}
@@ -65,11 +67,13 @@ interface StopRowProps {
   number: number;
   up: (() => void) | null;
   down: (() => void) | null;
-  setNights(nights: number): void;
+  /** Of the trip. */
+  version: number;
+  setNights(nights: number, opened: Opened): void;
   remove(): void;
 }
 
-function StopRow({ stop, number, up, down, setNights, remove }: StopRowProps) {
+function StopRow({ stop, number, up, down, version, setNights, remove }: StopRowProps) {
   const t = useTranslations('trip.route');
   const { city, arrival, departure } = stop;
   const { row, handle, isDragging } = useDragRow(stop.id);
@@ -93,7 +97,7 @@ function StopRow({ stop, number, up, down, setNights, remove }: StopRowProps) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
-        <NightsStepper city={city.name} nights={stop.nights} onChange={setNights} />
+        <NightsStepper city={city.name} nights={stop.nights} version={version} onChange={setNights} />
         <div className="flex">
           <StepButtons name={city.name} up={up} down={down} />
           <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
@@ -107,15 +111,23 @@ function StopRow({ stop, number, up, down, setNights, remove }: StopRowProps) {
 
 const MAX_NIGHTS = 365;
 
+interface StepperProps {
+  city: string;
+  nights: number;
+  version: number;
+  onChange(nights: number, opened: Opened): void;
+}
+
 /** A number typed into the middle counts once it is complete. */
-function NightsStepper({ city, nights, onChange }: { city: string; nights: number; onChange(nights: number): void }) {
+function NightsStepper({ city, nights, version, onChange }: StepperProps) {
   const t = useTranslations('trip.route');
-  const [typed, setTyped] = useState<string | null>(null);
+  const [typed, setTyped] = useState<{ text: string; opened: Opened } | null>(null);
   const finish = () => {
     if (typed === null) return;
     setTyped(null);
-    const wanted = Number(typed);
-    if (typed !== '' && Number.isInteger(wanted) && wanted >= 0 && wanted <= MAX_NIGHTS && wanted !== nights) onChange(wanted);
+    const { text, opened } = typed;
+    const wanted = Number(text);
+    if (text !== '' && Number.isInteger(wanted) && wanted >= 0 && wanted <= MAX_NIGHTS && wanted !== nights) onChange(wanted, opened);
   };
   const step = (label: string, by: number, Icon: typeof Plus) => {
     const possible = nights + by >= 0 && nights + by <= MAX_NIGHTS;
@@ -124,7 +136,7 @@ function NightsStepper({ city, nights, onChange }: { city: string; nights: numbe
         type="button"
         aria-label={label}
         aria-disabled={possible ? undefined : true}
-        onClick={() => possible && onChange(nights + by)}
+        onClick={() => possible && onChange(nights + by, { version })}
         className="icon-button !m-0 aria-disabled:opacity-30 aria-disabled:cursor-default"
       >
         <Icon className="w-4 h-4" aria-hidden />
@@ -140,8 +152,8 @@ function NightsStepper({ city, nights, onChange }: { city: string; nights: numbe
           min={0}
           max={MAX_NIGHTS}
           aria-label={t('nightsIn', { name: city })}
-          value={typed ?? nights}
-          onChange={(event) => setTyped(event.target.value)}
+          value={typed?.text ?? nights}
+          onChange={(event) => setTyped({ text: event.target.value, opened: typed?.opened ?? { version } })}
           onBlur={finish}
           onKeyDown={(event) => event.key === 'Enter' && finish()}
           className="plain-number w-11 h-11 text-center text-base font-semibold text-[var(--deep-forest)]"

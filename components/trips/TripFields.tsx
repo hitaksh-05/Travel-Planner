@@ -49,12 +49,14 @@ interface TripFieldsProps {
   fields: Record<string, string>;
   /** Gets the picture's link once it is complete, so that no half-typed address is asked for. */
   onCoverDone?(link: string): void;
+  /** Of the target budget, where there is no input for it. */
+  currency?: string;
   /** Beside the number of travellers. */
   children?: ReactNode;
 }
 
 /** The inputs for a trip's details. A new start date moves the end along. */
-export function TripFields({ values, change, fields, onCoverDone, children }: TripFieldsProps) {
+export function TripFields({ values, change, fields, onCoverDone, currency, children }: TripFieldsProps) {
   const t = useTranslations('newTrip.fields');
   const nights = useNights(values);
   const input = (name: 'title' | 'startDate' | 'endDate' | 'travellers' | 'coverUrl') => ({
@@ -82,7 +84,7 @@ export function TripFields({ values, change, fields, onCoverDone, children }: Tr
       </div>
       <TextField
         label={t('target')}
-        hint={t('targetHint')}
+        hint={currency ? t('targetHintIn', { currency }) : t('targetHint')}
         name="targetMinor"
         inputMode="decimal"
         autoComplete="off"

@@ -20,19 +20,33 @@ export interface TripEdit {
   preview?(trip: TripView): TripView;
 }
 
+/** What a form was opened on. The queue moves it on when the traveller applies the form's change to a newer trip. */
+export interface Opened {
+  version: number;
+}
+
+/** An edit as it waits in the storage. */
+export interface KeptEdit extends TripEdit {
+  /** `logged-out` if missing. */
+  because?: OfferReason;
+}
+
 /** `declined` in the question before saving, `discarded` after a conflict, `replaced` by a later edit of the same. */
 export type Outcome = 'saved' | 'declined' | 'discarded' | 'replaced';
 
 /**
  * Why edits wait for the traveller's word: the trip was changed elsewhere, or an
- * answer was lost and they may be saved already, or the login had ended.
+ * answer was lost and they may be saved already, or the login had ended, or the
+ * page was left after they could not be saved.
  */
-export type OfferReason = 'stale' | 'unanswered' | 'logged-out';
+export type OfferReason = 'stale' | 'unanswered' | 'logged-out' | 'unsaved';
 
 interface Item {
   edit: TripEdit;
   /** Sent by a form, which stays open and shows its own errors. */
   form: boolean;
+  /** Without it, the edit is meant for the trip as it is when it is sent. */
+  opened?: Opened;
   confirm?: true;
   settle(outcome: Outcome): void;
   refuse(error: unknown): void;
@@ -54,8 +68,8 @@ interface Outside {
   /** Resolves when the trip is on screen. */
   store(trip: TripView): Promise<void>;
   /** Puts edits in the storage, in place of those there. */
-  keep(userId: string, edits: TripEdit[]): void;
-  /** Reports an edit that failed when its page was already gone. */
+  keep(userId: string, edits: KeptEdit[]): void;
+  /** Reports an edit that failed when its page was already gone. It is still there when they return. */
   tell(edit: TripEdit, error: unknown): void;
 }
 
@@ -72,6 +86,8 @@ export class EditQueue {
   #listeners = new Set<() => void>();
   /** The version that edits were based on whose answer never came, by their contents. */
   #unanswered = new Map<string, number>();
+  /** The versions that this tab's own edits led to, by the version before. */
+  #own = new Map<number, number>();
 
   constructor(private readonly outside: Outside) {}
 
@@ -81,11 +97,11 @@ export class EditQueue {
   };
 
   /** Rejects only for forms. */
-  add(edit: TripEdit, form: boolean): Promise<Outcome> {
+  add(edit: TripEdit, form: boolean, opened?: Opened): Promise<Outcome> {
     return new Promise((settle, refuse) => {
       const { queue, failed, offer } = this.state;
       const [current, ...waiting] = queue;
-      const item = { edit, form, settle, refuse };
+      const item = { edit, form, opened, settle, refuse };
       this.#set({
         queue: [...(current ? [current] : []), ...this.#without(waiting, edit), item],
         failed: failed && some({ ...failed, items: this.#without(failed.items, edit) }),
@@ -104,16 +120,34 @@ export class EditQueue {
   }
 
   open(): void {
-    this.#page = 'open';
+    if (this.#page === 'left') this.#page = 'open';
   }
 
+  /** The forms are gone with the page, so from now on their edits are kept like all others. */
   leave(): void {
+    if (this.#page === 'ended') return;
     this.#page = 'left';
+    const { queue, offer } = this.state;
+    for (const item of [...queue, ...(offer?.items ?? [])]) item.form = false;
+    this.#set({ saved: false });
+    this.#keepFailed();
   }
 
-  /** Offers what was kept when the login ended. */
-  restore(edits: TripEdit[]): void {
-    this.#hold(edits.map((edit) => ({ edit, form: false, settle: () => {}, refuse: () => {} })), 'logged-out');
+  /** Offers what was kept when the login ended or the page was left. */
+  restore(edits: KeptEdit[]): void {
+    const reasons = edits.map(({ because = 'logged-out' }) => because);
+    const items = edits.map((edit) => ({ edit, form: false, settle: () => {}, refuse: () => {} }));
+    this.#hold(items, reasons.includes('unanswered') ? 'unanswered' : reasons[0]);
+  }
+
+  /**
+   * The newest version that differs from this one only by this tab's own edits. If
+   * the trip has a later one, something was changed elsewhere since.
+   */
+  upToDate({ version }: Opened): Opened {
+    let newest = version;
+    while (this.#own.has(newest)) newest = this.#own.get(newest)!;
+    return { version: newest };
   }
 
   answer(accepted: boolean): void {
@@ -135,16 +169,17 @@ export class EditQueue {
   settleOffer(apply: boolean): void {
     const { items } = this.state.offer ?? { items: [] };
     // Now they are meant for the trip as it is on screen.
-    for (const { edit } of items) this.#unanswered.delete(contentsOf(edit));
+    for (const { edit, opened } of items) {
+      this.#unanswered.delete(contentsOf(edit));
+      if (apply && opened) opened.version = this.outside.version();
+    }
     this.#offer(null);
     this.#resolve(items, apply);
   }
 
   /** For when the login has ended. Forms keep what was typed in them by themselves. */
   keepUnsent(): void {
-    const { queue, failed, offer } = this.state;
-    const unsent = [...(offer?.items ?? []), ...(failed?.items ?? []), ...queue].filter(({ form }) => !form);
-    if (unsent.length > 0) this.#keep(unsent.map(({ edit }) => edit));
+    this.#keepAll('logged-out', this.state.queue);
   }
 
   end(): void {
@@ -162,12 +197,13 @@ export class EditQueue {
   async #send(item: Item): Promise<void> {
     const { edit, confirm } = item;
     const contents = contentsOf(edit);
-    const version = this.#unanswered.get(contents) ?? this.outside.version();
+    const version = this.#unanswered.get(contents) ?? (item.opened ? this.upToDate(item.opened).version : this.outside.version());
     let error: unknown;
     try {
       const trip = await this.outside.send(edit, { ...edit.body, version, ...(confirm && { confirm }) });
       this.#unanswered.delete(contents);
       if (this.#page === 'ended') return;
+      if (trip.version === version + 1) this.#own.set(version, trip.version);
       await this.outside.store(trip);
       this.#set({ queue: this.state.queue.filter((other) => other !== item), saved: true });
       item.settle('saved');
@@ -197,8 +233,8 @@ export class EditQueue {
       await this.outside.store((details as { trip: TripView }).trip);
       const items = this.state.queue;
       this.#set({ queue: [] });
-      if (this.#page === 'open') this.#hold(items, lost ? 'unanswered' : 'stale');
-      else this.outside.tell(edit, error);
+      this.#hold(items, lost ? 'unanswered' : 'stale');
+      if (this.#page === 'left') this.outside.tell(edit, error);
     } else {
       // Without a clear answer it may be saved. The old version then keeps it from being saved twice.
       if (status === 0 || status >= 500) this.#unanswered.set(contents, version);
@@ -215,8 +251,23 @@ export class EditQueue {
     }
   }
 
-  #keep(edits: TripEdit[]): void {
-    if (this.#userId !== null) this.outside.keep(this.#userId, edits);
+  #keepFailed(): void {
+    this.#keepAll('unsaved');
+  }
+
+  /** Puts everything that waits for the traveller's word in the storage, in case the page is loaded anew. */
+  #keepAll(because: OfferReason, queue: Item[] = []): void {
+    if (this.#userId === null || this.#page === 'ended') return;
+    const { failed, offer } = this.state;
+    const kept = (items: Item[], reason: OfferReason): KeptEdit[] =>
+      items.flatMap(({ edit, form }) =>
+        form ? [] : [{ ...edit, because: this.#unanswered.has(contentsOf(edit)) ? 'unanswered' : reason }],
+      );
+    this.outside.keep(this.#userId, [
+      ...(offer ? kept(offer.items, offer.reason) : []),
+      ...kept(failed?.items ?? [], because),
+      ...kept(queue, because),
+    ]);
   }
 
   #hold(items: Item[], reason: OfferReason): void {
@@ -224,9 +275,7 @@ export class EditQueue {
   }
 
   #offer(offer: State['offer']): void {
-    const before = this.state.offer;
     this.#set({ offer: offer && some(offer) });
-    if (before && !this.state.offer) this.#keep([]);
   }
 
   #resolve(items: Item[], send: boolean): void {
@@ -246,7 +295,9 @@ export class EditQueue {
   }
 
   #set(changes: Partial<State>): void {
+    const { failed, offer } = this.state;
     this.state = { ...this.state, ...changes };
+    if (failed !== this.state.failed || offer !== this.state.offer) this.#keepFailed();
     for (const listener of this.#listeners) listener();
   }
 }

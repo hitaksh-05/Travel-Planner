@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useStatus } from '@/components/ui/Status';
 import { api } from '@/lib/client/api';
+import { endQueues } from '@/lib/client/editQueues';
 import { errorText } from '@/lib/client/errorText';
 import { currentPage, goTo, reload } from '@/lib/client/navigate';
 import { useMe } from '@/lib/client/queries';
@@ -59,8 +60,10 @@ export function Session({ children }: { children: ReactNode }) {
     if (lastId.current !== undefined && lastId.current !== me.id) {
       // Someone else logged in from another tab. The page of an emailed link would
       // lose its secret, so there only what the other person had loaded goes.
-      if (isEmailedPage(window.location.pathname)) client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.me[0] });
-      else reload();
+      if (isEmailedPage(window.location.pathname)) {
+        endQueues(client);
+        client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.me[0] });
+      } else reload();
     }
     lastId.current = me.id;
   }, [me, client]);

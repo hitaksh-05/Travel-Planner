@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as navigate from '@/lib/client/navigate';
-import { fakeServer, ME, refused, sentTo, show } from '@/lib/client/testing';
+import { fakeServer, loadTripsAgain, ME, refused, sentTo, show } from '@/lib/client/testing';
 import { testActivity, testTrip } from '@/lib/client/testTrip';
 import type { ExpenseView, TripView } from '@/lib/domain/types';
 import { TripPage } from './TripPage';
@@ -238,5 +238,31 @@ describe('currency', () => {
     await userEvent.click(button('Add expense'));
     await act(async () => {});
     expect(sentTo(sent, ADD)[0].body).toMatchObject({ version: 2, amountMinor: 6000 });
+  });
+
+  it('keeps the currency of an expense that is being typed while the trip changes elsewhere', async () => {
+    let trip = TRIP;
+    const { sent } = await open({ [`GET ${BASE}`]: () => trip });
+    await fill('Ferry', '5', 'transport');
+    trip = { ...TRIP, currency: 'JPY', version: 2 };
+    await loadTripsAgain();
+    await userEvent.type(screen.getByLabelText('Amount'), '0');
+    expect(screen.getByLabelText('Amount')).toHaveAccessibleDescription(/In EUR/);
+    await userEvent.click(button('Add expense'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(sentTo(sent, ADD)).toHaveLength(0);
+  });
+
+  it('asks before it saves an expense over a change made elsewhere', async () => {
+    const PATCH = `PATCH ${BASE}/expenses/e1`;
+    let trip = TRIP;
+    const { sent } = await open({ [`GET ${BASE}`]: () => trip, [PATCH]: () => refused('STALE_VERSION', 409, { trip }) });
+    await userEvent.click(button('Edit Tapas'));
+    await userEvent.type(screen.getByLabelText('What is it for?'), '!');
+    trip = { ...TRIP, expenses: [expense('e1', { title: 'Dinner' })], version: 2 };
+    await loadTripsAgain();
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText('This trip was changed somewhere else')).toBeInTheDocument();
+    expect(sentTo(sent, PATCH).map(({ body }) => body)).toEqual([{ version: 1, title: 'Tapas!' }]);
   });
 });

@@ -1,8 +1,10 @@
-import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { act, render } from '@testing-library/react';
+import { useEffect, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
 import type { ErrorCode, Me } from '@/lib/domain/types';
+import { queryKeys } from './queryClient';
 
 export const ME: Me = {
   id: 'u1',
@@ -17,7 +19,19 @@ export const ME: Me = {
 };
 
 /** Shows a component inside everything that the real app puts around a page. */
-export const show = (page: ReactNode) => render(<Providers>{page}</Providers>);
+export const show = (page: ReactNode) => render(<Providers><Reach />{page}</Providers>);
+
+let shown: QueryClient;
+function Reach() {
+  const client = useQueryClient();
+  useEffect(() => {
+    shown = client;
+  }, [client]);
+  return null;
+}
+
+/** What coming back to the browser tab does after a while. */
+export const loadTripsAgain = () => act(() => shown.refetchQueries({ queryKey: queryKeys.trips }));
 
 export const refused = (code: ErrorCode, status: number, details?: unknown) =>
   Response.json({ error: { code, details, ref: 'ref-1' } }, { status });

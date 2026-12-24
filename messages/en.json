@@ -425,6 +425,7 @@
       "currency": "Currency",
       "target": "Target budget (optional)",
       "targetHint": "For the whole trip and everyone on it.",
+      "targetHintIn": "In {currency}, for the whole trip and everyone on it.",
       "targetWrong": "Enter an amount, such as 1200 or 1,200.50.",
       "note": "Note (optional)",
       "noteExample": "Ideas, bookings, who comes along…",
@@ -460,6 +461,7 @@
     },
     "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
     "restored": "You were logged out before this was saved. Here is what you had typed.",
+    "oldCurrency": "The trip is now in {now}, but the amount in this form is still in {typed}. To change it, clear it first and enter it in {now}.",
     "saving": {
       "saving": "Saving…",
       "saved": "Saved",
@@ -479,6 +481,10 @@
         },
         "logged-out": {
           "title": "You were logged out before this was saved",
+          "text": "Do you still want to make this change?"
+        },
+        "unsaved": {
+          "title": "This was not saved when you were last here",
           "text": "Do you still want to make this change?"
         }
       }

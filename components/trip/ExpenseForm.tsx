@@ -1,24 +1,22 @@
 import { useTranslations } from 'next-intl';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { useStatus } from '@/components/ui/Status';
-import { changedFields } from '@/lib/client/changedFields';
 import { formatDate, formatMoney, moneyInput, parseMoneyInput } from '@/lib/client/format';
 import { addExpense, changeExpense, type ExpenseBody } from '@/lib/client/moneyEdits';
 import { FieldProblem, useForm } from '@/lib/client/useForm';
-import { useTyped } from '@/lib/client/useTyped';
+import { useTripForm, type InCurrency } from '@/lib/client/useTripForm';
 import type { Category } from '@/lib/domain/budget';
 import type { ExpenseView, TripView } from '@/lib/domain/types';
 import { CATEGORIES } from './categories';
 import { datesOf, useDateName } from './days';
 import { FormEnd } from './FormEnd';
+import { FormNotes } from './FormNotes';
 import type { TabProps } from './TripPage';
 
 interface ExpenseValues {
   title: string;
   category: Category;
   amount: string;
-  /** That the amount was typed in. The trip's own can change while the form is open. */
-  currency: string;
   /** Empty for none. */
   date: string;
   /** Only counts while the question is shown. */
@@ -30,7 +28,7 @@ export const expenseDraft = (trip: TripView, expense?: ExpenseView) => (expense 
 function startValues({ currency }: TripView, expense?: ExpenseView): ExpenseValues {
   const { title = '', category = 'transport', amountMinor, date } = expense ?? {};
   const amount = amountMinor === undefined ? '' : moneyInput(amountMinor, currency);
-  return { title, category, amount, currency, date: date ?? '', replace: true };
+  return { title, category, amount, date: date ?? '', replace: true };
 }
 
 /** The category whose estimate its first expense may replace, or null if there is nothing to ask. */
@@ -41,15 +39,17 @@ function estimateToReplace(trip: TripView, category: Category, expense?: Expense
 }
 
 /** For a new expense, or for changing one. */
-export function ExpenseForm({ me, trip, edit, expense, onClose }: TabProps & { expense?: ExpenseView; onClose(): void }) {
+export function ExpenseForm({ expense, onClose, ...props }: TabProps & { expense?: ExpenseView; onClose(): void }) {
+  const { trip } = props;
   const t = useTranslations('trip.budget.expenses');
   const texts = useTranslations('trip');
   const amountWrong = useTranslations('newTrip.fields')('targetWrong');
   const showStatus = useStatus();
-  const { values, change, start, restored } = useTyped(me.id, expenseDraft(trip, expense), startValues(trip, expense));
+  const form = useTripForm(props, expenseDraft(trip, expense), startValues(trip, expense), 'amount');
+  const { values, change } = form;
   const replaced = estimateToReplace(trip, values.category, expense);
 
-  const read = ({ title, category, amount, currency, date }: ExpenseValues): ExpenseBody => {
+  const read = ({ title, category, amount, currency, date }: ExpenseValues & InCurrency): ExpenseBody => {
     const amountMinor = parseMoneyInput(amount, currency);
     if (amountMinor === null) throw new FieldProblem({ amountMinor: amountWrong });
     return { title, category, amountMinor, date: date || null };
@@ -58,22 +58,18 @@ export function ExpenseForm({ me, trip, edit, expense, onClose }: TabProps & { e
     const typed = read(values);
     const answer = replaced && { replaceEstimate: values.replace };
     if (!expense) {
-      const outcome = await edit.submit(addExpense({ ...typed, ...answer }, values.currency));
+      const outcome = await form.submit(addExpense({ ...typed, ...answer }, form.currency));
       if (outcome === 'saved') showStatus(t('added', { name: typed.title.trim() }));
     } else {
-      const { amountMinor, ...others } = changedFields(read(start), typed);
-      const isRetyped = values.currency !== start.currency || amountMinor !== undefined;
-      const changes = { ...others, ...(isRetyped && { amountMinor: typed.amountMinor }), ...answer };
-      // Only an amount depends on the currency.
-      const currency = isRetyped ? values.currency : trip.currency;
-      if (Object.keys(changes).length > 0) await edit.submit(changeExpense(expense, changes, currency));
+      const changes = { ...form.changed(read), ...answer };
+      if (Object.keys(changes).length > 0) await form.submit(changeExpense(expense, changes, form.currency));
     }
     onClose();
   });
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {restored && <p role="status" className="field-hint">{texts('restored')}</p>}
+      <FormNotes form={form} trip={trip} />
       <div className="grid sm:grid-cols-2 gap-4">
         <TextField
           label={t('name')}
@@ -87,14 +83,14 @@ export function ExpenseForm({ me, trip, edit, expense, onClose }: TabProps & { e
         />
         <TextField
           label={t('amount')}
-          hint={t('amountHint', { currency: values.currency })}
+          hint={t('amountHint', { currency: form.currency })}
           name="amountMinor"
           inputMode="decimal"
           autoComplete="off"
           required
           value={values.amount}
           error={fields.amountMinor}
-          onChange={(event) => change({ amount: event.target.value, currency: trip.currency })}
+          onChange={(event) => change({ amount: event.target.value })}
         />
         <SelectField
           label={t('category')}

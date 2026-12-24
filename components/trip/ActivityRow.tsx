@@ -2,17 +2,18 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Confirm } from '@/components/ui/Confirm';
-import { changedFields } from '@/lib/client/changedFields';
 import { formatDuration, formatMoney } from '@/lib/client/format';
 import { changeActivity, moveStep, moveToDay, removeActivity } from '@/lib/client/tripEdits';
 import { useForm } from '@/lib/client/useForm';
-import { hasTyped, useTyped } from '@/lib/client/useTyped';
+import { useTripForm } from '@/lib/client/useTripForm';
+import { hasTyped } from '@/lib/client/useTyped';
 import type { PlannedActivity, StopView } from '@/lib/domain/types';
 import { ActivityFields, activityValues, readActivityValues } from './ActivityFields';
 import { dayValue, readDay, useDayOptions } from './days';
 import { DragHandle } from './DragHandle';
 import { useDragRow } from './dragging';
 import { FormEnd } from './FormEnd';
+import { FormNotes } from './FormNotes';
 import { StepButtons } from './StepButtons';
 import type { TabProps } from './TripPage';
 
@@ -132,20 +133,19 @@ export function ActivitySummary({ activity, currency }: { activity: PlannedActiv
   );
 }
 
-function EditForm({ me, trip, edit, activity, onClose }: ActivityProps & { onClose(): void }) {
-  const t = useTranslations('trip');
-  const { currency } = trip;
+function EditForm({ onClose, ...props }: ActivityProps & { onClose(): void }) {
+  const { trip, activity } = props;
   const own = activity.activityKey === null;
-  const { values, change, start, restored } = useTyped(me.id, draftOf(activity.id), activityValues(activity, currency));
+  const form = useTripForm(props, draftOf(activity.id), activityValues(activity, trip.currency), 'cost');
   const { onSubmit, busy, error, fields } = useForm(async () => {
-    const changes = changedFields(readActivityValues(start, currency), readActivityValues(values, currency));
-    if (Object.keys(changes).length > 0) await edit.submit(changeActivity(activity, changes));
+    const changes = form.changed(readActivityValues);
+    if (Object.keys(changes).length > 0) await form.submit(changeActivity(activity, changes, form.currency));
     onClose();
   });
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {restored && <p role="status" className="field-hint">{t('restored')}</p>}
-      <ActivityFields values={values} change={change} fields={fields} currency={currency} own={own} />
+      <FormNotes form={form} trip={trip} />
+      <ActivityFields values={form.values} change={form.change} fields={fields} currency={form.currency} own={own} />
       <FormEnd busy={busy} error={error} onCancel={onClose} />
     </form>
   );

@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { endQueues } from './editQueues';
 
 /** `changed`: logged in, or details such as the confirmed address are different. */
 export type SessionNews = 'changed' | 'logged-out';
@@ -22,6 +23,8 @@ export function hearOtherTabs(listen: (news: SessionNews) => void): () => void {
  * so all of it goes, and with it what the previous version of the site left.
  */
 export function forgetPerson(client: QueryClient): void {
+  // First, so that no edit is kept again after the storage is empty.
+  endQueues(client);
   client.clear();
   for (const storage of ['localStorage', 'sessionStorage'] as const) {
     try {

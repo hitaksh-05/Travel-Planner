@@ -202,3 +202,78 @@ test('two tabs change the same trip', async ({ page, context, db }) => {
   await expect(routeOf(page)).toHaveText(['Rome', 'London', 'Paris']);
   await expect(page.getByRole('spinbutton', { name: 'Nights in Rome' })).toHaveValue('3');
 });
+
+/** Comes back to a tab after so long that it loads the trip again. */
+async function comeBack(page: Page): Promise<void> {
+  const loaded = page.waitForResponse((response) => /\/api\/v1\/trips\/[^/]+$/.test(response.url()) && response.request().method() === 'GET');
+  await page.clock.fastForward('01:00');
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+  expect((await loaded).ok()).toBe(true);
+}
+
+test('a form stays open in one tab while the trip changes in another', async ({ page, context, db }) => {
+  await haveAccount(page, db, 'Fay Forms');
+  const { id } = await haveTrip(page);
+  const other = await context.newPage();
+  await page.clock.install();
+  await open(page, `/trips/${id}`);
+  await open(other, `/trips/${id}`);
+
+  await test.step('a change from the other tab is not written over', async () => {
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    await page.getByLabel('Name of the trip').fill('Name from the first tab');
+    await other.getByRole('button', { name: 'Edit details' }).click();
+    await other.getByLabel('Name of the trip').fill('Name from the second tab');
+    await saving(other, () => other.getByRole('button', { name: 'Save changes' }).click());
+
+    await comeBack(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Name from the second tab');
+    await expect(page.getByLabel('Name of the trip')).toHaveValue('Name from the first tab');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('This trip was changed somewhere else')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Name from the second tab');
+    await saving(page, () => page.getByRole('button', { name: 'Apply my change' }).click());
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Name from the first tab');
+  });
+
+  await test.step('an amount keeps the currency that it was typed in', async () => {
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    await page.getByLabel('Target budget').fill('500');
+    const { version } = await send<TripView>(other, 'GET', `/api/v1/trips/${id}`);
+    await send(other, 'POST', `/api/v1/trips/${id}/currency`, { version, currency: 'JPY' });
+
+    await comeBack(page);
+    await expect(page.getByText('The trip is now in JPY')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('The currency of the trip has changed')).toBeVisible();
+    expect(await send<TripView>(other, 'GET', `/api/v1/trips/${id}`)).toMatchObject({ currency: 'JPY', targetMinor: null });
+    await page.getByLabel('Target budget').fill('80000');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('This trip was changed somewhere else')).toBeVisible();
+    await saving(page, () => page.getByRole('button', { name: 'Apply my change' }).click());
+    expect(await send<TripView>(other, 'GET', `/api/v1/trips/${id}`)).toMatchObject({ currency: 'JPY', targetMinor: 80_000 });
+  });
+});
+
+test('a change that could not be saved is still there after leaving the page', async ({ page, db }) => {
+  await haveAccount(page, db, 'Lea Leaves');
+  const { id } = await haveTrip(page, { endDate: '2031-05-10' });
+  await open(page, `/trips/${id}?tab=destinations`);
+  const stops = `**/api/v1/trips/${id}/stops/*`;
+  await page.route(stops, (route) => route.fulfill({ status: 429, json: { error: { code: 'RATE_LIMITED', ref: 'x' } } }));
+  await page.getByRole('button', { name: 'One more night in Rome' }).click();
+  await expect(page.getByText('Couldn’t save')).toBeVisible();
+
+  await page.getByRole('link', { name: 'GlobeTrotter' }).first().click();
+  await expect(page).not.toHaveURL(/\/trips\//);
+  await page.goBack();
+  await expect(page.getByText('Couldn’t save')).toBeVisible();
+  await expect(page.getByText('Rome: 3 nights')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('This was not saved when you were last here')).toBeVisible();
+  await page.unroute(stops);
+  await saving(page, () => page.getByRole('button', { name: 'Apply my change' }).click());
+  await expect(page.getByRole('spinbutton', { name: 'Nights in Rome' })).toHaveValue('3');
+});

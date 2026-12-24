@@ -1,15 +1,17 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
 import { useLogOut } from '@/components/shell/Session';
 import type { TripView } from '@/lib/domain/types';
 import * as navigate from './navigate';
 import { queryKeys } from './queryClient';
-import { fakeServer, ME, refused, sentTo } from './testing';
+import { endQueues } from './editQueues';
+import { fakeServer, ME, refused, sentTo, type Sent } from './testing';
 import { testTrip } from './testTrip';
 import { useTrip } from './useTrip';
-import { useTripEdit, type TripEdit } from './useTripEdit';
+import { useTripEdit, type TripEdit, type TripEditor } from './useTripEdit';
 
 const TRIP = testTrip([['rome', 'Rome', 3]]);
 const GET = 'GET /api/v1/trips/t1';
@@ -186,7 +188,7 @@ describe('failure', () => {
     server(() => refused('BAD_INPUT', 400, { issues: [{ path: 'title', code: 'too_big' }] }));
     const hook = await open();
     await act(async () => {
-      await expect(hook.now().edit.submit(rename('A'))).rejects.toMatchObject({ code: 'BAD_INPUT' });
+      await expect(hook.now().edit.submit(rename('A'), { version: 1 })).rejects.toMatchObject({ code: 'BAD_INPUT' });
     });
     expect(hook.now().edit).toMatchObject({ status: 'idle', unsaved: [] });
   });
@@ -264,10 +266,221 @@ describe('a change made elsewhere', () => {
     const hook = await open();
     elsewhere({ note: 'x' });
     let outcome: Promise<string>;
-    await act(async () => void (outcome = hook.now().edit.submit(rename('Mine'))));
+    await act(async () => void (outcome = hook.now().edit.submit(rename('Mine'), { version: 1 })));
     await waitFor(() => expect(hook.now().edit.conflict).not.toBeNull());
     act(() => hook.now().edit.conflict!.apply());
     await act(async () => expect(await outcome).toBe('saved'));
+  });
+});
+
+describe('a form that is open', () => {
+  /** Coming back to the tab loads the trip again. */
+  const refetch = () => act(() => client.refetchQueries({ queryKey: queryKeys.trips }));
+  const submit = (hook: Opened, edit: TripEdit, version: number) =>
+    act(async () => void hook.now().edit.submit(edit, { version }).catch(() => {}));
+  const versions = (sent: Sent[]) => sentTo(sent, PATCH).map(({ body }) => (body as { version: number }).version);
+
+  it('is sent as based on the trip that it was opened on, also when a change from elsewhere was loaded since', async () => {
+    const { sent, elsewhere } = server();
+    const hook = await open();
+    elsewhere({ title: 'From the other tab' });
+    await refetch();
+    await submit(hook, rename('Mine'), 1);
+    await waitFor(() => expect(hook.now().edit.conflict).toMatchObject({ reason: 'stale', edits: ['Name: Mine'] }));
+    expect(hook.title()).toBe('From the other tab');
+    act(() => hook.now().edit.conflict!.apply());
+    await waitFor(() => expect(hook.now().trip?.title).toBe('Mine'));
+    expect(versions(sent)).toEqual([1, 2]);
+  });
+
+  it('has no conflict with changes made in this tab meanwhile', async () => {
+    const { sent } = server();
+    const hook = await open();
+    await run(hook, travellers(3), travellers(4), ADD_PARIS);
+    await waitFor(() => expect(hook.now().edit.status).toBe('saved'));
+    await refetch();
+    await submit(hook, rename('Mine'), 1);
+    await waitFor(() => expect(hook.now().trip?.title).toBe('Mine'));
+    expect(hook.now().edit.conflict).toBeNull();
+    expect(versions(sent)).toEqual([1, 2, 4]);
+  });
+
+  it.each([
+    ['before', [2, 1]],
+    ['after', [1, 2]],
+  ])('has a conflict with a change from elsewhere %s one made in this tab', async (when, expected) => {
+    const { sent, elsewhere } = server();
+    const hook = await open();
+    const steps = [
+      async () => {
+        elsewhere({ note: 'From the other tab' });
+        await refetch();
+      },
+      async () => {
+        await run(hook, travellers(3));
+        await waitFor(() => expect(hook.now().edit.status).toBe('saved'));
+      },
+    ];
+    for (const step of when === 'before' ? steps : steps.toReversed()) await step();
+    await submit(hook, rename('Mine'), 1);
+    await waitFor(() => expect(hook.now().edit.conflict).toMatchObject({ reason: 'stale' }));
+    // The form follows this tab's own changes only as far as nothing else came between.
+    expect(versions(sent)).toEqual(expected);
+    act(() => hook.now().edit.conflict!.apply());
+    await waitFor(() => expect(hook.now().trip).toMatchObject({ title: 'Mine', travellers: 3, note: 'From the other tab', version: 4 }));
+  });
+
+  it('counts as opened on the newest trip once its change was applied, also if that is refused', async () => {
+    let refuse = false;
+    const { sent, elsewhere } = server(() => (refuse ? refused('BAD_INPUT', 400) : undefined));
+    const hook = await open();
+    const opened = { version: 1 };
+    elsewhere({ note: 'x' });
+    await refetch();
+    const send = (title: string) => act(async () => void hook.now().edit.submit(rename(title), opened).catch(() => {}));
+    await send('A');
+    await waitFor(() => expect(hook.now().edit.conflict).not.toBeNull());
+    refuse = true;
+    await act(async () => hook.now().edit.conflict!.apply());
+    await waitFor(() => expect(hook.now().edit.status).toBe('idle'));
+    refuse = false;
+    await send('B');
+    await waitFor(() => expect(hook.now().trip?.title).toBe('B'));
+    expect(versions(sent)).toEqual([1, 2, 2]);
+  });
+});
+
+describe('leaving the page with a change that could not be saved', () => {
+  /** The page of the trip, and another one in the same app. */
+  function start() {
+    let editor: TripEditor;
+    let logOut: () => void;
+    function Editor() {
+      editor = useTripEdit('t1');
+      logOut = useLogOut().logOut;
+      const { trip } = useTrip('t1');
+      return trip && <p>{editor.show(trip).title}</p>;
+    }
+    const at = (page: ReactNode) => <Providers>{page}</Providers>;
+    const view = render(at(<Editor />));
+    return {
+      view,
+      edit: () => editor,
+      logOut: () => logOut(),
+      leave: () => view.rerender(at(<p>Another page</p>)),
+      comeBack: () => view.rerender(at(<Editor />)),
+    };
+  }
+  const stored = () => Object.keys({ ...sessionStorage });
+
+  it('offers it again after a visit to another page', async () => {
+    let broken = true;
+    server(() => (broken ? refused('INTERNAL', 500) : undefined));
+    const page = start();
+    await screen.findByText('Spring');
+    await act(async () => void page.edit().run(rename('A')));
+    await waitFor(() => expect(page.edit().status).toBe('failed'));
+    page.leave();
+    expect(screen.getByText('Another page')).toBeInTheDocument();
+    page.comeBack();
+    expect(page.edit()).toMatchObject({ status: 'failed', unsaved: ['Name: A'] });
+    broken = false;
+    act(() => page.edit().retry());
+    expect(await screen.findByText('A')).toBeInTheDocument();
+    await waitFor(() => expect(page.edit().status).toBe('saved'));
+    expect(stored()).toEqual([]);
+  });
+
+  it.each([['fails', refused('NOT_FOUND', 404)], ['meets a change made elsewhere', null]])(
+    'offers it again when it %s only after the page was left',
+    async (_, answer) => {
+      let finish: (() => void) | undefined;
+      const { elsewhere } = server(async () => {
+        await new Promise<void>((resolve) => (finish = resolve));
+        return answer ?? undefined;
+      });
+      const page = start();
+      await screen.findByText('Spring');
+      // From a form, which is gone with its page.
+      await act(async () => void page.edit().submit(rename('A'), { version: 1 }).catch(() => {}));
+      await waitFor(() => expect(finish).toBeDefined());
+      if (!answer) elsewhere({ note: 'x' });
+      page.leave();
+      await act(async () => finish!());
+      expect(await screen.findByText(/Name: A.*could not be saved/)).toBeInTheDocument();
+      page.comeBack();
+      await waitFor(() => expect([...page.edit().unsaved, ...(page.edit().conflict?.edits ?? [])]).toEqual(['Name: A']));
+    },
+  );
+
+  it.each([
+    ['one that was refused', () => refused('FORBIDDEN', 403), 'unsaved'],
+    ['one that may be saved already', offline, 'unanswered'],
+  ])('offers %s after the page was loaded anew', async (_, answer, reason) => {
+    server(answer);
+    const before = await open();
+    await run(before, rename('A'));
+    await waitFor(() => expect(before.now().edit.status).toBe('failed'));
+    before.unmount();
+    server();
+    const after = await open();
+    await waitFor(() => expect(after.now().edit.conflict).toMatchObject({ reason, edits: ['Name: A'] }));
+    act(() => after.now().edit.conflict!.apply());
+    await waitFor(() => expect(after.now().trip?.title).toBe('A'));
+    expect(stored()).toEqual([]);
+  });
+
+  it('forgets it when it is dismissed', async () => {
+    server(() => refused('FORBIDDEN', 403));
+    const hook = await open();
+    await run(hook, rename('A'));
+    await waitFor(() => expect(stored()).toHaveLength(1));
+    act(() => hook.now().edit.dismiss());
+    expect(stored()).toEqual([]);
+  });
+
+  it('forgets it at logout, also when that happens on another page or while it is on its way', async () => {
+    let finish: (() => void) | undefined;
+    server(async (_, count) => {
+      if (count > 1) await new Promise<void>((resolve) => (finish = resolve));
+      return refused('FORBIDDEN', 403);
+    });
+    const page = start();
+    await screen.findByText('Spring');
+    await act(async () => void page.edit().run(rename('A')));
+    await waitFor(() => expect(stored()).toHaveLength(1));
+    await act(async () => void page.edit().run(travellers(3)));
+    await waitFor(() => expect(finish).toBeDefined());
+    page.leave();
+    act(() => page.logOut());
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/login'));
+    await act(async () => {
+      finish!();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(stored()).toEqual([]);
+  });
+
+  it('never shows it to another account', async () => {
+    server(() => refused('FORBIDDEN', 403));
+    const before = await open();
+    await run(before, rename('A'));
+    await waitFor(() => expect(before.now().edit.status).toBe('failed'));
+    before.unmount();
+    fakeServer({ [GET]: () => TRIP }, { ...ME, id: 'u2' });
+    const after = await open();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(after.now().edit).toMatchObject({ conflict: null, unsaved: [] });
+  });
+
+  it('never shows it to someone who logs in while the app stays loaded', async () => {
+    // The page of an emailed link is not loaded again, or it would lose its secret.
+    server(() => refused('FORBIDDEN', 403));
+    const hook = await open();
+    await run(hook, rename('A'));
+    await waitFor(() => expect(hook.now().edit.status).toBe('failed'));
+    act(() => endQueues(client));
+    expect(hook.now().edit).toMatchObject({ status: 'idle', unsaved: [] });
   });
 });
 

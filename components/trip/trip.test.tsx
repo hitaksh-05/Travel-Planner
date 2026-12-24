@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as navigate from '@/lib/client/navigate';
-import { fakeServer, ME, refused, sentTo, show, type Sent } from '@/lib/client/testing';
+import { fakeServer, loadTripsAgain, ME, refused, sentTo, show, type Sent } from '@/lib/client/testing';
 import { testActivity, testTrip } from '@/lib/client/testTrip';
 import type { TripView } from '@/lib/domain/types';
 import { TripPage } from './TripPage';
@@ -30,6 +30,7 @@ beforeEach(() => {
   vi.spyOn(navigate, 'goTo').mockImplementation(goTo);
   // Not in jsdom; dragging brings its item into view.
   Element.prototype.scrollIntoView = () => {};
+  vi.stubGlobal('scrollBy', () => {});
 });
 
 async function open(tab: string, routes: Parameters<typeof fakeServer>[0] = {}, trip: TripView = TRIP) {
@@ -383,5 +384,156 @@ describe('activity picker', () => {
       version: 1, name: 'Picnic 🧺', category: 'other', dayOffset: 2, startTime: null, durationMin: null, costMinor: 0, costBasis: 'person', note: '',
     });
     await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
+  });
+});
+
+describe('a form that is open while the trip changes elsewhere', () => {
+  /** A trip that another tab can change. Like the real server, it refuses what is based on an older version. */
+  function shared(first: TripView = TRIP) {
+    let trip = first;
+    const change = ({ body }: Sent) => {
+      if ((body as { version: number }).version !== trip.version) return refused('STALE_VERSION', 409, { trip });
+      return (trip = { ...trip, version: trip.version + 1 });
+    };
+    return {
+      change,
+      get: { [`GET ${BASE}`]: () => trip },
+      elsewhere: (changes: Partial<TripView>) => {
+        trip = { ...trip, ...changes, version: trip.version + 1 };
+        return loadTripsAgain();
+      },
+    };
+  }
+  const inYen = () => {
+    const [paris, rome] = TRIP.stops;
+    const activities = rome.activities.map((each) => (each.id === 'walk' ? { ...each, costMinor: 2_100 } : each));
+    return { currency: 'JPY', stops: [paris, { ...rome, activities }] };
+  };
+
+  it('never stores a target that was typed in euros as one in yen', async () => {
+    const PATCH = `PATCH ${BASE}`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('overview', { ...get, [PATCH]: change });
+    await userEvent.click(button('Edit details'));
+    await userEvent.type(screen.getByLabelText(/^Target budget/), '50');
+    await elsewhere(inYen());
+    // The person goes on typing without looking up.
+    await userEvent.type(screen.getByLabelText(/^Target budget/), '0');
+    expect(screen.getByLabelText(/^Target budget/)).toHaveAccessibleDescription(/In EUR/);
+    expect(screen.getByText(/The trip is now in JPY.*still in EUR/)).toBeInTheDocument();
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(bodies(sent, PATCH)).toEqual([]);
+
+    expect(screen.getByLabelText(/^Target budget/)).toHaveAccessibleDescription(/In JPY/);
+    await userEvent.type(screen.getByLabelText(/^Target budget/), '80000');
+    await userEvent.click(button('Save changes'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
+    await waitFor(() => expect(screen.queryByLabelText(/^Target budget/)).toBeNull());
+    expect(bodies(sent, PATCH)).toEqual([{ version: 1, targetMinor: 80_000 }, { version: 2, targetMinor: 80_000 }]);
+  });
+
+  it('refuses the amount also when only the answer tells of the new currency', async () => {
+    const PATCH = `PATCH ${BASE}`;
+    let trip: TripView = TRIP;
+    const { sent } = await open('overview', { [`GET ${BASE}`]: () => trip, [PATCH]: () => refused('STALE_VERSION', 409, { trip }) });
+    await userEvent.click(button('Edit details'));
+    await userEvent.type(screen.getByLabelText(/^Target budget/), '500');
+    trip = { ...TRIP, ...inYen(), version: 2 };
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('€500');
+    await userEvent.click(button('Apply my change'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(sentTo(sent, PATCH)).toHaveLength(1);
+  });
+
+  it('saves the note of an activity whose cost was in the old currency, and leaves the cost alone', async () => {
+    const PATCH = `PATCH ${BASE}/activities/walk`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('itinerary', { ...get, [PATCH]: change });
+    await userEvent.click(button('Edit Walk'));
+    expect(screen.getByLabelText('Cost')).toHaveValue('12.50');
+    await elsewhere(inYen());
+    await userEvent.type(screen.getByLabelText('Note'), '!');
+    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription('In EUR');
+    await userEvent.click(button('Save changes'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
+    await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
+    expect(bodies(sent, PATCH)).toEqual([{ version: 1, note: 'Good shoes!' }, { version: 2, note: 'Good shoes!' }]);
+  });
+
+  it('shows what an activity costs now when a cost in the old currency was refused', async () => {
+    const PATCH = `PATCH ${BASE}/activities/walk`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('itinerary', { ...get, [PATCH]: change });
+    await userEvent.click(button('Edit Walk'));
+    fireEvent.change(screen.getByLabelText('Cost'), { target: { value: '13' } });
+    await elsewhere(inYen());
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Cost')).toHaveValue('2100');
+    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription('In JPY');
+    expect(bodies(sent, PATCH)).toEqual([]);
+  });
+
+  it('never adds an activity of their own with the cost in the wrong currency', async () => {
+    const POST = `POST ${BASE}/stops/s-rome/activities`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('activities&stop=s-rome&day=2', { ...get, [POST]: change });
+    await userEvent.click(button('Add your own'));
+    await userEvent.type(screen.getByLabelText('Name'), 'Picnic');
+    await userEvent.type(screen.getByLabelText('Cost'), '50');
+    await elsewhere(inYen());
+    await userEvent.click(button('Add activity'));
+    expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
+    expect(bodies(sent, POST)).toEqual([]);
+  });
+
+  it('asks before it saves over nights that were changed elsewhere while others were typed', async () => {
+    const PATCH = `PATCH ${BASE}/stops/s-rome`;
+    const { get, change, elsewhere } = shared();
+    const { sent } = await open('destinations', { ...get, [PATCH]: change });
+    const nights = screen.getByRole('spinbutton', { name: 'Nights in Rome' });
+    fireEvent.change(nights, { target: { value: '6' } });
+    await elsewhere({ stops: TRIP.stops.map((stop) => (stop.id === 's-rome' ? { ...stop, nights: 5 } : stop)) });
+    fireEvent.blur(nights);
+    expect(await screen.findByText('This trip was changed somewhere else')).toBeInTheDocument();
+    expect(bodies(sent, PATCH)).toEqual([{ version: 1, nights: 6 }]);
+  });
+
+  it('still asks after the login ended and the form was opened again', async () => {
+    const PATCH = `PATCH ${BASE}/activities/walk`;
+    const { view } = await open('itinerary', { [PATCH]: () => refused('LOGIN_REQUIRED', 401) });
+    await userEvent.click(button('Edit Walk'));
+    await userEvent.type(screen.getByLabelText('Note'), '!');
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(goTo).toHaveBeenCalled());
+    view.unmount();
+    const newer = { ...TRIP, title: 'From elsewhere', version: 5 };
+    const { sent } = await open('itinerary', { [PATCH]: () => refused('STALE_VERSION', 409, { trip: newer }) }, newer);
+    await userEvent.click(button('Save changes'));
+    expect(await screen.findByText('This trip was changed somewhere else')).toBeInTheDocument();
+    expect(bodies(sent, PATCH)).toEqual([{ version: 1, note: 'Good shoes!' }]);
+  });
+
+  it('counts own changes from before the login ended', async () => {
+    const PATCH = `PATCH ${BASE}/activities/walk`;
+    let ended = false;
+    const { get, change } = shared();
+    const answer = (sent: Sent) => (ended ? refused('LOGIN_REQUIRED', 401) : change(sent));
+    const { view } = await open('itinerary', { ...get, [PATCH]: answer, [`PATCH ${BASE}/activities/gelato`]: answer });
+    await userEvent.click(button('Edit Walk'));
+    await userEvent.type(screen.getByLabelText('Note'), '!');
+    await userEvent.selectOptions(screen.getByLabelText('Move “Gelato” to'), 'Not scheduled');
+    await screen.findByText('Saved');
+    ended = true;
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(goTo).toHaveBeenCalled());
+    view.unmount();
+    ended = false;
+    const { sent } = await open('itinerary', { ...get, [PATCH]: answer });
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
+    expect(bodies(sent, PATCH)).toEqual([{ version: 2, note: 'Good shoes!' }]);
   });
 });

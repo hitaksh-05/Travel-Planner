@@ -5,19 +5,22 @@ import { useStatus } from '@/components/ui/Status';
 import type { ConfirmDetails, Me, TripView } from '@/lib/domain/types';
 import { ApiError } from './api';
 import { dropDraft, keepDraft, readDraft } from './draft';
-import { EditQueue, type OfferReason, type Outcome, type TripEdit } from './editQueue';
+import { EditQueue, type KeptEdit, type Opened, type OfferReason, type Outcome, type TripEdit } from './editQueue';
+import { queueOf } from './editQueues';
 import { problemText } from './errorText';
 import { useMe, useSend } from './queries';
 import { queryKeys, tripKey } from './queryClient';
 import { tripPath } from './useTrip';
 
-export type { Outcome, TripEdit } from './editQueue';
+export type { Opened, Outcome, TripEdit } from './editQueue';
 
 export interface TripEditor {
   /** For edits that are saved as they are made. Resolves when it is settled; problems are shown by the page. */
-  run(edit: TripEdit): Promise<Outcome>;
-  /** For forms, which stay open meanwhile. Throws what the server refused, for `useForm`. */
-  submit(edit: TripEdit): Promise<Outcome>;
+  run(edit: TripEdit, opened?: Opened): Promise<Outcome>;
+  /** For forms, which stay open meanwhile. Throws what the server refused, for `useForm`. Use it through `useTripForm`. */
+  submit(edit: TripEdit, opened: Opened): Promise<Outcome>;
+  /** What a form was opened on, moved on by what this tab itself has changed since. */
+  upToDate(opened: Opened): Opened;
   /** The trip with the edits that are still being saved. */
   show(trip: TripView): TripView;
   status: 'idle' | 'saving' | 'saved' | 'failed';
@@ -49,7 +52,7 @@ export function useTripEdit(id: string): TripEditor {
 
   const [queue] = useState(() => {
     const key = tripKey(id);
-    return new EditQueue({
+    return queueOf(client, id, () => new EditQueue({
       version: () => client.getQueryData<TripView>(key)!.version,
       send: async ({ method, path, currency }, body) => {
         if (currency && currency !== client.getQueryData<TripView>(key)!.currency) throw new ApiError(409, 'CURRENCY_CHANGED');
@@ -65,23 +68,20 @@ export function useTripEdit(id: string): TripEditor {
       },
       keep: (userId, edits) => (edits.length > 0 ? keepDraft(userId, draft, edits) : dropDraft(userId, draft)),
       tell: ({ text }, error) => showStatus(t('lost', { text, reason: problemText(error) }), 'error'),
-    });
+    }));
   });
   const state = useSyncExternalStore(queue.listen, () => queue.state, () => queue.state);
 
   useEffect(() => {
     if (!userId || !queue.belongTo(userId)) return;
-    const kept = readDraft<TripEdit[]>(userId, draft);
+    const kept = readDraft<KeptEdit[]>(userId, draft);
     if (kept) queue.restore(kept);
   }, [userId, draft, queue]);
 
   const onLeave = useEffectEvent(() => {
-    const me = client.getQueryData<Me | null>(queryKeys.me);
-    if (me === undefined) queue.end();
-    else {
-      queue.leave();
-      if (me === null) queue.keepUnsent();
-    }
+    // Then it is loaded anew after the login, and the forms keep what was typed by themselves.
+    if (client.getQueryData<Me | null>(queryKeys.me) === null) queue.keepUnsent();
+    else queue.leave();
   });
   useEffect(() => {
     queue.open();
@@ -89,17 +89,17 @@ export function useTripEdit(id: string): TripEditor {
   }, [queue]);
 
   /** An amount means nothing without the currency that it was typed in. */
-  const inCurrency = (edit: TripEdit): TripEdit => {
+  const inCurrency = ({ currency, ...edit }: TripEdit): TripEdit => {
     const hasAmount = Object.entries(edit.body ?? {}).some(([name, value]) => name.endsWith('Minor') && value);
-    const currency = client.getQueryData<TripView>(tripKey(id))?.currency;
-    return hasAmount && currency ? { currency, ...edit } : edit;
+    return hasAmount ? { ...edit, currency: currency ?? client.getQueryData<TripView>(tripKey(id))?.currency } : edit;
   };
 
   const { queue: items, asking, failed, offer, saved } = state;
   const calm = asking === null && offer === null;
   return {
-    run: (edit) => queue.add(inCurrency(edit), false),
-    submit: (edit) => queue.add(inCurrency(edit), true),
+    run: (edit, opened) => queue.add(inCurrency(edit), false, opened),
+    submit: (edit, opened) => queue.add(inCurrency(edit), true, opened),
+    upToDate: (opened) => queue.upToDate(opened),
     show: (trip) => items.reduce((shown, { edit }) => edit.preview?.(shown) ?? shown, trip),
     status: items.length > 0 && !asking ? 'saving' : failed ? 'failed' : saved && calm ? 'saved' : 'idle',
     adding: items.some(({ edit }) => edit.method === 'POST'),

@@ -2,6 +2,7 @@ import { createTranslator, useTranslations } from 'next-intl';
 import { Field, SelectField, TextField } from '@/components/ui/Field';
 import { moneyInput, parseMoneyInput } from '@/lib/client/format';
 import { FieldProblem } from '@/lib/client/useForm';
+import type { InCurrency } from '@/lib/client/useTripForm';
 import { ACTIVITY_CATEGORIES, type PlannedActivity } from '@/lib/domain/types';
 import en from '@/messages/en.json';
 
@@ -36,7 +37,7 @@ export function activityValues(activity: PlannedActivity, currency: string): Act
 const text = createTranslator({ locale: 'en', messages: en, namespace: 'newTrip.fields' });
 
 /** The details as the server takes them. Throws a `FieldProblem` for a cost that is no amount. */
-export function readActivityValues({ duration, cost, startTime, ...rest }: ActivityValues, currency: string) {
+export function readActivityValues({ duration, cost, startTime, currency, ...rest }: ActivityValues & InCurrency) {
   const costMinor = cost.trim() === '' ? 0 : parseMoneyInput(cost, currency);
   if (costMinor === null) throw new FieldProblem({ costMinor: text('targetWrong') });
   return { ...rest, startTime: startTime || null, durationMin: duration === '' ? null : Number(duration), costMinor };

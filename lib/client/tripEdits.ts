@@ -4,7 +4,7 @@ import { layoutStops, sortDay, unplannedNights } from '@/lib/domain/itinerary';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
 import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
-import { formatDate } from './format';
+import { formatDate, formatMoney } from './format';
 
 // Every change that a traveller can make to the route, its activities and who sees them: what
 // to send, how to say it, and what the trip looks like until the server answers.
@@ -14,9 +14,11 @@ const t = createTranslator({ locale: 'en', messages: en, namespace: 'tripEdit' }
 
 type Fields = Record<string, unknown>;
 
-export function changeDetails(changes: Fields): TripEdit {
-  const { title, note, coverUrl } = changes;
-  return { method: 'PATCH', path: '', body: changes, text: t('details'), typed: texts(title, note, coverUrl) };
+/** `currency` is the one that amounts were typed in, here and below. */
+export function changeDetails(changes: Fields, currency?: string): TripEdit {
+  const { title, note, coverUrl, targetMinor } = changes;
+  const typed = texts(title, amount(targetMinor, currency), note, coverUrl);
+  return { method: 'PATCH', path: '', body: changes, text: t('details'), typed, currency };
 }
 
 export function addStop(city: { key: string; name: string }, nights: number): TripEdit {
@@ -57,24 +59,26 @@ export function removeStop({ id, city }: StopView): TripEdit {
 }
 
 /** `body` has either the `activityKey` of a listed activity or the traveller's own details. */
-export function addActivity({ id, city }: StopView, name: string, body: Fields): TripEdit {
+export function addActivity({ id, city }: StopView, name: string, body: Fields, currency?: string): TripEdit {
   return {
     method: 'POST',
     path: `/stops/${id}/activities`,
     body,
     text: t('addActivity', { name, city: city.name }),
-    typed: texts(body.note),
+    typed: texts(amount(body.costMinor, currency), body.note),
+    currency,
   };
 }
 
 /** For its details. The answer shows them, because the form is open until then. */
-export function changeActivity({ id, name }: PlannedActivity, changes: Fields): TripEdit {
+export function changeActivity({ id, name }: PlannedActivity, changes: Fields, currency?: string): TripEdit {
   return {
     method: 'PATCH',
     path: `/activities/${id}`,
     body: changes,
     text: t('changeActivity', { name }),
-    typed: texts(changes.name, changes.note),
+    typed: texts(changes.name, amount(changes.costMinor, currency), changes.note),
+    currency,
   };
 }
 
@@ -199,5 +203,7 @@ function sorted(activities: PlannedActivity[]): PlannedActivity[] {
 }
 
 const inOrder = (stops: StopView[], ids: string[]) => stops.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+
+const amount = (minor: unknown, currency?: string) => (typeof minor === 'number' && minor > 0 && currency ? formatMoney(minor, currency) : '');
 
 const texts = (...values: unknown[]) => values.filter((value): value is string => typeof value === 'string' && value.trim() !== '');
