@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { Activity, ActivityCategory, City, CostLevel } from '@/lib/domain/types';
 import { getDb } from '../db/client';
 import { activities, cities } from '../db/schema';
-import { contains } from '../db/search';
+import { contains, nameSearch } from '../db/search';
 
 /** The columns of a `CitySummary`. */
 export const citySummaryFields = {
@@ -15,14 +15,22 @@ export const citySummaryFields = {
   imageUrl: cities.imageUrl,
 };
 
-/** The columns of a `City`. */
-export const cityFields = {
+/** The columns that a `City` and an `AdminCity` share. */
+export const cityBaseFields = {
   ...citySummaryFields,
+  admin: cities.admin,
   region: cities.region,
   description: cities.description,
   costLevel: cities.costLevel,
   dailyCostInr: cities.dailyCostInr,
   popularity: cities.popularity,
+};
+
+/** The columns of a `City`. */
+export const cityFields = {
+  ...cityBaseFields,
+  // Only the keys of towns that `loadTowns` added end with their number.
+  costFromCountry: sql<boolean>`${cities.adminEditedAt} is null and coalesce(${cities.key} like '%-' || ${cities.geonameId}, false)`,
 };
 
 const activityFields = {
@@ -35,21 +43,38 @@ const activityFields = {
   durationMin: activities.durationMin,
 };
 
-export async function findCities(filter: { q?: string; region?: string; costLevel?: CostLevel }): Promise<City[]> {
+const MAX_CITIES = 60;
+const MAX_FOUND = 30;
+
+/** Undefined for a text too short to search with. Counts letters, so that one emoji is one. */
+export function citySearch(q: string | undefined): { found: SQL; order: SQL[] } | undefined {
+  if (!q || [...q].length < 2) return undefined;
+  const { found, rank } = nameSearch(cities.search, q);
+  return { found, order: [rank, desc(cities.population), desc(cities.popularity), asc(cities.name), asc(cities.key)] };
+}
+
+/** With a search text the best matches, else the most popular cities and then the largest. */
+export async function findCities(filter: {
+  q?: string;
+  region?: string;
+  costLevel?: CostLevel;
+  limit?: number;
+}): Promise<City[]> {
   const { q, region, costLevel } = filter;
-  const names = [cities.name, cities.countryName, cities.region, sql`array_to_string(${cities.aliases}, ' ')`];
+  const search = citySearch(q);
   return getDb()
     .select(cityFields)
     .from(cities)
     .where(
       and(
-        q ? or(...names.map((name) => contains(name, q))) : undefined,
+        search?.found,
         // Istanbul's region is "Europe/Asia" and belongs to both.
         region ? sql`${region} = any(string_to_array(${cities.region}, '/'))` : undefined,
         costLevel ? eq(cities.costLevel, costLevel) : undefined,
       ),
     )
-    .orderBy(desc(cities.popularity), asc(cities.name));
+    .orderBy(...(search?.order ?? [desc(cities.popularity), desc(cities.population), asc(cities.name), asc(cities.key)]))
+    .limit(filter.limit ?? (search ? MAX_FOUND : MAX_CITIES));
 }
 
 export async function findCity(key: string): Promise<{ id: string; city: City } | undefined> {

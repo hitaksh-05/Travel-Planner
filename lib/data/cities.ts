@@ -1,6 +1,6 @@
 import type { City } from '../domain/types';
 
-export interface CityData extends City {
+export interface CityData extends Omit<City, 'admin' | 'costFromCountry'> {
   /** Only for places that are not in the town list, such as an island. The others get theirs from it. */
   timeZone?: string;
   population?: number;
@@ -379,7 +379,7 @@ export const CITIES: CityData[] = [
   {
     key: 'north-goa',
     name: 'North Goa',
-    aliases: [],
+    aliases: ['Goa'],
     countryName: 'India',
     countryCode: 'IN',
     region: 'Asia',
@@ -391,11 +391,12 @@ export const CITIES: CityData[] = [
     dailyCostInr: 3800,
     popularity: 88,
     timeZone: 'Asia/Kolkata',
+    population: 818_000,
   },
   {
     key: 'south-goa',
     name: 'South Goa',
-    aliases: [],
+    aliases: ['Goa'],
     countryName: 'India',
     countryCode: 'IN',
     region: 'Asia',
@@ -407,6 +408,7 @@ export const CITIES: CityData[] = [
     dailyCostInr: 4200,
     popularity: 84,
     timeZone: 'Asia/Kolkata',
+    population: 640_000,
   },
   {
     key: 'delhi',

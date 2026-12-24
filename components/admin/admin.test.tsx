@@ -19,7 +19,7 @@ const page = <T,>(items: T[], total = items.length, number = 1) => ({ items, pag
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 const ROME: AdminCity = {
-  key: 'rome', name: 'Rome', aliases: ['Roma'], countryName: 'Italy', countryCode: 'IT', region: 'Europe',
+  key: 'rome', name: 'Rome', aliases: ['Roma'], countryName: 'Italy', countryCode: 'IT', admin: 'Lazio', region: 'Europe',
   lat: 41.9, lng: 12.5, imageUrl: null, description: 'Old', costLevel: 'moderate', dailyCostInr: 6000, popularity: 90,
 };
 const day = { cityKey: 'rome', title: 'First', description: 'Walk', activities: ['Colosseum', 'Forum'], costInr: 100, foodInr: 25, transportInr: 12, note: '' };

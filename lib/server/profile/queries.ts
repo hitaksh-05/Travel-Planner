@@ -1,5 +1,6 @@
-import { and, asc, eq } from 'drizzle-orm';
-import type { Me } from '@/lib/domain/types';
+import { and, asc, desc, eq } from 'drizzle-orm';
+import type { City, Me } from '@/lib/domain/types';
+import { cityFields } from '../catalogue/queries';
 import { getDb } from '../db/client';
 import { cities, itineraries, savedCities, savedItineraries, users } from '../db/schema';
 
@@ -37,6 +38,15 @@ export async function findMe(id: string): Promise<Me | undefined> {
     savedCityKeys: savedCityRows.map((row) => row.key),
     savedItineraryKeys: savedItineraryRows.map((row) => row.key),
   };
+}
+
+export async function findSavedCities(userId: string): Promise<City[]> {
+  return getDb()
+    .select(cityFields)
+    .from(savedCities)
+    .innerJoin(cities, eq(cities.id, savedCities.cityId))
+    .where(eq(savedCities.userId, userId))
+    .orderBy(desc(cities.popularity), asc(cities.name), asc(cities.key));
 }
 
 export async function updateUser(

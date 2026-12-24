@@ -155,7 +155,7 @@ export const cities = app.table(
     admin: text().notNull().default(''),
     /** 0 if unknown. */
     population: integer().notNull().default(0),
-    /** What search looks in. A trigger writes it; see `citySearchRank`. */
+    /** What search looks in. A trigger writes it; see `citySearch`. */
     search: text().notNull().default(''),
     adminEditedAt: adminEditedAt(),
   },

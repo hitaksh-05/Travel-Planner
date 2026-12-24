@@ -50,6 +50,7 @@ const city = {
   aliases: ['Oporto'],
   countryName: 'Portugal',
   countryCode: 'PT',
+  admin: 'Porto',
   region: 'Europe',
   lat: 41.15,
   lng: -8.61,
@@ -257,20 +258,32 @@ describe('cities', () => {
     const created = await cityApi.create();
     expect(created).toMatchObject({ status: 200, json: city });
     const { aliases, ...seen } = city;
-    expect((await callRoute(getCity, { params: { key: 'porto' } })).json).toEqual(seen);
+    expect((await callRoute(getCity, { params: { key: 'porto' } })).json).toEqual({ ...seen, costFromCountry: false });
 
     const edited = await cityApi.update('porto', { name: 'Porto e Gaia', imageUrl: '' });
     expect(edited.json).toEqual({ ...city, name: 'Porto e Gaia', imageUrl: null });
     expect(aliases).toEqual(edited.json.aliases);
 
     const pages = await Promise.all(['1', '2'].map((page) => cityApi.list({ page })));
-    expect(pages.map(({ json }) => [json.items.length, json.total])).toEqual([[25, 40], [15, 40]]);
+    expect(pages.map(({ json }) => [json.items.length, json.total])).toEqual([[40, 40], [0, 40]]);
+    expect(pages[0].json.pageSize).toBe(50);
     expect(pages.flatMap(({ json }) => json.items)).toContainEqual(edited.json);
 
     expect((await cityApi.remove('porto')).status).toBe(200);
     expect(errorOf(await cityApi.remove('porto'))).toEqual([404, 'NOT_FOUND']);
     expect(errorOf(await cityApi.update('porto', { name: 'X' }))).toEqual([404, 'NOT_FOUND']);
     expect(errorOf(await cityApi.update('porto', {}))).toEqual([404, 'NOT_FOUND']);
+  });
+
+  it('can be searched, also by other names, with the count of what was found', async () => {
+    await cityApi.create();
+    const found = async (q: string) => {
+      const { json } = await cityApi.list({ q });
+      return [json.total, ...json.items.map(({ key }: { key: string }) => key)];
+    };
+    expect(await found('oporto')).toEqual([1, 'porto']);
+    expect(await found('P%o')).toEqual([0]);
+    expect((await found('p'))[0]).toBe(40);
   });
 
   it.each<[string, object]>([
@@ -282,6 +295,7 @@ describe('cities', () => {
     ['aliases.0', { aliases: ['\u200b'] }],
     ['aliases', { aliases: Array(21).fill('a') }],
     ['countryCode', { countryCode: 'pt' }],
+    ['admin', { admin: 'x'.repeat(101) }],
     ['lat', { lat: 90.1 }],
     ['lng', { lng: -181 }],
     ['imageUrl', { imageUrl: 'http://img.example/a.jpg' }],

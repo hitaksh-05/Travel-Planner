@@ -9,7 +9,9 @@ import type { Activity, City } from '@/lib/domain/types';
 import type { Db } from '../db/client';
 import { activities, cities, itineraries, itineraryDays } from '../db/schema';
 import { callRoute, testDb } from '../testing';
+import { findCities } from './queries';
 import { loadCatalogue } from './load';
+import { loadTowns, type TownRow } from './towns';
 
 let db: Db;
 beforeAll(async () => {
@@ -69,11 +71,18 @@ describe('GET /cities', () => {
       costLevel: 'moderate',
       dailyCostInr: 10500,
       popularity: 99,
+      admin: '',
+      costFromCountry: false,
     });
   });
 
   it('finds nothing, without failing, for symbols', async () => {
-    for (const q of ['(', '%', '_', '\\', '％', '＼', "'"]) expect(await search({ q })).toEqual([]);
+    for (const q of ['((', '%%', '__', '\\\\', '％％', '＼＼', "''", 'r%e', 'r_me']) expect(await search({ q })).toEqual([]);
+  });
+
+  it('lists everything as usual for a text too short to search with', async () => {
+    const all = await search({});
+    for (const q of ['r', '%', '東', '🗼', ' ']) expect(await search({ q })).toEqual(all);
   });
 
   it('ignores case and accents', async () => {
@@ -88,6 +97,61 @@ describe('GET /cities', () => {
     expect(await search({ region: 'Europe', costLevel: 'budget' })).toEqual(['istanbul']);
     expect(await search({ region: 'Asia', q: 'japan' })).toEqual(['tokyo', 'kyoto', 'osaka']);
     expect((await callRoute(getCities, { query: { costLevel: 'cheap' } })).status).toBe(400);
+  });
+});
+
+describe('GET /cities with towns', () => {
+  const town = (geonameId: number, name: string, more: Partial<TownRow> = {}): TownRow => ({
+    geonameId, name, asciiName: name, aliases: [], admin: '', countryCode: 'US', lat: 40, lng: -90, population: 10_000,
+    timeZone: 'America/Chicago', ...more,
+  });
+  let reset: () => Promise<void>;
+  beforeAll(async () => {
+    ({ reset } = await testDb());
+    await loadTowns(
+      db,
+      [
+        town(1, 'Springfield', { admin: 'Illinois', population: 114_000 }),
+        town(2, 'Springfield', { admin: 'Missouri', population: 170_000 }),
+        town(3, 'Springfield', { admin: 'Queensland', countryCode: 'AU', population: 30_000 }),
+        town(4, 'Springfield Gardens', { population: 900_000 }),
+        town(5, 'West Springfield', { population: 990_000 }),
+        town(6, 'Zürich', { asciiName: 'Zurich', countryCode: 'CH', population: 341_730 }),
+        town(7, 'Tokyo', { aliases: ['東京'], countryCode: 'JP', lat: 35.7, lng: 139.7, population: 9_700_000 }),
+        ...Array.from({ length: 80 }, (_, i) => town(100 + i, `Manytown ${i}`, { population: i })),
+      ],
+      '1',
+    );
+    return reset;
+  });
+
+  it('puts whole names first, then beginnings, then the rest, each with the largest first', async () => {
+    const keys = ['springfield-2', 'springfield-1', 'springfield-3', 'springfield-gardens-4', 'west-springfield-5'];
+    expect(await search({ q: 'springfield' })).toEqual(keys);
+    const { json } = await callRoute(getCities, { query: { q: 'Springfield' } });
+    expect((json as City[]).slice(0, 3).map(({ admin, countryName }) => [admin, countryName])).toEqual([
+      ['Missouri', 'United States'], ['Illinois', 'United States'], ['Queensland', 'Australia'],
+    ]);
+  });
+
+  it('finds names without accents and in other scripts, and towns by country', async () => {
+    for (const q of ['zurich', 'ZÜRICH', 'Zür', 'switzerland']) expect(await search({ q })).toEqual(['zurich-6']);
+    expect(await search({ q: '東京' })).toEqual(['tokyo']);
+  });
+
+  it('returns 30 towns at most for a search and 60 cities without one, the popular ones first', async () => {
+    expect(await search({ q: 'manytown' })).toHaveLength(30);
+    const all = await search({});
+    expect(all).toHaveLength(60);
+    expect(all.slice(0, 39).every((key) => !/-\d+$/.test(key))).toBe(true);
+    expect(all[39]).toBe('west-springfield-5');
+    expect(await findCities({ limit: 3 })).toHaveLength(3);
+  });
+
+  it('says whose estimate the cost is', async () => {
+    const read = async (key: string) => (await callRoute(getCity, { params: { key } })).json.costFromCountry;
+    expect(await read('zurich-6')).toBe(true);
+    expect(await read('tokyo')).toBe(false);
   });
 });
 

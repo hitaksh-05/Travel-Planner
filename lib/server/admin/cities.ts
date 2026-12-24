@@ -1,6 +1,6 @@
 import { asc, countDistinct, eq, sql } from 'drizzle-orm';
 import type { AdminCity, Page } from '@/lib/domain/types';
-import { cityFields } from '../catalogue/queries';
+import { cityBaseFields, citySearch } from '../catalogue/queries';
 import { getDb } from '../db/client';
 import { isStillUsed, isUniqueViolation } from '../db/errors';
 import { catalogueDeletions, cities, itineraryDays, stops } from '../db/schema';
@@ -9,15 +9,25 @@ import { badInput } from '../http';
 import { loadPage } from './paging';
 import type { CityChanges, NewCity } from './schemas';
 
-const adminCityFields = { ...cityFields, aliases: cities.aliases };
+const adminCityFields = { ...cityBaseFields, aliases: cities.aliases };
 
-export function listCities(page = 1): Promise<Page<AdminCity>> {
+const PAGE_SIZE = 50;
+
+export function listCities({ page = 1, q }: { page?: number; q?: string }): Promise<Page<AdminCity>> {
   const db = getDb();
+  const search = citySearch(q);
   return loadPage(
     page,
-    () => db.$count(cities),
+    () => db.$count(cities, search?.found),
     ({ limit, offset }) =>
-      db.select(adminCityFields).from(cities).orderBy(asc(cities.name), asc(cities.key)).limit(limit).offset(offset),
+      db
+        .select(adminCityFields)
+        .from(cities)
+        .where(search?.found)
+        .orderBy(...(search?.order ?? [asc(cities.name), asc(cities.key)]))
+        .limit(limit)
+        .offset(offset),
+    PAGE_SIZE,
   );
 }
 

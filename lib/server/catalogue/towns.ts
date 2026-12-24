@@ -210,8 +210,13 @@ export async function loadTowns(
       if (!city && presentKeys.has(key)) return [];
       if (!city) added++;
       const { name: countryName, ...country } = COUNTRIES[town.countryCode];
-      const { asciiName: _, ...rest } = town;
-      return [{ ...rest, ...country, key, countryName, description: '', imageUrl: null }];
+      const { geonameId, name, aliases, admin, countryCode, lat, lng, population, timeZone } = town;
+      return [
+        {
+          key, geonameId, name, aliases, admin, countryCode, countryName, lat, lng, population, timeZone,
+          description: '', imageUrl: null, ...country,
+        },
+      ];
     });
     for (let i = 0; i < values.length; i += BATCH) {
       await tx

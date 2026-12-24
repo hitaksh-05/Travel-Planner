@@ -18,12 +18,17 @@ export const ACTIVITY_CATEGORIES = [
 ] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
+/** For filters. A city can be in two, such as "Europe/Asia", and admins can enter others. */
+export const REGIONS = ['Africa', 'Asia', 'Europe', 'Middle East', 'North America', 'Oceania', 'South America'] as const;
+
 export interface City {
   key: string;
   name: string;
   countryName: string;
   /** ISO 3166-1 alpha-2. */
   countryCode: string;
+  /** State or province, or empty. Tells towns with the same name apart. */
+  admin: string;
   region: string;
   lat: number;
   lng: number;
@@ -32,6 +37,8 @@ export interface City {
   costLevel: CostLevel;
   /** Rough estimate per person. */
   dailyCostInr: number;
+  /** The estimate is the same for the whole country, because there is none for this town. */
+  costFromCountry: boolean;
   /** 0-100, only for display order. */
   popularity: number;
 }
@@ -238,7 +245,7 @@ export interface AdminUser extends Pick<Me, 'id' | 'name' | 'email' | 'emailConf
 }
 
 /** Everything an admin can change. All but the key can be sent back. */
-export interface AdminCity extends City {
+export interface AdminCity extends Omit<City, 'costFromCountry'> {
   /** Other names that search finds. */
   aliases: string[];
 }

@@ -31,7 +31,7 @@ export function CityForm({ city, onClose }: { city: AdminCity | null; onClose():
     onClose();
   });
   const { fields } = form;
-  const text = (name: 'name' | 'countryName' | 'countryCode' | 'region' | 'lat' | 'lng' | 'dailyCostInr' | 'popularity') => ({
+  const text = (name: 'name' | 'admin' | 'countryName' | 'countryCode' | 'region' | 'lat' | 'lng' | 'dailyCostInr' | 'popularity') => ({
     label: field(name),
     name,
     required: true,
@@ -46,6 +46,7 @@ export function CityForm({ city, onClose }: { city: AdminCity | null; onClose():
         <TextField {...text('name')} />
         <TextField {...text('countryName')} />
         <TextField {...text('countryCode')} hint={field('countryCodeHint')} />
+        <TextField {...text('admin')} required={false} />
         <TextField {...text('region')} />
         <TextField {...text('lat')} type="number" min={-90} max={90} step="any" />
         <TextField {...text('lng')} type="number" min={-180} max={180} step="any" />
@@ -86,6 +87,7 @@ function readCity(form: FormData): Omit<AdminCity, 'key'> {
     aliases: lines('aliases'),
     countryName: text('countryName'),
     countryCode: text('countryCode'),
+    admin: text('admin'),
     region: text('region'),
     lat: number('lat'),
     lng: number('lng'),

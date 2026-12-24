@@ -5,7 +5,7 @@ import { findActivities, findCities, findCity } from './queries';
 
 const searchText = z.string().trim().max(100).optional();
 
-export const citySearch = z.strictObject({
+export const cityQuery = z.strictObject({
   q: searchText,
   region: z.string().max(100).optional(),
   costLevel: z.enum(COST_LEVELS).optional(),
@@ -21,8 +21,7 @@ export const activitySearch = z.strictObject({
     .optional(),
 });
 
-/** Most popular first. */
-export function listCities(search: z.infer<typeof citySearch>): Promise<City[]> {
+export function listCities(search: z.infer<typeof cityQuery>): Promise<City[]> {
   return findCities(search);
 }
 

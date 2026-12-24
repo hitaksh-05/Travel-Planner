@@ -22,6 +22,8 @@ export const pageQuery = z.strictObject({
     .optional(),
 });
 
+export const cityListQuery = pageQuery.extend({ q: z.string().trim().max(100).optional() });
+
 export const roleChange = z.strictObject({ role: z.enum(['user', 'admin']) });
 export type Role = z.infer<typeof roleChange>['role'];
 
@@ -30,6 +32,7 @@ const cityDetails = z.strictObject({
   aliases: words,
   countryName: shortText(100),
   countryCode: z.string().regex(/^[A-Z]{2}$/),
+  admin: z.string().trim().max(100).optional(),
   region: shortText(100),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),

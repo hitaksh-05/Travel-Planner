@@ -68,6 +68,7 @@
         "countryName": "Country",
         "countryCode": "Country code",
         "countryCodeHint": "Two capital letters, such as IN.",
+        "admin": "State or province (optional)",
         "region": "Region",
         "lat": "Latitude",
         "lng": "Longitude",

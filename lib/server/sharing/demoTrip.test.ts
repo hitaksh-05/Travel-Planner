@@ -131,7 +131,7 @@ describe('defect 11: example people', () => {
       body: { email: 'admin@example.test', password: 'local-only-password' },
     });
     expect([status, json.me?.role]).toEqual([200, 'admin']);
-  });
+  }, 120_000); // the first run loads all towns
 
   it('cannot be added by a web request: nothing the site serves can reach a script or a load', () => {
     const files = ['app', 'components', 'lib', 'instrumentation.ts', 'proxy.ts'].flatMap((entry) =>
@@ -141,8 +141,8 @@ describe('defect 11: example people', () => {
     );
     const served = files.filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$|testing\.ts$/.test(file));
     expect(served.length).toBeGreaterThan(100);
-    const loads = /seedDev|scripts\/|catalogue\/load|loadCatalogue|loadDemoTrip|ensureDatabaseSeeded/;
-    const allowed = ['lib/server/catalogue/load.ts', 'lib/server/sharing/demoTrip.ts'];
+    const loads = /seedDev|scripts\/|catalogue\/(load|towns)|loadCatalogue|loadTown|loadDemoTrip|ensureDatabaseSeeded/;
+    const allowed = ['lib/server/catalogue/load.ts', 'lib/server/catalogue/towns.ts', 'lib/server/sharing/demoTrip.ts'];
     const reaching = served.filter((file) => loads.test(readFileSync(path.join(root, file), 'utf8')));
     expect(reaching.sort()).toEqual(allowed);
   });
