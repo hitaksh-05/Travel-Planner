@@ -210,7 +210,7 @@ describe('expenses', () => {
 describe('ways to save', () => {
   it('defect 6: lists the largest costs with a link each, and changes no amount', async () => {
     const { sent } = await open();
-    const list = within(region('Ways to save'));
+    const list = within(await screen.findByRole('region', { name: 'Ways to save' }));
     expect(list.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       expect.stringMatching(/Accommodation.*rough estimate.*€700/i),
       expect.stringMatching(/Food.*rough estimate.*€250/i),

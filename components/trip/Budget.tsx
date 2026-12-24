@@ -12,10 +12,11 @@ import { Estimates } from './Estimates';
 import { Expenses } from './Expenses';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
-import { WaysToSave } from './WaysToSave';
 
 // Recharts is large, so it is only loaded for this tab.
 const BudgetChart = lazy(() => import('./BudgetChart').then(({ BudgetChart }) => ({ default: BudgetChart })));
+// Far down the page, so it does not add to what every trip loads at first.
+const WaysToSave = lazy(() => import('./WaysToSave').then(({ WaysToSave }) => ({ default: WaysToSave })));
 
 /** What the trip costs, and everything that changes it apart from activities. */
 export function Budget(props: TabProps) {
@@ -27,7 +28,9 @@ export function Budget(props: TabProps) {
       <Expenses {...props} />
       <Estimates trip={trip} edit={edit} />
       <Days trip={trip} />
-      <WaysToSave trip={trip} />
+      <Suspense fallback={<Loading />}>
+        <WaysToSave trip={trip} />
+      </Suspense>
       <Currency trip={trip} edit={edit} />
     </div>
   );
