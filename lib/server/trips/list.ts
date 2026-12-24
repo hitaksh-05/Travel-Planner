@@ -30,7 +30,13 @@ export function listTrips(userId: string, search: { q?: string }): Promise<TripS
         expenses: [...(expensesOf.get(trip.id) ?? []), ...(travelOf.get(trip.id) ?? [])],
       };
       const cityList: CitySummary[] = route.map(({ city }) => city);
-      return { ...trip, totalMinor: computeBudget(input).totalMinor, cities: cityList };
+      return {
+        ...trip,
+        totalMinor: computeBudget(input).totalMinor,
+        // `computeBudget` cannot count them, because it gets sums.
+        unpricedActivities: route.flatMap(({ id }) => costsOf.get(id) ?? []).reduce((sum, { unpriced }) => sum + unpriced, 0),
+        cities: cityList,
+      };
     });
   });
 }
@@ -94,6 +100,7 @@ function sumActivities(tx: Tx, tripIds: string[]) {
       dayOffset: sql<null>`null`,
       costBasis: plannedActivities.costBasis,
       costMinor: sql<number | null>`sum(${plannedActivities.costMinor})`.mapWith(Number),
+      unpriced: sql`count(*) filter (where ${plannedActivities.costMinor} is null)`.mapWith(Number),
     })
     .from(plannedActivities)
     .innerJoin(stops, eq(stops.id, plannedActivities.stopId))

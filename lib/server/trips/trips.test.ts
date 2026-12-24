@@ -448,6 +448,7 @@ describe('the list of trips', () => {
       .set({ costBasis: 'group', costMinor: 777 })
       .where(sql`${plannedActivities.dayOffset} is null`);
     await db.insert(plannedActivities).values({ stopId: full.stops[0].id, name: 'No price', position: 9 });
+    await db.insert(plannedActivities).values({ stopId: full.stops[1].id, name: 'No price either', position: 9 });
     const trip: TripView = (await api.get(full.id)).json;
     await api.create({ title: 'Sooner', startDate: '2026-01-01', endDate: '2026-01-02' });
     const { json } = await api.list();
@@ -463,6 +464,7 @@ describe('the list of trips', () => {
       currency: 'INR',
       targetMinor: 9_000_000,
       totalMinor: trip.budget.totalMinor,
+      unpricedActivities: 2,
       isPublic: false,
       version: 1,
       role: 'owner',
@@ -521,6 +523,7 @@ it('shows a planned catalogue activity with its key', async () => {
       position: 0,
       lat: null,
       lng: null,
+      source: null,
     },
   ]);
 });

@@ -68,6 +68,22 @@ describe('timeline, list and calendar', () => {
   });
 });
 
+describe('places from Geoapify', () => {
+  const withPlace = testTrip([['rome', 'Rome', 4, [testActivity('tower', 'Tower', { source: 'geoapify', costMinor: 500, lat: 1, lng: 1 })]]]);
+
+  it.each(['itinerary', 'itinerary&view=list', 'itinerary&view=calendar', 'map', 'budget'])('are credited in the tab %s', async (tab) => {
+    await open(`tab=${tab}`, { [`GET ${BASE}`]: () => withPlace });
+    expect(await screen.findByRole('link', { name: 'Powered by Geoapify' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: '© OpenStreetMap contributors' }).length).toBeGreaterThan(0);
+  });
+
+  it.each(['itinerary', 'budget'])('are not credited in the tab %s when there are none', async (tab) => {
+    await open(`tab=${tab}`);
+    await waitFor(() => expect(screen.queryByText('Loading…')).toBeNull());
+    expect(screen.queryByText(/Powered by/)).toBeNull();
+  });
+});
+
 describe('the map', () => {
   const at = (trip: TripView, places: [number, number][]) =>
     trip.stops.map((stop, i) => ({ ...stop, city: { ...stop.city, lat: places[i][0], lng: places[i][1] } }));

@@ -93,7 +93,7 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
           {card('showAll', { count: found.length })}
         </Button>
       )}
-      <PlacesCredit of={activities} />
+      <PlacesCredit of={activities} hours />
     </Panel>
   );
 }

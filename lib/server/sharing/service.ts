@@ -82,6 +82,7 @@ export async function getSharedTrip(shareKey: string): Promise<SharedTrip> {
         costMinor: activity.costMinor,
         costBasis: activity.costBasis,
         position: activity.position,
+        source: activity.source,
       })),
     })),
     legs: legsBetween(stops, legs).map(({ km, mode, estimatedMinutes }) => ({ km, mode, estimatedMinutes })),

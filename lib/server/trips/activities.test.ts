@@ -81,6 +81,7 @@ describe('adding an activity', () => {
         position: 0,
         lat: null,
         lng: null,
+        source: null,
       },
     ]);
     expect(json.budget.categories.activities.totalMinor).toBe(2 * 3840);

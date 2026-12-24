@@ -98,7 +98,7 @@ function Activities({ cityKey }: { cityKey: string }) {
               </Button>
             )}
             <PlacesNote status={status} />
-            <PlacesCredit of={data} />
+            <PlacesCredit of={data} hours />
           </>
         )}
       </WhenLoaded>

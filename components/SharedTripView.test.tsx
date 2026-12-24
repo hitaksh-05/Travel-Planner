@@ -60,6 +60,19 @@ describe('copying a shared trip', () => {
     expect(screen.getByText(/1 activity has no price and is not included/)).toBeInTheDocument();
   });
 
+  it('credits Geoapify and OpenStreetMap if a place came from there, and only then', () => {
+    const withSource = (source: 'geoapify' | null) => {
+      const { stops } = testTrip([['rome', 'Rome', 2, [testActivity('a', 'Walk'), testActivity('b', 'Tower', { source })]]]);
+      return show(<SharedTripView trip={{ ...TRIP, stops }} shareKey="abc" />);
+    };
+    fakeServer({}, null);
+    withSource(null).unmount();
+    expect(screen.queryByText(/Powered by/)).toBeNull();
+    withSource('geoapify');
+    expect(screen.getByRole('link', { name: 'Powered by Geoapify' })).toHaveAttribute('href', 'https://www.geoapify.com/');
+    expect(screen.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+  });
+
   it('tells towns of one name apart', () => {
     const { stops, legs } = testTrip([['a', 'Springfield', 2], ['b', 'Springfield', 2]]);
     const [first, second] = stops;

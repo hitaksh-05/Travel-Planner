@@ -9,10 +9,11 @@ import { Panel } from '@/components/ui/Panel';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { TripView } from '@/lib/domain/types';
-import { TravelCostNote, UnpricedNote } from './Breakdown';
+import { TravelCostNote } from './Breakdown';
 import { DetailsForm, detailsDraft } from './DetailsForm';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
+import { UnpricedNote } from './UnpricedNote';
 import type { TabProps } from './TripPage';
 
 export function Overview({ me, trip, edit }: TabProps) {
@@ -78,7 +79,7 @@ function Numbers({ trip }: { trip: TripView }) {
       <Fact label={t('total')} icon={<Wallet className="w-6 h-6" />} value={formatMoney(totalMinor, currency)}>
         <p>{t('totalNote')}</p>
         <TravelCostNote trip={trip} />
-        <UnpricedNote trip={trip} />
+        <UnpricedNote count={trip.budget.unpricedActivities} />
         {targetMinor !== null && <p>{t('target', { amount: formatMoney(targetMinor, currency) })}</p>}
         {targetMinor !== null && totalMinor > targetMinor && (
           <p className="font-semibold text-[var(--terracotta-dim)]">{t('over', { amount: formatMoney(totalMinor - targetMinor, currency) })}</p>

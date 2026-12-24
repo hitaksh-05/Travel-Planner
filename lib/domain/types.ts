@@ -68,10 +68,11 @@ export interface Activity {
 
 /**
  * How it went to look for places in a city: `ready`; `stale` when the list is old
- * and a new one is on its way; `limit` when today's allowance is used up; or
+ * and a new one is on its way; `limit` when today's allowance is used up;
+ * `unconfirmed` when the person has to confirm their email address first; or
  * `unavailable`. Whatever was saved before is there in any case.
  */
-export type PlacesStatus = 'ready' | 'stale' | 'limit' | 'unavailable';
+export type PlacesStatus = 'ready' | 'stale' | 'limit' | 'unconfirmed' | 'unavailable';
 
 export interface CityPlaces {
   status: PlacesStatus;
@@ -203,6 +204,8 @@ export interface PlannedActivity {
   /** Where it is, for places of the catalogue whose position is known. */
   lat: number | null;
   lng: number | null;
+  /** Whose list it is from, to be credited. As for `Activity`. */
+  source: Activity['source'];
 }
 
 export interface ExpenseView {
@@ -231,6 +234,8 @@ export interface TripSummary
     | 'role'
   > {
   totalMinor: number;
+  /** Activities whose price is unknown, so not in the total. */
+  unpricedActivities: number;
   cities: CitySummary[];
 }
 

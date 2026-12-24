@@ -19,7 +19,7 @@ const PARIS = city('paris', 'Paris', 'France');
 
 const today = todayLocal();
 const trip = (id: string, title: string, startDate: string, endDate: string, more: Partial<TripSummary> = {}): TripSummary => ({
-  id, title, startDate, endDate, coverUrl: null, travellers: 1, currency: 'EUR', targetMinor: null, totalMinor: 100_000,
+  id, title, startDate, endDate, coverUrl: null, travellers: 1, currency: 'EUR', targetMinor: null, totalMinor: 100_000, unpricedActivities: 0,
   isPublic: false, version: 3, role: 'owner', cities: [ROME], ...more,
 });
 
@@ -226,6 +226,15 @@ describe('dashboard', () => {
     expect(screen.getByText('Cities on your routes').parentElement).toHaveTextContent('1');
   });
 
+  it('says beside every total how many activities have no price', async () => {
+    const later = [addDays(today, 5), addDays(today, 9)] as const;
+    fakeServer(routes([trip('t1', 'A', ...later, { unpricedActivities: 1 }), trip('t2', 'B', ...later, { unpricedActivities: 2 })]), ME);
+    show(<Dashboard />);
+    const [stats] = await screen.findAllByText('Estimated total');
+    expect(stats.parentElement).toHaveTextContent('3 activities have no price');
+    expect(screen.getByRole('region', { name: 'Budget of this trip' })).toHaveTextContent('1 activity has no price');
+  });
+
   it('says when trips cannot be loaded, and loads them on request', async () => {
     let broken = true;
     fakeServer({ ...routes([]), 'GET /api/v1/trips': () => (broken ? refused('BAD_INPUT', 400) : [trip('t1', 'Rome', today, today)]) }, ME);
@@ -276,6 +285,14 @@ describe('trip list', () => {
     expect(withTarget).toHaveTextContent('€1,000 of €900');
     expect(withTarget).toHaveTextContent('€100 over your target');
     expect(withTarget).toHaveTextContent('+2 more');
+  });
+
+  it('says that activities without a price are not in the total', async () => {
+    fakeServer(list([now, { ...later, unpricedActivities: 2 }]), ME);
+    show(<TripList />);
+    const [without, withSome] = await screen.findAllByRole('article');
+    expect(without).not.toHaveTextContent(/no price/);
+    expect(withSome).toHaveTextContent('2 activities have no price and are not included.');
   });
 
   it('searches on the server and keeps the address', async () => {

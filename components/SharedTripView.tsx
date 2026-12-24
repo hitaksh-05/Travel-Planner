@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
+import { needCredit, PLACES_LINKS } from '@/components/catalogue/placesLinks';
 import { whereIs } from '@/components/catalogue/options';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
@@ -12,6 +13,7 @@ import en from '@/messages/en.json';
 const text = en.sharedTrip;
 // Texts with something to fill in are not plain text in the built app.
 const shared = createTranslator({ locale: 'en', messages: en, namespace: 'sharedTrip' });
+const places = createTranslator({ locale: 'en', messages: en, namespace: 'places' });
 const leg = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
@@ -97,6 +99,11 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
                 <Stop stop={stop} currency={currency} />
               </Fragment>
             ))}
+            {needCredit(trip.stops.flatMap(({ activities }) => activities)) && (
+              <p className="text-xs" style={MUTED}>
+                {places.rich('credit', PLACES_LINKS)}
+              </p>
+            )}
           </Section>
         )}
         {/* It runs in the browser, so its props are in the page for anyone to read. */}

@@ -1,10 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { Panel } from '@/components/ui/Panel';
 import { formatMoney } from '@/lib/client/format';
 import { legNames } from '@/lib/client/tripEdits';
-import type { TripView } from '@/lib/domain/types';
+import type { PlannedActivity, TripView } from '@/lib/domain/types';
 import { ESTIMATES_ID } from './Estimates';
 import { tabPage } from './tabPage';
 
@@ -18,6 +19,8 @@ interface Cost {
   /** For the whole group. */
   minor: number;
   href: string;
+  /** Whose list it is from, if it has to be credited. */
+  source?: PlannedActivity['source'];
 }
 
 /** The largest costs, with the way to each. It changes nothing and promises nothing. */
@@ -48,12 +51,13 @@ export function WaysToSave({ trip }: { trip: TripView }) {
       href: `${tabPage(trip.id, 'destinations')}#leg-${leg.fromStopId}`,
     })),
     ...trip.stops.flatMap(({ city, activities }) =>
-      activities.map(({ id, name, costMinor, costBasis }) => ({
+      activities.map(({ id, name, costMinor, costBasis, source }) => ({
         id,
         name,
         kind: t('save.activity', { city: city.name }),
         minor: (costMinor ?? 0) * (costBasis === 'person' ? travellers : 1),
         href: `${tabPage(trip.id, 'itinerary')}#activity-${id}`,
+        source,
       })),
     ),
   ];
@@ -75,6 +79,7 @@ export function WaysToSave({ trip }: { trip: TripView }) {
           </li>
         ))}
       </ol>
+      <PlacesCredit of={largest.map(({ source = null }) => ({ source }))} />
     </Panel>
   );
 }

@@ -67,6 +67,7 @@ export function findSharedActivities(tx: Tx, tripId: string) {
       costMinor: planned.costMinor,
       costBasis: planned.costBasis,
       position: planned.position,
+      source: activities.source,
     })
     .from(planned)
     .innerJoin(stops, eq(stops.id, planned.stopId))

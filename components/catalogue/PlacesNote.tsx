@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import type { useCityPlaces } from '@/lib/client/queries';
 import type { Activity } from '@/lib/domain/types';
+import { needCredit, PLACES_LINKS } from './placesLinks';
 
 /** How it went to look for places in a city, if there is something to say. */
 export function PlacesNote({ status }: { status: ReturnType<typeof useCityPlaces>['status'] }) {
@@ -14,21 +14,13 @@ export function PlacesNote({ status }: { status: ReturnType<typeof useCityPlaces
   );
 }
 
-/** Has to be with every list that has places from Geoapify, whose data is from OpenStreetMap. */
-export function PlacesCredit({ of }: { of: Pick<Activity, 'source'>[] }) {
+/** Has to be with everything that shows places from Geoapify. `hours` is for lists with opening hours. */
+export function PlacesCredit({ of, hours = false }: { of: Pick<Activity, 'source'>[]; hours?: boolean }) {
   const t = useTranslations('places');
-  if (!of.some(({ source }) => source === 'geoapify')) return null;
-  const link = (href: string) =>
-    function CreditLink(text: ReactNode) {
-      return (
-        <a href={href} target="_blank" rel="noopener" className="underline">
-          {text}
-        </a>
-      );
-    };
+  if (!needCredit(of)) return null;
   return (
     <p className="text-xs text-[var(--text-muted)]">
-      {t.rich('credit', { geoapify: link('https://www.geoapify.com/'), osm: link('https://www.openstreetmap.org/copyright') })}
+      {t.rich('credit', PLACES_LINKS)} {hours && t('hoursNote')}
     </p>
   );
 }

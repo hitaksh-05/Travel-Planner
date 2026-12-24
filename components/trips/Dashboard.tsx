@@ -13,6 +13,7 @@ import { useToday } from '@/lib/client/useToday';
 import type { DateStr } from '@/lib/domain/dates';
 import { byRelevance, timingOf } from '@/lib/domain/timing';
 import type { TripSummary } from '@/lib/domain/types';
+import { UnpricedNote } from '@/components/trip/UnpricedNote';
 import { TripCard } from './TripCard';
 
 export function Dashboard() {
@@ -82,12 +83,16 @@ function Stats({ trips }: { trips: TripSummary[] }) {
     { label: t('trips'), values: [trips.length] },
     { label: t('cities'), values: [cities.size] },
     // Amounts in different currencies cannot be added up.
-    { label: t('total'), values: amounts.length > 0 ? amounts : ['–'] },
+    {
+      label: t('total'),
+      values: amounts.length > 0 ? amounts : ['–'],
+      unpriced: trips.reduce((sum, { unpricedActivities }) => sum + unpricedActivities, 0),
+    },
     { label: t('saved'), values: [keys.length] },
   ];
   return (
     <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {stats.map(({ label, values }) => (
+      {stats.map(({ label, values, unpriced = 0 }) => (
         <div key={label} className="panel !p-4 sm:!p-6 min-w-0">
           <dt className="text-xs font-medium uppercase tracking-wider mb-3 text-[var(--text-muted)]">{label}</dt>
           {values.map((value) => (
@@ -95,6 +100,11 @@ function Stats({ trips }: { trips: TripSummary[] }) {
               {value}
             </dd>
           ))}
+          {unpriced > 0 && (
+            <dd className="mt-1 text-xs text-[var(--text-muted)]">
+              <UnpricedNote count={unpriced} />
+            </dd>
+          )}
         </div>
       ))}
     </dl>
@@ -141,6 +151,9 @@ function Budget({ trip }: { trip: TripSummary | undefined }) {
           <p className="text-sm mt-2 text-[var(--text-muted)]">
             {trip.targetMinor === null ? t('noTarget') : t('ofTarget', { target: money(trip.targetMinor) })} {t('travel')}
           </p>
+          <div className="text-sm mt-2 text-[var(--text-muted)]">
+            <UnpricedNote count={trip.unpricedActivities} />
+          </div>
         </>
       ) : (
         <p className="text-sm mt-2 text-[var(--text-muted)]">{t('budgetNone')}</p>

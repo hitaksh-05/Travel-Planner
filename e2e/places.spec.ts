@@ -25,6 +25,8 @@ test('a place that was looked up goes into the plan, onto the map and is not cou
   await expect(page.getByText('In your plan: Polar Museum')).toBeVisible();
   await expectNoSidewaysScroll(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await openTab(page, 'Day by day');
+  await expect(page.getByRole('link', { name: 'Powered by Geoapify' })).toBeVisible();
   await openTab(page, 'Budget');
   await expect(page.getByText('1 activity has no price and is not included.')).toBeVisible();
 });

@@ -9,7 +9,7 @@ import { POST as copyRoute } from '@/app/api/v1/shared/[key]/copy/route';
 import SharedTripPage, { generateMetadata } from '@/app/shared/[key]/page';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { cities, exchangeRates, expenses, plannedActivities, stops, tripLegs, tripMembers, trips, users } from '../db/schema';
+import { activities, cities, exchangeRates, expenses, plannedActivities, stops, tripLegs, tripMembers, trips, users } from '../db/schema';
 import { Providers } from '@/components/shell/Providers';
 import { callRoute, testDb } from '../testing';
 import { addUsers, fullTrip, parisAndRome, tripApi, type TripApi } from '../trips/testTrips';
@@ -156,6 +156,7 @@ describe('what others see', () => {
       durationMin: null,
       costMinor: 1_000,
       costBasis: 'person',
+      source: null,
     };
     const city = (key: string) => {
       const found = trip.stops.find((stop) => stop.city.key === key)!.city;
@@ -258,6 +259,17 @@ describe('what others see', () => {
     expect(shared.stops[0].activities.map(({ costMinor }) => costMinor)).toEqual([null, 0]);
     const { json } = await copy(trip.shareKey);
     expect(json.stops[0].activities.map((each: { costMinor: number | null }) => each.costMinor)).toEqual([null, 0]);
+  });
+
+  it('says which places have to be credited, and does so on the page', async () => {
+    const trip = await published(await parisAndRome(api));
+    await db.update(activities).set({ source: 'geoapify', placeId: '1' }).where(eq(activities.key, 'act-paris-1'));
+    expect(await page(trip.shareKey)).not.toContain('Powered by Geoapify');
+    const { json } = await api.addActivity(trip.id, trip.stops[0].id, { version: trip.version, activityKey: 'act-paris-1', dayOffset: 0 });
+    expect(json.stops[0].activities[0].source).toBe('geoapify');
+    expect((await getSharedTrip(trip.shareKey)).stops[0].activities[0].source).toBe('geoapify');
+    expect(await page(trip.shareKey)).toContain('Powered by Geoapify');
+    expect((await copy(trip.shareKey)).json.stops[0].activities[0].source).toBe('geoapify');
   });
 
   it('review focus 5: a past one-day trip without cities is shown too', async () => {

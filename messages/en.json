@@ -46,7 +46,7 @@
     "loading": "Your account is still being loaded. Try again in a moment."
   },
   "confirmBar": {
-    "text": "Confirm your email address, {email}, to be able to share trips.",
+    "text": "Confirm your email address, {email}, to be able to share trips and look for new places.",
     "send": "Send the link again",
     "sending": "Sending…",
     "sent": "We sent a new link to {email}. It works for 24 hours."
@@ -344,9 +344,11 @@
   "places": {
     "looking": "Looking for places to visit…",
     "limit": "No more new places can be looked up today. Please try again tomorrow. You can still add your own activities to a trip.",
+    "unconfirmed": "Confirm your email address to look for places here. You can already add your own activities to a trip.",
     "unavailable": "New places cannot be looked up right now. You can still add your own activities to a trip.",
     "visitor": "Log in to look for more places here.",
-    "credit": "<geoapify>Powered by Geoapify</geoapify> · <osm>© OpenStreetMap contributors</osm>. Opening hours can be out of date."
+    "credit": "<geoapify>Powered by Geoapify</geoapify> · <osm>© OpenStreetMap contributors</osm>.",
+    "hoursNote": "Opening hours can be out of date."
   },
   "dashboard": {
     "pageTitle": "Dashboard",

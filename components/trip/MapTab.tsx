@@ -43,7 +43,7 @@ export function MapTab({ trip }: TabProps) {
           );
         })}
       </ol>
-      {trip.stops.some((stop) => spotsOf(stop).length > 0) && <PlacesCredit of={[{ source: 'geoapify' }]} />}
+      <PlacesCredit of={trip.stops.flatMap(({ activities }) => activities)} />
       <StillToPlan nights={trip.unplannedNights} />
     </Panel>
   );

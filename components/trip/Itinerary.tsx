@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
+import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
@@ -55,6 +56,7 @@ export function Itinerary(props: TabProps) {
       {current === 'timeline' && <Timeline {...props} />}
       {current === 'list' && <DayList trip={trip} />}
       {current === 'calendar' && <Calendar trip={trip} />}
+      <PlacesCredit of={trip.stops.flatMap(({ activities }) => activities)} />
     </section>
   );
 }

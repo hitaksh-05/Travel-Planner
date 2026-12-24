@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Cover } from '@/components/catalogue/Cover';
 import { coverOf } from '@/components/catalogue/coverOf';
 import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
+import { UnpricedNote } from '@/components/trip/UnpricedNote';
 import { buttonClass } from '@/components/ui/Button';
 import { CARD } from '@/components/ui/Page';
 import { formatDate, formatMoney } from '@/lib/client/format';
@@ -82,7 +83,7 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
 }
 
 /** What the trip may cost, with the target beside it if there is one. */
-function Total({ trip: { totalMinor, targetMinor, currency } }: { trip: TripSummary }) {
+function Total({ trip: { totalMinor, targetMinor, currency, unpricedActivities } }: { trip: TripSummary }) {
   const t = useTranslations('trips.card');
   const total = formatMoney(totalMinor, currency);
   const over = targetMinor === null ? 0 : totalMinor - targetMinor;
@@ -108,6 +109,9 @@ function Total({ trip: { totalMinor, targetMinor, currency } }: { trip: TripSumm
       {over > 0 && (
         <p className="font-semibold text-[var(--terracotta)]">{t('over', { amount: formatMoney(over, currency) })}</p>
       )}
+      <div className="text-[var(--text-muted)]">
+        <UnpricedNote count={unpricedActivities} />
+      </div>
     </div>
   );
 }
