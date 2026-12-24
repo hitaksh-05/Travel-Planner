@@ -188,13 +188,17 @@ async function loadPhotos(files: string[], signal: AbortSignal): Promise<Map<str
   return photos;
 }
 
+/** Far more than any author needs. A huge text would keep the server busy for minutes. */
+const MAX_HTML = 5_000;
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
 /** Wikimedia writes authors as HTML. This is shown as text, never as HTML. */
 function readable(html: string, most: number): string {
   const text = html
-    .replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<[^>]*>/g, ' ')
+    .slice(0, MAX_HTML)
+    // The end can be missing, also because it was cut off.
+    .replace(/<(style|script)\b[\s\S]*?(<\/\1>|$)/gi, '')
+    .replace(/<[^>]*(>|$)/g, ' ')
     .replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi, (whole, decimal, hex, name) => {
       if (name) return ENTITIES[name.toLowerCase()] ?? whole;
       const code = decimal ? Number(decimal) : parseInt(hex, 16);

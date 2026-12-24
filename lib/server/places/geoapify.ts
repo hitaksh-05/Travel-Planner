@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import type { ActivityCategory } from '@/lib/domain/types';
 import { env } from '../env';
@@ -47,9 +48,25 @@ const KINDS: { type: string; category: ActivityCategory; durationMin: number; li
 /** What one `fetchPlaces` costs. */
 export const CREDITS_PER_FETCH = KINDS.reduce((sum, { limit }) => sum + Math.ceil(limit / PER_CREDIT), 0);
 
-/** Up to 100 places with a name within 10 km, the nearest of each kind. Sends the position and the kinds, nothing else. */
-export async function fetchPlaces(at: { lat: number; lng: number }, signal: AbortSignal): Promise<FoundPlace[]> {
-  const lists = await Promise.all(KINDS.map((kind) => fetchKind(kind, at, signal)));
+/** The most that one `fetchPlaces` finds. */
+export const PLACES_PER_FETCH = KINDS.reduce((sum, { limit }) => sum + limit, 0);
+
+/** The free plan answers about 5 requests a second, for all cities together. A little is added at random, so that those refused together do not come back together. */
+const PAUSES_MS = [1_000, 2_000];
+
+/**
+ * Up to 100 places with a name within 10 km, the nearest of each kind. Sends the
+ * position and the kinds, nothing else. `missing` has the reasons for lists that
+ * could not be had. Throws if that is all of them.
+ */
+export async function fetchPlaces(
+  at: { lat: number; lng: number },
+  signal: AbortSignal,
+): Promise<{ places: FoundPlace[]; missing: unknown[] }> {
+  const answers = await Promise.allSettled(KINDS.map((kind) => fetchPatiently(kind, at, signal)));
+  const lists = answers.flatMap((answer) => (answer.status === 'fulfilled' ? [answer.value] : []));
+  const missing: unknown[] = answers.flatMap((answer) => (answer.status === 'rejected' ? [answer.reason] : []));
+  if (lists.length === 0) throw missing[0];
   const places = new Map<string, FoundPlace>();
   const names = new Set<string>();
   for (const place of lists.flat()) {
@@ -59,7 +76,24 @@ export async function fetchPlaces(at: { lat: number; lng: number }, signal: Abor
     places.set(place.placeId, place);
     names.add(name);
   }
-  return [...places.values()];
+  return { places: [...places.values()], missing };
+}
+
+/** Tries again after a pause if it was refused for being too fast. */
+async function fetchPatiently(...question: Parameters<typeof fetchKind>): Promise<FoundPlace[]> {
+  const [, , signal] = question;
+  for (const pause of PAUSES_MS) {
+    try {
+      return await fetchKind(...question);
+    } catch (error) {
+      if (!(error instanceof PlacesError) || error.status !== 429) throw error;
+      // When the time is up, the refusal is what to report.
+      await sleep(pause * (1 + Math.random() / 2), undefined, { signal }).catch(() => {
+        throw error;
+      });
+    }
+  }
+  return fetchKind(...question);
 }
 
 async function fetchKind(kind: (typeof KINDS)[number], { lat, lng }: { lat: number; lng: number }, signal: AbortSignal) {
@@ -92,7 +126,7 @@ const maybe = text.optional().catch(undefined);
 /** Newer answers have some fields of their own for what older ones only have among the raw tags of OpenStreetMap. */
 const feature = z.object({
   properties: z.object({
-    place_id: text.pipe(z.string().min(1).max(1_000)),
+    place_id: text.pipe(z.string().min(1).max(255)),
     lat: z.number().min(-90).max(90),
     lon: z.number().min(-180).max(180),
     name: maybe,

@@ -626,7 +626,7 @@ describe('activity picker', () => {
     await waitFor(() => expect(bodies(sent, POST)).toEqual([{ version: 1, activityKey: 'place-1', dayOffset: 2 }]));
   });
 
-  it.each([['limit', /try again tomorrow/], ['unavailable', /cannot be looked up right now/]])('says so when the answer is %s, and keeps the rest', async (status, text) => {
+  it.each([['limit', /try again tomorrow/], ['unavailable', /cannot be looked up right now/], ['unconfirmed', /Confirm your email address to look for places/]])('says so when the answer is %s, and keeps the rest', async (status, text) => {
     await inRome(withPlaces(status, [listed('museum', 'Museum', 'culture', 1500)]));
     expect(await screen.findByText(text)).toBeInTheDocument();
     expect(button('Add Museum')).toBeInTheDocument();

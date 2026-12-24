@@ -6,10 +6,12 @@ import type { Activity, CityPlaces } from '@/lib/domain/types';
 import type { Db } from '../db/client';
 import { activities, cities, cityPlaceFetches, dailyCredits, plannedActivities, stops, users } from '../db/schema';
 import { env } from '../env';
+import * as rateLimiter from '../rateLimit';
 import { callRoute, testDb } from '../testing';
 import { parisAndRome, tripApi } from '../trips/testTrips';
 import { CREDITS_PER_FETCH, fetchPlaces, parsePlaces } from './geoapify';
 import sample from './geoapify.sample.json';
+import * as queries from './queries';
 import { placesFor } from './service';
 
 const KEY = 'test-only-not-a-key';
@@ -23,7 +25,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await reset();
-  [{ id: ana }] = await db.insert(users).values({ name: 'Ana', email: 'ana@example.test' }).returning();
+  [{ id: ana }] = await db.insert(users).values({ name: 'Ana', email: 'ana@example.test', emailVerified: true }).returning();
   env().GEOAPIFY_API_KEY = KEY;
 });
 afterEach(() => {
@@ -52,12 +54,16 @@ function geoapify(answer: (kind: string) => unknown = () => []): URL[] {
 }
 const one = (id: string, name: string) => (kind: string) => (kind === 'tourism.sights' ? [place(id, name)] : []);
 
-const open = async (key = 'paris', user = ana): Promise<CityPlaces> => {
-  const { status, json } = await callRoute(openCityRoute, { user, method: 'POST', params: { key } });
+const open = async (key = 'paris', user = ana, address?: string): Promise<CityPlaces> => {
+  const { status, json } = await callRoute(openCityRoute, { user, method: 'POST', params: { key }, address });
   expect(status).toBe(200);
   return json;
 };
 const found = (list: Activity[]) => list.filter(({ source }) => source === 'geoapify').map(({ name }) => name);
+const visitor = (id: string, network = 'home') => ({ id, emailConfirmed: true, network });
+const addUser = async (name: string, emailVerified = true) =>
+  (await db.insert(users).values({ name, email: `${name}@example.test`, emailVerified }).returning())[0].id;
+const tooMany = () => new Response('', { status: 429 });
 const makeOld = () => db.update(cityPlaceFetches).set({ fetchedAt: sql`now() - interval '91 days'` });
 
 describe('reading an answer', () => {
@@ -80,6 +86,7 @@ describe('reading an answer', () => {
       place('d', 'Odd', { opening_hours: 5, wiki_and_media: 'x', datasource: [], name_international: null, address_line2: {} }),
       place('e', 'Bad\0 \ud800', { wiki_and_media: { wikidata: 'Q1;Q2' } }),
       place('f', 'x'.repeat(500)),
+      place('g'.repeat(256), 'Long id'),
     ];
     const places = parsePlaces({ features }, SIGHT);
     expect(places.map(({ name }) => name)).toEqual(['Odd', 'Bad \ufffd', `${'x'.repeat(199)}…`]);
@@ -111,8 +118,32 @@ describe('asking Geoapify', () => {
       if (kind === 'entertainment.museum') return [place('m', 'Museum')];
       return kind === 'tourism.sights' ? [place('m', 'Museum'), place('t', 'Tower'), place('t2', 'tower')] : [];
     });
-    const places = await fetchPlaces({ lat: 1, lng: 1 }, AbortSignal.timeout(1_000));
+    const { places } = await fetchPlaces({ lat: 1, lng: 1 }, AbortSignal.timeout(1_000));
     expect(places.map(({ placeId, category, durationMin }) => [placeId, category, durationMin])).toEqual([['m', 'culture', 120], ['t', 'sightseeing', 90]]);
+  });
+
+  it('asks again after a pause when it was too fast', async () => {
+    let refused = false;
+    const asked = geoapify((kind) => {
+      if (kind !== 'leisure.park' || refused) return [place(kind, kind)];
+      refused = true;
+      return tooMany();
+    });
+    const start = Date.now();
+    const { places, missing } = await fetchPlaces({ lat: 1, lng: 1 }, AbortSignal.timeout(5_000));
+    expect(places).toHaveLength(4);
+    expect(missing).toEqual([]);
+    expect(asked).toHaveLength(5);
+    expect(Date.now() - start).toBeGreaterThanOrEqual(1_000);
+  });
+
+  it('gives up on a list that stays refused, without waiting past the time limit', async () => {
+    geoapify((kind) => (kind === 'leisure.park' ? tooMany() : [place(kind, kind)]));
+    const start = Date.now();
+    const { places, missing } = await fetchPlaces({ lat: 1, lng: 1 }, AbortSignal.timeout(300));
+    expect(places).toHaveLength(3);
+    expect(missing).toHaveLength(1);
+    expect(Date.now() - start).toBeLessThan(900);
   });
 });
 
@@ -205,11 +236,73 @@ describe('POST /cities/:key/places', () => {
   it('stops at 20 new cities a day for each person', async () => {
     geoapify();
     const keys = (await db.select({ key: cities.key }).from(cities).limit(21)).map(({ key }) => key);
-    for (const key of keys.slice(0, 20)) expect(await placesFor(key, ana)).toBe('ready');
-    expect(await placesFor(keys[20], ana)).toBe('limit');
-    expect(await placesFor(keys[0], ana)).toBe('ready');
-    const [{ id: ben }] = await db.insert(users).values({ name: 'Ben', email: 'ben@example.test' }).returning();
-    expect(await placesFor(keys[20], ben)).toBe('ready');
+    for (const key of keys.slice(0, 20)) expect(await placesFor(key, visitor(ana))).toBe('ready');
+    expect(await placesFor(keys[20], visitor(ana))).toBe('limit');
+    expect(await placesFor(keys[0], visitor(ana))).toBe('ready');
+    expect(await placesFor(keys[20], visitor(await addUser('ben')))).toBe('ready');
+  });
+
+  it('stops at 60 new cities a day for each network, however many accounts it has', async () => {
+    geoapify();
+    const [rome] = await db.select().from(cities).where(eq(cities.key, 'rome'));
+    const keys = Array.from({ length: 61 }, (_, i) => `town-${i}`);
+    await db.insert(cities).values(keys.map((key) => ({ ...rome, id: undefined, key })));
+    const people = await Promise.all(['a', 'b', 'c', 'd'].map((name) => addUser(name)));
+    for (const [i, key] of keys.slice(0, 60).entries()) expect(await placesFor(key, visitor(people[i % 4]))).toBe('ready');
+    expect(await placesFor(keys[60], visitor(people[0]))).toBe('limit');
+    expect(await placesFor(keys[60], visitor(people[0], 'elsewhere'))).toBe('ready');
+  });
+
+  it('looks nothing up for someone who has not confirmed their email, but shows what is saved', async () => {
+    const asked = geoapify(one('t', 'Tower'));
+    const eve = await addUser('eve', false);
+    const refused = await open('paris', eve);
+    expect(refused.status).toBe('unconfirmed');
+    expect(refused.activities.length).toBeGreaterThan(0);
+    expect(asked).toHaveLength(0);
+    expect(await db.$count(dailyCredits)).toBe(0);
+    await open('paris', ana);
+    expect(await open('paris', eve)).toMatchObject({ status: 'ready' });
+    await makeOld();
+    const before = asked.length;
+    const old = await open('paris', eve);
+    expect(old.status).toBe('stale');
+    expect(found(old.activities)).toEqual(['Tower']);
+    expect(asked).toHaveLength(before);
+  });
+
+  it('counts the network address of the request', async () => {
+    geoapify();
+    const seen = vi.spyOn(rateLimiter, 'isAllowed');
+    await open('paris', ana, '203.0.113.7');
+    expect(seen).toHaveBeenCalledWith('new-cities-network', '203.0.113.7', expect.anything());
+  });
+
+  it('keeps the lists that worked, and completes them an hour later', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    geoapify((kind) => (kind === 'leisure.park' ? new Response('', { status: 500 }) : one('t', 'Tower')(kind)));
+    const first = await open();
+    expect(first.status).toBe('ready');
+    expect(found(first.activities)).toEqual(['Tower']);
+
+    const asked = geoapify((kind) => (kind === 'leisure.park' ? [place('p', 'Park')] : one('t', 'Tower')(kind)));
+    expect(found((await open()).activities)).toEqual(['Tower']);
+    expect(asked).toHaveLength(0);
+    await db.update(cityPlaceFetches).set({ retryAt: sql`${cityPlaceFetches.retryAt} - interval '1 hour'` });
+    await open();
+    const complete = await open();
+    expect(complete.status).toBe('ready');
+    expect(found(complete.activities)).toEqual(['Park', 'Tower']);
+  });
+
+  it('deletes nothing because a list is missing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    geoapify((kind) => (kind === 'leisure.park' ? [place('p', 'Park')] : one('t', 'Tower')(kind)));
+    await open();
+    await makeOld();
+    geoapify((kind) => (kind === 'leisure.park' ? new Response('', { status: 500 }) : one('t', 'New name')(kind)));
+    await open();
+    expect(found((await open()).activities)).toEqual(['New name', 'Park']);
   });
 
   it('does without a key', async () => {
@@ -253,6 +346,65 @@ describe('POST /cities/:key/places', () => {
     const [{ id }] = await db.select().from(cities).where(eq(cities.key, 'paris'));
     await db.insert(cityPlaceFetches).values({ cityId: id, startedAt: sql`now() - interval '2 minutes'` });
     expect((await open()).status).toBe('ready');
+  });
+
+  describe('when the database has enough places', () => {
+    const { makeRoom } = queries;
+    const withMost = (most: number) =>
+      vi.spyOn(queries, 'makeRoom').mockImplementation((cityId) => makeRoom(cityId, { needed: 1, most }));
+    const savedIn = async (key: string) => found((await callRoute(getActivities, { params: { key } })).json);
+
+    it('removes those that were fetched first and that no trip has, and can look them up again', async () => {
+      geoapify((kind) => (kind === 'tourism.sights' ? [place('a', 'Planned'), place('b', 'Spare')] : []));
+      const { activities: list } = await open('paris');
+      const api = tripApi(ana);
+      const trip = await parisAndRome(api);
+      const activityKey = list.find(({ name }) => name === 'Planned')!.key;
+      const { json: planned } = await api.addActivity(trip.id, trip.stops[0].id, { version: 1, activityKey, dayOffset: 0 });
+      await db.update(cityPlaceFetches).set({ fetchedAt: sql`now() - interval '2 days'` });
+      await open('rome');
+
+      withMost(4);
+      geoapify(one('c', 'Third'));
+      expect((await open('tokyo')).status).toBe('ready');
+      expect(await savedIn('paris')).toEqual(['Planned']);
+      expect(await savedIn('rome')).toEqual(['Planned', 'Spare']);
+      expect(await savedIn('tokyo')).toEqual(['Third']);
+      expect((await api.get(trip.id)).json).toEqual(planned);
+
+      geoapify((kind) => (kind === 'tourism.sights' ? [place('a', 'Planned'), place('b', 'Spare')] : []));
+      const again = await open('paris');
+      expect(again.status).toBe('ready');
+      expect(found(again.activities)).toEqual(['Planned', 'Spare']);
+    });
+
+    it('never removes those of the app itself, or of the city that is being opened', async () => {
+      const own = await db.$count(activities);
+      geoapify(one('t', 'Tower'));
+      await open('paris');
+      await makeOld();
+      withMost(1);
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      await open('paris');
+      expect(await savedIn('paris')).toEqual(['Tower']);
+      expect(await db.$count(activities)).toBe(own + 1);
+    });
+
+    it('looks nothing up, and spends nothing, when trips use all of them', async () => {
+      const lines = vi.spyOn(console, 'error').mockImplementation(() => {});
+      geoapify(one('t', 'Tower'));
+      const { activities: list } = await open('paris');
+      const api = tripApi(ana);
+      const trip = await parisAndRome(api);
+      await api.addActivity(trip.id, trip.stops[0].id, { version: 1, activityKey: list.at(-1)!.key, dayOffset: 0 });
+      withMost(1);
+      const asked = geoapify(one('t', 'Tower'));
+      expect((await open('rome')).status).toBe('unavailable');
+      expect(asked).toHaveLength(0);
+      expect(await db.select({ credits: dailyCredits.credits }).from(dailyCredits)).toEqual([{ credits: 5 }]);
+      expect(await savedIn('paris')).toEqual(['Tower']);
+      expect(String(lines.mock.calls)).toContain('places_full');
+    });
   });
 
   it('deletes the places with their city', async () => {

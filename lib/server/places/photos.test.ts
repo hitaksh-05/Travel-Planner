@@ -1,13 +1,14 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, like, sql } from 'drizzle-orm';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as openCityRoute } from '@/app/api/v1/cities/[key]/places/route';
 import { PATCH as updateCity } from '@/app/api/v1/admin/cities/[key]/route';
 import type { CityPlaces } from '@/lib/domain/types';
 import { loadCatalogue } from '../catalogue/load';
 import type { Db } from '../db/client';
-import { activities, cities, users } from '../db/schema';
+import { activities, cities, rateLimits, users } from '../db/schema';
 import { callRoute, testDb } from '../testing';
 import { findPhoto, findPhotos } from './photos';
+import { addCityPhoto, addPlacePhotos } from './photoService';
 
 // Written from the documentation of the MediaWiki and Wikibase APIs (`formatversion=2`).
 
@@ -123,6 +124,19 @@ describe('looking for a picture', () => {
     expect(await use({}, { Artist: { value: '<b>&lt;script&gt;</b>&#x1F600;<style>.a{}</style>' } })).toMatchObject({ credit: '<script> 😀' });
   });
 
+  it('reads only the start of a huge author', async () => {
+    const use = async (Artist: string) => {
+      wikimedia({ articles: [article('Zurich', 47.37, 8.54)], files: [file('Town.jpg', {}, { Artist: { value: Artist } })] });
+      return (await findPhoto(TOWN, LATER()))?.credit;
+    };
+    const start = performance.now();
+    expect(await use(`Ana${'<style>'.repeat(60_000)}`)).toBe('Ana');
+    expect(await use(`Ana ${'<'.repeat(400_000)}`)).toBe('Ana');
+    expect(performance.now() - start).toBeLessThan(1_000);
+    // The cut can be in the middle of a tag.
+    expect(await use(`<b>Ana</b>${' '.repeat(4_980)}<a href="https://example.org/">Bo</a>`)).toBe('Ana');
+  });
+
   it('asks about many places in few requests', async () => {
     const places = Array.from({ length: 60 }, (_, i) => ({ ...TOWER, wikidataId: `Q${i + 1}` }));
     const entities = Object.fromEntries(places.map(({ wikidataId: id }) => [id, entity(id, [snak(`${id}.jpg`)], [at(48.86, 2.36)])]));
@@ -226,6 +240,61 @@ describe('opening a city', () => {
     expect((await town()).imageCredit).toBe('Ana & Bo');
     await edit({ imageUrl: 'https://img.example/a.jpg' });
     expect(await town()).toMatchObject({ imageUrl: 'https://img.example/a.jpg', imageCredit: null, imageLicence: null });
+  });
+
+  it('looks for none for someone who has not confirmed their email', async () => {
+    const [{ id: eve }] = await db.insert(users).values({ name: 'Eve', email: 'eve@example.test' }).returning();
+    const asked = wikimedia(ZURICH);
+    await callRoute(openCityRoute, { user: eve, method: 'POST', params: { key: 'town' } });
+    expect(asked).toHaveLength(0);
+    expect((await open()).city.imageUrl).not.toBeNull();
+  });
+
+  describe('limits', () => {
+    const addTowns = async (count: number) => {
+      const row = { ...(await town()), id: undefined, imageCheckedAt: null };
+      const keys = Array.from({ length: count }, (_, i) => `town-${i}`);
+      const rows = await db.insert(cities).values(keys.map((key) => ({ ...row, key }))).returning({ id: cities.id });
+      return rows.map(({ id }) => id);
+    };
+    const addPlace = (cityId: string, i: number) =>
+      db.insert(activities).values({
+        cityId, key: `p-${i}`, name: 'Tower', placeId: '1', wikidataId: 'Q1', category: 'other', description: '', durationMin: 60, source: 'geoapify', lat: 48.86, lng: 2.36,
+      });
+
+    it('stops at 50 a day for each person, for cities and places together, and leaves the rest for others', async () => {
+      const asked = wikimedia({});
+      const ids = await addTowns(51);
+      for (const id of ids.slice(0, 49)) await addCityPhoto(id, 'ana');
+      await addPlace(ids[0], 0);
+      await addPlacePhotos(ids[0], 'ana');
+      expect(asked).toHaveLength(50);
+      await addPlace(ids[1], 1);
+      await addPlacePhotos(ids[1], 'ana');
+      await addCityPhoto(ids[50], 'ana');
+      expect(asked).toHaveLength(50);
+      await addCityPhoto(ids[50], 'ben');
+      await addPlacePhotos(ids[1], 'ben');
+      expect(asked).toHaveLength(52);
+    });
+
+    it('stops at 1,500 a day for everybody together', async () => {
+      const asked = wikimedia({});
+      const [first, second, third] = await addTowns(3);
+      await addCityPhoto(first, 'ana');
+      await db.update(rateLimits).set({ count: 1_499 }).where(like(rateLimits.key, 'photos-all:%'));
+      await addCityPhoto(second, 'ben');
+      await addCityPhoto(third, 'cy');
+      expect(asked).toHaveLength(2);
+    });
+
+    it('does not count what needs no question', async () => {
+      const asked = wikimedia({});
+      for (let i = 0; i < 60; i++) await addCityPhoto(townId, 'ana');
+      const [other] = await addTowns(1);
+      await addCityPhoto(other, 'ana');
+      expect(asked).toHaveLength(2);
+    });
   });
 
   it('looks for pictures of places after the reply', async () => {

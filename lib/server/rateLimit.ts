@@ -35,3 +35,14 @@ export async function rateLimit(name: string, key: string, opts: { max: number; 
 
   if (row.count > opts.max) throw new AppError('RATE_LIMITED', { retryAfterSec: Math.max(1, row.waitSec) });
 }
+
+/** The same for work that can be left out. False instead of an error. */
+export async function isAllowed(...attempt: Parameters<typeof rateLimit>): Promise<boolean> {
+  try {
+    await rateLimit(...attempt);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'RATE_LIMITED') return false;
+    throw error;
+  }
+}

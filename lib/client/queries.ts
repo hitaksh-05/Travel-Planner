@@ -134,7 +134,7 @@ export function useCityPlaces(key: string): Loaded<Activity[]> & { status: Place
     queryFn: ({ signal }) => api<CityPlaces>('POST', `/api/v1/cities/${encodeURIComponent(key)}/places`, undefined, signal),
     enabled: Boolean(me),
     // The list must not change under someone who is choosing.
-    staleTime: 5 * 60_000,
+    staleTime: ({ state }) => (state.data?.status === 'unconfirmed' ? 0 : 5 * 60_000),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: false,

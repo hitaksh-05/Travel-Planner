@@ -24,7 +24,9 @@ export async function findCatalogueActivity(tx: Tx, cityId: string, key: string)
       costInr: activities.costInr,
     })
     .from(activities)
-    .where(and(eq(activities.cityId, cityId), eq(activities.key, key)));
+    .where(and(eq(activities.cityId, cityId), eq(activities.key, key)))
+    // Places are deleted now and then to make room, but not between this and the plan.
+    .for('key share');
   return row;
 }
 
