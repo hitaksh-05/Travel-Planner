@@ -13,6 +13,7 @@ import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
 import { whereIs } from './options';
 import { SaveButton } from './SaveButton';
+import { usePriceText } from './usePriceText';
 
 export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2' | 'h3' }) {
   const t = useTranslations('cityCard');
@@ -67,6 +68,7 @@ export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2'
 function Activities({ cityKey }: { cityKey: string }) {
   const t = useTranslations('cityCard');
   const activities = useCityActivities(cityKey);
+  const priceText = usePriceText();
   return (
     <div className="pt-4 border-t border-[var(--border-subtle)] text-sm">
       <WhenLoaded of={activities}>
@@ -78,7 +80,7 @@ function Activities({ cityKey }: { cityKey: string }) {
               {data.map(({ key, name, costInr }) => (
                 <li key={key} className="flex flex-wrap justify-between gap-x-3">
                   <span className="font-semibold text-[var(--deep-forest)]">{name}</span>
-                  <span className="text-[var(--text-muted)]">{t('price', { amount: formatRupees(costInr) })}</span>
+                  <span className="text-[var(--text-muted)]">{priceText(costInr)}</span>
                 </li>
               ))}
             </ul>

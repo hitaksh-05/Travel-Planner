@@ -11,6 +11,7 @@ import en from '@/messages/en.json';
 
 const text = en.sharedTrip;
 // Texts with something to fill in are not plain text in the built app.
+const shared = createTranslator({ locale: 'en', messages: en, namespace: 'sharedTrip' });
 const leg = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
@@ -49,6 +50,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
           </dl>
           <p className="text-xs" style={{ color: 'var(--soft-sand)' }}>
             {text.totalNote}
+            {trip.unpricedActivities > 0 && ` ${shared('unpriced', { count: trip.unpricedActivities })}`}
           </p>
           <a href={`#${COPY_ID}`} className={buttonClass('primary')}>
             {text.copyLink}
@@ -116,6 +118,12 @@ function legText({ stops, legs }: SharedTrip, i: number): string {
   return `${stops[i].city.name} → ${stops[i + 1].city.name}: ${leg(`modes.${mode}`)}, ${time}`;
 }
 
+function priceText({ costMinor, costBasis }: SharedStop['activities'][number], currency: string): string {
+  if (costMinor === null) return text.priceUnknown;
+  if (costMinor === 0) return text.free;
+  return `${formatMoney(costMinor, currency)} ${costBasis === 'person' ? text.perPerson : text.perGroup}`;
+}
+
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -173,12 +181,7 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
                   {activity.startTime && <span className="font-semibold">{activity.startTime} </span>}
                   <bdi>{activity.name}</bdi>
                 </span>
-                {activity.costMinor > 0 && (
-                  <span style={FOREST}>
-                    {formatMoney(activity.costMinor, currency)}{' '}
-                    {activity.costBasis === 'person' ? text.perPerson : text.perGroup}
-                  </span>
-                )}
+                <span style={FOREST}>{priceText(activity, currency)}</span>
               </li>
             ))}
           </ul>

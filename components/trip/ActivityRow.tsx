@@ -112,10 +112,15 @@ export function ActivityRow(props: ActivityProps) {
 export function ActivitySummary({ activity, currency }: { activity: PlannedActivity; currency: string }) {
   const t = useTranslations('trip.activity');
   const { name, category, startTime, durationMin, costMinor, costBasis, note } = activity;
+  const price = () => {
+    if (costMinor === null) return t('priceUnknown');
+    if (costMinor === 0) return t('free');
+    return `${formatMoney(costMinor, currency)} ${t(costBasis === 'person' ? 'perPerson' : 'perGroup')}`;
+  };
   const facts = [
     t(`categories.${category}`),
     ...(durationMin === null ? [] : [formatDuration(durationMin)]),
-    ...(costMinor === 0 ? [] : [`${formatMoney(costMinor, currency)} ${t(costBasis === 'person' ? 'perPerson' : 'perGroup')}`]),
+    price(),
   ];
   return (
     <div className="flex-1 min-w-0 text-sm">

@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { usePriceText } from '@/components/catalogue/usePriceText';
 import { filterOptions } from '@/components/catalogue/options';
 import { Button } from '@/components/ui/Button';
 import { SelectField, TextField } from '@/components/ui/Field';
@@ -8,7 +9,7 @@ import { CARD } from '@/components/ui/Page';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { useStatus } from '@/components/ui/Status';
-import { formatDuration, formatRupees } from '@/lib/client/format';
+import { formatDuration } from '@/lib/client/format';
 import { addActivity } from '@/lib/client/tripEdits';
 import { ACTIVITY_CATEGORIES, type Activity } from '@/lib/domain/types';
 import type { PickerProps } from './Activities';
@@ -19,7 +20,7 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
   const t = useTranslations('trip.pick');
   const common = useTranslations('common');
   const activity = useTranslations('trip.activity');
-  const card = useTranslations('cityCard');
+  const priceText = usePriceText();
   const dayName = useDayName(trip);
   const showStatus = useStatus();
   const [filters, setFilters] = useState({ q: '', category: '', maxCost: '' });
@@ -65,7 +66,7 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
               <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{each.name}</h3>
               <p className="flex-1 line-clamp-3 text-[var(--text-secondary)]">{each.description}</p>
               <p className="text-xs text-[var(--text-muted)]">
-                {formatDuration(each.durationMin)} · {card('price', { amount: formatRupees(each.costInr) })}
+                {formatDuration(each.durationMin)} · {priceText(each.costInr)}
               </p>
               {stop.activities.some(({ activityKey }) => activityKey === each.key) && (
                 <p className="text-xs font-semibold text-[var(--deep-forest)]">{t('planned')}</p>
@@ -85,7 +86,7 @@ function matches({ name, description, category, costInr }: Activity, filters: { 
   return (
     plain(`${name} ${description}`).includes(plain(filters.q.trim())) &&
     (filters.category === '' || category === filters.category) &&
-    (filters.maxCost === '' || costInr <= Number(filters.maxCost))
+    (filters.maxCost === '' || (costInr !== null && costInr <= Number(filters.maxCost)))
   );
 }
 

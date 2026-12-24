@@ -44,7 +44,7 @@ export async function getSharedTrip(shareKey: string): Promise<SharedTrip> {
   const spans = layoutStops(trip.startDate, stops);
   // As if there were no expenses and both estimates were on. Adding expenses would reveal
   // their sum, and a missing estimate would reveal that the owner has entered one.
-  const { totalMinor } = computeBudget({
+  const { totalMinor, unpricedActivities } = computeBudget({
     startDate: trip.startDate,
     endDate: trip.endDate,
     travellers: trip.travellers,
@@ -66,6 +66,7 @@ export async function getSharedTrip(shareKey: string): Promise<SharedTrip> {
     currency: trip.currency,
     ownerName: trip.ownerName,
     totalMinor,
+    unpricedActivities,
     stops: stops.map(({ city, activities }, i) => ({
       city,
       arrival: spans[i].arrival,

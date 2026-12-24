@@ -85,7 +85,7 @@ describe('using a ready-made trip', () => {
           cityKey: day.cityKey,
           name,
           startTime: null,
-          costMinor: 0,
+          costMinor: null,
         })),
       ),
     );

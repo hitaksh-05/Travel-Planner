@@ -108,8 +108,20 @@ describe('schema', () => {
         insert into app.cities
           (key, name, country_name, country_code, region, lat, lng, description, cost_level, daily_cost_inr)
         values ('rome', 'Rome', 'Italy', 'IT', 'Europe', 41.9, 12.5, 'Old', 'moderate', 1)`);
+      await old.execute(sql`
+        with u as (insert into app.users (name, email) values ('B', 'b@example.test') returning id),
+          t as (insert into app.trips (created_by, client_token, title, start_date, end_date)
+            select id, gen_random_uuid(), 'T', '2027-01-01', '2027-01-02' from u returning id),
+          s as (insert into app.stops (trip_id, city_id, position, nights)
+            select t.id, c.id, 0, 1 from t, app.cities c returning id),
+          a as (insert into app.activities (key, city_id, name, category, description, cost_inr, duration_min)
+            select 'free', id, 'Free', 'other', '', 0, 60 from app.cities returning id)
+        insert into app.planned_activities (stop_id, activity_id, name, cost_minor, position)
+        select s.id, null::uuid, 'Left empty', 0, 0 from s
+        union all select s.id, null, 'Priced', 5, 1 from s
+        union all select s.id, a.id, 'Free', 0, 2 from s, a`);
       const read = async () => [
-        ...(await old.execute(sql`select to_jsonb(u) as row from app.users u`)).rows,
+        ...(await old.execute(sql`select to_jsonb(u) as row from app.users u where name = 'A'`)).rows,
         ...(await old.execute(sql`select to_jsonb(c) as row from app.cities c`)).rows,
       ].map(({ row }) => row as object);
       const before = await read();
@@ -122,6 +134,9 @@ describe('schema', () => {
           search: '\nrome\n\n\titaly\n',
         },
       ]);
+      // An empty cost was stored as 0, which now means free.
+      const { rows } = await old.execute(sql`select name, cost_minor::int as cost from app.planned_activities order by position`);
+      expect(rows).toEqual([{ name: 'Left empty', cost: null }, { name: 'Priced', cost: 5 }, { name: 'Free', cost: 0 }]);
     } finally {
       rmSync(migrationsFolder, { recursive: true });
       await old.$client.end();

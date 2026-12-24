@@ -2,14 +2,14 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeServer, ME, sentTo, show } from '@/lib/client/testing';
-import { testTrip } from '@/lib/client/testTrip';
+import { testActivity, testTrip } from '@/lib/client/testTrip';
 import { navigation } from '@/lib/client/testNavigation';
 import type { SharedTrip } from '@/lib/domain/types';
 import { SharedTripView } from './SharedTripView';
 
 const TRIP: SharedTrip = {
   title: 'Spring', note: '', coverUrl: null, startDate: '2027-03-01', endDate: '2027-03-08', travellers: 2,
-  currency: 'EUR', ownerName: 'Bo', totalMinor: 120_000, stops: [], legs: [],
+  currency: 'EUR', ownerName: 'Bo', totalMinor: 120_000, unpricedActivities: 0, stops: [], legs: [],
 };
 const COPY = 'POST /api/v1/shared/abc/copy';
 
@@ -49,6 +49,15 @@ describe('copying a shared trip', () => {
     unmount();
     show(<SharedTripView trip={{ ...TRIP, stops: [rome, bari], legs: [{ km: 370, mode: 'ferry', estimatedMinutes: null }] }} shareKey="abc" />);
     expect(screen.getByText('Rome → Bari: Ferry, no time estimate')).toBeInTheDocument();
+  });
+
+  it('says which prices are unknown and which are free', () => {
+    const { stops } = testTrip([['rome', 'Rome', 2, [testActivity('a', 'Park', { costMinor: null }), testActivity('b', 'Walk', { costMinor: 0 })]]]);
+    fakeServer({}, null);
+    show(<SharedTripView trip={{ ...TRIP, stops, unpricedActivities: 1 }} shareKey="abc" />);
+    expect(screen.getByText('price unknown')).toBeInTheDocument();
+    expect(screen.getByText('free')).toBeInTheDocument();
+    expect(screen.getByText(/1 activity has no price and is not included/)).toBeInTheDocument();
   });
 
   it('tells towns of one name apart', () => {

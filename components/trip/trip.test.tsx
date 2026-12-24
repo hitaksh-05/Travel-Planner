@@ -494,6 +494,22 @@ describe('days', () => {
     expect(bodies(sent, PATCH)).toEqual([{ version: 1, startTime: null, costMinor: 2000, costBasis: 'group' }]);
   });
 
+  it('tells an unknown price from a free one, and can change one into the other', async () => {
+    const PATCH = `PATCH ${BASE}/activities/walk`;
+    const free = testTrip([['rome', 'Rome', 2, [testActivity('walk', 'Walk', { costMinor: 0 }), testActivity('park', 'Park', { costMinor: null, position: 1 })]]]);
+    const { sent } = await open('itinerary', { [PATCH]: () => ({ ...free, version: 2 }) }, free);
+    expect(screen.getByText(/· free$/)).toBeInTheDocument();
+    expect(screen.getByText(/· price unknown$/)).toBeInTheDocument();
+    await userEvent.click(button('Edit Park'));
+    expect(screen.getByLabelText('Cost')).toHaveValue('');
+    await userEvent.click(button('Cancel'));
+    await userEvent.click(button('Edit Walk'));
+    expect(screen.getByLabelText('Cost')).toHaveValue('0');
+    await userEvent.clear(screen.getByLabelText('Cost'));
+    await userEvent.click(button('Save changes'));
+    await waitFor(() => expect(bodies(sent, PATCH)).toEqual([{ version: 1, costMinor: null }]));
+  });
+
   it('keeps the name and type of listed activities fixed', async () => {
     await open('itinerary');
     await userEvent.click(button('Edit Museum'));
@@ -598,7 +614,7 @@ describe('activity picker', () => {
     await userEvent.click(button('Add activity'));
     await waitFor(() => expect(sentTo(sent, POST)).toHaveLength(1));
     expect(bodies(sent, POST)[0]).toEqual({
-      version: 1, name: 'Picnic 🧺', category: 'other', dayOffset: 2, startTime: null, durationMin: null, costMinor: 0, costBasis: 'person', note: '',
+      version: 1, name: 'Picnic 🧺', category: 'other', dayOffset: 2, startTime: null, durationMin: null, costMinor: null, costBasis: 'person', note: '',
     });
     await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
   });
@@ -691,7 +707,7 @@ describe('a form that is open while the trip changes elsewhere', () => {
     expect(screen.getByLabelText('Cost')).toHaveValue('12.50');
     await elsewhere(inYen());
     await userEvent.type(screen.getByLabelText('Note'), '!');
-    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription('In EUR');
+    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription(/^In EUR/);
     await userEvent.click(button('Save changes'));
     await userEvent.click(await screen.findByRole('button', { name: 'Apply my change' }));
     await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
@@ -708,7 +724,7 @@ describe('a form that is open while the trip changes elsewhere', () => {
     await userEvent.click(button('Save changes'));
     expect(await screen.findByText(/currency of the trip has changed/)).toBeInTheDocument();
     expect(screen.getByLabelText('Cost')).toHaveValue('2100');
-    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription('In JPY');
+    expect(screen.getByLabelText('Cost')).toHaveAccessibleDescription(/^In JPY/);
     expect(bodies(sent, PATCH)).toEqual([]);
   });
 

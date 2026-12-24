@@ -93,7 +93,7 @@ function sumActivities(tx: Tx, tripIds: string[]) {
       stopId: plannedActivities.stopId,
       dayOffset: sql<null>`null`,
       costBasis: plannedActivities.costBasis,
-      costMinor: sql`sum(${plannedActivities.costMinor})`.mapWith(Number),
+      costMinor: sql<number | null>`sum(${plannedActivities.costMinor})`.mapWith(Number),
     })
     .from(plannedActivities)
     .innerJoin(stops, eq(stops.id, plannedActivities.stopId))

@@ -17,6 +17,7 @@ const BUDGET: TripView['budget'] = {
   averageDailyMinor: 12_000,
   remainingMinor: null,
   unscheduledMinor: 1_500,
+  unpricedActivities: 0,
   categories: {
     transport: amounts(0),
     accommodation: amounts(70_000, 70_000),
@@ -100,6 +101,14 @@ describe('the numbers', () => {
     view.unmount();
     await open({}, { ...route, legs: route.legs.map((leg) => ({ ...leg, costMinor: 4_000 })) });
     expect(screen.queryByText(/Travel costs|unknown/)).toBeNull();
+  });
+
+  it('says how many activities have no price', async () => {
+    const { view } = await open();
+    expect(screen.queryByText(/no price/)).toBeNull();
+    view.unmount();
+    await open({}, { ...TRIP, budget: { ...BUDGET, unpricedActivities: 2 } });
+    expect(screen.getByText('2 activities have no price and are not included.')).toBeInTheDocument();
   });
 
   it('claims nothing about a target that is not there', async () => {

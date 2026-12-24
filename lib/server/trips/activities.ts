@@ -43,7 +43,8 @@ async function fromCatalogue(tx: Tx, trip: TripRow, stop: StopRow, key: string) 
   const found = await findCatalogueActivity(tx, stop.cityId, key);
   if (!found) return badInput([{ path: 'activityKey', code: 'unknown' }]);
   const { costInr, ...copied } = found;
-  return { ...copied, costMinor: inrToMinor(costInr, trip.currency, trip.inrRate), costBasis: 'person' as const };
+  const costMinor = costInr === null ? null : inrToMinor(costInr, trip.currency, trip.inrRate);
+  return { ...copied, costMinor, costBasis: 'person' as const };
 }
 
 export function updateActivity(

@@ -5,7 +5,7 @@ import { Loading } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import type { TripView } from '@/lib/domain/types';
-import { Breakdown, TravelCostNote } from './Breakdown';
+import { Breakdown, TravelCostNote, UnpricedNote } from './Breakdown';
 import { Currency } from './Currency';
 import { Estimates } from './Estimates';
 import { Expenses } from './Expenses';
@@ -43,6 +43,7 @@ function Summary({ trip }: { trip: TripView }) {
     <dl aria-label={t('summary')} className="grid sm:grid-cols-3 gap-4">
       <Fact label={t('total')} value={money(totalMinor)}>
         <TravelCostNote trip={trip} />
+        <UnpricedNote trip={trip} />
       </Fact>
       <Fact label={t('perDay')} value={money(averageDailyMinor)} />
       <Fact label={t('target')} value={targetMinor === null ? t('noTarget') : money(targetMinor)}>

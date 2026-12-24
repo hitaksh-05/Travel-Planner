@@ -50,8 +50,8 @@ export interface Activity {
   category: ActivityCategory;
   description: string;
   imageUrl: string | null;
-  /** Per person. */
-  costInr: number;
+  /** Per person. Null means unknown, never free. */
+  costInr: number | null;
   durationMin: number;
 }
 
@@ -170,7 +170,8 @@ export interface PlannedActivity {
   /** `HH:MM`. */
   startTime: string | null;
   durationMin: number | null;
-  costMinor: number;
+  /** Null means unknown, never free. */
+  costMinor: number | null;
   costBasis: 'person' | 'group';
   note: string;
   position: number;
@@ -211,6 +212,8 @@ export interface SharedTrip
   ownerName: string;
   /** Both estimates plus the activities shown. The owner's own total can differ, because it has their expenses. */
   totalMinor: number;
+  /** Activities whose price is unknown, so not in the total. */
+  unpricedActivities: number;
   stops: SharedStop[];
   /** The first is between the first two stops. */
   legs: Pick<LegView, 'km' | 'mode' | 'estimatedMinutes'>[];

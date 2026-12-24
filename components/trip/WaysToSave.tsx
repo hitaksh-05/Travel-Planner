@@ -52,7 +52,7 @@ export function WaysToSave({ trip }: { trip: TripView }) {
         id,
         name,
         kind: t('save.activity', { city: city.name }),
-        minor: costBasis === 'person' ? costMinor * travellers : costMinor,
+        minor: (costMinor ?? 0) * (costBasis === 'person' ? travellers : 1),
         href: `${tabPage(trip.id, 'itinerary')}#activity-${id}`,
       })),
     ),

@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import type { Tx } from '../db/client';
 import { expenses, plannedActivities, stops } from '../db/schema';
 
@@ -31,13 +31,13 @@ export async function deleteExpenseRow(tx: Tx, id: string): Promise<void> {
   await tx.delete(expenses).where(eq(expenses.id, id));
 }
 
-/** Passes the cost of every activity and the amount of every expense of a trip through `convert`. */
+/** Passes the known cost of every activity and the amount of every expense of a trip through `convert`. */
 export async function convertAmounts(tx: Tx, tripId: string, convert: (minor: number) => number): Promise<void> {
   const costs = await tx
-    .select({ id: plannedActivities.id, minor: plannedActivities.costMinor })
+    .select({ id: plannedActivities.id, minor: sql<number>`${plannedActivities.costMinor}`.mapWith(Number) })
     .from(plannedActivities)
     .innerJoin(stops, eq(stops.id, plannedActivities.stopId))
-    .where(eq(stops.tripId, tripId));
+    .where(and(eq(stops.tripId, tripId), isNotNull(plannedActivities.costMinor)));
   const spent = await tx
     .select({ id: expenses.id, minor: expenses.amountMinor })
     .from(expenses)

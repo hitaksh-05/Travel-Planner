@@ -334,7 +334,9 @@
     "activities": "Activities",
     "activitiesIn": "Activities in {name}",
     "noActivities": "No activities listed yet. You can add your own to your trip.",
-    "price": "{amount} per person"
+    "price": "{amount} per person",
+    "priceUnknown": "price unknown",
+    "free": "free"
   },
   "dashboard": {
     "pageTitle": "Dashboard",
@@ -606,10 +608,12 @@
       "startTime": "Start time",
       "duration": "Duration in minutes",
       "cost": "Cost",
-      "costHint": "In {currency}",
+      "costHint": "In {currency}. Leave it empty if unknown. 0 means free.",
       "basis": "The cost is",
       "perPerson": "per person",
       "perGroup": "for the group",
+      "priceUnknown": "price unknown",
+      "free": "free",
       "note": "Note",
       "moveTo": "Move “{name}” to",
       "edit": "Edit {name}",
@@ -659,6 +663,7 @@
       "over": "{amount} over your target of {target}",
       "travelMissing": "Travel costs aren’t included until you add them.",
       "travelPartly": "{count, plural, one {The cost of # journey between cities is unknown and not included.} other {The costs of # journeys between cities are unknown and not included.}}",
+      "unpriced": "{count, plural, one {# activity has no price and is not included.} other {# activities have no price and are not included.}}",
       "breakdown": "Where it goes",
       "categories": {
         "accommodation": "Accommodation",
@@ -967,6 +972,9 @@
     "notScheduled": "Not scheduled",
     "perPerson": "per person",
     "perGroup": "for the group",
+    "priceUnknown": "price unknown",
+    "free": "free",
+    "unpriced": "{count, plural, one {# activity has no price and is not included.} other {# activities have no price and are not included.}}",
     "copyLink": "Copy this trip",
     "copy": {
       "title": "Copy this trip",

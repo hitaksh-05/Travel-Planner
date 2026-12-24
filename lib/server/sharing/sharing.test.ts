@@ -175,6 +175,7 @@ describe('what others see', () => {
       currency: 'INR',
       ownerName: 'Ana',
       totalMinor: expect.any(Number),
+      unpricedActivities: 0,
       stops: [
         {
           city: city('paris'),
@@ -244,6 +245,19 @@ describe('what others see', () => {
     expect(html).toContain('رحلة 👨‍👩‍👧 &lt;img');
     for (const raw of ['<script', '<img src=x', '<b>']) expect(html).not.toContain(raw);
     expect((await getSharedTrip(trip.shareKey)).title).toBe(title);
+  });
+
+  it('keeps unknown prices unknown, for visitors and in a copy', async () => {
+    const trip = await published(await parisAndRome(api));
+    await db.insert(plannedActivities).values([
+      { stopId: trip.stops[0].id, name: 'Unknown', position: 0 },
+      { stopId: trip.stops[0].id, name: 'Free', position: 1, costMinor: 0 },
+    ]);
+    const shared = await getSharedTrip(trip.shareKey);
+    expect(shared.unpricedActivities).toBe(1);
+    expect(shared.stops[0].activities.map(({ costMinor }) => costMinor)).toEqual([null, 0]);
+    const { json } = await copy(trip.shareKey);
+    expect(json.stops[0].activities.map((each: { costMinor: number | null }) => each.costMinor)).toEqual([null, 0]);
   });
 
   it('review focus 5: a past one-day trip without cities is shown too', async () => {

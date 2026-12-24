@@ -185,8 +185,8 @@ export const activities = app.table(
     category: text({ enum: ACTIVITY_CATEGORIES }).notNull(),
     description: text().notNull(),
     imageUrl: text(),
-    /** Per person. */
-    costInr: integer().notNull(),
+    /** Per person. Null means unknown, never free. */
+    costInr: integer(),
     durationMin: integer().notNull(),
   },
   (t) => [
@@ -451,7 +451,8 @@ export const plannedActivities = app.table(
     /** `HH:MM`. */
     startTime: text(),
     durationMin: integer(),
-    costMinor: money().notNull().default(0),
+    /** Null means unknown, never free. */
+    costMinor: money(),
     costBasis: text({ enum: COST_BASES }).notNull().default('person'),
     note: text().notNull().default(''),
     position: integer().notNull(),

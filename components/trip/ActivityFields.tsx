@@ -28,7 +28,7 @@ export function activityValues(activity: PlannedActivity, currency: string): Act
     category,
     startTime: startTime ?? '',
     duration: durationMin === null ? '' : String(durationMin),
-    cost: costMinor === 0 ? '' : moneyInput(costMinor, currency),
+    cost: costMinor === null ? '' : moneyInput(costMinor, currency),
     costBasis,
     note,
   };
@@ -38,8 +38,9 @@ const text = createTranslator({ locale: 'en', messages: en, namespace: 'newTrip.
 
 /** The details as the server takes them. Throws a `FieldProblem` for a cost that is no amount. */
 export function readActivityValues({ duration, cost, startTime, currency, ...rest }: ActivityValues & InCurrency) {
-  const costMinor = cost.trim() === '' ? 0 : parseMoneyInput(cost, currency);
-  if (costMinor === null) throw new FieldProblem({ costMinor: text('targetWrong') });
+  const isKnown = cost.trim() !== '';
+  const costMinor = isKnown ? parseMoneyInput(cost, currency) : null;
+  if (isKnown && costMinor === null) throw new FieldProblem({ costMinor: text('targetWrong') });
   return { ...rest, startTime: startTime || null, durationMin: duration === '' ? null : Number(duration), costMinor };
 }
 

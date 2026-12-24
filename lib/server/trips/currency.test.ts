@@ -35,7 +35,7 @@ const withAmounts = (trip: TripView, convert: (minor: number) => number) => ({
   targetMinor: trip.targetMinor === null ? null : convert(trip.targetMinor),
   stops: trip.stops.map((stop) => ({
     ...stop,
-    activities: stop.activities.map((a) => ({ ...a, costMinor: convert(a.costMinor) })),
+    activities: stop.activities.map((a) => ({ ...a, costMinor: a.costMinor === null ? null : convert(a.costMinor) })),
   })),
   expenses: trip.expenses.map((e) => ({ ...e, amountMinor: convert(e.amountMinor) })),
 });
@@ -100,6 +100,13 @@ describe('changing the currency', () => {
       targetMinor: null,
     });
     expect(await rateOf(trip.id)).toBe(FALLBACK_RATES.perInr.EUR);
+  });
+
+  it('leaves unknown prices unknown', async () => {
+    const trip = await parisAndRome(api);
+    await db.insert(plannedActivities).values({ stopId: trip.stops[0].id, name: 'a', position: 0 });
+    const { json } = await api.changeCurrency(trip.id, { version: 1, currency: 'EUR' });
+    expect(json.stops[0].activities[0].costMinor).toBeNull();
   });
 
   it('is refused without a rate, and changes nothing', async () => {

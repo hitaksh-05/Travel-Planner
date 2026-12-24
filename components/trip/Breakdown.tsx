@@ -49,6 +49,13 @@ function Estimated({ total, estimate, currency }: { total: number; estimate: num
   return estimate === total ? t('allEstimate') : t('partEstimate', { amount: formatMoney(estimate, currency) });
 }
 
+/** The total leaves these out, so it is too low. */
+export function UnpricedNote({ trip }: { trip: TripView }) {
+  const t = useTranslations('trip.budget');
+  const { unpricedActivities: count } = trip.budget;
+  return count > 0 && <p>{t('unpriced', { count })}</p>;
+}
+
 /** Travel has no estimate, so a total without all travel costs is too low. */
 export function TravelCostNote({ trip }: { trip: TripView }) {
   const t = useTranslations('trip.budget');

@@ -72,7 +72,7 @@ export async function addRoute(tx: Tx, tripId: string, route: DemoStop[]): Promi
       const found = await findCatalogueActivity(tx, stop.cityId, key);
       if (!found) throw new Error(`No activity ${key} in ${route[i].cityKey}.`);
       const { costInr, ...activity } = found;
-      const costMinor = inrToMinor(costInr, 'INR', 1);
+      const costMinor = costInr === null ? null : inrToMinor(costInr, 'INR', 1);
       await insertPlannedActivities(tx, [{ ...activity, stopId: stop.id, dayOffset, startTime, position, costMinor }]);
     }
   }

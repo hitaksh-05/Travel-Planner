@@ -147,6 +147,18 @@ describe('computeBudget activities and expenses', () => {
     expect(dayTotals(b)).toEqual([0, 300, 0, 1007, 0, 0, 0, 0, 0, 0]);
   });
 
+  it('counts activities without a price, and adds nothing for them', () => {
+    const b = computeBudget({
+      ...noEstimates,
+      stops: [{ ...base.stops[0], activities: [
+        { dayOffset: 0, costMinor: null, costBasis: 'person' },
+        { dayOffset: null, costMinor: null, costBasis: 'group' },
+        { dayOffset: 0, costMinor: 0, costBasis: 'person' },
+      ] }],
+    });
+    expect(b).toMatchObject({ totalMinor: 0, unscheduledMinor: 0, unpricedActivities: 2 });
+  });
+
   it('counts an unscheduled activity in the total but on no day', () => {
     const b = computeBudget({
       ...noEstimates,

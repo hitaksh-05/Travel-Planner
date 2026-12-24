@@ -114,7 +114,8 @@ const activityDetails = {
   durationMin: z.int().min(1).max(MAX_DURATION_MIN).nullable().optional(),
   note: note.optional(),
   category: z.enum(ACTIVITY_CATEGORIES).optional(),
-  costMinor: amount.optional(),
+  /** Null or left out means unknown, and 0 means free. */
+  costMinor: amount.nullable().optional(),
   costBasis: z.enum(COST_BASES).optional(),
 };
 

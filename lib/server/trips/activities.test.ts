@@ -101,7 +101,7 @@ describe('adding an activity', () => {
       expect.objectContaining({
         name: 'Walk',
         category: 'other',
-        costMinor: 0,
+        costMinor: null,
         costBasis: 'person',
         startTime: null,
         durationMin: null,
@@ -116,6 +116,7 @@ describe('adding an activity', () => {
     expect(after).toEqual({
       ...before,
       version: 2,
+      budget: { ...before.budget, unpricedActivities: 1 },
       stops: [
         {
           ...before.stops[0],
@@ -231,7 +232,6 @@ describe('changing an activity', () => {
     { costMinor: -1 },
     { costMinor: 1.5 },
     { costMinor: 1e12 + 1 },
-    { costMinor: null },
     { name: '' },
     { activityKey: 'act-paris-1' },
     { stopId: randomUUID() },
@@ -239,6 +239,21 @@ describe('changing an activity', () => {
     const trip = await inTurn(await parisAndRome(api), add('Walk'));
     expect(errorOf(await change('Walk', body)(trip))).toEqual([400, 'BAD_INPUT']);
     expect((await api.get(trip.id)).json).toEqual(trip);
+  });
+
+  it('takes a price away and keeps a typed 0 as free', async () => {
+    const trip = await inTurn(await parisAndRome(api), add('Walk', { costMinor: 500 }), add('Park', { costMinor: 0 }));
+    expect(trip.budget.unpricedActivities).toBe(0);
+    const after = await inTurn(trip, change('Walk', { costMinor: null }));
+    expect(after.stops[0].activities.map(({ costMinor }) => costMinor)).toEqual([null, 0]);
+    expect(after.budget).toMatchObject({ unpricedActivities: 1, categories: { activities: { totalMinor: 0 } } });
+  });
+
+  it('copies an unknown price of the catalogue as unknown', async () => {
+    await db.update(activities).set({ costInr: null }).where(eq(activities.key, 'act-paris-1'));
+    const trip = await parisAndRome(api);
+    const { json } = await api.addActivity(trip.id, trip.stops[0].id, { version: 1, activityKey: 'act-paris-1', dayOffset: 0 });
+    expect(json.stops[0].activities[0].costMinor).toBeNull();
   });
 
   it('accepts a change of nothing', async () => {
