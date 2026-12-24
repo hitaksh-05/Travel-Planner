@@ -11,6 +11,7 @@ import { formatRupees } from '@/lib/client/format';
 import { useCityActivities } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
+import { whereIs } from './options';
 import { SaveButton } from './SaveButton';
 
 export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2' | 'h3' }) {
@@ -26,18 +27,18 @@ export function CityCard({ city, heading: Heading }: { city: City; heading: 'h2'
         <div className="absolute bottom-4 inset-x-4">
           <Heading className="font-display text-2xl font-bold text-[var(--warm-ivory)]">{name}</Heading>
           <p className="text-xs text-[var(--soft-sand)]">
-            {city.countryName} · {city.region}
+            {whereIs(city)} · {city.region}
           </p>
         </div>
       </Cover>
       <SaveButton kind="city" itemKey={key} name={name} />
       <div className="p-5 space-y-4">
-        <p className="text-sm line-clamp-2 text-[var(--text-secondary)]">{city.description}</p>
+        {city.description && <p className="text-sm line-clamp-2 text-[var(--text-secondary)]">{city.description}</p>}
         <p className="text-xs text-[var(--text-muted)]">
           <span className="block text-sm font-semibold text-[var(--deep-forest)]">
             {t('daily', { amount: formatRupees(city.dailyCostInr) })}
           </span>
-          {t('note')}
+          {city.costFromCountry ? t('noteCountry', { country: city.countryName }) : t('note')}
         </p>
         <div className="flex flex-wrap gap-2">
           <Link

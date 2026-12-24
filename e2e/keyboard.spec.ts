@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { isReady, linkIn, mailTo, open, PASSWORD, routeOf, saving, somebody } from './support/steps';
+import { addButton, isReady, linkIn, mailTo, open, PASSWORD, routeOf, saving, somebody } from './support/steps';
 import { expect, test } from './support/test';
 
 /** Presses Tab until the control has the focus, and checks that one can see so. */
@@ -73,7 +73,7 @@ test('the main journey with nothing but the keyboard', async ({ page, context })
     await press(page, tab('Cities'));
     for (const city of ['Rome', 'Paris', 'London']) {
       await type(page, page.getByLabel('Find a city'), city);
-      const add = page.getByRole('button', { name: `Add ${city}`, exact: true });
+      const add = addButton(page, city);
       await tabTo(page, add);
       await saving(page, () => page.keyboard.press('Enter'));
       await expect(routeOf(page).last()).toHaveText(city);

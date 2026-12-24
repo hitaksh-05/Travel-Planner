@@ -1,5 +1,11 @@
+import type { City } from '@/lib/domain/types';
+
 /** The different values in a list, in alphabetical order. */
 export const distinct = (values: string[] = []): string[] => [...new Set(values)].sort((a, b) => a.localeCompare(b));
+
+/** Where a town is: "Illinois, United States". Leaves out a state named like the town. */
+export const whereIs = ({ name, admin, countryName }: Pick<City, 'name' | 'admin' | 'countryName'>): string =>
+  [...new Set([admin, countryName])].filter((part) => part && part !== name).join(', ') || countryName;
 
 /** Country and region, but not "Europe · Europe". */
 export const placeOf = ({ country, region }: { country: string; region: string }): string =>

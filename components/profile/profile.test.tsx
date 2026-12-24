@@ -170,7 +170,7 @@ it('saved places can be removed, and come back if that fails', async () => {
   window.history.replaceState(null, '', '/profile?tab=saved');
   let fail = () => {};
   await open({
-    'GET /api/v1/cities': () => [
+    'GET /api/v1/me/saved-cities': () => [
       { key: 'rome', name: 'Rome', costLevel: 'budget', dailyCostInr: 1 },
       { key: 'oslo', name: 'Oslo', costLevel: 'budget', dailyCostInr: 1 },
     ],

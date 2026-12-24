@@ -9,7 +9,7 @@ import { SelectField, TextField } from '@/components/ui/Field';
 import { MORE_LINK, Page, PageTitle } from '@/components/ui/Page';
 import { useCities } from '@/lib/client/queries';
 import { useFilters } from '@/lib/client/useFilters';
-import { COST_LEVELS } from '@/lib/domain/types';
+import { COST_LEVELS, REGIONS } from '@/lib/domain/types';
 import { CityCard } from './CityCard';
 import { distinct, filterOptions, oneOf } from './options';
 
@@ -22,7 +22,8 @@ export function Explore() {
   const [filters, change] = useFilters(NONE);
   const costLevel = oneOf(COST_LEVELS, filters.costLevel);
   const all = useCities();
-  const regions = distinct(all.data?.map(({ region }) => region));
+  // Admins can enter other regions.
+  const regions = distinct([...REGIONS, ...(all.data ?? []).flatMap(({ region }) => region.split('/'))]);
   const cities = useCities({ q: filters.q, region: filters.region, costLevel: costLevel || undefined });
   return (
     <Page>
@@ -83,6 +84,20 @@ export function Explore() {
           </div>
         )}
       </WhenLoaded>
+      <p className="text-xs text-[var(--text-muted)]">
+        {t.rich('credit', {
+          site: (text) => (
+            <a href="https://www.geonames.org" className="underline">
+              {text}
+            </a>
+          ),
+          licence: (text) => (
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline">
+              {text}
+            </a>
+          ),
+        })}
+      </p>
     </Page>
   );
 }

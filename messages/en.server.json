@@ -48,6 +48,13 @@
             "7": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
           }
         },
+        "towns": {
+          "title": "Where the towns come from",
+          "items": {
+            "1": "The list of towns comes from GeoNames (www.geonames.org) under the licence CC BY 4.0. We shortened it and added rough costs.",
+            "2": "We keep a copy of it, so GeoNames does not learn what you search for."
+          }
+        },
         "where": {
           "title": "Where it is kept",
           "items": {

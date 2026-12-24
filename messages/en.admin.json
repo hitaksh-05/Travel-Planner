@@ -49,6 +49,7 @@
     "cities": {
       "title": "Cities",
       "add": "Add a city",
+      "search": "Find a city",
       "edit": "Edit",
       "editName": "Edit {name}",
       "delete": "Delete",
@@ -118,6 +119,8 @@
         "number": "Day {number}",
         "city": "City",
         "choose": "Choose a city",
+        "findCity": "Find more cities",
+        "findCityHint": "What you find is added to the choices of every day.",
         "dayTitle": "Title of the day",
         "description": "Description",
         "activities": "Activities",

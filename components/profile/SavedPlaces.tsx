@@ -8,7 +8,7 @@ import { ItineraryCard } from '@/components/catalogue/ItineraryCard';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState, WhenLoaded } from '@/components/ui/Feedback';
 import { SectionTitle } from '@/components/ui/Page';
-import { useCities, useItineraries, useToggleSaved, type Loaded } from '@/lib/client/queries';
+import { useItineraries, useSavedCities, useToggleSaved, type Loaded } from '@/lib/client/queries';
 
 export function SavedPlaces() {
   const t = useTranslations('profile.saved');
@@ -17,7 +17,7 @@ export function SavedPlaces() {
       <Saved
         kind="city"
         title={t('cities')}
-        list={useCities()}
+        list={useSavedCities()}
         show={(city) => <CityCard key={city.key} city={city} heading="h3" />}
         nothing={{ title: t('noCities'), text: t('noCitiesText'), href: '/explore', link: t('explore') }}
       />
@@ -35,7 +35,7 @@ export function SavedPlaces() {
 interface SavedProps<T> {
   kind: 'city' | 'itinerary';
   title: string;
-  /** Everything there is, saved or not. */
+  /** Those that are saved, and maybe others. */
   list: Loaded<T[]>;
   show(item: T): ReactNode;
   nothing: { title: string; text: string; href: string; link: string };

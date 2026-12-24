@@ -10,8 +10,8 @@ import { ItineraryPage } from './ItineraryPage';
 import { ItineraryList } from './ItineraryList';
 
 const city = (key: string, name: string, more: Partial<City> = {}): City => ({
-  key, name, countryName: 'Italy', countryCode: 'IT', region: 'Europe', lat: 0, lng: 0, imageUrl: null,
-  description: `About ${name}`, costLevel: 'moderate', dailyCostInr: 6000, popularity: 50, ...more,
+  key, name, countryName: 'Italy', countryCode: 'IT', admin: '', region: 'Europe', lat: 0, lng: 0, imageUrl: null,
+  description: `About ${name}`, costLevel: 'moderate', dailyCostInr: 6000, costFromCountry: false, popularity: 50, ...more,
 });
 const ROME = city('rome', 'Rome');
 const OSAKA = city('osaka', 'Osaka', { countryName: 'Japan', region: 'Asia', costLevel: 'budget' });
@@ -92,6 +92,21 @@ describe('explore', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     await waitFor(() => expect(titles()).toEqual(['Rome']));
     expect(screen.getByLabelText('Search')).toHaveValue('');
+  });
+
+  it('shows a town of the big list with its place, a placeholder, no description and whose estimate it is', async () => {
+    const town = city('springfield-1', 'Springfield', {
+      admin: 'Illinois', countryName: 'United States', region: 'North America', description: '', costFromCountry: true,
+    });
+    fakeServer({ 'GET /api/v1/cities': () => [ROME, town] });
+    show(<Explore />);
+    const [rome, springfield] = await screen.findAllByRole('article');
+    expect(rome).toHaveTextContent('Rough estimate Plan');
+    expect(springfield).toHaveTextContent('Illinois, United States · North America');
+    expect(springfield).toHaveTextContent('Rough estimate for United States');
+    expect(springfield.querySelector('.picture-missing')).toBeInTheDocument();
+    expect([...springfield.querySelectorAll('p')].every((text) => text.textContent !== '')).toBe(true);
+    expect(screen.getByRole('link', { name: 'GeoNames' })).toBeInTheDocument();
   });
 
   it('lists the activities of a city, or says how to add some', async () => {

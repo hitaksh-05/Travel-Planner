@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useGet, useKept, useSend, type Loaded, type LoadedList } from '@/lib/client/queries';
+import { useGet, useKept, useSend, useSettled, type Loaded, type LoadedList } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import type { AdminOverview, Page } from '@/lib/domain/types';
 
@@ -10,10 +10,17 @@ export interface PagedList<T> extends LoadedList<Page<T>> {
   goToPage(page: number): void;
 }
 
-/** A long list, one page at a time. */
-export function useAdminList<T>(name: 'users' | 'cities' | 'itineraries'): PagedList<T> {
+/** A long list, one page at a time. Only cities can be searched, once typing pauses. */
+export function useAdminList<T>(name: 'users' | 'cities' | 'itineraries', q = ''): PagedList<T> {
   const [page, setPage] = useState(1);
-  const list = useKept(useGet<Page<T>>([...queryKeys.admin, name, page], `/api/v1/admin/${name}?page=${page}`));
+  const text = useSettled(q.trim());
+  const [searched, setSearched] = useState(text);
+  if (text !== searched) {
+    setSearched(text);
+    setPage(1);
+  }
+  const query = new URLSearchParams({ page: String(page), ...(text && { q: text }) }).toString();
+  const list = useKept(useGet<Page<T>>([...queryKeys.admin, name, query], `/api/v1/admin/${name}?${query}`));
   const { data, updating } = list;
   // The last item of the last page may have been deleted.
   if (data && !updating && page > pageCount(data)) setPage(pageCount(data));

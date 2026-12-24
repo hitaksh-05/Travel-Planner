@@ -29,7 +29,7 @@ export const cityBaseFields = {
 /** The columns of a `City`. */
 export const cityFields = {
   ...cityBaseFields,
-  // Only the keys of towns that `loadTowns` added end with their number.
+  // Only the keys of towns from the big list end with their number.
   costFromCountry: sql<boolean>`${cities.adminEditedAt} is null and coalesce(${cities.key} like '%-' || ${cities.geonameId}, false)`,
 };
 

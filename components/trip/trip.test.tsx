@@ -143,6 +143,31 @@ describe('cities', () => {
     expect(screen.getByText('2 nights still to plan')).toBeInTheDocument();
   });
 
+  it('finds towns once typing pauses, tells those with one name apart, and adds one with the keyboard', async () => {
+    const town = (key: string, admin: string) => ({
+      key, name: 'Springfield', admin, countryName: 'United States', imageUrl: null, description: '', dailyCostInr: 15_000, costFromCountry: true,
+    });
+    const STOPS = `POST ${BASE}/stops`;
+    const { sent } = await open('destinations', {
+      'GET /api/v1/cities': ({ path }: { path: string }) =>
+        path.endsWith('q=spri') ? [town('s-2', 'Missouri'), town('s-1', 'Illinois')] : [],
+      [STOPS]: () => new Promise(() => {}),
+    });
+    const searches = () => sentTo(sent, 'GET /api/v1/cities').map(({ path }) => path).filter((path) => path.includes('q='));
+    await userEvent.type(screen.getByLabelText('Find a city'), 'spri');
+    const choices = await screen.findByRole('list', { name: 'Cities to choose from' });
+    expect(searches()).toEqual(['/api/v1/cities?q=spri']);
+    expect(choices).toHaveTextContent('Illinois, United States');
+    expect(choices).toHaveTextContent('Rough estimate for United States');
+    expect(choices.querySelectorAll('.picture-missing')).toHaveLength(2);
+    button('Add Springfield, Illinois, United States').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(bodies(sent, STOPS)[0]).toMatchObject({ cityKey: 's-1' });
+
+    await userEvent.type(screen.getByLabelText('Find a city'), 'zzz');
+    expect(await screen.findByText(/^No town found/)).toBeInTheDocument();
+  });
+
   it('defect 7: moves a city with its buttons, and the dates follow at once', async () => {
     const { sent } = await open('destinations', { [ORDER]: () => new Promise(() => {}) });
     expect(button('Move Paris up')).toHaveAttribute('aria-disabled', 'true');

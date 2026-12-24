@@ -132,9 +132,13 @@ export async function saving(page: Page, change: () => Promise<unknown>): Promis
 /** The cities of the route, from first to last. Only on the "Cities" part. */
 export const routeOf = (page: Page): Locator => page.getByRole('list', { name: 'Your route' }).getByRole('heading');
 
+/** The first one of that name. The button also says where the town is if there are more. */
+export const addButton = (page: Page, name: string): Locator =>
+  page.getByRole('button', { name: new RegExp(`^Add ${name}(,|$)`) }).first();
+
 export async function addCity(page: Page, name: string): Promise<void> {
   await page.getByLabel('Find a city').fill(name);
-  await saving(page, () => page.getByRole('button', { name: `Add ${name}`, exact: true }).click());
+  await saving(page, () => addButton(page, name).click());
   await expect(routeOf(page).last()).toHaveText(name);
 }
 

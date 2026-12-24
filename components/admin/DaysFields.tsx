@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { Button } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { SelectField, TextField } from '@/components/ui/Field';
@@ -50,7 +51,14 @@ export function useDays(start: AdminItineraryDay[] | undefined, onChange: () => 
 
 export function DaysFields({ days, fields }: { days: Days; fields: Record<string, string> }) {
   const t = useTranslations('admin.itineraries.days');
-  const cities = useCities();
+  const [q, setQ] = useState('');
+  const cities = useCities({ q });
+  // Every city seen so far stays a choice, so that a search takes none away that a day has.
+  const [seen, setSeen] = useState<{ from?: City[]; choices: City[] }>({ choices: [] });
+  if (cities.data && cities.data !== seen.from) {
+    const known = new Set(seen.choices.map(({ key }) => key));
+    setSeen({ from: cities.data, choices: [...cities.data.filter(({ key }) => !known.has(key)), ...seen.choices] });
+  }
   const section = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   // Moving a day in the page takes the focus from its button, so it is given back.
@@ -70,7 +78,17 @@ export function DaysFields({ days, fields }: { days: Days; fields: Record<string
       <h3 id="days-title" className="font-display text-xl font-bold text-[var(--deep-forest)]">
         {t('title')}
       </h3>
-      <WhenLoaded of={cities}>
+      <TextField
+        label={t('findCity')}
+        hint={t('findCityHint')}
+        type="search"
+        value={q}
+        maxLength={100}
+        onChange={(event) => setQ(event.target.value)}
+        // Enter would save the trip.
+        onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
+      />
+      <WhenLoaded of={seen.from ? { ...cities, data: seen.choices } : cities}>
         {(choices) => (
           <div className="space-y-5">
             {days.list.map(({ id, start }, index) => (
@@ -116,6 +134,11 @@ function Day({ index, count, start, cities, fields, onMove, onRemove }: DayProps
   const t = useTranslations('admin.itineraries.days');
   const number = index + 1;
   const field = (name: keyof AdminItineraryDay) => ({ name: `days.${index}.${name}`, error: fields[`days.${index}.${name}`] });
+  /** A city that no search has found yet is known only by its key. */
+  const labelOf = (cityKey: string) => {
+    const city = cities.find(({ key }) => key === cityKey);
+    return city ? `${city.name}, ${whereIs(city)}` : cityKey;
+  };
   const rupees = { type: 'number', min: 0, step: 1, required: true } as const;
   return (
     <fieldset className="min-w-0 rounded-2xl p-4 sm:p-5 space-y-5 bg-[var(--ivory-dim)]">
@@ -143,7 +166,12 @@ function Day({ index, count, start, cities, fields, onMove, onRemove }: DayProps
           {...field('cityKey')}
           required
           defaultValue={start.cityKey}
-          options={[{ value: '', label: t('choose') }, ...cities.map(({ key, name }) => ({ value: key, label: name }))]}
+          options={[
+            { value: '', label: t('choose') },
+            // Always in the same place: a choice that moves is not chosen any more.
+            ...(start.cityKey ? [{ value: start.cityKey, label: labelOf(start.cityKey) }] : []),
+            ...cities.filter(({ key }) => key !== start.cityKey).map(({ key }) => ({ value: key, label: labelOf(key) })),
+          ]}
         />
         <TextField label={t('dayTitle')} {...field('title')} required dir="auto" defaultValue={start.title} />
       </div>

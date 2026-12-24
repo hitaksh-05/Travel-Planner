@@ -3,8 +3,10 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { Button } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
+import { TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { useStatus } from '@/components/ui/Status';
 import { ApiError } from '@/lib/client/api';
@@ -15,7 +17,8 @@ import { editButtonId, useAdminList, useAdminSend, useEditing } from './useAdmin
 
 export function Cities() {
   const t = useTranslations('admin.cities');
-  const list = useAdminList<AdminCity>('cities');
+  const [q, setQ] = useState('');
+  const list = useAdminList<AdminCity>('cities', q);
   const { editing, edit, close } = useEditing<AdminCity>();
   const [deleting, setDeleting] = useState<AdminCity | null>(null);
   if (editing) return <CityForm city={editing === 'new' ? null : editing} onClose={close} />;
@@ -24,10 +27,11 @@ export function Cities() {
       <Button id={editButtonId('new')} onClick={() => edit('new')}>
         <Plus className="w-4 h-4" aria-hidden /> {t('add')}
       </Button>
+      <TextField label={t('search')} type="search" value={q} maxLength={100} onChange={(event) => setQ(event.target.value)} />
       <AdminList
         list={list}
         row={(city) => (
-          <Row key={city.key} name={city.name} details={[city.countryName, city.region, city.key].join(' · ')}>
+          <Row key={city.key} name={city.name} details={[whereIs(city), city.region, city.key].join(' · ')}>
             <Button
               id={editButtonId(city)}
               variant="outline"

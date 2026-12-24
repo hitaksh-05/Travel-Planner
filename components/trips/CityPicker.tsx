@@ -3,12 +3,13 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
 import { useCities } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 
-export type ChosenCity = Pick<City, 'key' | 'name' | 'countryName' | 'imageUrl'>;
+export type ChosenCity = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'imageUrl'>;
 
 interface CityPickerProps {
   /** In the order of the route. */
@@ -27,7 +28,8 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
   const hintId = useId();
   const isChosen = (key: string) => chosen.some((city) => city.key === key);
   const remove = (key: string) => onChange(chosen.filter((city) => city.key !== key));
-  const add = ({ key, name, countryName, imageUrl }: City) => onChange([...chosen, { key, name, countryName, imageUrl }]);
+  const add = ({ key, name, admin, countryName, imageUrl }: City) =>
+    onChange([...chosen, { key, name, admin, countryName, imageUrl }]);
 
   return (
     <fieldset className="space-y-4 min-w-0" aria-describedby={hintId}>
@@ -38,12 +40,12 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
       {chosen.length > 0 && (
         <div className="space-y-2">
           <ol aria-label={t('chosen')} className="space-y-2">
-            {chosen.map(({ key, name, countryName }, i) => (
+            {chosen.map(({ key, name, ...place }, i) => (
               <li key={key} className="flex items-center gap-3 px-4 py-2 rounded-xl text-sm bg-[var(--ivory-dim)]">
                 <span aria-hidden className="font-semibold text-[var(--terracotta)]">{i + 1}</span>
                 <span className="flex-1 min-w-0">
                   <span className="font-semibold text-[var(--deep-forest)]">{name}</span>{' '}
-                  <span className="text-[var(--text-muted)]">{countryName}</span>
+                  <span className="text-[var(--text-muted)]">{whereIs({ name, ...place })}</span>
                 </span>
                 <span className="text-[var(--text-secondary)]">
                   {nights[i] === 0 ? t('dayVisit') : common('nights', { count: nights[i] })}
@@ -82,7 +84,7 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
                   className="group min-w-0 p-3 rounded-xl text-left text-xs cursor-pointer bg-[var(--ivory-dim)] border border-[var(--border-subtle)] aria-pressed:bg-[var(--deep-forest)] aria-pressed:text-[var(--warm-ivory)]"
                 >
                   <span className="block font-semibold break-words">{city.name}</span>
-                  <span className="text-[var(--text-muted)] group-aria-pressed:text-[#CFC2A8]">{city.countryName}</span>
+                  <span className="text-[var(--text-muted)] group-aria-pressed:text-[#CFC2A8]">{whereIs(city)}</span>
                 </button>
               ))}
             </div>

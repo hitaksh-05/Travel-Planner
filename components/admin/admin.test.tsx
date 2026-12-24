@@ -96,6 +96,16 @@ describe('users', () => {
 describe('cities', () => {
   const list = { 'GET /api/v1/admin/cities': () => page([ROME]) };
 
+  it('are searched from the first page, once typing pauses', async () => {
+    const sent = fakeServer({ 'GET /api/v1/admin/cities': ({ path }) => page([ROME], path.includes('q=') ? 1 : 90) }, ADMIN);
+    show(<Cities />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    await userEvent.type(screen.getByLabelText('Find a city'), 'rom');
+    await screen.findByText(/· 1 in total/);
+    const paths = sentTo(sent, 'GET /api/v1/admin/cities').map(({ path }) => path.split('?')[1]);
+    expect(paths).toEqual(['page=1', 'page=2', 'page=1&q=rom']);
+  });
+
   it('are edited by sending only what changed', async () => {
     const sent = fakeServer({ ...list, 'PATCH /api/v1/admin/cities/rome': () => ROME }, ADMIN);
     show(<Cities />);
@@ -187,7 +197,7 @@ describe('ready-made trips', () => {
     const third = dayGroup(3);
     // Usually one stays in the same city.
     expect(third.getByLabelText('City')).toHaveValue('rome');
-    await userEvent.selectOptions(third.getByLabelText('City'), 'Oslo');
+    await userEvent.selectOptions(third.getByLabelText('City'), 'Oslo, Lazio, Italy');
     await userEvent.type(third.getByLabelText('Title of the day'), 'Third');
     await userEvent.type(third.getByLabelText('Activities'), 'Fjord{enter}');
     await userEvent.click(button('Remove day 1'));
@@ -199,6 +209,20 @@ describe('ready-made trips', () => {
         { cityKey: 'oslo', title: 'Third', description: '', activities: ['Fjord'], costInr: 0, foodInr: 0, transportInr: 0, note: '' },
       ],
     });
+  });
+
+  it('find more cities without losing those chosen', async () => {
+    const oslo = { ...ROME, key: 'oslo', name: 'Oslo' };
+    fakeServer({ ...list, 'GET /api/v1/cities': ({ path }) => (path.includes('q=ro') ? [ROME] : [oslo]) }, ADMIN);
+    show(<Itineraries />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Alps' }));
+    await screen.findByRole('group', { name: 'Day 2' });
+    const [first, second] = [1, 2].map((number) => dayGroup(number).getByLabelText('City'));
+    expect(first).toHaveDisplayValue('rome');
+    await userEvent.selectOptions(second, 'oslo');
+    await userEvent.type(screen.getByLabelText('Find more cities'), 'ro');
+    await waitFor(() => expect(first).toHaveDisplayValue('Rome, Lazio, Italy'));
+    expect(second).toHaveDisplayValue('Oslo, Lazio, Italy');
   });
 
   it('keep at least one day', async () => {

@@ -156,6 +156,35 @@ test('a trip from signing up to a copy made by someone else', async ({ page, new
   });
 });
 
+test('a trip through towns that only the big list has', async ({ page, db }) => {
+  await haveAccount(page, db, 'Willa World');
+  await open(page, '/trips/new');
+  await page.getByLabel('Name of the trip').fill('Three small places');
+  const search = page.getByLabel('Find a city');
+  const choices = page.getByRole('group', { name: 'Cities to choose from' });
+  await search.fill('zurich');
+  await choices.getByRole('button', { name: /^Zürich/ }).click();
+  await search.fill('springfield');
+  await choices.getByRole('button', { name: 'Springfield Illinois, United States' }).click();
+  await expect(page.getByRole('list', { name: 'Your route' }).getByRole('listitem')).toHaveCount(2);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Create trip' }).click();
+  await page.waitForURL(/\/trips\/[0-9a-f-]{36}$/);
+
+  await openTab(page, 'Cities');
+  await page.getByLabel('Find a city').fill('東大阪');
+  await page.getByLabel('Nights there').fill('0');
+  const found = page.getByRole('list', { name: 'Cities to choose from' });
+  await expect(found).toContainText('Rough estimate for Japan');
+  await saving(page, () => found.getByRole('button', { name: /^Add Higashi/ }).first().click());
+  await expect(routeOf(page)).toHaveText(['Zürich', 'Springfield', /^Higashi/]);
+  await expectNoSidewaysScroll(page);
+  await page.getByLabel('Find a city').fill('qqqqqq');
+  await expect(page.getByText('No town found')).toBeVisible();
+  await page.reload();
+  await expect(routeOf(page)).toHaveText(['Zürich', 'Springfield', /^Higashi/]);
+});
+
 /** Keeps the text of every answer from the app, for a search in it. */
 function collectText(page: Page): () => Promise<string[]> {
   const bodies: Promise<string>[] = [];

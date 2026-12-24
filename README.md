@@ -6,14 +6,14 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 
 - **Trips:** cities in order, each with a number of nights. Dates follow the order and the nights. Stops can be reordered by dragging or with buttons.
 - **Day by day:** activities on a day, with or without a time, in timeline, list and calendar views.
-- **Catalogue:** 39 cities, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
+- **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a picture and description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
 - **Map:** the route on an OpenStreetMap map.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
 
-City costs, activity prices and guide prices are rough estimates. Nothing is booked or sold.
+City costs (one value per country for most towns), activity prices and guide prices are rough estimates. Nothing is booked or sold.
 
 ## Built with
 
@@ -28,7 +28,7 @@ npm install
 cp .env.example .env.local
 npm run db:up        # PostgreSQL in Docker, on port 5433
 npm run db:migrate   # create the tables
-npm run db:seed      # catalogue and example data
+npm run db:seed      # catalogue and example data, about 10 seconds
 npm run dev
 ```
 
@@ -76,7 +76,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:generate` | Write a migration after changing the schema |
 | `npm run db:seed` | Load example data, local database only |
-| `npm run catalogue:load` | Add or update the cities, activities, ready-made trips and example trip; safe to repeat |
+| `npm run catalogue:load` | Add or update the cities, towns, activities, ready-made trips and example trip; safe to repeat |
 | `npm run release:prepare` | Update the database for a release; only Vercel's build runs it |
 | `npm run make-admin -- <email>` | Make an existing account an admin |
 
@@ -217,5 +217,6 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 ## Credits
 
 - Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Towns: [GeoNames](https://www.geonames.org), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, with costs added. `scripts/buildTowns.ts` makes the file.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
 - Pictures: [Unsplash](https://unsplash.com).

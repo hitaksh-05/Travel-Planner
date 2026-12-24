@@ -1,11 +1,13 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { whereIs } from '@/components/catalogue/options';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { useStatus } from '@/components/ui/Status';
+import { formatRupees } from '@/lib/client/format';
 import { useCities } from '@/lib/client/queries';
 import { addStop } from '@/lib/client/tripEdits';
 import type { City } from '@/lib/domain/types';
@@ -14,6 +16,7 @@ import type { TabProps } from './TripPage';
 /** Puts more cities at the end of the route. The same city can be added again, for a trip that comes back to it. */
 export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
   const t = useTranslations('trip.addCity');
+  const card = useTranslations('cityCard');
   const picker = useTranslations('newTrip.cities');
   const showStatus = useStatus();
   const [q, setQ] = useState('');
@@ -26,6 +29,10 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
     const wanted = Math.min(365, Math.max(0, Math.trunc(Number(nights) || 0)));
     if ((await edit.run(addStop(city, wanted))) === 'saved') showStatus(t('added', { name: city.name }));
   };
+
+  /** With the place, if there are more of that name. */
+  const labelOf = (city: City, all: City[]) =>
+    all.filter(({ name }) => name === city.name).length > 1 ? `${city.name}, ${whereIs(city)}` : city.name;
 
   return (
     <Panel title={t('title')}>
@@ -58,14 +65,18 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                   <Picture src={city.imageUrl} alt="" className="w-14 h-14 shrink-0 rounded-xl" />
                   <div className="flex-1 min-w-0 text-sm">
                     <h3 className="font-semibold break-words text-[var(--deep-forest)]">{city.name}</h3>
-                    <p className="text-xs text-[var(--text-muted)]">{city.countryName}</p>
+                    <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {card('daily', { amount: formatRupees(city.dailyCostInr) })}.{' '}
+                      {city.costFromCountry ? card('noteCountry', { country: city.countryName }) : card('note')}
+                    </p>
                     {trip.stops.some((stop) => stop.city.key === city.key) && (
                       <p className="text-xs font-semibold text-[var(--terracotta-dim)]">{t('onRoute')}</p>
                     )}
                   </div>
                   <button
                     type="button"
-                    aria-label={t('add', { name: city.name })}
+                    aria-label={t('add', { name: labelOf(city, data) })}
                     aria-disabled={edit.adding || undefined}
                     onClick={() => void add(city)}
                     className="icon-button !m-0 bg-[var(--deep-forest)] text-[var(--warm-ivory)] hover:text-[var(--deep-forest)] aria-disabled:opacity-60"

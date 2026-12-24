@@ -87,7 +87,8 @@ export function useKept<T>(loaded: Loaded<T>): LoadedList<T> {
   return { ...loaded, data: last, loading: false, updating: true };
 }
 
-function useSettled(text: string): string {
+/** What was typed, once typing pauses. */
+export function useSettled(text: string): string {
   const [settled, setSettled] = useState(text);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(text), 250);
@@ -108,6 +109,12 @@ export const useItineraries = (
 
 export const useCity = (key: string): Loaded<City> =>
   useGet([...queryKeys.cities, 'one', key], `/api/v1/cities/${encodeURIComponent(key)}`);
+
+/** The cities that the person has saved. Loads again when another one is stored, and shows the last list until then. */
+export function useSavedCities(): LoadedList<City[]> {
+  const { me } = useMe();
+  return useKept(useGet([...queryKeys.cities, 'saved', me?.savedCityKeys], '/api/v1/me/saved-cities'));
+}
 
 export const useCityActivities = (key: string): Loaded<Activity[]> =>
   useGet([...queryKeys.cities, 'activities', key], `/api/v1/cities/${encodeURIComponent(key)}/activities`);
