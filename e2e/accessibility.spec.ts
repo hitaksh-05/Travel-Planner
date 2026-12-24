@@ -195,7 +195,8 @@ test('pages of an admin', async ({ page }) => {
   await expect(page.getByText('With a confirmed address')).toBeVisible();
   await check(page, '/admin');
   await open(page, '/admin/users');
-  await expect(page.getByText(SEEDED.admin)).toBeVisible();
+  // The newest accounts come first, so which ones these are depends on the other tests.
+  await expect(page.getByRole('region', { name: 'Users' }).getByRole('listitem').first()).toBeVisible();
   await check(page, '/admin/users');
   await page.getByRole('button', { name: /^(Make|Remove as) admin: / }).first().click();
   await check(page, 'the question before changing a role');

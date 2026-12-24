@@ -18,7 +18,6 @@ import { Budget } from './Budget';
 import { Header } from './Header';
 import { Overview } from './Overview';
 import { ConfirmEdit, Saving } from './Saving';
-import { Share } from './Share';
 import { tabPage } from './tabPage';
 
 /** What every tab gets. */
@@ -29,10 +28,11 @@ export interface TabProps {
   edit: TripEditor;
 }
 
-// Leaflet and what does the dragging are large, so they are only loaded for their tabs.
+// Only loaded for their tabs: Leaflet and what does the dragging are large, and sharing is needed seldom.
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
+const Share = lazy(() => import('./Share').then(({ Share }) => ({ default: Share })));
 
 // A new tab needs a line here and its name in messages/en.json.
 const TABS = {

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeServer, ME, sentTo, show } from '@/lib/client/testing';
@@ -16,6 +16,8 @@ async function open(trip: TripView, routes: Parameters<typeof fakeServer>[0] = {
   const sent = fakeServer({ [`GET ${BASE}`]: () => trip, ...routes }, me);
   show(<TripPage id="t1" />);
   await screen.findByRole('heading', { level: 1, name: 'Spring' });
+  // The code of this tab is loaded when it is opened.
+  await waitFor(() => expect(screen.queryByText('Loading…')).toBeNull());
   return sent;
 }
 const button = (name: string) => screen.getByRole('button', { name });
