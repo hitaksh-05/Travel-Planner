@@ -1,6 +1,6 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import type { Tx } from '../db/client';
-import { expenses, plannedActivities, stops } from '../db/schema';
+import { expenses, plannedActivities, stops, tripLegs } from '../db/schema';
 
 export async function countExpenses(tx: Tx, tripId: string): Promise<number> {
   return tx.$count(expenses, eq(expenses.tripId, tripId));
@@ -31,7 +31,7 @@ export async function deleteExpenseRow(tx: Tx, id: string): Promise<void> {
   await tx.delete(expenses).where(eq(expenses.id, id));
 }
 
-/** Passes the cost of every activity and the amount of every expense of a trip through `convert`. */
+/** Passes the cost of every activity and leg and the amount of every expense of a trip through `convert`. */
 export async function convertAmounts(tx: Tx, tripId: string, convert: (minor: number) => number): Promise<void> {
   const costs = await tx
     .select({ id: plannedActivities.id, minor: plannedActivities.costMinor })
@@ -42,6 +42,12 @@ export async function convertAmounts(tx: Tx, tripId: string, convert: (minor: nu
     .select({ id: expenses.id, minor: expenses.amountMinor })
     .from(expenses)
     .where(eq(expenses.tripId, tripId));
+  const travel = (
+    await tx
+      .select({ id: tripLegs.fromStopId, minor: tripLegs.costMinor })
+      .from(tripLegs)
+      .where(and(eq(tripLegs.tripId, tripId), isNotNull(tripLegs.costMinor)))
+  ).map(({ id, minor }) => ({ id, minor: minor! }));
 
   const converted = (rows: { id: string; minor: number }[]) =>
     sql`unnest(${sql.param(rows.map(({ id }) => id))}::uuid[],
@@ -52,4 +58,7 @@ export async function convertAmounts(tx: Tx, tripId: string, convert: (minor: nu
   await tx.execute(sql`
     update ${expenses} set amount_minor = converted.minor
     from ${converted(spent)} where ${expenses.id} = converted.id`);
+  await tx.execute(sql`
+    update ${tripLegs} set cost_minor = converted.minor
+    from ${converted(travel)} where ${tripLegs.fromStopId} = converted.id`);
 }

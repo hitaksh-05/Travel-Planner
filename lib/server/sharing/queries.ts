@@ -1,12 +1,14 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { citySummaryFields } from '../catalogue/queries';
 import type { Tx } from '../db/client';
-import { activities, cities, plannedActivities, stops, tripMembers, trips, users } from '../db/schema';
+import { activities, cities, plannedActivities, stops, tripLegs, tripMembers, trips, users } from '../db/schema';
+import { areNeighbours } from '../trips/legs';
 import { activityOrder } from '../trips/view';
 
 /*
  * What a shared trip shows and what a copy takes over. Private columns are not
- * read at all: no expenses, target, activity notes, email or estimate switches.
+ * read at all: no expenses, target, activity notes, email, estimate switches, or
+ * times and costs of travel.
  */
 
 /** The published trip with this key. */
@@ -39,6 +41,14 @@ export function findSharedStops(tx: Tx, tripId: string) {
     .innerJoin(cities, eq(cities.id, stops.cityId))
     .where(eq(stops.tripId, tripId))
     .orderBy(asc(stops.position));
+}
+
+/** Only what was chosen, and only between neighbours. */
+export function findSharedLegs(tx: Tx, tripId: string) {
+  return tx
+    .select({ fromStopId: tripLegs.fromStopId, toStopId: tripLegs.toStopId, mode: tripLegs.mode })
+    .from(tripLegs)
+    .where(and(eq(tripLegs.tripId, tripId), areNeighbours));
 }
 
 export function findSharedActivities(tx: Tx, tripId: string) {

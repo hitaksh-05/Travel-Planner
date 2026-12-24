@@ -7,6 +7,7 @@ import { stops } from '../db/schema';
 import { AppError } from '../errors';
 import { badInput } from '../http';
 import { countActivities } from './activityQueries';
+import { countEnteredLegs, dropBrokenLegs } from './legs';
 import { mutateTrip, requireConfirm } from './mutate';
 import {
   deleteStop,
@@ -49,21 +50,26 @@ export function removeStop(userId: string, tripId: string, stopId: string, input
     const route = await findStops(tx, tripId);
     const stop = requireStop(route, stopId);
     const activities = await countActivities(tx, stop.id);
-    if (activities > 0) requireConfirm(input.confirm, { kind: 'removeStop', activities });
+    const legs = await countEnteredLegs(tx, stop.id);
+    // One question for all of it, because agreeing to it is agreeing to everything.
+    if (activities > 0) requireConfirm(input.confirm, { kind: 'removeStop', activities, ...(legs > 0 && { legs }) });
+    else if (legs > 0) requireConfirm(input.confirm, { kind: 'dropLegs', count: legs });
     await deleteStop(tx, stop.id);
     await setOrder(tx, stops, route.filter((other) => other !== stop).map(({ id }) => id));
   });
 }
 
-/** `stopIds` must be exactly the trip's stops, in the new order. */
+/** `stopIds` must be exactly the trip's stops, in the new order. Asks before it separates two whose travel has times or a cost. */
 export function orderStops(userId: string, tripId: string, input: StopOrder): Promise<TripView> {
-  const { version, stopIds } = input;
+  const { version, confirm, stopIds } = input;
   return mutateTrip(userId, tripId, version, 'edit', async (tx) => {
     const wanted = new Set(stopIds);
     const route = await findStops(tx, tripId);
     const same = stopIds.length === route.length && route.every(({ id }) => wanted.has(id));
     if (!same) badInput([{ path: 'stopIds', code: 'mismatch' }]);
     await setOrder(tx, stops, stopIds);
+    const count = await dropBrokenLegs(tx, tripId);
+    if (count > 0) requireConfirm(confirm, { kind: 'dropLegs', count });
   });
 }
 

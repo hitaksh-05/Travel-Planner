@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { expect } from 'vitest';
 import { DELETE as removeActivity, PATCH as updateActivity } from '@/app/api/v1/trips/[id]/activities/[activityId]/route';
 import { POST as changeCurrency } from '@/app/api/v1/trips/[id]/currency/route';
+import { PUT as setLeg } from '@/app/api/v1/trips/[id]/legs/route';
 import { PATCH as updateEstimates } from '@/app/api/v1/trips/[id]/estimates/route';
 import { DELETE as removeExpense, PATCH as updateExpense } from '@/app/api/v1/trips/[id]/expenses/[expenseId]/route';
 import { POST as addExpense } from '@/app/api/v1/trips/[id]/expenses/route';
@@ -37,6 +38,7 @@ export function tripApi(user?: string) {
       callRoute(removeStop, { user, method: 'DELETE', params: { id, stopId }, body }),
     orderStops: (id: string, body: object) =>
       callRoute(orderStops, { user, method: 'PUT', params: { id }, body }),
+    setLeg: (id: string, body: object) => callRoute(setLeg, { user, method: 'PUT', params: { id }, body }),
     addActivity: (id: string, stopId: string, body: object) =>
       callRoute(addActivity, { user, params: { id, stopId }, body }),
     updateActivity: (id: string, activityId: string, body: object) =>

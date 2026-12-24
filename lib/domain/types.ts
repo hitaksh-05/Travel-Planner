@@ -1,5 +1,6 @@
 import type { Budget, Category } from './budget';
 import type { DateStr } from './dates';
+import type { LegView } from './travel';
 
 export const COST_LEVELS = ['budget', 'moderate', 'luxury'] as const;
 export type CostLevel = (typeof COST_LEVELS)[number];
@@ -140,6 +141,8 @@ export interface TripView {
   /** Of the person asking. */
   role: TripRole;
   stops: StopView[];
+  /** One between each two neighbouring stops, in route order. */
+  legs: LegView[];
   expenses: ExpenseView[];
   unplannedNights: number;
   budget: Budget;
@@ -202,13 +205,15 @@ export interface TripSummary
   cities: CitySummary[];
 }
 
-/** A published trip, as anyone with its link sees it. Nothing here may come from expenses, notes on activities or the target. */
+/** A published trip, as anyone with its link sees it. Nothing here may come from expenses, notes on activities, the target, or the times and costs of travel. */
 export interface SharedTrip
   extends Pick<TripView, 'title' | 'note' | 'coverUrl' | 'startDate' | 'endDate' | 'travellers' | 'currency'> {
   ownerName: string;
   /** Both estimates plus the activities shown. The owner's own total can differ, because it has their expenses. */
   totalMinor: number;
   stops: SharedStop[];
+  /** The first is between the first two stops. */
+  legs: Pick<LegView, 'km' | 'mode' | 'estimatedMinutes'>[];
 }
 
 export interface SharedStop extends Pick<StopView, 'city' | 'arrival' | 'departure'> {
@@ -269,8 +274,10 @@ export type ConfirmDetails =
   | { kind: 'shorten'; stops: { id: string; from: number; to: number }[]; unscheduled: number }
   /** This many activities lose their day. */
   | { kind: 'unschedule'; count: number }
-  /** This many activities are deleted with the stop. */
-  | { kind: 'removeStop'; activities: number };
+  /** This many activities are deleted with the stop, and the times or costs of this many legs. */
+  | { kind: 'removeStop'; activities: number; legs?: number }
+  /** This many legs lose the times or cost entered, because their cities are no longer neighbours. */
+  | { kind: 'dropLegs'; count: number };
 
 export type ErrorCode =
   | 'BAD_INPUT'

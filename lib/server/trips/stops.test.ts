@@ -160,10 +160,10 @@ describe('ordering cities', () => {
     expect((await api.get(trip.id)).json).toEqual(trip);
   });
 
-  it('has nothing to confirm', async () => {
+  it('goes ahead when something was agreed to that is not needed', async () => {
     const trip = await parisAndRome(api);
     const stopIds = trip.stops.map((stop) => stop.id);
-    expect(errorOf(await api.orderStops(trip.id, { version: 1, stopIds, confirm: true }))).toEqual([400, 'BAD_INPUT']);
+    expect((await api.orderStops(trip.id, { version: 1, stopIds, confirm: true })).status).toBe(200);
   });
 });
 

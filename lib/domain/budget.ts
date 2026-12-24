@@ -24,6 +24,16 @@ export interface BudgetInput {
   expenses: { category: Category; amountMinor: number; date: DateStr | null }[];
 }
 
+/** What is known of the cost of travel, as expenses. Without a departure, a leg counts on the day its first city is left. */
+export function legExpenses(
+  legs: { costMinor: number | null; depart: { date: DateStr } | null }[],
+  stops: { departure: DateStr }[],
+): BudgetInput['expenses'] {
+  return legs.flatMap(({ costMinor, depart }, i) =>
+    costMinor === null ? [] : [{ category: 'transport', amountMinor: costMinor, date: depart?.date ?? stops[i].departure }],
+  );
+}
+
 export interface Budget {
   totalMinor: number;
   averageDailyMinor: number;

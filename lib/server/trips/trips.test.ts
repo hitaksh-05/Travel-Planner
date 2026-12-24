@@ -61,6 +61,7 @@ describe('creating a trip', () => {
       version: 1,
       role: 'owner',
       stops: [],
+      legs: [],
       expenses: [],
       unplannedNights: 9,
       budget: expect.objectContaining({ totalMinor: 0, remainingMinor: null }),

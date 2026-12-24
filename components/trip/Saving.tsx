@@ -117,6 +117,7 @@ export function ConfirmEdit({ details, trip, edit }: { details: ConfirmDetails; 
     shorten: { title: t('shortenTitle'), action: t('shorten'), danger: false },
     unschedule: { title: t('unscheduleTitle'), action: t('shorten'), danger: false },
     removeStop: { title: `${edit.asking}?`, action: t('removeStop'), danger: true },
+    dropLegs: { title: `${edit.asking}?`, action: t('shorten'), danger: true },
   }[details.kind];
   const nameOf = (id: string) => trip.stops.find((stop) => stop.id === id)?.city.name ?? '';
   return (
@@ -142,7 +143,13 @@ export function ConfirmEdit({ details, trip, edit }: { details: ConfirmDetails; 
         </>
       )}
       {details.kind === 'unschedule' && <p>{t('unscheduled', { count: details.count })}</p>}
-      {details.kind === 'removeStop' && <p>{t('removeStopText', { count: details.activities })}</p>}
+      {details.kind === 'removeStop' && (
+        <>
+          <p>{t('removeStopText', { count: details.activities })}</p>
+          {details.legs && <p>{t('dropLegsText', { count: details.legs })}</p>}
+        </>
+      )}
+      {details.kind === 'dropLegs' && <p>{t('dropLegsText', { count: details.count })}</p>}
     </Confirm>
   );
 }

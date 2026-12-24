@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { nightsBetween, type DateStr } from '@/lib/domain/dates';
+import { TRAVEL_MODES } from '@/lib/domain/travel';
 import { ACTIVITY_CATEGORIES } from '@/lib/domain/types';
 import { COST_BASES, EXPENSE_CATEGORIES } from '../db/schema';
 import { amount, calendarDate, currencyCode, imageLink, longText, shortText, timeOfDay } from '../inputs';
@@ -87,8 +88,23 @@ export type StopChanges = z.infer<typeof stopChanges>;
 export const stopRemoval = z.strictObject({ version, confirm });
 export type StopRemoval = z.infer<typeof stopRemoval>;
 
-export const stopOrder = z.strictObject({ version, stopIds: z.array(z.string()) });
+export const stopOrder = z.strictObject({ version, confirm, stopIds: z.array(z.string()) });
 export type StopOrder = z.infer<typeof stopOrder>;
+
+/** On the clocks of the place itself. */
+const localMoment = z.strictObject({ date: calendarDate, time: timeOfDay }).nullable().optional();
+
+/** What is left out stays as it is. Null takes a time or the cost away. */
+export const legChanges = z.strictObject({
+  version,
+  fromStopId: z.string(),
+  toStopId: z.string(),
+  mode: z.enum(TRAVEL_MODES).optional(),
+  depart: localMoment,
+  arrive: localMoment,
+  costMinor: amount.nullable().optional(),
+});
+export type LegChanges = z.infer<typeof legChanges>;
 
 /** Null means not scheduled. Whether the stop has that day is checked by the service. */
 const dayOffset = z.int().min(0).max(MAX_NIGHTS).nullable();

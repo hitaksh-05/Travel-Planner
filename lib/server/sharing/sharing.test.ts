@@ -9,7 +9,7 @@ import { POST as copyRoute } from '@/app/api/v1/shared/[key]/copy/route';
 import SharedTripPage, { generateMetadata } from '@/app/shared/[key]/page';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { cities, exchangeRates, expenses, plannedActivities, stops, tripMembers, trips, users } from '../db/schema';
+import { cities, exchangeRates, expenses, plannedActivities, stops, tripLegs, tripMembers, trips, users } from '../db/schema';
 import { Providers } from '@/components/shell/Providers';
 import { callRoute, testDb } from '../testing';
 import { addUsers, fullTrip, parisAndRome, tripApi, type TripApi } from '../trips/testTrips';
@@ -137,6 +137,10 @@ async function secretTrip(): Promise<TripView & { shareKey: string }> {
   for (const stop of route) await db.update(plannedActivities).set({ note }).where(eq(plannedActivities.stopId, stop.id));
   await db.update(expenses).set({ title: 'SECRET-expense', amountMinor: 7_654_321 }).where(eq(expenses.tripId, id));
   await db.update(trips).set({ targetMinor: 8_765_432 }).where(eq(trips.id, id));
+  await db.insert(tripLegs).values({
+    tripId: id, fromStopId: route[0].id, toStopId: route[1].id, mode: 'car', costMinor: 6_543_219,
+    departDate: '2027-03-04', departTime: '05:41', arriveDate: '2027-03-05', arriveTime: '19:43',
+  });
   return published((await api.get(id)).json);
 }
 
@@ -189,6 +193,7 @@ describe('what others see', () => {
           activities: [{ ...activity, name: 'Rome 0', dayOffset: 2, position: 0, startTime: '09:30' }],
         },
       ],
+      legs: [{ km: trip.legs[0].km, mode: 'car', estimatedMinutes: trip.legs[0].estimatedMinutes }],
     });
   });
 
@@ -204,7 +209,7 @@ describe('what others see', () => {
       expect(everything).toContain(text);
     }
     const ids = [ana, trip.id, ...trip.stops.flatMap((s) => [s.id, ...s.activities.map((a) => a.id)]), ...trip.expenses.map((e) => e.id)];
-    for (const secret of ['SECRET', '7654321', '76,543', '8765432', '87,654', 'ana@example.test', ...ids]) {
+    for (const secret of ['SECRET', '7654321', '76,543', '8765432', '87,654', '6543219', '65,432', '05:41', '19:43', 'ana@example.test', ...ids]) {
       expect(everything).not.toContain(secret);
     }
     expect(everything).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/);
@@ -324,6 +329,7 @@ describe('copying', () => {
       shareKey: null,
       version: 1,
       role: 'owner',
+      legs: [{ mode: 'car', depart: null, arrive: null, minutes: null, costMinor: null }],
       expenses: [],
       unplannedNights: 2,
     });

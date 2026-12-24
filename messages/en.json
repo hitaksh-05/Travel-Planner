@@ -297,6 +297,8 @@
       "before_start": "The end date is before the start date.",
       "too_long": "A trip can last 365 nights at most.",
       "too_late": "This date is too far in the future.",
+      "not_next": "These two cities no longer follow each other.",
+      "before_departure": "The arrival is not after the departure. Each time is in the local time of its city.",
       "taken": "This is already in use.",
       "amount_too_big": "An amount would become too large in this currency."
     }
@@ -501,7 +503,8 @@
       "unscheduleTitle": "Leave out these days?",
       "unscheduled": "{count, plural, one {# activity loses its day and moves} other {# activities lose their day and move}} to “Not scheduled”. Nothing is deleted.",
       "removeStopText": "{count, plural, one {Its # activity} other {Its # activities}} will be removed with it. This cannot be undone.",
-      "removeStop": "Remove"
+      "removeStop": "Remove",
+      "dropLegsText": "The times and costs that you entered for {count, plural, one {# journey} other {# journeys}} between cities will be removed, because those cities will no longer follow each other. This cannot be undone."
     },
     "drag": {
       "role": "drag handle",

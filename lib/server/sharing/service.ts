@@ -2,16 +2,18 @@ import { randomBytes } from 'node:crypto';
 import { computeBudget } from '@/lib/domain/budget';
 import { addDays, nightsBetween } from '@/lib/domain/dates';
 import { layoutStops } from '@/lib/domain/itinerary';
+import { legsBetween } from '@/lib/domain/travel';
 import type { SharedTrip, TripView } from '@/lib/domain/types';
 import { AppError } from '../errors';
 import { hasVisible } from '../inputs';
 import { insertPlannedActivities } from '../trips/activityQueries';
+import { insertLegs } from '../trips/legs';
 import { mutateTrip } from '../trips/mutate';
 import { findStops, updateTripRow } from '../trips/queries';
 import { MAX_TITLE, type TripCopy } from '../trips/schemas';
 import { createTrip, findCreatedTrip } from '../trips/service';
 import { readTogether } from '../trips/view';
-import { findSharedActivities, findSharedStops, findSharedTrip } from './queries';
+import { findSharedActivities, findSharedLegs, findSharedStops, findSharedTrip } from './queries';
 
 const COPY_SUFFIX = ' (copy)';
 
@@ -38,7 +40,7 @@ function newShareKey(): string {
 
 /** What anyone with the link may see. Every field is named, so that a new one stays private until it is added here. */
 export async function getSharedTrip(shareKey: string): Promise<SharedTrip> {
-  const { trip, stops } = await loadShared(shareKey);
+  const { trip, stops, legs } = await loadShared(shareKey);
   const spans = layoutStops(trip.startDate, stops);
   // As if there were no expenses and both estimates were on. Adding expenses would reveal
   // their sum, and a missing estimate would reveal that the owner has entered one.
@@ -81,10 +83,11 @@ export async function getSharedTrip(shareKey: string): Promise<SharedTrip> {
         position: activity.position,
       })),
     })),
+    legs: legsBetween(stops, legs).map(({ km, mode, estimatedMinutes }) => ({ km, mode, estimatedMinutes })),
   };
 }
 
-/** A new private trip with the cities, nights, activities, travellers, currency and rate of a shared one. */
+/** A new private trip with the cities, nights, activities, ways to travel, travellers, currency and rate of a shared one. */
 export async function copySharedTrip(
   user: { id: string; currency: string },
   shareKey: string,
@@ -92,7 +95,7 @@ export async function copySharedTrip(
 ): Promise<TripView> {
   const existing = await findCreatedTrip(user.id, clientToken);
   if (existing) return existing;
-  const { trip, stops } = await loadShared(shareKey);
+  const { trip, stops, legs } = await loadShared(shareKey);
   const copy = {
     title: copyTitle(trip.title),
     coverUrl: trip.coverUrl,
@@ -122,6 +125,16 @@ export async function copySharedTrip(
       })),
     );
     await insertPlannedActivities(tx, planned);
+    const copyOf = new Map(stops.map(({ id }, i) => [id, added[i].id]));
+    await insertLegs(
+      tx,
+      legs.map(({ fromStopId, toStopId, mode }) => ({
+        tripId,
+        fromStopId: copyOf.get(fromStopId)!,
+        toStopId: copyOf.get(toStopId)!,
+        mode,
+      })),
+    );
   });
 }
 
@@ -133,7 +146,10 @@ function loadShared(shareKey: string) {
     if (!trip) throw new AppError('NOT_FOUND');
     const rows = await findSharedStops(tx, trip.id);
     const activitiesOf = Map.groupBy(await findSharedActivities(tx, trip.id), ({ stopId }) => stopId);
-    return { trip, stops: rows.map((stop) => ({ ...stop, activities: activitiesOf.get(stop.id) ?? [] })) };
+    const chosen = await findSharedLegs(tx, trip.id);
+    const unknown = { minutes: null, depart: null, arrive: null, costMinor: null };
+    const legs = chosen.map((leg) => ({ ...leg, ...unknown }));
+    return { trip, legs, stops: rows.map((stop) => ({ ...stop, activities: activitiesOf.get(stop.id) ?? [] })) };
   });
 }
 

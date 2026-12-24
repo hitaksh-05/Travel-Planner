@@ -8,7 +8,7 @@ import { SharedTripView } from './SharedTripView';
 
 const TRIP: SharedTrip = {
   title: 'Spring', note: '', coverUrl: null, startDate: '2027-03-01', endDate: '2027-03-08', travellers: 2,
-  currency: 'EUR', ownerName: 'Bo', totalMinor: 120_000, stops: [],
+  currency: 'EUR', ownerName: 'Bo', totalMinor: 120_000, stops: [], legs: [],
 };
 const COPY = 'POST /api/v1/shared/abc/copy';
 

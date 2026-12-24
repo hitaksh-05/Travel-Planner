@@ -18,6 +18,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { Category } from '../../domain/budget';
 import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
+import { TRAVEL_MODES } from '../../domain/travel';
 
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
 export const app = pgSchema('app');
@@ -387,6 +388,44 @@ export const stops = app.table(
     index().on(t.cityId),
     check('stops_position', sql`${t.position} >= 0`),
     check('stops_nights', sql`${t.nights} between 0 and 365`),
+  ],
+);
+
+/**
+ * What the traveller chose or entered for the way from a stop to the next one.
+ * It only counts while the two are neighbours; a pair without a row has a suggestion.
+ */
+export const tripLegs = app.table(
+  'trip_legs',
+  {
+    tripId: tripId(),
+    fromStopId: uuid()
+      .primaryKey()
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    toStopId: uuid()
+      .notNull()
+      .unique('trip_legs_to_stop')
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    mode: text({ enum: TRAVEL_MODES }).notNull(),
+    /** On the clocks of the city it starts from. */
+    departDate: date({ mode: 'string' }),
+    /** `HH:MM`. */
+    departTime: text(),
+    /** On the clocks of the city it goes to. */
+    arriveDate: date({ mode: 'string' }),
+    arriveTime: text(),
+    /** For the whole group. Empty means unknown. */
+    costMinor: money(),
+  },
+  (t) => [
+    index().on(t.tripId),
+    check('trip_legs_mode', oneOf(t.mode, TRAVEL_MODES)),
+    check('trip_legs_stops', sql`${t.fromStopId} <> ${t.toStopId}`),
+    check('trip_legs_depart', sql`(${t.departDate} is null) = (${t.departTime} is null)`),
+    check('trip_legs_arrive', sql`(${t.arriveDate} is null) = (${t.arriveTime} is null)`),
+    check('trip_legs_depart_time', sql`${t.departTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check('trip_legs_arrive_time', sql`${t.arriveTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check('trip_legs_cost', sql`${t.costMinor} >= 0`),
   ],
 );
 

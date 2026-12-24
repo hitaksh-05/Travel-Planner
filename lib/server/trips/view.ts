@@ -1,10 +1,12 @@
 import { asc, eq, sql } from 'drizzle-orm';
-import { computeBudget } from '@/lib/domain/budget';
+import { computeBudget, legExpenses } from '@/lib/domain/budget';
 import { layoutStops, unplannedNights } from '@/lib/domain/itinerary';
+import { legsBetween } from '@/lib/domain/travel';
 import type { ExpenseView, PlannedActivity, TripView } from '@/lib/domain/types';
 import { citySummaryFields } from '../catalogue/queries';
 import { getDb, type Tx } from '../db/client';
 import { activities, cities, expenses, plannedActivities, stops } from '../db/schema';
+import { findLegs } from './legs';
 import type { TripRow } from './queries';
 
 /** Reads that belong together, all from the same moment. */
@@ -18,6 +20,7 @@ export async function loadTripView(tx: Tx, trip: TripRow): Promise<TripView> {
   const stopRows = await findStopDetails(tx, trip.id);
   const activityRows = await findActivities(tx, trip.id);
   const expenseRows = await findExpenses(tx, trip.id);
+  const legs = legsBetween(stopRows, await findLegs(tx, trip.id));
 
   const spans = layoutStops(startDate, stopRows);
   const stopActivities = new Map<string, PlannedActivity[]>(stopRows.map(({ id }) => [id, []]));
@@ -47,12 +50,13 @@ export async function loadTripView(tx: Tx, trip: TripRow): Promise<TripView> {
       city,
       activities: stopActivities.get(id)!,
     })),
+    legs,
     expenses: expenseRows,
     unplannedNights: unplannedNights(startDate, endDate, stopRows),
     budget: computeBudget({
       ...trip,
       stops: stopRows.map((stop) => ({ ...stop, activities: stopActivities.get(stop.id)! })),
-      expenses: expenseRows,
+      expenses: [...expenseRows, ...legExpenses(legs, spans)],
     }),
   };
 }
