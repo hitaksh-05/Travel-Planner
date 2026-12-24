@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIPv6 } from 'node:net';
 import { z, type ZodType } from 'zod';
+import { hideShareKeys } from '@/lib/domain/faultReport';
 import type { ErrorCode } from '@/lib/domain/types';
 import { getSessionUser, type SessionUser } from './auth/session';
 import { env, type Env } from './env';
@@ -98,7 +99,7 @@ function errorResponse(error: unknown, request: Request, headers: Headers): Resp
     logger.error('request_failed', {
       ref,
       method: request.method,
-      path: new URL(request.url).pathname,
+      path: hideShareKeys(new URL(request.url).pathname),
       error: describeError(error),
     });
   }

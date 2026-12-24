@@ -27,11 +27,12 @@ interface Report {
 const TAGS = ['fault', 'ref', 'method', 'path'];
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** Whoever has the key of a shared trip can open it. */
+export const hideShareKeys = (text: string): string => text.replace(/(\/shared\/)[^/\s"'<>()]+/g, '$1[key]');
+
 /** Removes email addresses, what follows `?` or `#` in addresses, and the keys of shared trips. */
 function hidePersonal(text: string): string {
-  return text
-    .replace(/[?#][^\s"'<>()]*=[^\s"'<>()]*/g, '')
-    .replace(/(\/shared\/)[^/\s"'<>()]+/g, '$1[key]')
+  return hideShareKeys(text.replace(/[?#][^\s"'<>()]*=[^\s"'<>()]*/g, ''))
     .replace(/[^\s@/"'<>(),;:=]+(?:@|%40)[^\s@/"'<>(),;:]+/gi, '[email]');
 }
 
