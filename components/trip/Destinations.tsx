@@ -91,7 +91,7 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
   return (
     <li {...row} className={`space-y-3 ${isDragging ? 'relative z-10' : ''}`}>
       <div
-        className={`flex flex-wrap items-center gap-x-4 gap-y-3 p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'shadow-xl' : ''}`}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'shadow-xl' : ''}`}
       >
         <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
           <DragHandle name={city.name} handle={handle} />
@@ -103,11 +103,14 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
             <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
             <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
             <p className="text-xs text-[var(--text-secondary)]">
-              {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}
+              {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}{' '}
+              {/* Beside the number there is no room for it on a phone. */}
+              <span aria-hidden className="sm:hidden whitespace-nowrap">· {stop.nights} {t('unit', { count: stop.nights })}</span>
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
+        {/* On one line also at 360 px, so there the buttons are a little narrower. */}
+        <div className="flex items-center justify-between gap-2 max-sm:w-full max-sm:[&_button]:!w-10">
           <NightsStepper city={city.name} nights={stop.nights} version={version} onChange={setNights} />
           <div className="flex">
             <StepButtons name={city.name} up={up} down={down} />
@@ -173,7 +176,7 @@ function NightsStepper({ city, nights, version, onChange }: StepperProps) {
         />
         {step(t('more', { name: city }), 1, Plus)}
       </div>
-      <span aria-hidden className="text-xs text-[var(--text-muted)]">
+      <span aria-hidden className="max-sm:hidden text-xs text-[var(--text-muted)]">
         {t('unit', { count: nights })}
       </span>
     </div>

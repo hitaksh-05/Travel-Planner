@@ -60,3 +60,20 @@ test('an activity is dragged to another day', async ({ page, db, isMobile }) => 
   await page.reload();
   await expect(day(2)).toContainText('Opera');
 });
+
+test('on a phone, a city keeps its controls on one line that is easy to press', async ({ page, db, isMobile }) => {
+  test.skip(!isMobile, 'Only narrow screens lack the room.');
+  await haveAccount(page, db, 'Nina Narrow');
+  const { id } = await haveTrip(page);
+  await open(page, `/trips/${id}?tab=destinations`);
+  const city = page.getByRole('list', { name: 'Your route' }).getByRole('listitem').first();
+  const names = ['One night less in Rome', 'One more night in Rome', 'Move Rome up', 'Move Rome down', 'Remove Rome'];
+  const boxes = await Promise.all(names.map(async (name) => (await city.getByRole('button', { name }).boundingBox())!));
+  const [first] = boxes;
+  for (const { y, height, width } of boxes) {
+    expect(Math.abs(y + height / 2 - (first.y + first.height / 2))).toBeLessThan(2);
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(40);
+  }
+  expect((await city.boundingBox())!.height).toBeLessThan(290);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
