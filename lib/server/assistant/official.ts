@@ -1,8 +1,9 @@
 /**
- * Words for visas, passports, vaccinations and diseases, and in English for
- * safety, in the main languages of Europe and Asia. Without spaces between words
- * or with endings after them, only the part that does not change is listed. This
- * cannot be complete: the instructions ask the provider to do the same by itself.
+ * Words for visas, passports, vaccinations and diseases in the main languages of
+ * Europe and Asia, and for safety in those of the site. Without spaces between
+ * words or with endings after them, only the part that does not change is listed.
+ * This cannot be complete: the instructions ask the provider to do the same by
+ * itself.
  */
 const ANYWHERE = [
   // The end of longer words in German and its neighbours, such as "Touristenvisum".
@@ -19,6 +20,8 @@ const ANYWHERE = [
   // Arabic, Persian, Urdu, Hebrew.
   'تأشير', 'تاشير', 'فيزا', 'جواز (?:ال)?سفر', 'لقاح', 'تطعيم', 'ملاريا', 'ویزا', 'ویزہ', 'گذرنامه', 'پاسپورٹ', 'واکسن', 'ویکسین', 'مالاریا', 'ملیریا',
   'ויזה', 'ויזא', 'דרכון', 'חיסון', 'מלריה',
+  // Safety and more health in Hindi. The dot under खतरनाक is optional.
+  'सुरक्षित', 'सुरक्षा', 'ख\u093c?तरनाक', 'अपराध', 'आतंक', 'पीला बुखार', 'टीका लग',
   // Thai.
   'วีซ่า', 'หนังสือเดินทาง', 'พาสปอร์ต', 'วัคซีน', 'มาลาเรีย', 'ไข้เลือดออก',
 ];
@@ -38,6 +41,9 @@ const AT_THE_START = [
   'rabies', 'tollwut', 'cholera', 'choléra', 'cólera', 'typhoid', 'typhus', 'hepatit', 'zika',
   // Safety.
   '(?:un)?safe(?:ty|ly)?(?!\\p{L})', 'crime(?!\\p{L})', 'terroris',
+  // In Spanish and French. "Seguro" alone is also "insurance" and "surely", and social security is no danger.
+  '(?:es|está|son|están) (?:muy )?segur[oa]s?(?!\\p{L}| que)', 'seguridad(?! social)', 'peligros', 'delincuencia', 'criminalidad',
+  'sécurité(?! sociale)', 'dangere', 'dangers?(?!\\p{L})', 'criminalité', 'délinquance',
 ];
 
 const TERMS = new RegExp(`${ANYWHERE.join('|')}|(?<!\\p{L})(?:${AT_THE_START.join('|')})`.normalize('NFC'), 'iu');

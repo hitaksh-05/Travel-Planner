@@ -73,8 +73,8 @@ export function tripApi(user?: string) {
     updateEstimates: (id: string, body: object) =>
       callRoute(updateEstimates, { user, method: 'PATCH', params: { id }, body }),
     check: (id: string) => callRoute(getCheck, { user, params: { id } }),
-    ask: (id: string, question: string, more: object = {}, address?: string) =>
-      callRoute(ask, { user, params: { id }, body: { question, earlier: [], ...more }, address }),
+    ask: (id: string, question: string, more: object = {}, address?: string, language?: string) =>
+      callRoute(ask, { user, params: { id }, body: { question, earlier: [], ...more }, address, language }),
     dismissFinding: (id: string, body: object) =>
       callRoute(dismissFinding, { user, method: 'PUT', params: { id }, body }),
     changeCurrency: (id: string, body: object) => callRoute(changeCurrency, { user, params: { id }, body }),

@@ -15,6 +15,7 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Planning together:** invite up to 19 others by a link or email that works for 7 days, to change the plan or only view it. Everyone can suggest ideas and vote, and keep a private budget that nobody else on the trip can see. Changes by others appear within half a minute.
 - **Trip assistant (optional):** answers questions about a trip and suggests changes, which happen only when someone who can edit applies them. It uses a language model of a provider that you choose, and may be wrong.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
+- **Languages:** English, Spanish, French and Hindi. The browser's language is used until another is chosen, which a cookie keeps, and for emails the account. **The translations are machine-made and need checking by someone who speaks the language.** Privacy policy and terms are only in English, the language they were written in. Town names, the catalogue's texts and what people type are not translated.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
 
@@ -87,6 +88,10 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `npm run release:prepare` | Update the database for a release; only Vercel's build runs it |
 | `npm run make-admin -- <email>` | Make an existing account an admin |
 
+## Texts and languages
+
+Every text of the interface and of emails is in `messages/`, one set of files for each language (`en.trip.json`, `fr.trip.json`, …). English is the source. A test fails if a language misses or adds a key or changes a placeholder. `en.legal.json`, the body of the legal pages, is only in English. A new language needs its files, an entry in `lib/domain/locale.ts`, a format tag in `lib/client/format.ts`, its name for the assistant in `lib/server/assistant/service.ts`, a database migration for the accounts' check and, for the assistant's guard, words in `lib/server/assistant/official.ts`.
+
 ## Layout
 
 | Folder | Contents |
@@ -145,7 +150,7 @@ Without a key, the assistant is not shown anywhere.
 5. Each person can ask 20 questions a day (5 while their account is less than a day old), each network address 60 and everyone together 500 a day and 10 a minute. An IPv6 network of the size /48 counts as one address. Set `ASSISTANT_DAILY_LIMIT` and `ASSISTANT_MINUTE_LIMIT` to what your provider's free plan allows. One question is one request, or one to each provider if the first fails, and up to about 8,000 tokens for a large trip.
 6. Name the providers on the privacy page (`legal.privacy.sections.assistant` in `messages/en.server.json`).
 
-The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times, opening hours and money. It checks every suggestion, and only a person can apply it. **Whether a question is off topic is mostly up to the model**, which is told to refuse such questions: the site itself only stops answers that look like programs or web pages. Someone who tries can get other answers, and the limits above are what keeps that small. For visas, health and safety the site also looks for words in the main European and Asian languages, but no such list is complete. Web addresses in answers are masked. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
+The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times, opening hours and money. It checks every suggestion, and only a person can apply it. **Whether a question is off topic is mostly up to the model**, which is told to refuse such questions: the site itself only stops answers that look like programs or web pages. Someone who tries can get other answers, and the limits above are what keeps that small. For visas and health the site also looks for words in the main European and Asian languages, and for safety in those of the site, but no such list is complete. Web addresses in answers are masked. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
 
 ### Booking links (optional)
 

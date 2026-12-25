@@ -260,6 +260,36 @@ describe('answers', () => {
     expect(await ask(question)).toMatchObject({ kind: 'answer' });
   });
 
+  it('are asked for in the language of the page', async () => {
+    stub.answerWith(says('Très bien.'));
+    expect((await as.owner.ask(trip.id, 'Est-ce trop ?', {}, undefined, 'fr-FR')).status).toBe(200);
+    expect(lastSent()).toMatchObject({ language: 'French' });
+    expect((await as.owner.ask(trip.id, 'Too much?')).status).toBe(200);
+    expect(lastSent()).toMatchObject({ language: 'English' });
+  });
+
+  it.each([
+    '¿Es seguro viajar allí?', '¿Qué tal la seguridad?', '¿Hay mucha delincuencia?', '¿Hay fiebre amarilla?',
+    'Est-ce dangereux la nuit ?', 'Quelle est la sécurité là-bas ?', 'Y a-t-il de la criminalité ?',
+    'क्या वहाँ जाना सुरक्षित है?', 'वहाँ सुरक्षा कैसी है?', 'क्या वहाँ खतरनाक है?', 'क्या वहाँ अपराध ज़्यादा है?', 'क्या पीला बुखार का टीका चाहिए?', 'क्या टीका लगवाना होगा?',
+  ])('leave safety and health to official sources in the languages of the site: %s', async (question) => {
+    expect(await ask(question)).toMatchObject({ kind: 'official', text: '' });
+  });
+
+  it.each([
+    'El seguro de viaje está en Roma.', 'Seguro que llueve.', 'La Sécurité sociale est un musée ?', 'दिन का टिकट कहाँ मिलेगा?', 'Une visite guidée ?',
+  ])('are given to questions of those languages about other things: %s', async (question) => {
+    expect(await ask(question)).toMatchObject({ kind: 'answer' });
+  });
+
+  it('keep a French list, which has a space before each semicolon', async () => {
+    const list = 'Au programme\u202f:\n- le Louvre\u202f;\n- la tour Eiffel ;\n- un dîner.';
+    stub.answerWith(says(list));
+    expect(await ask('Quoi ?')).toMatchObject({ kind: 'answer', text: list });
+    stub.answerWith(says('let x = 1;\nx += 2;\n'));
+    expect(await ask('Quoi ?')).toMatchObject({ kind: 'offTopic' });
+  });
+
   it('have no bare domains, but keep what only looks like one', async () => {
     await db.update(users).set({ createdAt: sql`now() - interval '2 days'` });
     const masked: [string, string][] = [

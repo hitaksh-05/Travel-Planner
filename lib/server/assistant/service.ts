@@ -1,4 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
+import type { Locale } from '@/lib/domain/locale';
 import { MESSAGES_A_DAY, MESSAGES_ON_FIRST_DAY, type AssistantReply } from '@/lib/domain/assistant';
 import type { SessionUser } from '../auth/session';
 import { getTripAndCheck } from '../check/service';
@@ -21,6 +22,8 @@ const PER_NETWORK = { max: 60, windowSec: DAY_SEC };
 const ALL_TOGETHER = 500;
 /** Free plans often allow 10 to 30 requests a minute. */
 const ALL_TOGETHER_A_MINUTE = 10;
+/** As the instructions to the provider name them. */
+const LANGUAGES: Record<Locale, string> = { en: 'English', es: 'Spanish', fr: 'French', hi: 'Hindi' };
 /** For each provider. Both together stay well below `maxDuration` of the route. */
 export const wait = { timeoutMs: 20_000 };
 
@@ -56,6 +59,7 @@ export async function askAssistant(
   { user, network }: { user: SessionUser; network: string },
   tripId: string,
   { question, earlier }: AssistantQuestion,
+  locale: Locale,
 ): Promise<AssistantReply> {
   const toAsk = providers();
   if (toAsk.length === 0) throw new AppError('NOT_FOUND');
@@ -75,6 +79,7 @@ export async function askAssistant(
         plan: plan.sent,
         earlier: earlier.map((each) => ({ question: withoutEmails(each.question), answer: withoutEmails(each.answer) })),
         mayChange,
+        language: LANGUAGES[locale],
         question: withoutEmails(question),
       }),
     },

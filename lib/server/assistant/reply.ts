@@ -32,8 +32,8 @@ const LINK = new RegExp(
   ].join('|'),
   'giu',
 );
-/** Programs and web pages, which no question about a trip needs. */
-const CODE = /```|<\/?(?:script|html|body|div|style|svg|iframe)\b|=>|;\s*\n|\b(?:def|function|class)\s+\w+\s*[({:]/i;
+/** Programs and web pages, which no question about a trip needs. French puts a space before a semicolon. */
+const CODE = /```|<\/?(?:script|html|body|div|style|svg|iframe)\b|=>|(?<!\s);\s*\n|\b(?:def|function|class)\s+\w+\s*[({:]/i;
 
 /** Without control characters and those that turn the direction of the text around. */
 const clean = (text: string): string =>
