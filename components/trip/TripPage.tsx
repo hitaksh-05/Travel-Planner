@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Compass, Map, MapPin, Share2, Sparkles, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Compass, Map, MapPin, Share2, Sparkles, Wallet, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { lazy, Suspense, type ComponentType } from 'react';
@@ -28,9 +28,10 @@ export interface TabProps {
   edit: TripEditor;
 }
 
-// Only loaded for their tabs: Leaflet and what does the dragging are large, and sharing is needed seldom.
+// Only loaded for their tabs: Leaflet and what does the dragging are large, and checking and sharing are needed seldom.
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
+const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
 const Share = lazy(() => import('./Share').then(({ Share }) => ({ default: Share })));
 
@@ -42,6 +43,7 @@ const TABS = {
   itinerary: { icon: CalendarDays, Content: Itinerary },
   budget: { icon: Wallet, Content: Budget },
   map: { icon: Map, Content: MapTab },
+  check: { icon: ClipboardCheck, Content: Check },
   share: { icon: Share2, Content: Share },
 } satisfies Record<string, { icon: LucideIcon; Content: ComponentType<TabProps> }>;
 export type TabName = keyof typeof TABS;

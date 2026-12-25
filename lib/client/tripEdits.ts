@@ -206,6 +206,17 @@ export const ofDay = ({ activities }: StopView, dayOffset: number | null) =>
 const movable = (activities: PlannedActivity[]) =>
   activities.filter(({ dayOffset, startTime }) => dayOffset === null || startTime === null);
 
+/** `finding` is its text. What was found is loaded again with the answer. */
+export function dismissFinding(key: string, finding: string, dismissed: boolean): TripEdit {
+  return {
+    method: 'PUT',
+    path: '/check/dismissed',
+    target: key,
+    body: { key, dismissed },
+    text: t(dismissed ? 'dismissFinding' : 'restoreFinding', { finding }),
+  };
+}
+
 /** No preview for these two: the page must never say that a link works, or stopped working, before it does. */
 export const publish = (): TripEdit => ({ method: 'POST', path: '/publish', body: {}, text: t('publish') });
 export const unpublish = (): TripEdit => ({ method: 'POST', path: '/unpublish', body: {}, text: t('unpublish') });
