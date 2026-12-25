@@ -8,6 +8,7 @@ import {
 } from '../db/schema';
 import type { Mail } from '../mail/mailer';
 import * as mailer from '../mail/mailer';
+import { reserveEmails, reserveInviteEmail } from '../mail/service';
 import { getSharedTrip } from '../sharing/service';
 import { callRoute, testDb } from '../testing';
 import { groupTrip, tripApi } from '../trips/testTrips';
@@ -144,6 +145,24 @@ describe('inviting by email', () => {
     await db.update(emailUsage).set({ count: 400 });
     expect(await db.$count(tripInvites)).toBe(5);
     expect(mail).toHaveLength(5);
+  });
+
+  it('sends one mailbox 2 invitations a day, and leaves the account emails of both sides alone', async () => {
+    const address = 'stranger@example.test';
+    for (let i = 0; i < 2; i++) expect((await send(address)).status).toBe(200);
+    expect(errorOf(await send('Stranger+again@example.test'))).toEqual([429, 'RATE_LIMITED']);
+    for (let i = 0; i < 2; i++) expect((await send(`f${i}@example.test`)).status).toBe(200);
+    // Such as a password reset, for who was invited and for who invited.
+    for (let i = 0; i < 5; i++) await reserveEmails(ids.stranger, [address], 'net');
+    for (let i = 0; i < 5; i++) await reserveEmails(ids.owner, ['owner@example.test'], 'net');
+  });
+
+  it('takes only a quarter of the emails of a day, so that account emails still go out', async () => {
+    for (let i = 0; i < 100; i++) await reserveInviteEmail(`u${i}`, `p${i}@example.test`, `n${i}`);
+    expect(errorOf(await send())).toEqual([503, 'EMAIL_QUOTA']);
+    expect(await db.$count(tripInvites)).toBe(0);
+    await reserveEmails(ids.owner, ['owner@example.test'], 'net');
+    expect(await db.select().from(emailUsage)).toMatchObject([{ count: 101 }]);
   });
 
   it('uses up no emails for people who may not invite', async () => {

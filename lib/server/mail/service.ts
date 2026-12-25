@@ -5,7 +5,7 @@ import { getDb } from '../db/client';
 import { emailUsage } from '../db/schema';
 import { env } from '../env';
 import { AppError } from '../errors';
-import { rateLimit } from '../rateLimit';
+import { isAllowed, rateLimit } from '../rateLimit';
 import { getMailer } from './mailer';
 
 /** Below the provider's own limit of about 500. */
@@ -15,13 +15,22 @@ const HOURLY = { max: 5, windowSec: HOUR };
 /** Enough for a shared office or school, and far too little to use up everyone's emails. */
 const PER_NETWORK = { max: 50, windowSec: 24 * HOUR };
 
+/**
+ * Invitations go to addresses that the sender chooses, so they have limits of
+ * their own. They never use up what a password reset or a confirmation needs.
+ */
+const INVITES_PER_MAILBOX = { max: 2, windowSec: 24 * HOUR };
+/** A quarter of the day. The window outlasts the day that its name is for. */
+const INVITES_PER_DAY = { max: MAX_PER_DAY / 4, windowSec: 48 * HOUR };
+
 const today = sql`(now() at time zone 'utc')::date`;
 
 /**
  * Call before sending, and before storing or withdrawing any link. Throws
  * RATE_LIMITED after 5 emails an hour for one account or one mailbox, or 50 a
  * day from one network, and EMAIL_QUOTA when the site's 400 a day would be
- * passed. `network` is null when `limitNetwork` was called already.
+ * passed. `network` is null when `limitNetwork` was called already. Not for
+ * invitations.
  */
 export async function reserveEmails(userId: string, recipients: string[], network: string | null): Promise<void> {
   for (const recipient of recipients) {
@@ -29,14 +38,32 @@ export async function reserveEmails(userId: string, recipients: string[], networ
     await rateLimit('email-mailbox', mailbox(recipient), HOURLY);
     if (network !== null) await limitNetwork(network);
   }
+  await countToday(recipients.length);
+}
+
+/**
+ * The same for one invitation: 5 an hour for one account, 2 a day for one
+ * mailbox, 50 a day from one network, and EMAIL_QUOTA when invitations have had
+ * their share of the day.
+ */
+export async function reserveInviteEmail(userId: string, recipient: string, network: string): Promise<void> {
+  await rateLimit('invite-network', network, PER_NETWORK);
+  await rateLimit('invite-account', userId, HOURLY);
+  await rateLimit('invite-mailbox', mailbox(recipient), INVITES_PER_MAILBOX);
+  const day = new Date().toISOString().slice(0, 10);
+  if (!(await isAllowed('invite-day', day, INVITES_PER_DAY))) throw new AppError('EMAIL_QUOTA');
+  await countToday(1);
+}
+
+async function countToday(emails: number): Promise<void> {
   // One statement, so simultaneous requests cannot pass the limit together.
   const [counted] = await getDb()
     .insert(emailUsage)
-    .values({ day: today as never, count: recipients.length })
+    .values({ day: today as never, count: emails })
     .onConflictDoUpdate({
       target: emailUsage.day,
-      set: { count: sql`${emailUsage.count} + ${recipients.length}` },
-      setWhere: lte(emailUsage.count, MAX_PER_DAY - recipients.length),
+      set: { count: sql`${emailUsage.count} + ${emails}` },
+      setWhere: lte(emailUsage.count, MAX_PER_DAY - emails),
     })
     .returning();
   if (!counted) throw new AppError('EMAIL_QUOTA');

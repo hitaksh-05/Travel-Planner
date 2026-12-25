@@ -5,7 +5,7 @@ import { getDb, type Tx } from '../db/client';
 import { tripInvites, tripMembers, trips, users } from '../db/schema';
 import { AppError } from '../errors';
 import { isId } from '../inputs';
-import { reserveEmails, sendLink } from '../mail/service';
+import { reserveInviteEmail, sendLink } from '../mail/service';
 import { asMember } from '../trips/mutate';
 import { findGroup } from './members';
 import { MAX_INVITES, MAX_MEMBERS, type NewInvite } from './schemas';
@@ -27,7 +27,7 @@ export async function createInvite(
     if (!user.emailConfirmed) throw new AppError('EMAIL_UNCONFIRMED');
     await requireRoom(tx, tripId);
   });
-  if (email) await reserveEmails(user.id, [email], network);
+  if (email) await reserveInviteEmail(user.id, email, network);
 
   const token = randomBytes(32).toString('base64url');
   const created = await asMember(user.id, tripId, 'own', async (tx, trip) => {

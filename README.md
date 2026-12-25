@@ -119,7 +119,7 @@ Keep every password and key from these steps in a password manager. Never put on
 1. Create a Google account only for the site and turn on 2-Step Verification.
 2. Create an app password at <https://myaccount.google.com/apppasswords>. It has 16 letters; leave out the spaces.
 
-Gmail limits how many emails an account may send a day (about 500), so the app stops at 400. Any other provider with SMTP works too.
+Gmail limits how many emails an account may send a day (about 500), so the app stops at 400, of which invitations may take 100. Any other provider with SMTP works too.
 
 ### 3. Error reports (Sentry, optional)
 
