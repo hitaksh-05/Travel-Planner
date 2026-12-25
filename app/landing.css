@@ -396,8 +396,8 @@ html:lang(hi) .hero-heading { line-height: 1.4; }
 .hero-action:hover { scale: 1.04; }
 .hero-pause {
   position: absolute;
-  left: calc(85.5% - 1.375rem);
-  top: calc(var(--column) + (var(--rows) - 1) * (var(--i) + var(--g)) + var(--a) + 18px);
+  left: calc(85.5% + var(--a) / 2 + 16px);
+  top: calc(var(--cy) - 1.375rem);
   width: 2.75rem;
   height: 2.75rem;
   display: inline-flex;
@@ -409,6 +409,7 @@ html:lang(hi) .hero-heading { line-height: 1.4; }
   color: white;
   cursor: pointer;
   pointer-events: auto;
+  transition: top 0.9s var(--ease);
 }
 /* The words and the line draw themselves again after each change. Two names, to start over. */
 .hero-connector { animation: line-0 0.6s var(--out) 0.65s both; }
@@ -1112,6 +1113,9 @@ html.has-cursor *:not(input, select, textarea, option) {
     padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .hero-pause {
+    left: calc(85.5% - var(--a) / 2 - 56px);
   }
   .search-place {
     bottom: max(16vh, 104px);
