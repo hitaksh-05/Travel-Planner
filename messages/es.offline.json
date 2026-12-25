@@ -5,7 +5,7 @@
     "list": "Viajes guardados",
     "none": "Todavía no hay viajes guardados en este dispositivo. Abre un viaje mientras tengas conexión y podrás leerlo aquí más tarde.",
     "notSaved": "Este viaje no está guardado en este dispositivo.",
-    "saved": "Copia sin conexión, guardada: {when}",
+    "saved": "Copia sin conexión, guardada:",
     "all": "Todos los viajes guardados",
     "retry": "Reintentar",
     "remove": "Quitar los viajes guardados de este dispositivo",

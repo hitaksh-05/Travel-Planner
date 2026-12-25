@@ -5,7 +5,7 @@
     "list": "Voyages enregistrés",
     "none": "Aucun voyage n’est encore enregistré sur cet appareil. Ouvrez un voyage quand vous êtes en ligne pour pouvoir le lire ici plus tard.",
     "notSaved": "Ce voyage n’est pas enregistré sur cet appareil.",
-    "saved": "Copie hors ligne, enregistrée : {when}",
+    "saved": "Copie hors ligne, enregistrée :",
     "all": "Tous les voyages enregistrés",
     "retry": "Réessayer",
     "remove": "Supprimer les voyages enregistrés sur cet appareil",

@@ -36,7 +36,7 @@ function script(): string {
   }
   function when(trip) {
     var time = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(trip.savedAt);
-    return t.saved.replace('{when}', time);
+    return t.saved + ' ' + time;
   }
   function show() {
     main.textContent = '';
@@ -82,7 +82,14 @@ function script(): string {
     }
   }
   show();
-  addEventListener('online', function () { location.reload(); });
+  // Browsers can say "online" too early, so the server is asked first. A reload
+  // then would only get in the way of someone who is reading.
+  addEventListener('online', function () {
+    fetch('/manifest.webmanifest', { method: 'HEAD', cache: 'no-store' }).then(
+      function (response) { if (response.ok) location.reload(); },
+      function () {},
+    );
+  });
 })();
 `;
 }

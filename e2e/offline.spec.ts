@@ -1,10 +1,13 @@
 import type { Page } from '@playwright/test';
-import { expectNoSidewaysScroll, haveAccount, haveTrip, logIn, open, openTab, send } from './support/steps';
+import { expectNoSidewaysScroll, haveAccount, haveTrip, logIn, open, send } from './support/steps';
 import { expect, test } from './support/test';
 
 /** Waits until the service worker serves this page's site. */
 const ready = (page: Page) => page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 const copies = (page: Page) => page.evaluate(() => localStorage.getItem('offlineTrips'));
+/** The browser notes every request that fails while there is no connection. That is expected here. */
+const forgetLostRequests = (complaints: string[]) =>
+  complaints.splice(0, complaints.length, ...complaints.filter((text) => !/ERR_(INTERNET_DISCONNECTED|FAILED)/.test(text)));
 /** Everything the service worker has kept. */
 const cached = (page: Page) =>
   page.evaluate(async () => {
@@ -13,7 +16,7 @@ const cached = (page: Page) =>
     return all;
   });
 
-test('an opened trip can be read, but not changed, without a connection', async ({ page, db, context }) => {
+test('an opened trip can be read, but not changed, without a connection', async ({ page, db, context, complaints }) => {
   await haveAccount(page, db, 'Olive Offline');
   const { id } = await haveTrip(page, { title: 'Read me later' });
   await open(page, `/trips/${id}?tab=destinations`);
@@ -40,9 +43,10 @@ test('an opened trip can be read, but not changed, without a connection', async 
 
   // Nothing of the site's pages and server answers is kept.
   for (const path of await cached(page)) expect(path).toMatch(/^\/(offline$|_next\/static\/)/);
+  forgetLostRequests(complaints);
 });
 
-test('logging out removes the copies, and another account sees none', async ({ page, db, context }) => {
+test('logging out removes the copies, and another account sees none', async ({ page, db, context, complaints }) => {
   const first = await haveAccount(page, db, 'Faye First');
   const { id } = await haveTrip(page, { title: 'Only mine' });
   await open(page, `/trips/${id}`);
@@ -60,17 +64,20 @@ test('logging out removes the copies, and another account sees none', async ({ p
   await expect(page.getByText('This trip is not saved on this device.')).toBeVisible();
   await expect(page.getByText('Only mine')).toHaveCount(0);
 
-  // A copy left by a login that ended elsewhere goes with the next account.
+  // Back online, the page loads itself again, which leads to the login and back.
   await context.setOffline(false);
-  await open(page, '/login');
+  await expect(page).toHaveURL(/\/login\?returnTo=/);
+
+  // A copy left by a login that ended elsewhere goes with the next account.
   await logIn(page, first.email);
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await open(page, `/trips/${id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Only mine' })).toBeVisible();
   await expect.poll(() => copies(page)).toContain('Only mine');
   await context.clearCookies();
   await haveAccount(page, db, 'Sam Second');
-  await open(page, '/login');
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect.poll(() => copies(page)).toBeNull();
+  forgetLostRequests(complaints);
 });
 
 test('deleting the trip or the account removes the copy', async ({ page, db }) => {
@@ -87,9 +94,9 @@ test('deleting the trip or the account removes the copy', async ({ page, db }) =
   expect(await copies(page)).toContain('Stays');
 
   await open(page, '/profile');
-  await page.getByRole('button', { name: 'Delete account' }).click();
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
   await page.getByRole('dialog').getByLabel('Password').fill('a-long-e2e-password');
-  await page.getByRole('dialog').getByRole('button', { name: /Delete/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect.poll(() => copies(page)).toBeNull();
 });

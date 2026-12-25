@@ -26,6 +26,11 @@ beforeEach(() => {
 });
 
 describe('the page without a connection', () => {
+  // The build turns texts with placeholders into something that this page cannot read.
+  it('has texts without placeholders only', () => {
+    expect(Object.values(texts.offline).filter((text) => /[{}<>]/.test(text))).toEqual([]);
+  });
+
   it('shows a saved trip as text, marked as a copy', () => {
     visit('/trips/t1');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('<img src=x onerror=alert(1)>');
