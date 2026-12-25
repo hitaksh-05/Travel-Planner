@@ -77,7 +77,7 @@ function Hero({ itinerary }: { itinerary: ItineraryDetail }) {
   const { key, title, dayCount } = itinerary;
   return (
     <header className="relative rounded-3xl overflow-hidden">
-      <Cover src={itinerary.coverUrl} className="min-h-[420px] flex items-end">
+      <Cover src={itinerary.coverUrl} city={itinerary.cities[0]?.key} className="min-h-[420px] flex items-end">
         <div className="relative p-6 sm:p-12 pt-20 max-w-3xl min-w-0 text-[var(--paper)]">
           <p className="text-sm text-[var(--blush)]">
             {placeOf(itinerary)}

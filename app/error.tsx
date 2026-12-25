@@ -12,7 +12,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const t = useTranslations('crash');
   useEffect(() => reportFault(error), [error]);
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-16">
+    <div className="lost min-h-[75vh] flex items-center justify-center px-4 py-16">
       <div role="alert" className="panel max-w-md w-full text-center space-y-6 sm:p-12">
         <AlertTriangle className="w-10 h-10 mx-auto text-[var(--rust)]" aria-hidden />
         <div className="space-y-2">

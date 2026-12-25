@@ -99,11 +99,12 @@ body { margin: 0; background: #FDF0E7; color: #1D1A1C; font: 16px/1.5 system-ui,
 main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; overflow-wrap: anywhere; }
 h1, h2 { font-family: Georgia, serif; color: #2A1F27; line-height: 1.2; }
 h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+body::before { content: ''; display: block; height: 9rem; background: linear-gradient(transparent 60%, #FDF0E7), radial-gradient(ellipse 30% 45% at 18% 82%, #FFF0E6cc, transparent 70%), radial-gradient(ellipse 40% 55% at 70% 88%, #FFF0E6cc, transparent 70%), radial-gradient(circle at 76% 62%, #FFE6AE 0 1.4rem, #FFE6AE00 3rem), linear-gradient(#4F3355, #D2716C 60%, #FFD89E); }
 ul { list-style: none; padding: 0; }
-li { background: #fff; border: 1px solid #ECD0C0; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: .5rem; }
+li { background: #fff; box-shadow: 0 8px 24px rgba(120, 80, 70, .14); border: 1px solid #F3E0D5; border-radius: 1rem; padding: .75rem 1rem; margin-bottom: .5rem; }
 li > span { display: block; font-size: .875rem; color: #5C5156; }
 a { color: #2A1F27; font-weight: 600; display: inline-block; padding: .25rem 0; }
-button { min-height: 44px; margin: 0 .5rem .5rem 0; padding: 0 1rem; border-radius: .75rem; border: 1px solid #2A1F27; background: transparent; color: #2A1F27; font: inherit; font-weight: 600; }
+button { min-height: 44px; margin: 0 .5rem .5rem 0; padding: 0 1.25rem; border-radius: 999px; border: 1px solid #2A1F27; background: transparent; color: #2A1F27; font: inherit; font-weight: 600; }
 .mark { font-size: .875rem; font-weight: 600; color: #9C4610; }
 `;
 

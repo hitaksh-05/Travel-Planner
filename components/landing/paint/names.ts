@@ -1,8 +1,8 @@
 /** Which painting stands for which city. Apart from the painter, so that pages can know without loading it. */
 export type SceneName = 'rome' | 'tokyo' | 'paris' | 'domes' | 'towers' | 'peaks' | 'coast';
 
-/** `wide` leaves the middle top to a title; `tile` puts the landmark in the middle. */
-export type Framing = 'wide' | 'tile';
+/** `wide` leaves the middle top to a title, `banner` the left to a heading; `tile` puts the landmark in the middle. */
+export type Framing = 'wide' | 'banner' | 'tile';
 
 const SCENES: Record<string, SceneName> = {
   rome: 'rome', tokyo: 'tokyo', paris: 'paris', kyoto: 'tokyo',

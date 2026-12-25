@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { Depth } from '@/components/landing/Depth';
 import { ConfirmEmailBar } from './ConfirmEmailBar';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#content" className="skip-link">
         {t('skip')}
       </a>
+      <Depth />
       <Header landing={landing} />
       {!landing && <ConfirmEmailBar />}
       <main id="content" tabIndex={-1} className="flex-1 outline-none">

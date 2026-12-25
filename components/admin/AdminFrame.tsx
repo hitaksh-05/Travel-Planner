@@ -24,7 +24,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   if (error) {
     return (
       <Page>
-        <PageTitle title={t('title')} />
+        <PageTitle city="london" title={t('title')} />
         <LoadError error={error} retry={retry} />
       </Page>
     );
@@ -33,7 +33,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   if (me.role !== 'admin') return <NotFoundPage />;
   return (
     <Page>
-      <PageTitle eyebrow={t('eyebrow')} title={t('title')} />
+      <PageTitle city="london" eyebrow={t('eyebrow')} title={t('title')} />
       <Tabs
         label={t('sections')}
         tabs={(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((name) => ({

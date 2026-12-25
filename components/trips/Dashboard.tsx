@@ -23,7 +23,7 @@ export function Dashboard() {
   const today = useToday();
   return (
     <Page>
-      <PageTitle eyebrow={t('welcome')} title={me ? <bdi>{me.name.split(/\s/)[0]}</bdi> : t('title')}>
+      <PageTitle city="paris" eyebrow={t('welcome')} title={me ? <bdi>{me.name.split(/\s/)[0]}</bdi> : t('title')}>
         <Link href="/trips/new" className={buttonClass('primary')}>
           <Plus className="w-4 h-4" aria-hidden />
           {t('newTrip')}

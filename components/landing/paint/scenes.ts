@@ -887,21 +887,22 @@ export function paintScene(canvas: HTMLCanvasElement, cityKey: string, width: nu
   const name = sceneOf(cityKey);
   const seed = seedOf(cityKey);
   const tile = framing === 'tile';
-  const u = tile ? Math.min(height / 640, width / 500) : Math.min(height / 880, width / 760);
+  const banner = framing === 'banner';
+  const u = tile ? Math.min(height / 640, width / 500) : Math.min(height / (banner ? 540 : 880), width / 760);
   const [at, sunSide] = PLACE[name];
-  const mid = tile || width < height ? width / 2 : width * at;
+  const mid = tile || width < height ? width / 2 : width * (banner ? 0.72 : at);
   const brush: Brush = {
     c,
     w: width,
     h: height,
     u,
-    horizon: height * (tile ? 0.66 : 0.67),
+    horizon: height * (tile ? 0.66 : banner ? 0.8 : 0.67),
     mid,
     sunX: mid + sunSide * Math.min(330 * u, width * 0.3),
     p: PALETTES[name],
     chance: random(seed),
     tex: noise(seed),
-    tile,
+    tile: tile || banner,
     city: cityKey,
   };
   // Another view of the same kind of place.

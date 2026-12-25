@@ -14,7 +14,7 @@ export function NewTrip() {
   const cityKey = useSearchParams().get('city');
   return (
     <Page narrow>
-      <PageTitle eyebrow={t('eyebrow')} title={t('title')} />
+      <PageTitle city="bali" eyebrow={t('eyebrow')} title={t('title')} />
       {cityKey ? <WithCity cityKey={cityKey} /> : <WhenReady city={null} />}
     </Page>
   );

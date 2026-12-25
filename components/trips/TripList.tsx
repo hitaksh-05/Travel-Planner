@@ -26,7 +26,7 @@ export function TripList() {
   const today = useToday();
   return (
     <Page>
-      <PageTitle eyebrow={t('eyebrow')} title={t('title')}>
+      <PageTitle city="rome" eyebrow={t('eyebrow')} title={t('title')}>
         <Link href="/trips/new" className={buttonClass('primary')}>
           <Plus className="w-4 h-4" aria-hidden />
           {t('create')}

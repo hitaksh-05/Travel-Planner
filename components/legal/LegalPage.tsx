@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { Sky } from '@/components/ui/Sky';
 import { createTranslator } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { formatsFor } from '@/lib/client/format';
@@ -26,14 +27,16 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
   const untrue = Object.values(partners()).some(Boolean) ? 'free' : 'earns';
   const h2 = 'font-display text-xl font-bold pt-2 text-[var(--night)]';
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      <Link href="/" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--night)]">
-        <ArrowLeft className="w-4 h-4" aria-hidden />
-        {t('back')}
-      </Link>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <Sky city="venice">
+        <Link href="/" className="inline-flex items-center gap-2 py-2 mb-4 text-sm font-semibold">
+          <ArrowLeft className="w-4 h-4" aria-hidden />
+          {t('back')}
+        </Link>
+        <h1 lang="en" className="sky-title">{title}</h1>
+      </Sky>
       <article className="panel sm:p-12 space-y-6 text-[var(--text-secondary)]">
         <header className="space-y-2">
-          <h1 lang="en" className="font-display text-3xl sm:text-4xl font-bold text-[var(--night)]">{title}</h1>
           <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatsFor(locale).formatDate(UPDATED, 'date') })}</p>
           <p className="text-sm font-semibold rounded-xl px-4 py-3 bg-[var(--peach)] text-[var(--night)]">
             {t('draft')}

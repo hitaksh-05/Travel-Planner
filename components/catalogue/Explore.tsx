@@ -28,7 +28,7 @@ export function Explore() {
   const cities = useCities({ q: filters.q, region: filters.region, costLevel: costLevel || undefined });
   return (
     <Page>
-      <PageTitle eyebrow={t('eyebrow')} title={t('title')} text={t('text')}>
+      <PageTitle city="tokyo" eyebrow={t('eyebrow')} title={t('title')} text={t('text')}>
         <Link href="/trips/new" className={buttonClass('primary')}>
           <CalendarPlus className="w-4 h-4" aria-hidden /> {t('plan')}
         </Link>

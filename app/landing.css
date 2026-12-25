@@ -1004,11 +1004,6 @@ html:has(.city-detail[open]) {
 }
 
 /* Sections lean in as they are scrolled to, where the browser can tie that to scrolling. */
-[data-tilt] {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.35s var(--ease-reveal), box-shadow 0.35s var(--ease-reveal);
-  transform-style: preserve-3d;
-}
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .reveal {
@@ -1195,9 +1190,6 @@ html.has-cursor *:not(input, select, textarea, option) {
   .hero-mist,
   .hero-pause {
     display: none;
-  }
-  [data-tilt] {
-    transform: none;
   }
 }
 .detail-sep::before {
