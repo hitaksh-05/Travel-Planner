@@ -211,6 +211,8 @@
       "places": "In your plan: {names}",
       "stop": "{numbers}. {city}",
       "none": "Add a city first",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
       "credit": "© OpenStreetMap contributors"
     },
     "share": {

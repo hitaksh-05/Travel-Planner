@@ -303,6 +303,13 @@ body {
 }
 
 /* At least 44px to touch, whatever the size of the icon. */
+/* Other languages have longer words than English, and the bar has to hold them in one line. */
+html:not([lang="en"]) .site-bar > .site-link {
+  padding-inline: 0.5rem;
+}
+html:not([lang="en"]) .site-bar [class*="btn-"] {
+  padding-inline: 1rem;
+}
 /* In a layer, so that `xl:hidden` wins. */
 @layer components {
   .icon-button {

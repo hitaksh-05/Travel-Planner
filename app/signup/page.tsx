@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<'/signup'>) {
   const { returnTo } = await searchParams;
   return (
     <Texts of={['account']}>
-      <AccountPage picture={COAST} aside={<SignupAside />}>
+      <AccountPage picture={COAST} aside={<SignupAside />} languages>
       <SignupForm returnTo={safeReturnTo([returnTo].flat()[0])} />
     </AccountPage>
     </Texts>

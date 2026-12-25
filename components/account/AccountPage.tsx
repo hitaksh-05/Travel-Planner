@@ -2,10 +2,15 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Copyright } from '@/components/shell/Copyright';
+import { LanguageSelect } from '@/components/shell/LanguageSelect';
 import { Picture } from '@/components/ui/Picture';
 
-/** The dark page around the forms for accounts. `aside` stands beside the form on wide screens. */
-export function AccountPage({ picture, aside, children }: { picture: string; aside: ReactNode; children: ReactNode }) {
+/**
+ * The dark page around the forms for accounts. `aside` stands beside the form on wide screens.
+ * `languages` offers the choice of language, which loads the page again: not for pages opened
+ * by a link from an email, whose token would be lost with that.
+ */
+export function AccountPage({ picture, aside, languages = false, children }: { picture: string; aside: ReactNode; languages?: boolean; children: ReactNode }) {
   const t = useTranslations('site');
   const logo = 'font-display text-2xl font-bold text-[var(--warm-ivory)]';
   return (
@@ -20,9 +25,12 @@ export function AccountPage({ picture, aside, children }: { picture: string; asi
       </div>
       <div className="flex-1 min-w-0 flex items-center justify-center px-5 py-10 sm:p-8">
         <div className="w-full max-w-md space-y-8">
-          <Link href="/" className={`lg:hidden inline-block ${logo}`}>
-            {t('name')}
-          </Link>
+          <div className={`flex items-center justify-between gap-4 ${languages ? '' : 'lg:hidden'}`}>
+            <Link href="/" className={`lg:invisible ${logo}`}>
+              {t('name')}
+            </Link>
+            {languages && <LanguageSelect />}
+          </div>
           {children}
         </div>
       </div>

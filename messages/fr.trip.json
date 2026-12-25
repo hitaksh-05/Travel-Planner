@@ -211,6 +211,8 @@
       "places": "Dans votre programme : {names}",
       "stop": "{numbers}. {city}",
       "none": "Ajoutez d’abord une ville",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
       "credit": "© les contributeurs d’OpenStreetMap"
     },
     "share": {

@@ -37,6 +37,8 @@ function placesOf(stops: StopView[]): Place[] {
 export function TripMap({ stops }: { stops: StopView[] }) {
   const t = useTranslations('trip.map');
   const credit = `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('credit')}</a>`;
+  const zoomIn = t('zoomIn');
+  const zoomOut = t('zoomOut');
   const container = useRef<HTMLDivElement>(null);
   // As text, so that the map is only made anew when something on it changes.
   const drawn = JSON.stringify({ places: placesOf(stops), spots: stops.flatMap(spotsOf) });
@@ -48,7 +50,10 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       zoomAnimation: false,
       // Someone who scrolls down the page does not want to end up in the map.
       scrollWheelZoom: false,
+      // Made below, with names in the language of the page.
+      zoomControl: false,
     });
+    L.control.zoom({ zoomInTitle: zoomIn, zoomOutTitle: zoomOut }).addTo(map);
     map.attributionControl.setPrefix(false);
     L.tileLayer(TILES, {
       attribution: credit,
@@ -91,7 +96,7 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       resizing.disconnect();
       map.remove();
     };
-  }, [drawn, credit]);
+  }, [drawn, credit, zoomIn, zoomOut]);
 
   // `isolate` keeps the high layers of the map below the header of the page.
   return (

@@ -48,10 +48,10 @@ export function Header({ landing }: { landing: boolean }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Logo landing={landing} />
-        <nav aria-label={t('main')} className="hidden xl:flex items-center gap-1">
+        <nav aria-label={t('main')} className="site-bar hidden xl:flex items-center gap-1 whitespace-nowrap">
           <Links links={links} pathname={pathname} />
         </nav>
-        <div className="hidden xl:flex items-center gap-3 min-h-11">
+        <div className="site-bar hidden xl:flex items-center gap-3 min-h-11 whitespace-nowrap">
           <LanguageSelect />
           <Account {...account} />
         </div>

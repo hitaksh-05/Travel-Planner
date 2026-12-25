@@ -211,6 +211,8 @@
       "places": "आपकी योजना में: {names}",
       "stop": "{numbers}. {city}",
       "none": "पहले शहर जोड़ें",
+      "zoomIn": "ज़ूम इन",
+      "zoomOut": "ज़ूम आउट",
       "credit": "© OpenStreetMap के योगदानकर्ता"
     },
     "share": {

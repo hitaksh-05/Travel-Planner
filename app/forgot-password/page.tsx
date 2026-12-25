@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<'/forgot-password
   const { returnTo } = await searchParams;
   return (
     <Texts of={['account']}>
-      <AccountPage picture={LAKE} aside={<LoginAside />}>
+      <AccountPage picture={LAKE} aside={<LoginAside />} languages>
       <ForgotPasswordForm returnTo={safeReturnTo([returnTo].flat()[0])} />
     </AccountPage>
     </Texts>
