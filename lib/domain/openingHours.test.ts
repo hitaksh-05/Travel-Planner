@@ -25,6 +25,14 @@ describe('opening hours', () => {
     expect(at('24/7', '2027-03-01', '23:00', 180)).toBe('open');
   });
 
+  it('takes times that touch or overlap as one', () => {
+    expect(at('09:00-12:00,12:00-18:00', '2027-03-01', '11:00', 120)).toBe('open');
+    expect(at('12:00-18:00,09:00-13:00', '2027-03-01', '11:00', 180)).toBe('open');
+    expect(at('09:00-12:00,12:00-18:00', '2027-03-01', '17:00', 120)).toBe('closesEarly');
+    expect(at('09:00-12:00,12:30-18:00', '2027-03-01', '11:00', 120)).toBe('closesEarly');
+    expect(at('Fr 18:00-02:00; Sa 02:00-06:00', '2027-03-06', '01:00', 120)).toBe('open');
+  });
+
   it('lets a later rule take the place of an earlier one', () => {
     expect(at('Mo-Su 09:00-17:00; Mo off', '2027-03-01', '10:00')).toBe('closed');
     expect(at('Mo-Su 09:00-17:00; Mo off', '2027-03-02', '10:00')).toBe('open');

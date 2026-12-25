@@ -79,10 +79,21 @@ export function openAt(
   if (startTime === null) return today.length > 0 ? 'open' : 'closed';
   const start = minuteOfDay(startTime);
   const sinceYesterday = spansOn(hours, addDays(date, -1)).map(([from, to]) => [from - DAY_MIN, to - DAY_MIN]);
-  const span = [...today, ...sinceYesterday].find(([from, to]) => from <= start && start < to);
+  const span = joined([...today, ...sinceYesterday]).find(([from, to]) => from <= start && start < to);
   if (!span) return 'closed';
   // Until midnight can also mean that it goes on after it.
   return durationMin !== null && start + durationMin > span[1] && span[1] !== DAY_MIN ? 'closesEarly' : 'open';
+}
+
+/** Makes one of those that touch or overlap. */
+function joined(spans: number[][]): number[][] {
+  const result: number[][] = [];
+  for (const [from, to] of spans.toSorted((a, b) => a[0] - b[0])) {
+    const last = result.at(-1);
+    if (last && from <= last[1]) last[1] = Math.max(last[1], to);
+    else result.push([from, to]);
+  }
+  return result;
 }
 
 function spansOn(hours: OpeningHours, date: DateStr): Rule['spans'] {
