@@ -52,7 +52,7 @@ export function ActivityRow(props: ActivityProps) {
     <li
       {...row}
       id={`activity-${activity.id}`}
-      className={`scroll-mt-32 p-3 rounded-xl space-y-2 bg-[var(--ivory-dim)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
+      className={`scroll-mt-32 p-3 rounded-xl space-y-2 bg-[var(--peach-dim)] ${isDragging ? 'relative z-10 shadow-xl' : ''}`}
     >
       <div className="flex items-start gap-3">
         {!editing && <DragHandle name={name} handle={handle} />}
@@ -83,7 +83,7 @@ export function ActivityRow(props: ActivityProps) {
             </button>
             <button
               type="button"
-              className="icon-button !m-0 text-[var(--terracotta-dim)]"
+              className="icon-button !m-0 text-[var(--rust-deep)]"
               aria-label={t('remove', { name })}
               onClick={() => setRemoving(true)}
             >
@@ -125,8 +125,8 @@ export function ActivitySummary({ activity, currency }: { activity: PlannedActiv
   ];
   return (
     <div className="flex-1 min-w-0 text-sm">
-      {startTime && <p className="font-semibold text-[var(--terracotta-dim)]">{startTime}</p>}
-      <h4 dir="auto" className="font-semibold break-words text-[var(--deep-forest)]">
+      {startTime && <p className="font-semibold text-[var(--rust-deep)]">{startTime}</p>}
+      <h4 dir="auto" className="font-semibold break-words text-[var(--night)]">
         {name}
       </h4>
       <p className="text-xs text-[var(--text-muted)]">{facts.join(' · ')}</p>

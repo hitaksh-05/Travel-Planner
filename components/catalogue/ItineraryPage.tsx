@@ -45,7 +45,7 @@ function Detail({ itinerary }: { itinerary: ItineraryDetail }) {
       <Hero itinerary={itinerary} />
       <div className="grid lg:grid-cols-[1fr_320px] lg:grid-rows-[auto_1fr] gap-x-8 gap-y-5 max-lg:gap-y-8 items-start">
         <section className="panel min-w-0 lg:row-span-2">
-          <h2 className="font-display text-2xl font-bold text-[var(--deep-forest)]">{t('route')}</h2>
+          <h2 className="font-display text-2xl font-bold text-[var(--night)]">{t('route')}</h2>
           <p className="mt-2 mb-8 text-sm text-[var(--text-secondary)]">{cities.map(({ name }) => name).join(' → ')}</p>
           <ol>
             {days.map((day) => (
@@ -59,8 +59,8 @@ function Detail({ itinerary }: { itinerary: ItineraryDetail }) {
         </aside>
         <div className="space-y-5">
           <Costs itinerary={itinerary} />
-          <section aria-label={t('bestTime')} className="on-dark rounded-2xl p-5 bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
-            <MapPin className="w-5 h-5 mb-3 text-[var(--terracotta-on-dark)]" aria-hidden />
+          <section aria-label={t('bestTime')} className="on-dark rounded-2xl p-5 bg-[var(--night)] text-[var(--paper)]">
+            <MapPin className="w-5 h-5 mb-3 text-[var(--sun-soft)]" aria-hidden />
             <p className="eyebrow">{t('bestTime')}</p>
             <p className="font-semibold mt-1">{itinerary.bestTime}</p>
           </section>
@@ -78,12 +78,12 @@ function Hero({ itinerary }: { itinerary: ItineraryDetail }) {
   return (
     <header className="relative rounded-3xl overflow-hidden">
       <Cover src={itinerary.coverUrl} className="min-h-[420px] flex items-end">
-        <div className="relative p-6 sm:p-12 pt-20 max-w-3xl min-w-0 text-[var(--warm-ivory)]">
-          <p className="text-sm text-[var(--soft-sand)]">
+        <div className="relative p-6 sm:p-12 pt-20 max-w-3xl min-w-0 text-[var(--paper)]">
+          <p className="text-sm text-[var(--blush)]">
             {placeOf(itinerary)}
           </p>
           <h1 className="font-display text-4xl sm:text-6xl font-bold mt-2 break-words">{title}</h1>
-          <p className="mt-4 text-sm sm:text-base text-[#E3DCCB]">{itinerary.description}</p>
+          <p className="mt-4 text-sm sm:text-base text-[var(--night-text)]">{itinerary.description}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 mt-6 text-xs font-semibold">
             <li className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" aria-hidden />
@@ -109,20 +109,20 @@ function Day({ day }: { day: ItineraryDay }) {
     <li className="group relative pl-10 pb-8 last:pb-0">
       <span
         aria-hidden
-        className="absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[var(--terracotta)] text-white"
+        className="absolute left-0 top-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[var(--rust)] text-white"
       >
         {day.dayNumber}
       </span>
-      <span aria-hidden className="absolute left-3.5 top-7 bottom-0 w-px bg-[var(--soft-sand)] group-last:hidden" />
-      <p className="text-xs uppercase tracking-wider text-[var(--terracotta)]">
+      <span aria-hidden className="absolute left-3.5 top-7 bottom-0 w-px bg-[var(--blush)] group-last:hidden" />
+      <p className="text-xs uppercase tracking-wider text-[var(--rust)]">
         {t('day', { number: day.dayNumber, city: day.city.name })}
       </p>
-      <h3 className="font-display text-xl font-bold mt-1 break-words text-[var(--deep-forest)]">{day.title}</h3>
+      <h3 className="font-display text-xl font-bold mt-1 break-words text-[var(--night)]">{day.title}</h3>
       <p className="text-sm mt-2 whitespace-pre-line break-words text-[var(--text-secondary)]">{day.description}</p>
       <ul className="mt-3 grid sm:grid-cols-2 gap-2 text-sm text-[var(--text-secondary)]">
         {day.activities.map((activity, i) => (
           <li key={i} className="flex items-start gap-2 min-w-0">
-            <Check className="w-4 h-4 mt-0.5 shrink-0 text-[var(--terracotta)]" aria-hidden />
+            <Check className="w-4 h-4 mt-0.5 shrink-0 text-[var(--rust)]" aria-hidden />
             <span className="min-w-0 break-words">{activity}</span>
           </li>
         ))}
@@ -149,7 +149,7 @@ function Costs({ itinerary: { costBreakdown, guidePriceInr } }: { itinerary: Iti
       <h2 id="guide-price" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
         {t('costs')}
       </h2>
-      <dl className="space-y-3 text-sm text-[var(--deep-forest)]">
+      <dl className="space-y-3 text-sm text-[var(--night)]">
         {COSTS.map((name) => (
           <div key={name} className="flex justify-between gap-3">
             <dt className="text-[var(--text-secondary)]">{t(`breakdown.${name}`)}</dt>

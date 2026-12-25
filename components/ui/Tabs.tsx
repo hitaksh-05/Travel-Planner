@@ -17,7 +17,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
           key={href}
           href={href}
           aria-current={current ? 'page' : undefined}
-          className="flex items-center gap-1.5 px-3 sm:px-5 py-3 text-sm border-b-2 border-transparent text-[var(--text-muted)] hover:text-[var(--deep-forest)] aria-[current=page]:border-[var(--terracotta)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--deep-forest)]"
+          className="flex items-center gap-1.5 px-3 sm:px-5 py-3 text-sm border-b-2 border-transparent text-[var(--text-muted)] hover:text-[var(--night)] aria-[current=page]:border-[var(--rust)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--night)]"
         >
           {Icon && <Icon className="w-4 h-4" aria-hidden />}
           {label}

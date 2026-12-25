@@ -29,7 +29,7 @@ export function Offline({ trip, userId, children }: { trip: TripView; userId: st
   return (
     <>
       {!online && (
-        <p role="status" className="flex gap-2 rounded-xl px-4 py-3 text-sm font-semibold bg-[var(--sand-light)] text-[var(--deep-forest)]">
+        <p role="status" className="flex gap-2 rounded-xl px-4 py-3 text-sm font-semibold bg-[var(--peach)] text-[var(--night)]">
           <WifiOff className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
           <span>
             {t('banner')}

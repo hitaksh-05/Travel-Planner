@@ -64,10 +64,10 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
           ) : (
             <ul aria-label={picker('choices')} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[32rem] overflow-y-auto p-1 -m-1">
               {data.map((city) => (
-                <li key={city.key} className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)]">
+                <li key={city.key} className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--peach-dim)] border border-[var(--border-subtle)]">
                   <Picture src={city.imageUrl} alt="" className="w-14 h-14 shrink-0 rounded-xl" />
                   <div className="flex-1 min-w-0 text-sm">
-                    <h3 className="font-semibold break-words text-[var(--deep-forest)]">{city.name}</h3>
+                    <h3 className="font-semibold break-words text-[var(--night)]">{city.name}</h3>
                     <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
                     <p className="text-xs text-[var(--text-muted)]">
                       {card('daily', { amount: formatRupees(city.dailyCostInr) })}.{' '}
@@ -75,7 +75,7 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                     </p>
                     <PhotoCredit of={city} />
                     {trip.stops.some((stop) => stop.city.key === city.key) && (
-                      <p className="text-xs font-semibold text-[var(--terracotta-dim)]">{t('onRoute')}</p>
+                      <p className="text-xs font-semibold text-[var(--rust-deep)]">{t('onRoute')}</p>
                     )}
                   </div>
                   <button
@@ -83,7 +83,7 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                     aria-label={t('add', { name: labelOf(city, data) })}
                     aria-disabled={edit.adding || undefined}
                     onClick={() => void add(city)}
-                    className="icon-button !m-0 bg-[var(--deep-forest)] text-[var(--warm-ivory)] hover:text-[var(--deep-forest)] aria-disabled:opacity-60"
+                    className="icon-button !m-0 bg-[var(--night)] text-[var(--paper)] hover:text-[var(--night)] aria-disabled:opacity-60"
                   >
                     <Plus className="w-5 h-5" aria-hidden />
                   </button>

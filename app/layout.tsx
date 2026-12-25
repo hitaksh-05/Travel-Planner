@@ -6,7 +6,7 @@ import { Providers } from '@/components/shell/Providers';
 import { loadTexts } from '@/lib/server/texts';
 import './globals.css';
 
-export const viewport: Viewport = { themeColor: '#10261F' };
+export const viewport: Viewport = { themeColor: '#2A1F27' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();

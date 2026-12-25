@@ -77,7 +77,7 @@ export default async function SharedTripPage({ params }: Props) {
   const { sharedLimit } = await loadTexts(await getLocale(), 'common');
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{sharedLimit.title}</h1>
+      <h1 className="font-display text-3xl font-bold text-[var(--night)]">{sharedLimit.title}</h1>
       <p className="max-w-md text-[var(--text-secondary)]">{sharedLimit.text}</p>
     </div>
   );

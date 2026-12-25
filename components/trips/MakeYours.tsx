@@ -40,7 +40,7 @@ export function MakeYours(props: MakeYoursProps) {
   const today = useToday();
   return (
     <section id={id} aria-labelledby={titleId} className="panel scroll-mt-24 space-y-4">
-      <h2 id={titleId} className="font-display text-2xl font-bold text-[var(--deep-forest)]">
+      <h2 id={titleId} className="font-display text-2xl font-bold text-[var(--night)]">
         {t('title')}
       </h2>
       <p className="text-sm text-[var(--text-secondary)]">{t('text')}</p>

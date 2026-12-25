@@ -9,7 +9,7 @@ export function FormNotes({ form, trip }: { form: Pick<TripForm<object>, 'restor
     <>
       {form.restored && <p role="status" className="field-hint">{t('restored')}</p>}
       {form.currency !== trip.currency && (
-        <p role="status" className="text-sm font-semibold text-[var(--terracotta-dim)]">
+        <p role="status" className="text-sm font-semibold text-[var(--rust-deep)]">
           {t('oldCurrency', { typed: form.currency, now: trip.currency })}
         </p>
       )}

@@ -89,12 +89,12 @@ function Exchange({ turn, ...shown }: Shown & { turn: Turn }) {
   const { question, reply, error } = turn;
   return (
     <div className="space-y-3 text-sm">
-      <div className="ml-6 sm:ml-16 p-4 rounded-2xl bg-[var(--sand-light)] text-[var(--deep-forest)]">
+      <div className="ml-6 sm:ml-16 p-4 rounded-2xl bg-[var(--peach)] text-[var(--night)]">
         <p className="text-xs font-semibold">{t('you')}</p>
         <p dir="auto" className="whitespace-pre-wrap break-words">{question}</p>
       </div>
-      <div className="mr-6 sm:mr-16 p-4 rounded-2xl space-y-3 bg-[var(--ivory-dim)] text-[var(--text-primary)]">
-        <p className="text-xs font-semibold text-[var(--deep-forest)]">{t('title')}</p>
+      <div className="mr-6 sm:mr-16 p-4 rounded-2xl space-y-3 bg-[var(--peach-dim)] text-[var(--text-primary)]">
+        <p className="text-xs font-semibold text-[var(--night)]">{t('title')}</p>
         {error !== undefined && <Failure error={error} />}
         {!reply && error === undefined && <p>{t('asking')}</p>}
         {reply && <Reply {...shown} turnId={turn.id} applied={turn.applied} reply={reply} />}
@@ -148,7 +148,7 @@ function Reply({ reply, turnId, applied, trip, edit, mark }: Shown & { reply: As
                 <li key={i} className="py-3 flex flex-wrap items-center justify-between gap-3">
                   <span dir="auto" className="min-w-0 break-words font-semibold">{words ?? t('gone')}</span>
                   {applied[i]?.saved ? (
-                    <span className="flex items-center gap-1.5 font-semibold text-[var(--deep-forest)]">
+                    <span className="flex items-center gap-1.5 font-semibold text-[var(--night)]">
                       <Check className="w-4 h-4" aria-hidden /> {t('applied')}
                     </span>
                   ) : (

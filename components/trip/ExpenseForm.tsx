@@ -146,7 +146,7 @@ function ReplaceQuestion({ trip, category, yes, onAnswer }: ReplaceQuestionProps
   const name = t(`replaceNames.${category}`);
   return (
     <fieldset className="p-4 rounded-xl space-y-2 text-sm bg-white border border-[var(--border)]">
-      <legend className="contents font-semibold text-[var(--deep-forest)]">
+      <legend className="contents font-semibold text-[var(--night)]">
         <span className="block font-semibold">
           {estimateMinor > 0
             ? t('replaceAmount', { category: name, amount: formatMoney(estimateMinor, trip.currency) })
@@ -160,7 +160,7 @@ function ReplaceQuestion({ trip, category, yes, onAnswer }: ReplaceQuestionProps
             name="replaceEstimate"
             checked={yes === answer}
             onChange={() => onAnswer(answer)}
-            className="w-5 h-5 shrink-0 accent-[var(--terracotta)]"
+            className="w-5 h-5 shrink-0 accent-[var(--rust)]"
           />
           {t(answer ? 'replaceYes' : 'replaceNo')}
         </label>

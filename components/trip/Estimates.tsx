@@ -27,9 +27,9 @@ export function Estimates({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
               checked={on}
               disabled={!canEdit(trip)}
               onChange={(event) => void edit.run(setEstimate(category, event.target.checked))}
-              className="w-5 h-5 shrink-0 accent-[var(--terracotta)]"
+              className="w-5 h-5 shrink-0 accent-[var(--rust)]"
             />
-            <span className="flex-1 font-semibold text-[var(--deep-forest)]">{t(category)}</span>
+            <span className="flex-1 font-semibold text-[var(--night)]">{t(category)}</span>
             <span className="text-right text-[var(--text-secondary)]">
               {on ? t('amount', { amount: formatMoney(trip.budget.categories[category].estimateMinor, trip.currency) }) : t('off')}
             </span>

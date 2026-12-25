@@ -14,10 +14,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-16">
       <div role="alert" className="panel max-w-md w-full text-center space-y-6 sm:p-12">
-        <AlertTriangle className="w-10 h-10 mx-auto text-[var(--terracotta)]" aria-hidden />
+        <AlertTriangle className="w-10 h-10 mx-auto text-[var(--rust)]" aria-hidden />
         <div className="space-y-2">
           <p className="eyebrow">{t('eyebrow')}</p>
-          <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{t('title')}</h1>
+          <h1 className="font-display text-3xl font-bold text-[var(--night)]">{t('title')}</h1>
           <p className="text-sm text-[var(--text-secondary)]">{t('text')}</p>
           {error.digest && <p className="text-xs text-[var(--text-muted)]">{t('reference', { ref: error.digest })}</p>}
         </div>

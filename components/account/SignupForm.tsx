@@ -87,7 +87,7 @@ export function SignupForm({ returnTo }: { returnTo: string | null }) {
       </form>
       <p className="text-sm text-center">
         {t('signup.haveAccount')}{' '}
-        <Link href={accountPage('/login', returnTo)} className="font-semibold underline text-[var(--soft-sand)]">
+        <Link href={accountPage('/login', returnTo)} className="font-semibold underline text-[var(--blush)]">
           {t('signup.logIn')}
         </Link>
       </p>

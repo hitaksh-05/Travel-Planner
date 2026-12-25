@@ -88,14 +88,14 @@ function Logo({ landing }: { landing: boolean }) {
       {!landing && (
         <span
           aria-hidden
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black bg-[var(--deep-forest)] text-[var(--warm-ivory)]"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black bg-[var(--night)] text-[var(--paper)]"
         >
           {t('initials')}
         </span>
       )}
       <span
         className="font-display text-xl font-bold tracking-tight"
-        style={{ color: landing ? 'var(--warm-ivory)' : 'var(--deep-forest)' }}
+        style={{ color: landing ? 'var(--paper)' : 'var(--night)' }}
       >
         {t('name')}
       </span>

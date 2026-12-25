@@ -24,18 +24,18 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
   const { title, intro, sections } = legal[page];
   // Of the two on money, the one that is true here.
   const untrue = Object.values(partners()).some(Boolean) ? 'free' : 'earns';
-  const h2 = 'font-display text-xl font-bold pt-2 text-[var(--deep-forest)]';
+  const h2 = 'font-display text-xl font-bold pt-2 text-[var(--night)]';
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      <Link href="/" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--deep-forest)]">
+      <Link href="/" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--night)]">
         <ArrowLeft className="w-4 h-4" aria-hidden />
         {t('back')}
       </Link>
       <article className="panel sm:p-12 space-y-6 text-[var(--text-secondary)]">
         <header className="space-y-2">
-          <h1 lang="en" className="font-display text-3xl sm:text-4xl font-bold text-[var(--deep-forest)]">{title}</h1>
+          <h1 lang="en" className="font-display text-3xl sm:text-4xl font-bold text-[var(--night)]">{title}</h1>
           <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatsFor(locale).formatDate(UPDATED, 'date') })}</p>
-          <p className="text-sm font-semibold rounded-xl px-4 py-3 bg-[var(--sand-light)] text-[var(--deep-forest)]">
+          <p className="text-sm font-semibold rounded-xl px-4 py-3 bg-[var(--peach)] text-[var(--night)]">
             {t('draft')}
           </p>
           {locale !== 'en' && <p className="text-sm">{t('englishOnly')}</p>}
@@ -57,7 +57,7 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
             {t.rich('contactText', {
               address,
               mail: (text) => (
-                <a href={`mailto:${address}`} className="underline font-semibold text-[var(--terracotta)]">
+                <a href={`mailto:${address}`} className="underline font-semibold text-[var(--rust)]">
                   {text}
                 </a>
               ),

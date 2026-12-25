@@ -99,7 +99,7 @@ function Result({ check: { findings, notChecked }, ...props }: TabProps & { chec
       <Scope trip={props.trip} notChecked={notChecked} />
       {dismissed.length > 0 && (
         <details className="panel">
-          <summary className="cursor-pointer font-semibold text-[var(--deep-forest)]">{t('dismissed', { count: dismissed.length })}</summary>
+          <summary className="cursor-pointer font-semibold text-[var(--night)]">{t('dismissed', { count: dismissed.length })}</summary>
           <Findings {...props} findings={dismissed} />
         </details>
       )}
@@ -111,7 +111,7 @@ function Findings({ title, findings, ...props }: Omit<TabProps, 'me'> & { title?
   if (findings.length === 0) return null;
   return (
     <section>
-      {title && <h3 className="font-display text-lg font-bold text-[var(--deep-forest)]">{title}</h3>}
+      {title && <h3 className="font-display text-lg font-bold text-[var(--night)]">{title}</h3>}
       <ul className="divide-y divide-[var(--border-subtle)]">
         {findings.map((finding) => (
           <Row key={finding.key} {...props} finding={finding} />
@@ -140,10 +140,10 @@ function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripChec
   const dismiss = code === 'entry' ? t('entry.done') : t('dismiss');
   return (
     <li className="flex gap-3 py-4 text-sm">
-      <Icon className={`w-5 h-5 shrink-0 ${level === 'note' ? 'text-[var(--text-muted)]' : 'text-[var(--terracotta)]'}`} aria-hidden />
+      <Icon className={`w-5 h-5 shrink-0 ${level === 'note' ? 'text-[var(--text-muted)]' : 'text-[var(--rust)]'}`} aria-hidden />
       <div className="flex-1 min-w-0 space-y-1">
         {code !== 'entry' && <p className="text-xs text-[var(--text-muted)]">{date ? dateName(date) : t('wholeTrip')}</p>}
-        <p id={textId} dir="auto" className="break-words text-[var(--deep-forest)]">{text}</p>
+        <p id={textId} dir="auto" className="break-words text-[var(--night)]">{text}</p>
         {code === 'schengen' && <p>{outside(SCHENGEN_CALCULATOR)(t('calculator'))}</p>}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {place && (
@@ -277,7 +277,7 @@ function Scope({ trip, notChecked }: { trip: TripView; notChecked: NotChecked })
 function Texts({ title, texts }: { title: string; texts: string[] }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-display text-lg font-bold text-[var(--deep-forest)]">{title}</h3>
+      <h3 className="font-display text-lg font-bold text-[var(--night)]">{title}</h3>
       <ul className="list-disc pl-5 space-y-1">
         {texts.map((text) => (
           <li key={text}>{text}</li>

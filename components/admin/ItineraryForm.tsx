@@ -113,7 +113,7 @@ export function ItineraryForm({ itinerary, onClose }: { itinerary: AdminItinerar
 function Check({ name, label, defaultChecked = false }: { name: string; label: string; defaultChecked?: boolean }) {
   return (
     <label className="flex items-center gap-3 min-h-11 text-sm cursor-pointer">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="w-5 h-5 accent-[var(--terracotta)]" />
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="w-5 h-5 accent-[var(--rust)]" />
       {label}
     </label>
   );

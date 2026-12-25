@@ -30,12 +30,12 @@ export function CityCard({ city: given, heading: Heading }: { city: City; headin
   return (
     <article className={`${CARD} relative`}>
       <Cover src={city.imageUrl}>
-        <p className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--deep-forest)] text-[var(--soft-sand)]">
+        <p className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--night)] text-[var(--blush)]">
           {t(`costLevel.${city.costLevel}`)}
         </p>
         <div className="absolute bottom-4 inset-x-4">
-          <Heading className="font-display text-2xl font-bold text-[var(--warm-ivory)]">{name}</Heading>
-          <p className="text-xs text-[var(--soft-sand)]">
+          <Heading className="font-display text-2xl font-bold text-[var(--paper)]">{name}</Heading>
+          <p className="text-xs text-[var(--blush)]">
             {whereIs(city)} · {city.region}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function CityCard({ city: given, heading: Heading }: { city: City; headin
         <PhotoCredit of={city} />
         {city.description && <p className="text-sm line-clamp-2 text-[var(--text-secondary)]">{city.description}</p>}
         <p className="text-xs text-[var(--text-muted)]">
-          <span className="block text-sm font-semibold text-[var(--deep-forest)]">
+          <span className="block text-sm font-semibold text-[var(--night)]">
             {t('daily', { amount: formatRupees(city.dailyCostInr) })}
           </span>
           {city.costFromCountry ? t('noteCountry', { country: countryName(city.countryCode, city.countryName) }) : t('note')}
@@ -88,7 +88,7 @@ function Activities({ cityKey }: { cityKey: string }) {
             <ul className="space-y-2">
               {data.slice(0, all ? undefined : SHOWN).map(({ key, name, costInr, openingHours }) => (
                 <li key={key} className="flex flex-wrap justify-between gap-x-3">
-                  <span dir="auto" className="min-w-0 break-words font-semibold text-[var(--deep-forest)]">{name}</span>
+                  <span dir="auto" className="min-w-0 break-words font-semibold text-[var(--night)]">{name}</span>
                   <span className="text-[var(--text-muted)]">{priceText(costInr)}</span>
                   {openingHours && <span className="w-full break-words text-xs text-[var(--text-muted)]">{t('hours', { hours: openingHours })}</span>}
                 </li>

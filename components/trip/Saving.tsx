@@ -20,7 +20,7 @@ export function Saving({ edit }: { edit: TripEditor }) {
         {(status === 'saving' || status === 'saved') && (
           <span
             key={status}
-            className={`h-8 mt-2 px-3 flex items-center gap-1.5 rounded-full text-xs font-semibold shadow-md bg-[var(--deep-forest)] text-[var(--warm-ivory)] ${status === 'saved' ? 'saved-note' : ''}`}
+            className={`h-8 mt-2 px-3 flex items-center gap-1.5 rounded-full text-xs font-semibold shadow-md bg-[var(--night)] text-[var(--paper)] ${status === 'saved' ? 'saved-note' : ''}`}
           >
             {status === 'saved' && <Check className="w-3.5 h-3.5" aria-hidden />}
             {t(status)}
@@ -87,11 +87,11 @@ function useUncovered(shown: boolean) {
 
 function Problem({ title, text, edits, children }: { title: string; text: string; edits: string[]; children: ReactNode }) {
   return (
-    <div role="alert" className="mt-4 p-4 sm:p-5 rounded-2xl shadow-lg bg-white border-2 border-[var(--terracotta)] text-sm space-y-3">
+    <div role="alert" className="mt-4 p-4 sm:p-5 rounded-2xl shadow-lg bg-white border-2 border-[var(--rust)] text-sm space-y-3">
       <div className="flex gap-3">
-        <AlertCircle className="w-5 h-5 shrink-0 text-[var(--terracotta)]" aria-hidden />
+        <AlertCircle className="w-5 h-5 shrink-0 text-[var(--rust)]" aria-hidden />
         <div className="min-w-0 space-y-1.5">
-          <p className="font-semibold text-[var(--deep-forest)]">{title}</p>
+          <p className="font-semibold text-[var(--night)]">{title}</p>
           <p className="text-[var(--text-secondary)]">{text}</p>
           <ul className="max-h-32 overflow-y-auto space-y-1 whitespace-pre-wrap break-words text-[var(--text-primary)]">
             {edits.map((edit, i) => (

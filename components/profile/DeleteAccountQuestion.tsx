@@ -29,7 +29,7 @@ export default function DeleteAccountQuestion({ onClose }: { onClose(): void }) 
       {(fields) => (
         <>
           <p>{t('lost')}</p>
-          <ul className="list-disc pl-5 space-y-1 font-semibold text-[var(--deep-forest)]">
+          <ul className="list-disc pl-5 space-y-1 font-semibold text-[var(--night)]">
             <li>{t('items.profile')}</li>
             {saysOwn && <li>{t('items.trips', { count: own.length })}</li>}
             {withOthers > 0 && <li>{t('items.group', { count: withOthers })}</li>}

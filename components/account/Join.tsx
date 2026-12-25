@@ -102,8 +102,8 @@ function Offer({ me, token }: { me: Me; token: string }) {
   return (
     <>
       <Heading title={t('title')} text={t('invited', { owner: ownerName })} />
-      <div className="p-5 rounded-2xl space-y-1 border border-[rgba(245,241,232,0.2)]">
-        <h2 dir="auto" className="font-display text-2xl font-bold break-words text-[var(--warm-ivory)]">{title}</h2>
+      <div className="p-5 rounded-2xl space-y-1 border border-[rgba(253,245,239,0.2)]">
+        <h2 dir="auto" className="font-display text-2xl font-bold break-words text-[var(--paper)]">{title}</h2>
         <p className="text-sm">{t('dates', { start: formatDate(startDate, 'date'), end: formatDate(endDate, 'date') })}</p>
       </div>
       {tripId ? (

@@ -25,7 +25,7 @@ export function ConfirmEmailBar() {
 
   if (!me || me.emailConfirmed) return null;
   return (
-    <div className="border-y border-[var(--border)] bg-[var(--sand-light)] text-[var(--deep-forest)]">
+    <div className="border-y border-[var(--border)] bg-[var(--peach)] text-[var(--night)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
         <p className="flex-1 min-w-0 flex gap-2 break-words">
           <MailWarning className="w-5 h-5 shrink-0" aria-hidden />

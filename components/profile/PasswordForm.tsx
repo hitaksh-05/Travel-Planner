@@ -42,7 +42,7 @@ export function PasswordForm() {
           {busy ? common('saving') : t('submit')}
         </Button>
       </form>
-      <p role="status" className="empty:!mt-0 text-sm font-semibold text-[var(--deep-forest)]">
+      <p role="status" className="empty:!mt-0 text-sm font-semibold text-[var(--night)]">
         {done && t('done')}
       </p>
     </Panel>

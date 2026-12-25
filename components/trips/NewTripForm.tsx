@@ -98,10 +98,10 @@ export function NewTripForm({ me, today, city }: FormStart) {
       <Cover src={picture.imageUrl} className="h-52">
         <div className="absolute bottom-6 inset-x-5 sm:inset-x-8">
           <p className="eyebrow">{t('preview')}</p>
-          <p dir="auto" className="font-display text-3xl font-bold line-clamp-2 break-words text-[var(--warm-ivory)]">
+          <p dir="auto" className="font-display text-3xl font-bold line-clamp-2 break-words text-[var(--paper)]">
             {values.title.trim() || t('untitled')}
           </p>
-          <PhotoCredit of={picture} className="mt-1 text-[var(--soft-sand)]" />
+          <PhotoCredit of={picture} className="mt-1 text-[var(--blush)]" />
         </div>
       </Cover>
       <form onSubmit={onSubmit} className="p-5 sm:p-8 space-y-8">

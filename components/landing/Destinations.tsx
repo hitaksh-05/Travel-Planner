@@ -37,7 +37,7 @@ export function Destinations({ destinations }: { destinations: Destination[] }) 
   return (
     <section
       id="explore"
-      className="on-dark relative scroll-mt-16 lg:min-h-screen flex items-center overflow-hidden bg-[var(--deep-forest)]"
+      className="on-dark relative scroll-mt-16 lg:min-h-screen flex items-center overflow-hidden bg-[var(--night)]"
       onPointerEnter={stop}
       onFocus={stop}
     >
@@ -45,7 +45,7 @@ export function Destinations({ destinations }: { destinations: Destination[] }) 
         <Picture key={key} src={imageUrl} alt="" className="w-full h-full opacity-[0.28] animate-fade-in [&_svg]:hidden" />
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(to right, rgba(16,38,31,0.98) 40%, rgba(16,38,31,0.4))' }}
+          style={{ background: 'linear-gradient(to right, rgba(36,24,34,0.98) 40%, rgba(36,24,34,0.4))' }}
         />
       </div>
 
@@ -53,14 +53,14 @@ export function Destinations({ destinations }: { destinations: Destination[] }) 
         <div className="space-y-8">
           <div>
             <p className="eyebrow mb-4">{t('eyebrow')}</p>
-            <h2 className="font-display text-6xl sm:text-7xl font-bold leading-none mb-3 tracking-tight text-[var(--warm-ivory)]">
+            <h2 className="font-display text-6xl sm:text-7xl font-bold leading-none mb-3 tracking-tight text-[var(--paper)]">
               {name}
             </h2>
-            <p className="text-sm font-medium mb-2 text-[var(--terracotta-on-dark)]">{countryOf(destinations[active])}</p>
+            <p className="text-sm font-medium mb-2 text-[var(--sun-soft)]">{countryOf(destinations[active])}</p>
             {/* Room for two lines, so that the page does not jump with each city. */}
-            <p className="text-xl leading-relaxed max-w-md min-h-[4rem] text-[#CFC2A8]">{t(`taglines.${key}`)}</p>
+            <p className="text-xl leading-relaxed max-w-md min-h-[4rem] text-[var(--night-text)]">{t(`taglines.${key}`)}</p>
           </div>
-          <p className="flex items-center gap-2 text-xs text-[#B9AD97]">
+          <p className="flex items-center gap-2 text-xs text-[var(--night-dim)]">
             <MapPin className="w-3.5 h-3.5" aria-hidden />
             {t('coordinates', { lat, lng })}
           </p>
@@ -84,13 +84,13 @@ export function Destinations({ destinations }: { destinations: Destination[] }) 
 
         <div
           key={key}
-          className="rounded-3xl overflow-hidden shadow-2xl animate-fade-up border border-[rgba(216,200,170,0.1)] bg-[var(--deep-forest)]"
+          className="rounded-3xl overflow-hidden shadow-2xl animate-fade-up border border-[rgba(247,217,198,0.1)] bg-[var(--night)]"
         >
           <Picture src={imageUrl} alt={name} className="w-full h-72" />
           <div className="p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-display text-2xl font-bold text-[var(--warm-ivory)]">{name}</p>
-              <p className="text-xs mt-0.5 text-[var(--terracotta-on-dark)]">{countryOf(destinations[active])}</p>
+              <p className="font-display text-2xl font-bold text-[var(--paper)]">{name}</p>
+              <p className="text-xs mt-0.5 text-[var(--sun-soft)]">{countryOf(destinations[active])}</p>
             </div>
             <Link href="/trips/new" className={buttonClass('primary')}>
               {t('plan')}
