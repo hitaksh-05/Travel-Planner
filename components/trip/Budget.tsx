@@ -60,7 +60,7 @@ function Summary({ trip }: { trip: TripView }) {
             </Link>
           )
         ) : (
-          <p className={left < 0 ? 'font-semibold text-[var(--terracotta-dim)]' : ''}>
+          <p className={left < 0 ? 'font-semibold text-[var(--rust-deep)]' : ''}>
             {t(left < 0 ? 'over' : 'left', { amount: money(Math.abs(left)), target: money(targetMinor) })}
           </p>
         )}
@@ -74,7 +74,7 @@ function Fact({ label, value, children }: { label: string; value: string; childr
     <div className="panel min-w-0">
       <dt className="text-xs uppercase tracking-wider text-[var(--text-muted)]">{label}</dt>
       <dd className="mt-1">
-        <span className="font-display text-3xl font-bold break-words text-[var(--deep-forest)]">{value}</span>
+        <span className="font-display text-3xl font-bold break-words text-[var(--night)]">{value}</span>
         <div className="mt-1 text-xs text-[var(--text-muted)]">{children}</div>
       </dd>
     </div>
@@ -97,7 +97,7 @@ function Days({ trip }: { trip: TripView }) {
         <p className="text-sm text-[var(--text-secondary)]">{t('unscheduled', { amount: formatMoney(unscheduledMinor, currency) })}</p>
       )}
       <details>
-        <summary className="py-2 cursor-pointer text-sm font-semibold text-[var(--terracotta-dim)]">{t('table')}</summary>
+        <summary className="py-2 cursor-pointer text-sm font-semibold text-[var(--rust-deep)]">{t('table')}</summary>
         {/* Takes the focus, so that the keyboard can scroll it. */}
         <div role="region" aria-label={t('title')} tabIndex={0} className="max-h-96 overflow-y-auto">
           <table className="w-full text-sm tabular-nums">

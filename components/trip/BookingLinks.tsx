@@ -23,7 +23,7 @@ export function BookingLinks({ trip, partners = {} }: { trip: TripView; partners
         {earns &&
           t.rich('earns', {
             a: (text) => (
-              <Link href="/disclosure" className="underline font-semibold text-[var(--terracotta-dim)]">
+              <Link href="/disclosure" className="underline font-semibold text-[var(--rust-deep)]">
                 {text}
               </Link>
             ),
@@ -61,7 +61,7 @@ function Outside({ to, children }: { to: OutsideLink; children: React.ReactNode 
       href={to.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-[var(--terracotta-dim)] hover:underline break-words"
+      className="inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-[var(--rust-deep)] hover:underline break-words"
     >
       {children}
       <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden />

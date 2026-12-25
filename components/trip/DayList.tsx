@@ -57,7 +57,7 @@ function DaySection({ title, children }: { title: string; children: ReactNode })
   const id = useId();
   return (
     <section aria-labelledby={id} className="panel !p-4 sm:!p-6 space-y-3">
-      <h3 id={id} className="font-display text-lg font-bold text-[var(--deep-forest)]">
+      <h3 id={id} className="font-display text-lg font-bold text-[var(--night)]">
         {title}
       </h3>
       {children}
@@ -79,12 +79,12 @@ function CityPlan({ trip, stop, dayOffset, dayName, activities }: CityPlanProps)
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 text-sm font-semibold break-words text-[var(--terracotta-dim)]">{city.name}</p>
+        <p className="min-w-0 text-sm font-semibold break-words text-[var(--rust-deep)]">{city.name}</p>
         {canEdit(trip) && (
           <Link
             href={tabPage(trip.id, 'activities', { stop: stop.id, day: dayValue(dayOffset) })}
             aria-label={t('days.addTo', { day: `${city.name}, ${dayName}` })}
-            className="inline-flex shrink-0 items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
+            className="inline-flex shrink-0 items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--rust-deep)] hover:bg-[var(--peach)]"
           >
             <Plus className="w-4 h-4" aria-hidden /> {t('days.add')}
           </Link>
@@ -95,7 +95,7 @@ function CityPlan({ trip, stop, dayOffset, dayName, activities }: CityPlanProps)
       ) : (
         <ul aria-label={t('days.listOf', { city: city.name, day: dayName })} className="space-y-2">
           {activities.map((activity) => (
-            <li key={activity.id} id={`activity-${activity.id}`} className="scroll-mt-32 p-3 rounded-xl bg-[var(--ivory-dim)]">
+            <li key={activity.id} id={`activity-${activity.id}`} className="scroll-mt-32 p-3 rounded-xl bg-[var(--peach-dim)]">
               <ActivitySummary activity={activity} currency={trip.currency} />
             </li>
           ))}

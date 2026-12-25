@@ -71,20 +71,20 @@ function DayCell({ day: { date, places }, isFirst, isShown, onChoose }: { day: T
       type="button"
       aria-pressed={isShown}
       onClick={onChoose}
-      className="flex flex-col w-full h-full min-h-14 sm:min-h-24 p-1 sm:p-2 gap-0.5 rounded-lg text-left text-xs cursor-pointer bg-[var(--ivory-dim)] hover:bg-[var(--sand-light)] outline-offset-0 aria-pressed:ring-2 aria-pressed:ring-[var(--terracotta)]"
+      className="flex flex-col w-full h-full min-h-14 sm:min-h-24 p-1 sm:p-2 gap-0.5 rounded-lg text-left text-xs cursor-pointer bg-[var(--peach-dim)] hover:bg-[var(--peach)] outline-offset-0 aria-pressed:ring-2 aria-pressed:ring-[var(--rust)]"
     >
       <span className="sr-only">{formatDate(date, 'day')}</span>
-      <span aria-hidden className="font-semibold text-[var(--deep-forest)]">
+      <span aria-hidden className="font-semibold text-[var(--night)]">
         {(isFirst || number === 1) && <span className="block sm:inline">{formatDate(date, 'month')} </span>}
         {number}
       </span>
       {/* No room for names on a phone. They are below the calendar once a day is chosen. */}
-      <span className="max-sm:sr-only w-full break-words font-semibold text-[var(--terracotta-dim)]">
+      <span className="max-sm:sr-only w-full break-words font-semibold text-[var(--rust-deep)]">
         {places.map(({ stop }) => stop.city.name).join(' → ')}
       </span>
       {activities.length > 0 && (
         <>
-          <span className="sm:hidden self-end px-1.5 rounded-full text-[var(--warm-ivory)] bg-[var(--deep-forest)]">
+          <span className="sm:hidden self-end px-1.5 rounded-full text-[var(--paper)] bg-[var(--night)]">
             <span aria-hidden>{activities.length}</span>
             <span className="sr-only">{t('activities', { count: activities.length })}</span>
           </span>

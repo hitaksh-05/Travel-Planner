@@ -20,7 +20,7 @@ export function EditFrame({ title, form: { onSubmit, busy, error }, onClose, chi
   useEffect(() => heading.current?.focus(), []);
   return (
     <section className="panel !rounded-3xl !p-5 sm:!p-8 space-y-6">
-      <h2 ref={heading} tabIndex={-1} className="font-display text-2xl font-bold break-words outline-none text-[var(--deep-forest)]">
+      <h2 ref={heading} tabIndex={-1} className="font-display text-2xl font-bold break-words outline-none text-[var(--night)]">
         {title}
       </h2>
       <form onSubmit={onSubmit} className="space-y-6">

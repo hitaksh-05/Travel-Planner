@@ -16,15 +16,15 @@ export function Footer({ dark }: { dark: boolean }) {
       className={`border-t py-10 ${dark ? 'on-dark' : ''}`}
       style={
         dark
-          ? { background: 'var(--deep-forest)', borderColor: 'rgba(216,200,170,0.1)', color: '#B9AD97' }
-          : { background: 'var(--warm-ivory)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }
+          ? { background: 'var(--night)', borderColor: 'rgba(247,217,198,0.1)', color: 'var(--night-dim)' }
+          : { background: 'var(--paper)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }
       }
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
         <Link
           href="/"
           className="font-display text-xl font-bold"
-          style={{ color: dark ? 'var(--warm-ivory)' : 'var(--deep-forest)' }}
+          style={{ color: dark ? 'var(--paper)' : 'var(--night)' }}
         >
           {t('site.name')}
         </Link>

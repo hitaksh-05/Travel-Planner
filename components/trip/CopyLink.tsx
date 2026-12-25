@@ -29,7 +29,7 @@ export function CopyLink({ label, link, children }: { label: string; link: strin
         </Button>
         {children}
       </div>
-      <p role="status" className="flex items-center gap-1.5 min-h-6 text-sm text-[var(--deep-forest)]">
+      <p role="status" className="flex items-center gap-1.5 min-h-6 text-sm text-[var(--night)]">
         {result === 'copied' && <Check className="w-4 h-4" aria-hidden />}
         {result && t(result)}
       </p>

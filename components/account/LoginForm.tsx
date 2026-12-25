@@ -61,7 +61,7 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
       </form>
       <p className="text-sm text-center">
         {t('login.noAccount')}{' '}
-        <Link href={accountPage('/signup', returnTo)} className="font-semibold underline text-[var(--soft-sand)]">
+        <Link href={accountPage('/signup', returnTo)} className="font-semibold underline text-[var(--blush)]">
           {t('login.signUp')}
         </Link>
       </p>

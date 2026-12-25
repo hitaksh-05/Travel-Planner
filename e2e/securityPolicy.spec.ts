@@ -6,6 +6,8 @@ import { expect, test } from './support/test';
 
 test('the turning globe, the map and the charts work under the policy', async ({ page, db }) => {
   await open(page, '/');
+  // It is loaded only once it is near the screen.
+  await page.locator('.globe-section').scrollIntoViewIfNeeded();
   await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
 
   await haveAccount(page, db, 'Paula Policy');

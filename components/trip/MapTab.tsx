@@ -36,8 +36,8 @@ export function MapTab({ trip }: TabProps) {
         {trip.stops.map((stop, i) => {
           const { id, city, arrival, departure } = stop;
           return (
-            <li key={id} className="px-4 py-2 rounded-xl bg-[var(--ivory-dim)]">
-              <span className="font-semibold text-[var(--deep-forest)]">{t('map.stop', { numbers: String(i + 1), city: city.name })}</span>{' '}
+            <li key={id} className="px-4 py-2 rounded-xl bg-[var(--peach-dim)]">
+              <span className="font-semibold text-[var(--night)]">{t('map.stop', { numbers: String(i + 1), city: city.name })}</span>{' '}
               <span className="text-xs text-[var(--text-secondary)]">
                 {formatDate(arrival, 'short')} – {formatDate(departure, 'short')}
               </span>

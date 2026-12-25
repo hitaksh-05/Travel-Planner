@@ -27,12 +27,12 @@ export function Breakdown({ trip }: { trip: TripView }) {
             <li key={name} className="flex items-baseline gap-3 py-3 text-sm">
               <span aria-hidden data-swatch className="w-3 h-3 shrink-0 rounded-sm" style={{ background: CATEGORY_COLOURS[name] }} />
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[var(--deep-forest)]">{t(`categories.${name}`)}</p>
+                <p className="font-semibold text-[var(--night)]">{t(`categories.${name}`)}</p>
                 <p className="text-xs text-[var(--text-muted)]">
                   <Estimated total={totalMinor} estimate={estimateMinor} currency={currency} />
                 </p>
               </div>
-              <span className="tabular-nums font-semibold text-[var(--deep-forest)]">{formatMoney(totalMinor, currency)}</span>
+              <span className="tabular-nums font-semibold text-[var(--night)]">{formatMoney(totalMinor, currency)}</span>
               <span className="w-10 text-right tabular-nums text-xs text-[var(--text-muted)]">
                 {t('share', { percent: total === 0 ? 0 : Math.round((totalMinor / total) * 100) })}
               </span>

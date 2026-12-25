@@ -35,9 +35,9 @@ export function Overview({ me, trip, edit }: TabProps) {
         ) : (
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {trip.stops.map(({ id, city, nights, arrival, departure }, i) => (
-              <li key={id} className="p-5 rounded-2xl space-y-1 text-sm bg-[var(--ivory-dim)] border border-[var(--border-subtle)]">
-                <p className="text-xs font-semibold text-[var(--terracotta)]">{i + 1}</p>
-                <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
+              <li key={id} className="p-5 rounded-2xl space-y-1 text-sm bg-[var(--peach-dim)] border border-[var(--border-subtle)]">
+                <p className="text-xs font-semibold text-[var(--rust)]">{i + 1}</p>
+                <h3 className="font-display text-lg font-bold break-words text-[var(--night)]">{city.name}</h3>
                 <p className="text-[var(--text-muted)]">{whereIs(city)}</p>
                 <p className="text-[var(--text-secondary)]">
                   {formatDate(arrival, 'day')} – {formatDate(departure, 'day')} · <Nights count={nights} />
@@ -96,7 +96,7 @@ function Numbers({ trip }: { trip: TripView }) {
         <UnpricedNote count={trip.budget.unpricedActivities} />
         {targetMinor !== null && <p>{t('target', { amount: formatMoney(targetMinor, currency) })}</p>}
         {targetMinor !== null && totalMinor > targetMinor && (
-          <p className="font-semibold text-[var(--terracotta-dim)]">{t('over', { amount: formatMoney(totalMinor - targetMinor, currency) })}</p>
+          <p className="font-semibold text-[var(--rust-deep)]">{t('over', { amount: formatMoney(totalMinor - targetMinor, currency) })}</p>
         )}
       </Fact>
     </dl>
@@ -108,12 +108,12 @@ function Fact({ label, value, icon, children }: { label: string; value: ReactNod
     <div className="panel relative min-w-0">
       <dt className="pr-15 text-xs uppercase tracking-wider text-[var(--text-muted)]">
         {label}
-        <span aria-hidden className="absolute top-6 right-6 p-3 rounded-xl bg-[var(--sand-light)] text-[var(--terracotta)]">
+        <span aria-hidden className="absolute top-6 right-6 p-3 rounded-xl bg-[var(--peach)] text-[var(--rust)]">
           {icon}
         </span>
       </dt>
       <dd className="mt-1 pr-15">
-        <span className="font-display text-3xl font-bold break-words text-[var(--deep-forest)]">{value}</span>
+        <span className="font-display text-3xl font-bold break-words text-[var(--night)]">{value}</span>
         <div className="mt-1 text-xs space-y-1 text-[var(--text-muted)]">{children}</div>
       </dd>
     </div>

@@ -95,16 +95,16 @@ function script(): string {
 }
 
 const STYLE = `
-body { margin: 0; background: #F5F1E8; color: #171A18; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: #FDF0E7; color: #1D1A1C; font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; overflow-wrap: anywhere; }
-h1, h2 { font-family: Georgia, serif; color: #10261F; line-height: 1.2; }
+h1, h2 { font-family: Georgia, serif; color: #2A1F27; line-height: 1.2; }
 h2 { font-size: 1.1rem; margin-top: 1.5rem; }
 ul { list-style: none; padding: 0; }
-li { background: #fff; border: 1px solid #D8C8AA; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: .5rem; }
-li > span { display: block; font-size: .875rem; color: #4A4540; }
-a { color: #10261F; font-weight: 600; display: inline-block; padding: .25rem 0; }
-button { min-height: 44px; margin: 0 .5rem .5rem 0; padding: 0 1rem; border-radius: .75rem; border: 1px solid #10261F; background: transparent; color: #10261F; font: inherit; font-weight: 600; }
-.mark { font-size: .875rem; font-weight: 600; color: #8B4F37; }
+li { background: #fff; border: 1px solid #ECD0C0; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: .5rem; }
+li > span { display: block; font-size: .875rem; color: #5C5156; }
+a { color: #2A1F27; font-weight: 600; display: inline-block; padding: .25rem 0; }
+button { min-height: 44px; margin: 0 .5rem .5rem 0; padding: 0 1rem; border-radius: .75rem; border: 1px solid #2A1F27; background: transparent; color: #2A1F27; font: inherit; font-weight: 600; }
+.mark { font-size: .875rem; font-weight: 600; color: #9C4610; }
 `;
 
 /** Safe inside a `<script>` element. */
@@ -117,7 +117,7 @@ export function offlinePage(locale: Locale, texts: Texts): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#10261F">
+<meta name="theme-color" content="#2A1F27">
 <title>${texts.title.replace(/</g, '&lt;')} | GlobeTrotter</title>
 <style>${STYLE}</style>
 </head>

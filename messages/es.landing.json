@@ -1,23 +1,23 @@
 {
   "landing": {
     "hero": {
-      "eyebrow": "Una experiencia para planear viajes",
       "title": "Planifica menos. <em>Viaja más.</em>",
       "text": "Arma un viaje por varias ciudades, encuentra cosas que hacer, controla el coste y comparte el plan terminado.",
       "start": "Empieza a planear",
       "demo": "Ver un viaje de ejemplo",
-      "scroll": "Desliza"
-    },
-    "destinations": {
-      "eyebrow": "Destinos destacados",
-      "plan": "Planear un viaje",
-      "choose": "Elige un destino",
-      "coordinates": "{lat} · {lng}",
+      "titles": {
+        "rome": "Descubre <city>Roma</city>",
+        "tokyo": "Explora <city>Tokio</city>",
+        "paris": "Recorre <city>París</city>"
+      },
       "taglines": {
         "rome": "Historia, comida y calles en las que perderse vale la pena.",
         "tokyo": "Barrios bulliciosos, templos tranquilos y una comida increíble.",
         "paris": "Arte, cafés, arquitectura y largas tardes."
-      }
+      },
+      "choose": "Elige un destino",
+      "pause": "Pausar el pase de imágenes",
+      "play": "Reanudar el pase de imágenes"
     },
     "journey": {
       "eyebrow": "La ruta",
@@ -93,6 +93,46 @@
       "text": "Regístrate y planea tu primer viaje por varias ciudades.",
       "start": "Empieza a planear",
       "note": "Gratis. No hace falta tarjeta."
+    },
+    "search": {
+      "label": "Empieza un viaje",
+      "where": "Destino",
+      "anywhere": "Cualquiera",
+      "start": "Fecha de inicio",
+      "end": "Fecha de fin",
+      "add": "Añadir fecha",
+      "budget": "Presupuesto",
+      "budgetHint": "En tu moneda",
+      "submit": "Planear este viaje",
+      "calendar": "Elegir fechas",
+      "previous": "Mes anterior",
+      "next": "Mes siguiente",
+      "pickStart": "Elige el primer día",
+      "pickEnd": "Ahora elige el último día"
+    },
+    "popular": {
+      "eyebrow": "¿Adónde ahora?",
+      "title": "Destinos populares",
+      "all": "Ver todos",
+      "daily": "Unos {amount} al día",
+      "estimate": "Los costes diarios son estimaciones aproximadas por persona."
+    },
+    "city": {
+      "daily": "Unos {amount} al día",
+      "estimate": "Una estimación aproximada por persona, no un precio cerrado.",
+      "activities": "Qué hacer",
+      "none": "Todavía no hay actividades.",
+      "price": "Unos {amount}",
+      "free": "Gratis",
+      "unknown": "Precio desconocido",
+      "plan": "Planear este viaje",
+      "others": "Otras ciudades"
+    },
+    "globe": {
+      "eyebrow": "Por todo el mundo",
+      "title": "Un viaje, <em>muchas ciudades.</em>",
+      "text": "Elige tus paradas en cualquier punto del mapa y velas como una sola ruta, con fechas que se siguen unas a otras.",
+      "start": "Crear un recorrido"
     }
   }
 }

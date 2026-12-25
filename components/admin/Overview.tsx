@@ -26,9 +26,9 @@ export function Overview() {
         {(counts) => (
           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             {COUNTS.map((name) => (
-              <div key={name} className="rounded-2xl p-4 sm:p-5 min-w-0 bg-[var(--ivory-dim)]">
+              <div key={name} className="rounded-2xl p-4 sm:p-5 min-w-0 bg-[var(--peach-dim)]">
                 <dt className="text-xs text-[var(--text-secondary)]">{t(name)}</dt>
-                <dd className="font-display text-2xl font-bold mt-1 text-[var(--deep-forest)]">{counts[name]}</dd>
+                <dd className="font-display text-2xl font-bold mt-1 text-[var(--night)]">{counts[name]}</dd>
               </div>
             ))}
           </dl>

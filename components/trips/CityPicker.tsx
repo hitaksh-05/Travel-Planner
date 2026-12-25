@@ -42,10 +42,10 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
         <div className="space-y-2">
           <ol aria-label={t('chosen')} className="space-y-2">
             {chosen.map(({ key, name, ...place }, i) => (
-              <li key={key} className="flex items-center gap-3 px-4 py-2 rounded-xl text-sm bg-[var(--ivory-dim)]">
-                <span aria-hidden className="font-semibold text-[var(--terracotta)]">{i + 1}</span>
+              <li key={key} className="flex items-center gap-3 px-4 py-2 rounded-xl text-sm bg-[var(--peach-dim)]">
+                <span aria-hidden className="font-semibold text-[var(--rust)]">{i + 1}</span>
                 <span className="flex-1 min-w-0">
-                  <span className="font-semibold text-[var(--deep-forest)]">{name}</span>{' '}
+                  <span className="font-semibold text-[var(--night)]">{name}</span>{' '}
                   <span className="text-[var(--text-muted)]">{whereIs({ name, ...place })}</span>
                 </span>
                 <span className="text-[var(--text-secondary)]">
@@ -82,10 +82,10 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
                   type="button"
                   aria-pressed={isChosen(city.key)}
                   onClick={() => (isChosen(city.key) ? remove(city.key) : add(city))}
-                  className="group min-w-0 p-3 rounded-xl text-left text-xs cursor-pointer bg-[var(--ivory-dim)] border border-[var(--border-subtle)] aria-pressed:bg-[var(--deep-forest)] aria-pressed:text-[var(--warm-ivory)]"
+                  className="group min-w-0 p-3 rounded-xl text-left text-xs cursor-pointer bg-[var(--peach-dim)] border border-[var(--border-subtle)] aria-pressed:bg-[var(--night)] aria-pressed:text-[var(--paper)]"
                 >
                   <span className="block font-semibold break-words">{city.name}</span>
-                  <span className="text-[var(--text-muted)] group-aria-pressed:text-[#CFC2A8]">{whereIs(city)}</span>
+                  <span className="text-[var(--text-muted)] group-aria-pressed:text-[var(--night-text)]">{whereIs(city)}</span>
                 </button>
               ))}
             </div>

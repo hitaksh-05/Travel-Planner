@@ -12,10 +12,10 @@ import { Picture } from '@/components/ui/Picture';
  */
 export function AccountPage({ picture, aside, languages = false, children }: { picture: string; aside: ReactNode; languages?: boolean; children: ReactNode }) {
   const t = useTranslations('site');
-  const logo = 'font-display text-2xl font-bold text-[var(--warm-ivory)]';
+  const logo = 'font-display text-2xl font-bold text-[var(--paper)]';
   return (
-    <div className="on-dark min-h-screen flex bg-[var(--deep-forest)] text-[#CFC2A8]">
-      <div className="hidden lg:flex flex-col justify-between p-16 w-1/2 relative overflow-hidden bg-[var(--forest-mid)]">
+    <div className="on-dark min-h-screen flex bg-[var(--night)] text-[var(--night-text)]">
+      <div className="hidden lg:flex flex-col justify-between p-16 w-1/2 relative overflow-hidden bg-[var(--night-mid)]">
         <Picture src={picture} alt="" className="absolute inset-0 w-full h-full opacity-20 [&_svg]:hidden" />
         <Link href="/" className={`relative ${logo}`}>
           {t('name')}
@@ -39,7 +39,7 @@ export function AccountPage({ picture, aside, languages = false, children }: { p
 }
 
 export function AsideTitle({ children }: { children: ReactNode }) {
-  return <p className="font-display text-5xl font-bold leading-tight text-[var(--warm-ivory)]">{children}</p>;
+  return <p className="font-display text-5xl font-bold leading-tight text-[var(--paper)]">{children}</p>;
 }
 
 /** `focus` moves the focus here when the text replaces a form, so that screen readers read it. */
@@ -49,7 +49,7 @@ export function Heading({ title, text, focus = false }: { title: string; text: R
       <h1
         tabIndex={-1}
         ref={focus ? (heading) => heading?.focus() : undefined}
-        className="font-display text-4xl font-bold mb-2 outline-none text-[var(--warm-ivory)]"
+        className="font-display text-4xl font-bold mb-2 outline-none text-[var(--paper)]"
       >
         {title}
       </h1>

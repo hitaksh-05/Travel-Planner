@@ -66,6 +66,16 @@ describe('new trip', () => {
     expect(screen.getByLabelText('Target budget (optional)')).toHaveValue('');
   });
 
+  it('starts with the dates, budget and city of the address', async () => {
+    at('/trips/new?city=rome&start=2031-05-01&end=2031-05-07&budget=2500');
+    fakeServer(cities, ME);
+    await open();
+    expect(screen.getByLabelText('Start date')).toHaveValue('2031-05-01');
+    expect(screen.getByLabelText('End date')).toHaveValue('2031-05-07');
+    expect(screen.getByLabelText('Target budget (optional)')).toHaveValue('2500');
+    expect(screen.getByRole('button', { name: /Remove Rome/ })).toBeInTheDocument();
+  });
+
   it.each([
     ['America/Los_Angeles', '2027-03-02T07:30:00Z'],
     ['Pacific/Auckland', '2027-02-28T11:01:00Z'],

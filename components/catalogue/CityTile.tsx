@@ -15,8 +15,8 @@ export function CityTile({ city }: { city: City }) {
   return (
     <article className="relative rounded-2xl overflow-hidden">
       <Cover src={city.imageUrl} className="h-60">
-        <div className="absolute bottom-4 inset-x-4 text-xs text-[var(--soft-sand)]">
-          <h3 className="font-display text-xl font-bold text-[var(--warm-ivory)]">
+        <div className="absolute bottom-4 inset-x-4 text-xs text-[var(--blush)]">
+          <h3 className="font-display text-xl font-bold text-[var(--paper)]">
             {/* The link covers the whole tile, the button lies on top of it. */}
             <Link
               href={`/trips/new?city=${encodeURIComponent(city.key)}`}
@@ -27,10 +27,10 @@ export function CityTile({ city }: { city: City }) {
             </Link>
           </h3>
           <p>{whereIs(city)}</p>
-          {city.description && <p className="mt-1 line-clamp-1 text-[#D8D2C2]">{city.description}</p>}
+          {city.description && <p className="mt-1 line-clamp-1 text-[var(--night-text)]">{city.description}</p>}
           <p className="mt-1 font-semibold">{t('daily', { amount: formatRupees(city.dailyCostInr) })}</p>
           {/* Above the link that covers the tile. */}
-          <PhotoCredit of={city} className="relative mt-1 text-[var(--soft-sand)]" />
+          <PhotoCredit of={city} className="relative mt-1 text-[var(--blush)]" />
         </div>
       </Cover>
       <SaveButton kind="city" itemKey={city.key} name={city.name} />

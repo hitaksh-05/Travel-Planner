@@ -90,8 +90,8 @@ function Members({ me, trip, group, part }: PartProps) {
         {group.members.map((member) => {
           const { id, name, role } = member;
           return (
-            <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-xl text-sm bg-[var(--ivory-dim)]">
-              <span dir="auto" className="flex-1 basis-40 min-w-0 font-semibold break-words text-[var(--deep-forest)]">
+            <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-xl text-sm bg-[var(--peach-dim)]">
+              <span dir="auto" className="flex-1 basis-40 min-w-0 font-semibold break-words text-[var(--night)]">
                 {id === me.id ? t('you', { name }) : name}
               </span>
               {isOwner && role !== 'owner' ? (
@@ -110,7 +110,7 @@ function Members({ me, trip, group, part }: PartProps) {
                   </select>
                   <button
                     type="button"
-                    className="icon-button !m-0 text-[var(--terracotta-dim)]"
+                    className="icon-button !m-0 text-[var(--rust-deep)]"
                     aria-label={t('remove', { name })}
                     onClick={() => setAsking(member)}
                   >
@@ -207,20 +207,20 @@ function Invite({ me, group, part }: PartProps) {
           </Button>
         </form>
       ) : (
-        <p className="text-sm font-semibold text-[var(--deep-forest)]">{t('unconfirmed')}</p>
+        <p className="text-sm font-semibold text-[var(--night)]">{t('unconfirmed')}</p>
       )}
       {token && (
-        <div className="p-4 rounded-2xl space-y-3 bg-[var(--ivory-dim)]">
+        <div className="p-4 rounded-2xl space-y-3 bg-[var(--peach-dim)]">
           <CopyLink label={t('link')} link={`${window.location.origin}/join#${new URLSearchParams({ token })}`} />
           <p className="text-sm text-[var(--text-secondary)]">{t('once')}</p>
         </div>
       )}
       {group.invites.length > 0 && (
         <section className="space-y-2">
-          <h3 className="font-display text-lg font-bold text-[var(--deep-forest)]">{t('open')}</h3>
+          <h3 className="font-display text-lg font-bold text-[var(--night)]">{t('open')}</h3>
           <ul className="space-y-2">
             {group.invites.map((invite) => (
-              <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl text-sm bg-[var(--ivory-dim)]">
+              <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl text-sm bg-[var(--peach-dim)]">
                 <span className="flex-1 basis-40 min-w-0">{inWords(invite)}</span>
                 <Button variant="outline" aria-label={t('withdrawOne', { link: inWords(invite) })} onClick={() => void withdraw(invite.id)}>
                   {t('withdraw')}

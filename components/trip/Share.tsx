@@ -42,7 +42,7 @@ export function Share({ me, trip, edit }: TabProps) {
             {me.emailConfirmed ? (
               <Button onClick={() => setAsking('publish')}>{t('start')}</Button>
             ) : (
-              <p className="text-sm font-semibold text-[var(--deep-forest)]">{t('unconfirmed')}</p>
+              <p className="text-sm font-semibold text-[var(--night)]">{t('unconfirmed')}</p>
             )}
           </>
         )}
@@ -85,7 +85,7 @@ function Visibility() {
           const Icon = kind === 'seen' ? Eye : EyeOff;
           return (
             <div key={kind} className="space-y-2">
-              <h3 className="flex items-center gap-2 font-semibold text-[var(--deep-forest)]">
+              <h3 className="flex items-center gap-2 font-semibold text-[var(--night)]">
                 <Icon className="w-4 h-4" aria-hidden /> {t(kind)}
               </h3>
               <ul className="list-disc pl-5 space-y-1">

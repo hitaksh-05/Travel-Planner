@@ -71,11 +71,11 @@ export function WaysToSave({ trip }: { trip: TripView }) {
           <li key={id}>
             <Link href={href} className="flex items-center gap-3 py-3 text-sm hover:underline">
               <span className="flex-1 min-w-0">
-                <span dir="auto" className="block font-semibold break-words text-[var(--deep-forest)]">{name}</span>
+                <span dir="auto" className="block font-semibold break-words text-[var(--night)]">{name}</span>
                 {kind && <span className="block text-xs text-[var(--text-muted)]">{kind}</span>}
               </span>
-              <span className="font-semibold tabular-nums text-[var(--deep-forest)]">{formatMoney(minor, currency)}</span>
-              <ArrowRight className="w-4 h-4 shrink-0 text-[var(--terracotta)]" aria-hidden />
+              <span className="font-semibold tabular-nums text-[var(--night)]">{formatMoney(minor, currency)}</span>
+              <ArrowRight className="w-4 h-4 shrink-0 text-[var(--rust)]" aria-hidden />
             </Link>
           </li>
         ))}

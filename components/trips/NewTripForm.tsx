@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Cover } from '@/components/catalogue/Cover';
@@ -22,6 +22,7 @@ import { useForm } from '@/lib/client/useForm';
 import type { DateStr } from '@/lib/domain/dates';
 import { splitEvenly } from '@/lib/domain/money';
 import { startingDates } from '@/lib/domain/timing';
+import { readTripStart } from '@/lib/domain/tripLinks';
 import type { City, Me, TripView } from '@/lib/domain/types';
 import { CityPicker, type ChosenCity } from './CityPicker';
 import { readTripValues, TripFields, useNights, type TripValues } from './TripFields';
@@ -49,6 +50,7 @@ export function NewTripForm({ me, today, city }: FormStart) {
   const client = useQueryClient();
   const send = useSend();
   const token = useClientToken();
+  const params = useSearchParams();
 
   const [draft] = useState(() => readDraft<Values>(me.id, DRAFT));
   useEffect(() => dropDraft(me.id, DRAFT), [me.id]);
@@ -63,6 +65,7 @@ export function NewTripForm({ me, today, city }: FormStart) {
         note: '',
         coverUrl: '',
         cities: city && city !== 'missing' ? [city] : [],
+        ...readTripStart(params),
       },
   );
   const change = (changes: Partial<Values>) => setValues((current) => ({ ...current, ...changes }));
@@ -98,10 +101,10 @@ export function NewTripForm({ me, today, city }: FormStart) {
       <Cover src={picture.imageUrl} className="h-52">
         <div className="absolute bottom-6 inset-x-5 sm:inset-x-8">
           <p className="eyebrow">{t('preview')}</p>
-          <p dir="auto" className="font-display text-3xl font-bold line-clamp-2 break-words text-[var(--warm-ivory)]">
+          <p dir="auto" className="font-display text-3xl font-bold line-clamp-2 break-words text-[var(--paper)]">
             {values.title.trim() || t('untitled')}
           </p>
-          <PhotoCredit of={picture} className="mt-1 text-[var(--soft-sand)]" />
+          <PhotoCredit of={picture} className="mt-1 text-[var(--blush)]" />
         </div>
       </Cover>
       <form onSubmit={onSubmit} className="p-5 sm:p-8 space-y-8">

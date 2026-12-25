@@ -77,7 +77,7 @@ export function TripMap({ stops }: { stops: StopView[] }) {
       showRoute();
     });
     resizing.observe(container.current!);
-    L.polyline(route, { color: '#A35839', weight: 3, dashArray: '6 6', interactive: false }).addTo(map);
+    L.polyline(route, { color: '#9C4610', weight: 3, dashArray: '6 6', interactive: false }).addTo(map);
     const addMarker = (name: string, at: L.LatLngTuple, icon: L.DivIcon, zIndexOffset = 0) => {
       // As an element: Leaflet would read a string as HTML.
       const popup = document.createElement('strong');

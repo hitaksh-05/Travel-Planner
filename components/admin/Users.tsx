@@ -39,7 +39,7 @@ export function Users() {
                 <>
                   <p>{user.email}</p>
                   <p>{t('joined', { date: formatDate(todayLocal(new Date(user.createdAt)), 'date') })}</p>
-                  {notes.length > 0 && <p className="font-semibold text-[var(--terracotta)]">{notes.join(' · ')}</p>}
+                  {notes.length > 0 && <p className="font-semibold text-[var(--rust)]">{notes.join(' · ')}</p>}
                 </>
               }
             >

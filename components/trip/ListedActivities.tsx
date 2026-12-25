@@ -71,8 +71,8 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
           <li key={each.key} className={`${CARD} flex flex-col`}>
             <Picture src={each.imageUrl} alt="" className="w-full h-36" />
             <div className="p-4 flex-1 flex flex-col gap-2 text-sm">
-              <p className="text-xs font-semibold text-[var(--terracotta-dim)]">{activity(`categories.${each.category}`)}</p>
-              <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]" dir="auto">{each.name}</h3>
+              <p className="text-xs font-semibold text-[var(--rust-deep)]">{activity(`categories.${each.category}`)}</p>
+              <h3 className="font-display text-lg font-bold break-words text-[var(--night)]" dir="auto">{each.name}</h3>
               <p className="flex-1 line-clamp-3 text-[var(--text-secondary)]">{each.description}</p>
               <p className="text-xs text-[var(--text-muted)]">
                 {formatDuration(each.durationMin)} · {priceText(each.costInr)}
@@ -80,7 +80,7 @@ export function ListedActivities({ trip, edit, stop, day, activities }: PickerPr
               {each.openingHours && <p className="text-xs break-words text-[var(--text-muted)]">{card('hours', { hours: each.openingHours })}</p>}
               <PhotoCredit of={each} />
               {stop.activities.some(({ activityKey }) => activityKey === each.key) && (
-                <p className="text-xs font-semibold text-[var(--deep-forest)]">{t('planned')}</p>
+                <p className="text-xs font-semibold text-[var(--night)]">{t('planned')}</p>
               )}
               <Button variant="dark" busy={edit.adding} aria-label={t('add', { name: each.name })} onClick={() => void add(each)}>
                 <Plus className="w-4 h-4" aria-hidden /> {t('addShort')}

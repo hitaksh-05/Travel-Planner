@@ -46,7 +46,7 @@ function Readable({ trip }: Pick<TabProps, 'trip'>) {
         {trip.stops.map((stop, i) => (
           <li key={stop.id} id={`leg-${stop.id}`} className="scroll-mt-32 space-y-3">
             {i > 0 && <LegLine trip={trip} toStopId={stop.id} />}
-            <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)]">
+            <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-[var(--peach-dim)] border border-[var(--border-subtle)]">
               <StopSummary stop={stop} number={i + 1} />
               <span className="max-sm:hidden text-sm">{stop.nights} {t('unit', { count: stop.nights })}</span>
             </div>
@@ -129,7 +129,7 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
   return (
     <li {...row} className={`space-y-3 ${isDragging ? 'relative z-10' : ''}`}>
       <div
-        className={`flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)] ${isDragging ? 'shadow-xl' : ''}`}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:p-4 rounded-2xl bg-[var(--peach-dim)] border border-[var(--border-subtle)] ${isDragging ? 'shadow-xl' : ''}`}
       >
         <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
           <DragHandle name={city.name} handle={handle} />
@@ -140,7 +140,7 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
           <NightsStepper city={city.name} nights={stop.nights} version={version} onChange={setNights} />
           <div className="flex">
             <StepButtons name={city.name} up={up} down={down} />
-            <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
+            <button type="button" className="icon-button !m-0 text-[var(--rust-deep)]" aria-label={t('remove', { name: city.name })} onClick={remove}>
               <Trash2 className="w-4 h-4" aria-hidden />
             </button>
           </div>
@@ -158,12 +158,12 @@ function StopSummary({ stop, number }: { stop: StopView; number: number }) {
   const { city, arrival, departure } = stop;
   return (
     <>
-      <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
+      <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--night)] text-[var(--paper)]">
         {number}
       </span>
       <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
       <div className="flex-1 min-w-0">
-        <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
+        <h3 className="font-display text-lg font-bold break-words text-[var(--night)]">{city.name}</h3>
         <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
         <p className="text-xs text-[var(--text-secondary)]">
           {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}{' '}
@@ -224,7 +224,7 @@ function NightsStepper({ city, nights, version, onChange }: StepperProps) {
           onChange={(event) => setTyped({ text: event.target.value, opened: typed?.opened ?? { version } })}
           onBlur={finish}
           onKeyDown={(event) => event.key === 'Enter' && finish()}
-          className="plain-number w-11 h-11 text-center text-base font-semibold text-[var(--deep-forest)]"
+          className="plain-number w-11 h-11 text-center text-base font-semibold text-[var(--night)]"
         />
         {step(t('more', { name: city }), 1, Plus)}
       </div>

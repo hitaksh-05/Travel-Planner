@@ -43,7 +43,7 @@ function Loaded({ me }: { me: Me }) {
       <div className="flex items-center gap-5 min-w-0">
         <Avatar name={me.name} photoUrl={me.photoUrl} className="w-20 h-20 text-2xl font-display !rounded-2xl" />
         <div className="min-w-0">
-          <h1 dir="auto" className="font-display text-3xl sm:text-4xl font-bold tracking-tight break-words text-[var(--deep-forest)]">
+          <h1 dir="auto" className="font-display text-3xl sm:text-4xl font-bold tracking-tight break-words text-[var(--night)]">
             {me.name}
           </h1>
           <p className="text-sm break-words text-[var(--text-muted)]">{me.email}</p>

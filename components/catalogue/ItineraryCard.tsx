@@ -19,10 +19,10 @@ export function ItineraryCard({ itinerary, heading: Heading }: { itinerary: Itin
     <article className={`${CARD} relative flex flex-col`}>
       <Cover src={itinerary.coverUrl}>
         <div className="absolute bottom-4 inset-x-4">
-          <p className="text-xs text-[var(--soft-sand)]">
+          <p className="text-xs text-[var(--blush)]">
             {placeOf(itinerary)}
           </p>
-          <Heading className="font-display text-2xl font-bold break-words text-[var(--warm-ivory)]">{title}</Heading>
+          <Heading className="font-display text-2xl font-bold break-words text-[var(--paper)]">{title}</Heading>
         </div>
       </Cover>
       <SaveButton kind="itinerary" itemKey={key} name={title} />
@@ -35,7 +35,7 @@ export function ItineraryCard({ itinerary, heading: Heading }: { itinerary: Itin
           ].join(' · ')}
         </p>
         <p className="text-sm line-clamp-2 text-[var(--text-secondary)]">{itinerary.description}</p>
-        <p className="text-sm font-semibold text-[var(--deep-forest)]">
+        <p className="text-sm font-semibold text-[var(--night)]">
           {t('guidePrice', { amount: formatRupees(itinerary.guidePriceInr) })}
         </p>
         <p className="text-xs text-[var(--text-muted)]">

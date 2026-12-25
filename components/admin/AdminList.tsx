@@ -38,7 +38,7 @@ export function Row({ name, details, children }: { name: string; details: ReactN
   return (
     <li aria-label={name} className="py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 max-w-full">
-        <p dir="auto" className="font-semibold text-sm break-words text-[var(--deep-forest)]">
+        <p dir="auto" className="font-semibold text-sm break-words text-[var(--night)]">
           {name}
         </p>
         <div className="text-xs mt-1 break-words text-[var(--text-muted)]">{details}</div>

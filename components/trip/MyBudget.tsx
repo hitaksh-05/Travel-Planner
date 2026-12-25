@@ -33,7 +33,7 @@ export function MyBudget({ trip }: { trip: TripView }) {
         {(budget) => (
           <div className="space-y-6">
             {budget.currency !== trip.currency && isInUse(budget) && (
-              <p className="text-sm font-semibold text-[var(--deep-forest)]">{t('currency', { currency: budget.currency, trip: trip.currency })}</p>
+              <p className="text-sm font-semibold text-[var(--night)]">{t('currency', { currency: budget.currency, trip: trip.currency })}</p>
             )}
             <Target key={`${budget.targetMinor} ${budget.currency}`} budget={budget} part={part} />
             <Expenses budget={budget} part={part} />
@@ -111,20 +111,20 @@ function Expenses(props: BudgetProps) {
   };
   return (
     <section className="space-y-4">
-      <h3 className="font-display text-lg font-bold text-[var(--deep-forest)]">{t('expenses')}</h3>
+      <h3 className="font-display text-lg font-bold text-[var(--night)]">{t('expenses')}</h3>
       <p className="text-sm text-[var(--text-secondary)]">
-        {t('spent')} <strong className="tabular-nums text-[var(--deep-forest)]">{formatMoney(spent, currency)}</strong>
+        {t('spent')} <strong className="tabular-nums text-[var(--night)]">{formatMoney(spent, currency)}</strong>
         {left !== null && ` · ${t(left < 0 ? 'over' : 'left', { amount: formatMoney(Math.abs(left), currency) })}`}
       </p>
       {expenses.length > 0 && (
         <ul aria-label={t('expenses')} className="space-y-2">
           {expenses.map(({ id, title, amountMinor }) => (
-            <li key={id} className="flex items-center gap-3 p-3 rounded-xl text-sm bg-[var(--ivory-dim)]">
-              <span dir="auto" className="flex-1 min-w-0 break-words text-[var(--deep-forest)]">{title}</span>
-              <span className="font-semibold tabular-nums text-[var(--deep-forest)]">{formatMoney(amountMinor, currency)}</span>
+            <li key={id} className="flex items-center gap-3 p-3 rounded-xl text-sm bg-[var(--peach-dim)]">
+              <span dir="auto" className="flex-1 min-w-0 break-words text-[var(--night)]">{title}</span>
+              <span className="font-semibold tabular-nums text-[var(--night)]">{formatMoney(amountMinor, currency)}</span>
               <button
                 type="button"
-                className="icon-button !m-0 text-[var(--terracotta-dim)]"
+                className="icon-button !m-0 text-[var(--rust-deep)]"
                 aria-label={t('remove', { name: title })}
                 onClick={() => void remove(id)}
               >

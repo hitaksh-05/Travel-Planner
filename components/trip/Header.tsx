@@ -21,14 +21,14 @@ export function Header({ trip }: { trip: TripView }) {
     <Cover src={cover.imageUrl} className="min-h-[260px] flex items-end">
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-3">
         {today && (
-          <p className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--terracotta)] text-[var(--warm-ivory)]">
+          <p className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--rust)] text-[var(--paper)]">
             {t(`timing.${timingOf(trip, today)}`)}
           </p>
         )}
-        <h1 dir="auto" className="font-display text-4xl sm:text-5xl font-bold tracking-tight break-words text-[var(--warm-ivory)]">
+        <h1 dir="auto" className="font-display text-4xl sm:text-5xl font-bold tracking-tight break-words text-[var(--paper)]">
           {trip.title}
         </h1>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--soft-sand)]">
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--blush)]">
           <span className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 shrink-0" aria-hidden />
             {t('dates', { start: formatDate(startDate, 'date'), end: formatDate(endDate, 'date') })} ·{' '}
@@ -39,7 +39,7 @@ export function Header({ trip }: { trip: TripView }) {
             {common('travellers', { count: trip.travellers })}
           </span>
         </p>
-        <PhotoCredit of={cover} className="text-[var(--soft-sand)]" />
+        <PhotoCredit of={cover} className="text-[var(--blush)]" />
       </div>
     </Cover>
   );

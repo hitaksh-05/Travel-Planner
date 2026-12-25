@@ -21,8 +21,8 @@ export function appIcon(name: IconName, size: number = ICONS[name].size): ImageR
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#10261F',
-          color: '#F5F1E8',
+          background: '#2A1F27',
+          color: '#FDF0E7',
           borderRadius: size * radius,
           fontSize: size * text,
         }}

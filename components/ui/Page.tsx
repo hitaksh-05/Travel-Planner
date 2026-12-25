@@ -23,7 +23,7 @@ export function PageTitle({
     <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
       <div className="min-w-0 max-w-3xl">
         {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight break-words text-[var(--deep-forest)]">
+        <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight break-words text-[var(--night)]">
           {title}
         </h1>
         {text && <p className="mt-3 text-[var(--text-secondary)]">{text}</p>}
@@ -37,14 +37,14 @@ export function PageTitle({
 export function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <h2 className="font-display text-2xl font-bold text-[var(--deep-forest)]">{title}</h2>
+      <h2 className="font-display text-2xl font-bold text-[var(--night)]">{title}</h2>
       {children}
     </div>
   );
 }
 
 /** For links that lead on, with an arrow after the text. */
-export const MORE_LINK = 'inline-flex items-center gap-1 py-1 text-sm font-semibold text-[var(--terracotta)] hover:underline';
+export const MORE_LINK = 'inline-flex items-center gap-1 py-1 text-sm font-semibold text-[var(--rust)] hover:underline';
 
 /** A white card with a picture at the top. */
 export const CARD = 'rounded-2xl overflow-hidden bg-white border border-[var(--border-subtle)]';

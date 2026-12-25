@@ -43,7 +43,7 @@ export function EmailForm({ me }: { me: Me }) {
           {busy ? t('busy') : t('submit')}
         </Button>
       </form>
-      <p role="status" className="empty:!mt-0 text-sm font-semibold break-words text-[var(--deep-forest)]">
+      <p role="status" className="empty:!mt-0 text-sm font-semibold break-words text-[var(--night)]">
         {sentTo && t('sent', { email: sentTo })}
       </p>
     </Panel>

@@ -97,7 +97,7 @@ function Stats({ trips }: { trips: TripSummary[] }) {
         <div key={label} className="panel !p-4 sm:!p-6 min-w-0">
           <dt className="text-xs font-medium uppercase tracking-wider mb-3 text-[var(--text-muted)]">{label}</dt>
           {values.map((value) => (
-            <dd key={value} className="font-display text-xl sm:text-3xl font-bold break-words text-[var(--deep-forest)]">
+            <dd key={value} className="font-display text-xl sm:text-3xl font-bold break-words text-[var(--night)]">
               {value}
             </dd>
           ))}
@@ -119,7 +119,7 @@ function Next({ trip }: { trip: TripSummary | undefined }) {
   return (
     <section
       aria-label={t('next')}
-      className="on-dark min-w-0 lg:col-span-2 rounded-3xl p-7 bg-[var(--deep-forest)] text-[var(--warm-ivory)]"
+      className="on-dark min-w-0 lg:col-span-2 rounded-3xl p-7 bg-[var(--night)] text-[var(--paper)]"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -127,9 +127,9 @@ function Next({ trip }: { trip: TripSummary | undefined }) {
           <h2 dir="auto" className="font-display text-3xl font-bold mt-2 break-words">
             {trip ? trip.title : t('nextNone')}
           </h2>
-          <p className="text-sm mt-2 text-[#CFC2A8]">{dates ?? t('nextNoneText')}</p>
+          <p className="text-sm mt-2 text-[var(--night-text)]">{dates ?? t('nextNoneText')}</p>
         </div>
-        <Compass className="w-8 h-8 shrink-0 text-[var(--terracotta-light)]" aria-hidden />
+        <Compass className="w-8 h-8 shrink-0 text-[var(--rust)]" aria-hidden />
       </div>
       <Link href={trip ? `/trips/${trip.id}` : '/trips/new'} className={buttonClass('primary', 'mt-6')}>
         {trip ? t('open') : t('start')} <ArrowRight className="w-4 h-4" aria-hidden />
@@ -144,13 +144,13 @@ function Budget({ trip }: { trip: TripSummary | undefined }) {
   const money = (minor: number) => formatMoney(minor, trip!.currency);
   return (
     <section aria-labelledby="next-budget" className="panel !rounded-3xl !p-7">
-      <WalletCards className="w-6 h-6 mb-4 text-[var(--terracotta)]" aria-hidden />
+      <WalletCards className="w-6 h-6 mb-4 text-[var(--rust)]" aria-hidden />
       <h2 id="next-budget" className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
         {t('budget')}
       </h2>
       {trip ? (
         <>
-          <p className="font-display text-3xl font-bold mt-2 break-words text-[var(--deep-forest)]">{money(trip.totalMinor)}</p>
+          <p className="font-display text-3xl font-bold mt-2 break-words text-[var(--night)]">{money(trip.totalMinor)}</p>
           <p className="text-sm mt-2 text-[var(--text-muted)]">
             {trip.targetMinor === null ? t('noTarget') : t('ofTarget', { target: money(trip.targetMinor) })} {t('travel')}
           </p>

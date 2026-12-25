@@ -17,7 +17,7 @@ interface NavLink {
   label: string;
 }
 
-/** `landing` lies over the dark first screen of the landing page. */
+/** `landing` lies over the first screen of the landing page. */
 export function Header({ landing }: { landing: boolean }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
@@ -33,7 +33,7 @@ export function Header({ landing }: { landing: boolean }) {
 
   return (
     <header
-      className={`site-header ${landing ? 'on-dark' : ''}`}
+      className={`site-header ${landing ? 'landing' : ''}`}
       data-scrolled={scrolled}
       data-open={open}
       onKeyDown={(event) => {
@@ -47,13 +47,13 @@ export function Header({ landing }: { landing: boolean }) {
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Logo landing={landing} />
+        <Logo />
         <nav aria-label={t('main')} className="site-bar hidden xl:flex items-center gap-1 whitespace-nowrap">
           <Links links={links} pathname={pathname} />
         </nav>
         <div className="site-bar hidden xl:flex items-center gap-3 min-h-11 whitespace-nowrap">
           <LanguageSelect />
-          <Account {...account} />
+          <Account {...account} landing={landing} />
         </div>
         <button
           ref={toggle}
@@ -73,7 +73,7 @@ export function Header({ landing }: { landing: boolean }) {
           <Links links={links} pathname={pathname} onFollow={close} />
           <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col gap-3">
             <LanguageSelect />
-            <Account {...account} onFollow={close} />
+            <Account {...account} landing={landing} onFollow={close} />
           </div>
         </nav>
       )}
@@ -81,24 +81,17 @@ export function Header({ landing }: { landing: boolean }) {
   );
 }
 
-function Logo({ landing }: { landing: boolean }) {
+function Logo() {
   const t = useTranslations('site');
   return (
     <Link href="/" className="flex items-center gap-2">
-      {!landing && (
-        <span
-          aria-hidden
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black bg-[var(--deep-forest)] text-[var(--warm-ivory)]"
-        >
-          {t('initials')}
-        </span>
-      )}
       <span
-        className="font-display text-xl font-bold tracking-tight"
-        style={{ color: landing ? 'var(--warm-ivory)' : 'var(--deep-forest)' }}
+        aria-hidden
+        className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-extrabold bg-[var(--night)] text-[var(--paper)]"
       >
-        {t('name')}
+        {t('initials')}
       </span>
+      <span className="font-display text-xl sm:text-2xl text-[var(--night)]">{t('name')}</span>
     </Link>
   );
 }
@@ -107,8 +100,9 @@ function useLinks(landing: boolean, me: Me | null | undefined): NavLink[] {
   const t = useTranslations('nav');
   if (landing) {
     return [
-      { href: '#explore', label: t('destinations') },
-      { href: '#journey', label: t('journey') },
+      { href: '/explore', label: t('explore') },
+      { href: '/trips/new', label: t('journey') },
+      { href: '/itineraries', label: t('samples') },
       ...(me ? [{ href: '/dashboard', label: t('dashboard') }] : []),
     ];
   }
@@ -141,7 +135,7 @@ function Links({ links, pathname, onFollow }: { links: NavLink[]; pathname: stri
 }
 
 /** Nothing until it is known whether someone is logged in, so that the wrong buttons never flash up. */
-function Account({ me, error, retry, onFollow }: ReturnType<typeof useMe> & { onFollow?(): void }) {
+function Account({ me, error, retry, landing, onFollow }: ReturnType<typeof useMe> & { landing: boolean; onFollow?(): void }) {
   const t = useTranslations();
   const { logOut, busy } = useLogOut();
   if (error) {
@@ -164,7 +158,7 @@ function Account({ me, error, retry, onFollow }: ReturnType<typeof useMe> & { on
           {t('nav.logIn')}
         </Link>
         <Link href="/signup" className={buttonClass('primary')} onClick={onFollow}>
-          {t('nav.signUp')}
+          {landing ? t('nav.startPlanning') : t('nav.signUp')}
         </Link>
       </>
     );

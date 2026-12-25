@@ -129,11 +129,11 @@ function Day({ day, name, travel, ...props }: StopProps & { day: number | null; 
       ref={setNodeRef}
       aria-labelledby={headingId}
       tabIndex={-1}
-      className={`rounded-2xl p-3 sm:p-4 space-y-3 border-2 outline-none ${day === null ? 'border-dashed' : ''} ${isTarget ? 'border-[var(--terracotta)]' : 'border-[var(--border-subtle)]'}`}
+      className={`rounded-2xl p-3 sm:p-4 space-y-3 border-2 outline-none ${day === null ? 'border-dashed' : ''} ${isTarget ? 'border-[var(--rust)]' : 'border-[var(--border-subtle)]'}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 id={headingId} className="font-display text-lg font-bold text-[var(--deep-forest)]">{name}</h3>
+          <h3 id={headingId} className="font-display text-lg font-bold text-[var(--night)]">{name}</h3>
           {travel.map((text) => (
             <p key={text} className="text-xs text-[var(--text-muted)]">
               {text}
@@ -143,7 +143,7 @@ function Day({ day, name, travel, ...props }: StopProps & { day: number | null; 
         <Link
           href={tabPage(trip.id, 'activities', { stop: stop.id, day: dayValue(day) })}
           aria-label={t('addTo', { day: name })}
-          className="inline-flex items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
+          className="inline-flex items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--rust-deep)] hover:bg-[var(--peach)]"
         >
           <Plus className="w-4 h-4" aria-hidden /> {t('add')}
         </Link>

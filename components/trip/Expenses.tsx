@@ -56,19 +56,19 @@ function ExpenseRow({ expense, remove, ...props }: TabProps & { expense: Expense
     return isOutside ? t('expenses.outside', { date: formatDate(date, 'date') }) : formatDate(date, 'day');
   };
   return (
-    <li id={`expense-${id}`} className="scroll-mt-32 p-3 rounded-xl text-sm bg-[var(--ivory-dim)]">
+    <li id={`expense-${id}`} className="scroll-mt-32 p-3 rounded-xl text-sm bg-[var(--peach-dim)]">
       {editing && canEdit(trip) ? (
         <ExpenseForm {...props} expense={expense} onClose={() => setEditing(false)} />
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex-1 basis-40 min-w-0">
-            <h3 dir="auto" className="font-semibold break-words text-[var(--deep-forest)]">{title}</h3>
+            <h3 dir="auto" className="font-semibold break-words text-[var(--night)]">{title}</h3>
             <p className="text-xs text-[var(--text-muted)]">
               <span aria-hidden className="inline-block w-2 h-2 mr-1.5 rounded-sm" style={{ background: CATEGORY_COLOURS[category] }} />
               {t(`categories.${category}`)} · {when()}
             </p>
           </div>
-          <span className="font-semibold tabular-nums text-[var(--deep-forest)]">{amount}</span>
+          <span className="font-semibold tabular-nums text-[var(--night)]">{amount}</span>
           {canEdit(trip) && (
             <div className="flex ml-auto">
               <button type="button" className="icon-button !m-0" aria-label={t('expenses.edit', { name: title })} onClick={() => setEditing(true)}>
@@ -76,7 +76,7 @@ function ExpenseRow({ expense, remove, ...props }: TabProps & { expense: Expense
               </button>
               <button
                 type="button"
-                className="icon-button !m-0 text-[var(--terracotta-dim)]"
+                className="icon-button !m-0 text-[var(--rust-deep)]"
                 aria-label={t('expenses.remove', { name: title })}
                 onClick={() => setRemoving(true)}
               >

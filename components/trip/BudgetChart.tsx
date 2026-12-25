@@ -29,11 +29,11 @@ export function BudgetChart({ days, currency }: { days: Budget['days']; currency
           tickCount={5}
         />
         <Tooltip
-          cursor={{ fill: 'var(--ivory-dim)' }}
+          cursor={{ fill: 'var(--peach-dim)' }}
           isAnimationActive={false}
           content={(props) => <DayCost {...props} currency={currency} />}
         />
-        <Bar dataKey="totalMinor" fill="var(--terracotta)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="totalMinor" fill="var(--rust)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -46,7 +46,7 @@ function DayCost({ active, payload, currency }: Pick<TooltipContentProps, 'activ
   return (
     <div className="px-3 py-2 rounded-xl text-sm shadow-md bg-white border border-[var(--border)]">
       <p className="text-xs text-[var(--text-muted)]">{formatDate(day.date, 'day')}</p>
-      <p className="font-semibold text-[var(--deep-forest)]">{formatMoney(day.totalMinor, currency)}</p>
+      <p className="font-semibold text-[var(--night)]">{formatMoney(day.totalMinor, currency)}</p>
     </div>
   );
 }

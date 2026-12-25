@@ -43,7 +43,7 @@ export function Leg(props: LegProps) {
     >
       <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <Icon className="w-4 h-4 shrink-0 text-[var(--terracotta)]" aria-hidden />
+          <Icon className="w-4 h-4 shrink-0 text-[var(--rust)]" aria-hidden />
           <label htmlFor={modeId} className="sr-only">
             {t('mode')}
           </label>
@@ -61,7 +61,7 @@ export function Leg(props: LegProps) {
           </select>
         </div>
         <div className="flex-1 min-w-0 max-sm:order-last max-sm:basis-full">
-          <p className="text-[var(--deep-forest)]">{time(leg)}</p>
+          <p className="text-[var(--night)]">{time(leg)}</p>
           <p className="text-xs text-[var(--text-muted)]">
             {t('km', { km: leg.km })}
             {leg.costMinor !== null && ` · ${formatMoney(leg.costMinor, trip.currency)}`}
@@ -72,7 +72,7 @@ export function Leg(props: LegProps) {
             type="button"
             aria-label={t(isKnown ? 'editTo' : 'addTo', names)}
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1 px-2 sm:px-3 min-h-11 rounded-xl font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
+            className="inline-flex items-center gap-1 px-2 sm:px-3 min-h-11 rounded-xl font-semibold text-[var(--rust-deep)] hover:bg-[var(--peach)]"
           >
             <EditIcon className="w-4 h-4" aria-hidden /> {t('details')}
           </button>
@@ -132,7 +132,7 @@ function LegForm({ leg, onClose, ...props }: LegProps & { onClose(): void }) {
   });
 
   return (
-    <form onSubmit={onSubmit} className="p-4 rounded-2xl space-y-4 bg-[var(--ivory-dim)]">
+    <form onSubmit={onSubmit} className="p-4 rounded-2xl space-y-4 bg-[var(--peach-dim)]">
       <FormNotes form={form} trip={trip} />
       <div className="grid sm:grid-cols-2 gap-4">
         <TextField

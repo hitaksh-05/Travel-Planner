@@ -75,7 +75,7 @@ export function DaysFields({ days, fields }: { days: Days; fields: Record<string
   };
   return (
     <section ref={section} aria-labelledby="days-title" className="space-y-5">
-      <h3 id="days-title" className="font-display text-xl font-bold text-[var(--deep-forest)]">
+      <h3 id="days-title" className="font-display text-xl font-bold text-[var(--night)]">
         {t('title')}
       </h3>
       <TextField
@@ -142,8 +142,8 @@ function Day({ index, count, start, cities, fields, onMove, onRemove }: DayProps
   };
   const rupees = { type: 'number', min: 0, step: 1, required: true } as const;
   return (
-    <fieldset className="min-w-0 rounded-2xl p-4 sm:p-5 space-y-5 bg-[var(--ivory-dim)]">
-      <legend className="float-left font-semibold text-[var(--deep-forest)]">{t('number', { number })}</legend>
+    <fieldset className="min-w-0 rounded-2xl p-4 sm:p-5 space-y-5 bg-[var(--peach-dim)]">
+      <legend className="float-left font-semibold text-[var(--night)]">{t('number', { number })}</legend>
       <div className="flex justify-end gap-3">
         {index > 0 && (
           <button type="button" className="icon-button" aria-label={t('up', { number })} onClick={(event) => onMove(-1, event.currentTarget)}>

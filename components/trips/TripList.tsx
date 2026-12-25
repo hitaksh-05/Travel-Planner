@@ -33,14 +33,14 @@ export function TripList() {
         </Link>
       </PageTitle>
       <div className="panel flex flex-col sm:flex-row sm:items-end gap-4">
-        <div role="group" aria-label={t('show')} className="flex p-1 rounded-xl bg-[var(--ivory-dim)]">
+        <div role="group" aria-label={t('show')} className="flex p-1 rounded-xl bg-[var(--peach-dim)]">
           {TABS.map((name) => (
             <button
               key={name}
               type="button"
               aria-pressed={name === tab}
               onClick={() => change({ show: name })}
-              className="flex-1 min-h-11 px-4 rounded-lg text-xs font-semibold cursor-pointer text-[var(--text-secondary)] aria-pressed:bg-[var(--deep-forest)] aria-pressed:text-[var(--warm-ivory)]"
+              className="flex-1 min-h-11 px-4 rounded-lg text-xs font-semibold cursor-pointer text-[var(--text-secondary)] aria-pressed:bg-[var(--night)] aria-pressed:text-[var(--paper)]"
             >
               {t(`tabs.${name}`)}
             </button>

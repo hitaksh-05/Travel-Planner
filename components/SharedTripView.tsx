@@ -9,7 +9,7 @@ import { useFormats } from '@/lib/client/useFormats';
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
 
-const FOREST = { color: 'var(--deep-forest)' };
+const FOREST = { color: 'var(--night)' };
 const MUTED = { color: 'var(--text-muted)' };
 
 const COPY_ID = 'copy';
@@ -28,16 +28,16 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
     return `${trip.stops[i].city.name} → ${trip.stops[i + 1].city.name}: ${leg(`modes.${mode}`)}, ${time}`;
   };
   return (
-    <div style={{ background: 'var(--warm-ivory)' }}>
-      <header className="on-dark relative overflow-hidden" style={{ background: 'var(--deep-forest)' }}>
+    <div style={{ background: 'var(--paper)' }}>
+      <header className="on-dark relative overflow-hidden" style={{ background: 'var(--night)' }}>
         {trip.coverUrl && <Picture src={trip.coverUrl} alt="" eager className="absolute inset-0 w-full h-full [&_svg]:hidden" />}
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(to bottom, rgba(16,38,31,0.55), rgba(16,38,31,0.92))' }}
+          style={{ background: 'linear-gradient(to bottom, rgba(36,24,34,0.55), rgba(36,24,34,0.92))' }}
         />
-        <div className="relative max-w-5xl mx-auto px-6 sm:px-8 pt-24 pb-10 space-y-6 text-[var(--warm-ivory)]">
+        <div className="relative max-w-5xl mx-auto px-6 sm:px-8 pt-24 pb-10 space-y-6 text-[var(--paper)]">
           <div className="space-y-4">
-            <p className="text-xs tracking-widest uppercase" style={{ color: 'var(--soft-sand)' }}>
+            <p className="text-xs tracking-widest uppercase" style={{ color: 'var(--blush)' }}>
               {t('badge')}
             </p>
             <h1 dir="auto" className="font-display text-4xl sm:text-6xl font-bold leading-tight break-words">
@@ -54,7 +54,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
             <Fact label={t('travellers')}>{trip.travellers}</Fact>
             <Fact label={t('total')}>{formatMoney(trip.totalMinor, currency)}</Fact>
           </dl>
-          <p className="text-xs" style={{ color: 'var(--soft-sand)' }}>
+          <p className="text-xs" style={{ color: 'var(--blush)' }}>
             {t('totalNote')}
             {trip.unpricedActivities > 0 && ` ${t('unpriced', { count: trip.unpricedActivities })}`}
           </p>
@@ -125,7 +125,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs" style={{ color: 'var(--soft-sand)' }}>
+      <dt className="text-xs" style={{ color: 'var(--blush)' }}>
         {label}
       </dt>
       <dd className="font-semibold">{children}</dd>
@@ -173,7 +173,7 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
       )}
       {[...days].map(([date, planned]) => (
         <div key={date} className="space-y-2">
-          <h4 className="text-sm font-semibold" style={{ color: 'var(--terracotta-dim)' }}>
+          <h4 className="text-sm font-semibold" style={{ color: 'var(--rust-deep)' }}>
             {date === null ? t('notScheduled') : formatDate(date, 'day')}
           </h4>
           <ul className="space-y-2">
@@ -181,7 +181,7 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
               <li
                 key={i}
                 className="flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-xl p-3 text-sm"
-                style={{ background: 'var(--ivory-dim)' }}
+                style={{ background: 'var(--peach-dim)' }}
               >
                 <span className="min-w-0 break-words">
                   {activity.startTime && <span className="font-semibold">{activity.startTime} </span>}

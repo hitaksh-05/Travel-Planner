@@ -112,16 +112,16 @@ function Row({ trip, idea, vote, remove, add, adding }: RowProps) {
         aria-pressed={isChosen}
         aria-label={t(value === 'yes' ? 'voteFor' : 'voteAgainst', { name })}
         onClick={() => vote(isChosen ? null : value)}
-        className="inline-flex items-center gap-1.5 px-3 min-h-11 rounded-xl font-semibold border border-[var(--border)] bg-white text-[var(--deep-forest)] aria-pressed:bg-[var(--deep-forest)] aria-pressed:text-[var(--warm-ivory)]"
+        className="inline-flex items-center gap-1.5 px-3 min-h-11 rounded-xl font-semibold border border-[var(--border)] bg-white text-[var(--night)] aria-pressed:bg-[var(--night)] aria-pressed:text-[var(--paper)]"
       >
         <Icon className="w-4 h-4" aria-hidden /> {t(value)}
       </button>
     );
   };
   return (
-    <li className="p-4 rounded-2xl space-y-3 text-sm bg-[var(--ivory-dim)]">
+    <li className="p-4 rounded-2xl space-y-3 text-sm bg-[var(--peach-dim)]">
       <div className="space-y-1">
-        <h3 dir="auto" className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{name}</h3>
+        <h3 dir="auto" className="font-display text-lg font-bold break-words text-[var(--night)]">{name}</h3>
         <p className="text-xs text-[var(--text-muted)]">
           {isTown ? t('town', { country: whereIs(city) }) : t('inCity', { city: city.name })} ·{' '}
           {suggestedBy === null ? t('byNobody') : t('by', { name: suggestedBy })}
@@ -139,7 +139,7 @@ function Row({ trip, idea, vote, remove, add, adding }: RowProps) {
             </Button>
           )}
           {removable && (
-            <button type="button" className="icon-button !m-0 text-[var(--terracotta-dim)]" aria-label={t('remove', { name })} onClick={remove}>
+            <button type="button" className="icon-button !m-0 text-[var(--rust-deep)]" aria-label={t('remove', { name })} onClick={remove}>
               <Trash2 className="w-4 h-4" aria-hidden />
             </button>
           )}
@@ -158,7 +158,7 @@ function SuggestForm({ trip, suggest, onClose }: { trip: TripView; suggest: Sugg
   const [chosen, setKind] = useState<'activity' | 'city'>('activity');
   const kind = towns.length > 0 ? chosen : 'city';
   return (
-    <div className="p-4 rounded-2xl space-y-4 bg-[var(--ivory-dim)]">
+    <div className="p-4 rounded-2xl space-y-4 bg-[var(--peach-dim)]">
       {towns.length > 0 && (
         <SelectField
           label={t('kind')}
@@ -249,9 +249,9 @@ function SuggestTown({ suggest }: { suggest: Suggest }) {
                       aria-label={t('suggestTown', { name: `${city.name}, ${whereIs(city)}` })}
                       aria-disabled={busy || undefined}
                       onClick={() => void choose(city.key, city.name)}
-                      className="w-full min-h-11 px-4 py-2 rounded-xl text-left text-sm bg-white border border-[var(--border-subtle)] hover:border-[var(--terracotta)]"
+                      className="w-full min-h-11 px-4 py-2 rounded-xl text-left text-sm bg-white border border-[var(--border-subtle)] hover:border-[var(--rust)]"
                     >
-                      <span className="font-semibold text-[var(--deep-forest)]">{city.name}</span>{' '}
+                      <span className="font-semibold text-[var(--night)]">{city.name}</span>{' '}
                       <span className="text-xs text-[var(--text-muted)]">{whereIs(city)}</span>
                     </button>
                   </li>

@@ -25,25 +25,25 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
   const { title, cities } = trip;
   const timing = timingOf(trip, today);
   const cover = coverOf(trip.coverUrl, cities);
-  const badge = 'px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--warm-ivory)] border border-[rgba(245,241,232,0.2)]';
+  const badge = 'px-2.5 py-1 rounded-full text-xs font-semibold text-[var(--paper)] border border-[rgba(253,245,239,0.2)]';
   return (
     <article className={`${CARD} min-w-0 flex flex-col transition-shadow hover:shadow-xl`}>
       <Cover src={cover.imageUrl} className="h-52">
         <p className="absolute top-3 left-3 flex gap-2">
-          <span className={`${badge} ${timing === 'ongoing' ? 'bg-[var(--terracotta)]' : 'bg-[var(--deep-forest)]'}`}>
+          <span className={`${badge} ${timing === 'ongoing' ? 'bg-[var(--rust)]' : 'bg-[var(--night)]'}`}>
             {t(`timing.${timing}`)}
           </span>
-          {trip.isPublic && <span className={`${badge} bg-[var(--deep-forest)]`}>{t('shared')}</span>}
+          {trip.isPublic && <span className={`${badge} bg-[var(--night)]`}>{t('shared')}</span>}
         </p>
         <div className="absolute bottom-4 inset-x-4">
-          <Heading dir="auto" className="font-display text-2xl font-bold leading-tight line-clamp-2 break-words text-[var(--warm-ivory)]">
+          <Heading dir="auto" className="font-display text-2xl font-bold leading-tight line-clamp-2 break-words text-[var(--paper)]">
             {title}
           </Heading>
-          <p className="flex items-center gap-1.5 mt-1 text-xs text-[var(--soft-sand)]">
+          <p className="flex items-center gap-1.5 mt-1 text-xs text-[var(--blush)]">
             <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden />
             {t('dates', { start: formatDate(trip.startDate, 'date'), end: formatDate(trip.endDate, 'date') })}
           </p>
-          <PhotoCredit of={cover} className="mt-1 text-[var(--soft-sand)]" />
+          <PhotoCredit of={cover} className="mt-1 text-[var(--blush)]" />
         </div>
       </Cover>
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -52,7 +52,7 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
         ) : (
           <ul className="flex flex-wrap gap-1.5 text-xs">
             {cities.slice(0, SHOWN_CITIES).map(({ name }, i) => (
-              <li key={i} className="px-2.5 py-1 rounded-full font-medium bg-[var(--sand-light)] text-[var(--text-secondary)]">
+              <li key={i} className="px-2.5 py-1 rounded-full font-medium bg-[var(--peach)] text-[var(--text-secondary)]">
                 {name}
               </li>
             ))}
@@ -93,23 +93,23 @@ function Total({ trip: { totalMinor, targetMinor, currency, unpricedActivities }
     <div className="space-y-1.5 text-xs">
       <p className="flex flex-wrap justify-between gap-x-3">
         <span className="text-[var(--text-muted)]">{t('total')}</span>
-        <span className="font-semibold text-[var(--deep-forest)]">
+        <span className="font-semibold text-[var(--night)]">
           {targetMinor === null ? total : t('ofTarget', { total, target: formatMoney(targetMinor, currency) })}
         </span>
       </p>
       {targetMinor !== null && (
-        <div aria-hidden className="h-1.5 rounded-full overflow-hidden bg-[var(--sand-light)]">
+        <div aria-hidden className="h-1.5 rounded-full overflow-hidden bg-[var(--peach)]">
           <div
             className="h-full rounded-full"
             style={{
               width: `${over >= 0 ? (totalMinor > 0 ? 100 : 0) : (totalMinor / targetMinor) * 100}%`,
-              background: over > 0 ? 'var(--terracotta)' : 'var(--deep-forest)',
+              background: over > 0 ? 'var(--rust)' : 'var(--night)',
             }}
           />
         </div>
       )}
       {over > 0 && (
-        <p className="font-semibold text-[var(--terracotta)]">{t('over', { amount: formatMoney(over, currency) })}</p>
+        <p className="font-semibold text-[var(--rust)]">{t('over', { amount: formatMoney(over, currency) })}</p>
       )}
       <div className="text-[var(--text-muted)]">
         <UnpricedNote count={unpricedActivities} />

@@ -17,8 +17,8 @@ export function SaveButton({ kind, itemKey, name }: { kind: 'city' | 'itinerary'
       aria-label={t('save', { name })}
       aria-pressed={saved}
       onClick={() => toggle(itemKey)}
-      className="on-dark absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer bg-[rgba(16,38,31,0.78)] hover:bg-[var(--deep-forest)]"
-      style={{ color: saved ? 'var(--terracotta-on-dark)' : 'var(--warm-ivory)' }}
+      className="on-dark absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer bg-[rgba(36,24,34,0.78)] hover:bg-[var(--night)]"
+      style={{ color: saved ? 'var(--sun-soft)' : 'var(--paper)' }}
     >
       <Icon className="w-5 h-5" aria-hidden />
     </button>
