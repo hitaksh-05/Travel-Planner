@@ -147,6 +147,12 @@ Without a key, the assistant is not shown anywhere.
 
 The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times and money. It checks every suggestion, and only a person can apply it. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
 
+### Booking links (optional)
+
+The links of a trip to Booking.com, GetYourGuide, Google Flights, Google Maps and Rome2rio need no setting. To earn from the first two, open an affiliate account there yourself and put its id into `BOOKING_AFFILIATE_ID` or `GETYOURGUIDE_PARTNER_ID`. The site then says that it may earn a commission. Read each programme's terms first. **Earning money is commercial use, which Vercel's free Hobby plan does not allow**: move to a paid plan or another host before you set an id.
+
+Press each kind of link once on the live site: the sites can change the form of their search addresses (`lib/domain/booking.ts`), which the tests cannot see.
+
 ### 6. Protect the live version (GitHub)
 
 Vercel puts whatever is on `master` live at once, also when a test fails. This rule keeps changes away from `master` until the tests have passed. Set it up before the first deployment.

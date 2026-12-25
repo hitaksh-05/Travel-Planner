@@ -31,6 +31,7 @@ const PUBLIC_PAGES = [
   { path: '/shared/demo', heading: 'A week in Italy' },
   { path: '/privacy', heading: 'Privacy policy' },
   { path: '/terms', heading: 'Terms of use' },
+  { path: '/disclosure', heading: 'Booking and search links' },
   { path: '/nowhere', heading: /wandered off route/ },
   { path: '/login', heading: 'Welcome back.' },
   { path: '/signup', heading: 'Create account.' },

@@ -4,18 +4,21 @@ import { connection } from 'next/server';
 import { createTranslator } from 'next-intl';
 import { formatDate } from '@/lib/client/format';
 import { env } from '@/lib/server/env';
+import { partners } from '@/lib/server/partners';
 import en from '@/messages/en.server.json';
 
 /** When the texts last changed. */
 const UPDATED = '2026-12-25';
 
-/** The privacy policy or the terms. The texts are drafts until the owner has reviewed them. */
-export async function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
+/** The privacy policy, the terms, or what the booking links do. The texts are drafts until the owner has reviewed them. */
+export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclosure' }) {
   // The contact address is a setting of the running server, not of the build.
   await connection();
   const address = env().CONTACT_EMAIL;
   const t = createTranslator({ locale: 'en', messages: en, namespace: 'legal' });
   const { title, intro, sections } = en.legal[page];
+  // Of the two on money, the one that is true here.
+  const untrue = Object.values(partners()).some(Boolean) ? 'free' : 'earns';
   const h2 = 'font-display text-xl font-bold pt-2 text-[var(--deep-forest)]';
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
@@ -32,7 +35,7 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           </p>
         </header>
         <p>{intro}</p>
-        {Object.entries(sections).map(([key, section]) => (
+        {Object.entries(sections).filter(([key]) => key !== untrue).map(([key, section]) => (
           <section key={key} className="space-y-3">
             <h2 className={h2}>{section.title}</h2>
             <ul className="list-disc pl-5 space-y-2">
