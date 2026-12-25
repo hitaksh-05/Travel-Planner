@@ -113,7 +113,7 @@ Keep every password and key from these steps in a password manager. Never put on
 
 ### 1. Database (Supabase)
 
-1. Sign up at <https://supabase.com> and create a project. Choose the region **Central EU (Frankfurt)**, because the website's server is there too, and PostgreSQL 17. Use a long database password of only letters and digits, because it becomes part of an address.
+1. Sign up at <https://supabase.com> and create a project. Choose the region **South Asia (Mumbai)**, because the website's server is there too, and PostgreSQL 17. Use a long database password of only letters and digits, because it becomes part of an address.
 2. In the project settings, turn the **Data API** off. The app does not use it.
 3. Select **Connect** and copy two addresses, putting your password in place of `[YOUR-PASSWORD]`:
    - **Transaction pooler** (port 6543): this is `DATABASE_URL`.
