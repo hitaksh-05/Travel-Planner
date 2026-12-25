@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/legal/LegalPage';
-import en from '@/messages/en.server.json';
+import legal from '@/messages/legal.json';
 
-const { title, description } = en.legal.privacy;
+const { title, description } = legal.privacy;
 export const metadata: Metadata = { title, description };
 
 export default function Page() {

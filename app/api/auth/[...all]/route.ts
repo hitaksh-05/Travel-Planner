@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestLocale } from '@/lib/domain/locale';
 import {
   changePassword,
   confirmEmail,
@@ -26,7 +27,7 @@ const routes = new Map<string, RouteHandler>([
         body: z.strictObject({ name: personName, email, password: newPassword, returnTo }),
         limit: { name: 'sign-up', max: 20, windowSec: HOUR },
       },
-      ({ body, network, reply }) => signUp(body, network, reply),
+      ({ body, network, reply, headers }) => signUp(body, network, reply, requestLocale(headers)),
     ),
   ],
   [
@@ -44,7 +45,7 @@ const routes = new Map<string, RouteHandler>([
     'request-password-reset',
     route(
       { body: z.strictObject({ email, returnTo }), limit: { name: 'request-reset', max: 20, windowSec: HOUR } },
-      ({ body, network }) => requestPasswordReset(body, network),
+      ({ body, network, headers }) => requestPasswordReset(body, network, requestLocale(headers)),
     ),
   ],
   [
@@ -68,13 +69,13 @@ const routes = new Map<string, RouteHandler>([
     'change-email',
     route(
       { auth: 'user', body: z.strictObject({ email, password: typedPassword, returnTo }) },
-      ({ user, body, network }) => requestEmailChange(user, body, network),
+      ({ user, body, network, headers }) => requestEmailChange(user, body, network, requestLocale(headers)),
     ),
   ],
   [
     'send-verification-email',
-    route({ auth: 'user', body: z.strictObject({ returnTo }) }, ({ user, body, network }) =>
-      resendConfirmation(user, body.returnTo, network),
+    route({ auth: 'user', body: z.strictObject({ returnTo }) }, ({ user, body, network, headers }) =>
+      resendConfirmation(user, body.returnTo, network, requestLocale(headers)),
     ),
   ],
   [

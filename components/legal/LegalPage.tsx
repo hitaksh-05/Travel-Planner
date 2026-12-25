@@ -2,10 +2,13 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { createTranslator } from 'next-intl';
+import { getLocale } from 'next-intl/server';
 import { formatDate } from '@/lib/client/format';
+import type { Locale } from '@/lib/domain/locale';
 import { env } from '@/lib/server/env';
 import { partners } from '@/lib/server/partners';
-import en from '@/messages/en.server.json';
+import { serverTexts } from '@/lib/server/texts';
+import legal from '@/messages/en.legal.json';
 
 /** When the texts last changed. */
 const UPDATED = '2026-12-25';
@@ -15,8 +18,10 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
   // The contact address is a setting of the running server, not of the build.
   await connection();
   const address = env().CONTACT_EMAIL;
-  const t = createTranslator({ locale: 'en', messages: en, namespace: 'legal' });
-  const { title, intro, sections } = en.legal[page];
+  const locale = (await getLocale()) as Locale;
+  const t = createTranslator({ locale, messages: await serverTexts(locale), namespace: 'legal' });
+  // The body is English for everyone, because no translation of it has been reviewed.
+  const { title, intro, sections } = legal[page];
   // Of the two on money, the one that is true here.
   const untrue = Object.values(partners()).some(Boolean) ? 'free' : 'earns';
   const h2 = 'font-display text-xl font-bold pt-2 text-[var(--deep-forest)]';
@@ -28,15 +33,16 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
       </Link>
       <article className="panel sm:p-12 space-y-6 text-[var(--text-secondary)]">
         <header className="space-y-2">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--deep-forest)]">{title}</h1>
-          <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatDate(UPDATED, 'date') })}</p>
+          <h1 lang="en" className="font-display text-3xl sm:text-4xl font-bold text-[var(--deep-forest)]">{title}</h1>
+          <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatDate(locale, UPDATED, 'date') })}</p>
           <p className="text-sm font-semibold rounded-xl px-4 py-3 bg-[var(--sand-light)] text-[var(--deep-forest)]">
             {t('draft')}
           </p>
+          {locale !== 'en' && <p className="text-sm">{t('englishOnly')}</p>}
         </header>
-        <p>{intro}</p>
+        <p lang="en">{intro}</p>
         {Object.entries(sections).filter(([key]) => key !== untrue).map(([key, section]) => (
-          <section key={key} className="space-y-3">
+          <section key={key} lang="en" className="space-y-3">
             <h2 className={h2}>{section.title}</h2>
             <ul className="list-disc pl-5 space-y-2">
               {Object.entries(section.items).map(([item, text]) => (

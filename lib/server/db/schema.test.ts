@@ -128,7 +128,7 @@ describe('schema', () => {
 
       await migrateDatabase(url.href);
       expect(await read()).toEqual([
-        { ...before[0], is_system: false },
+        { ...before[0], is_system: false, locale: null },
         {
           ...before[1], admin_edited_at: null, geoname_id: null, time_zone: null, admin: '', population: 0,
           image_credit: null, image_licence: null, image_checked_at: null,

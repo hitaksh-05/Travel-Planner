@@ -19,6 +19,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { Category } from '../../domain/budget';
 import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
+import { LOCALES } from '../../domain/locale';
 import { TRAVEL_MODES } from '../../domain/travel';
 
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
@@ -75,12 +76,15 @@ export const users = app.table(
     role: text({ enum: USER_ROLES }).notNull().default('user'),
     /** Not a person: the owner of the demo trip. */
     isSystem: boolean().notNull().default(false),
+    /** The language of emails to this person. Null for accounts from before there was a choice. */
+    locale: text({ enum: LOCALES }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     check('users_currency', currencyCode(t.currency)),
     check('users_role', oneOf(t.role, USER_ROLES)),
+    check('users_locale', oneOf(t.locale, LOCALES)),
     // Every way to log in starts with an email address, so nobody can log in to an account that has none.
     check('users_system', sql`not ${t.isSystem} or (${t.role} = 'user' and position('@' in ${t.email}) = 0)`),
   ],

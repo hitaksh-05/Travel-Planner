@@ -73,6 +73,8 @@ export async function callRoute(
     authorization?: string;
     /** The visitor's network address, for rate limits. */
     address?: string;
+    /** What the browser asks for. */
+    language?: string;
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests read many shapes
 ): Promise<{ status: number; json: any; cookies: string[] }> {
@@ -86,6 +88,7 @@ export async function callRoute(
       ...(opts.cookie === undefined ? {} : { cookie: opts.cookie }),
       ...(opts.authorization === undefined ? {} : { authorization: opts.authorization }),
       ...(opts.address === undefined ? {} : { 'x-forwarded-for': opts.address }),
+      ...(opts.language === undefined ? {} : { 'accept-language': opts.language }),
     },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });

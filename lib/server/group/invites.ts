@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
+import type { Locale } from '@/lib/domain/locale';
 import type { InvitePreview, TripGroup } from '@/lib/domain/types';
 import { getDb, type Tx } from '../db/client';
 import { tripInvites, tripMembers, trips, users } from '../db/schema';
@@ -21,6 +22,8 @@ export async function createInvite(
   tripId: string,
   { role, email }: NewInvite,
   network: string,
+  /** Of the one who invites: that of the invited is not known. */
+  locale: Locale,
 ): Promise<{ token: string | null; group: TripGroup }> {
   // Who is not the owner must neither learn more nor use up emails.
   await asMember(user.id, tripId, 'own', async (tx) => {
@@ -40,7 +43,7 @@ export async function createInvite(
   });
   if (!email) return { token, group: created.group };
   try {
-    await sendLink('invite', email, '/join', { token, returnTo: null });
+    await sendLink('invite', email, '/join', { token, returnTo: null, locale });
   } catch (error) {
     // Nobody has this link, so it would only be in the way.
     await getDb().delete(tripInvites).where(eq(tripInvites.id, created.id));

@@ -24,6 +24,7 @@ import * as background from '../background';
 import * as mailer from '../mail/mailer';
 import type { Mail } from '../mail/mailer';
 import { callRoute, testDb } from '../testing';
+import { POST as chooseLanguage } from '@/app/api/v1/language/route';
 import { makeAdmin } from './admin';
 import { createAuth } from './betterAuth';
 
@@ -72,7 +73,7 @@ const EMAIL = 'ana@example.test';
 const PASSWORD = 'correct horse 1';
 const ana = { name: 'Ana', email: EMAIL, password: PASSWORD };
 
-type Options = { cookie?: string; address?: string; origin?: string | null };
+type Options = { cookie?: string; address?: string; origin?: string | null; language?: string };
 const post = (path: string, body: unknown = {}, options: Options = {}) =>
   callRoute(POST, { body, params: { all: path.split('/') as never }, ...options });
 
@@ -772,5 +773,37 @@ describe('make-admin', () => {
     await makeAdmin(db, 'ANA@example.test');
     expect((await me(cookie)).json.role).toBe('admin');
     expect(await db.$count(users, and(eq(users.role, 'admin'), eq(users.email, EMAIL)))).toBe(1);
+  });
+});
+
+describe('the language of emails', () => {
+  const storedLocale = async () => (await db.select({ locale: users.locale }).from(users))[0].locale;
+  const choose = (locale: string, cookie?: string) => callRoute(chooseLanguage, { body: { locale }, cookie });
+
+  it('is the one of the sign-up, and stays for later ones', async () => {
+    await post('sign-up/email', ana, { language: 'fr-FR,fr;q=0.9' });
+    expect(await storedLocale()).toBe('fr');
+    await post('request-password-reset', { email: EMAIL }, { language: 'es' });
+    expect(mail.map(({ subject }) => subject)).toEqual(['Confirmez votre adresse e-mail', 'Réinitialisez votre mot de passe']);
+  });
+
+  it('of an account without one is the one of the request', async () => {
+    await signUp();
+    await db.update(users).set({ locale: null });
+    await post('request-password-reset', { email: EMAIL }, { language: 'es' });
+    expect(mail.at(-1)!.subject).toBe('Restablece tu contraseña');
+  });
+
+  it('follows the choice of someone who is logged in, which is kept in a cookie', async () => {
+    const cookie = await signUp();
+    const chosen = await choose('hi', cookie);
+    expect(chosen.status).toBe(200);
+    expect(chosen.cookies.join()).toMatch(/locale=hi; Path=\/; Max-Age=31536000; HttpOnly; SameSite=Lax/);
+    expect(await storedLocale()).toBe('hi');
+  });
+
+  it('can be chosen without an account, but only one that there is', async () => {
+    expect((await choose('es')).status).toBe(200);
+    expect((await choose('de')).status).toBe(400);
   });
 });

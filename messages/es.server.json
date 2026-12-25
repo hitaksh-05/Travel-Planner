@@ -1,0 +1,41 @@
+{
+  "legal": {
+    "back": "Volver al inicio",
+    "draft": "Borrador. El propietario del sitio aún no ha revisado este texto.",
+    "updated": "Última modificación: {date}",
+    "contactTitle": "Contacto",
+    "contactText": "Preguntas o solicitudes: <mail>{address}</mail>",
+    "englishOnly": "Este texto solo está disponible en inglés. Las traducciones no se han revisado legalmente."
+  },
+  "email": {
+    "confirm": {
+      "subject": "Confirma tu dirección de correo",
+      "intro": "Confirma que esta dirección de correo es tuya para terminar de crear tu cuenta de GlobeTrotter.",
+      "action": "Confirmar dirección de correo",
+      "note": "El enlace funciona durante 24 horas. Si no te has registrado, ignora este correo."
+    },
+    "change": {
+      "subject": "Confirma tu nueva dirección de correo",
+      "intro": "Confirma esta dirección para usarla en tu cuenta de GlobeTrotter. Hasta entonces se sigue usando la anterior.",
+      "action": "Usar esta dirección",
+      "note": "El enlace funciona durante 24 horas. Si no lo has pedido tú, ignora este correo."
+    },
+    "changeNotice": {
+      "subject": "Se está cambiando tu dirección de correo",
+      "intro": "Alguien que conoce tu contraseña ha pedido usar otra dirección de correo para tu cuenta de GlobeTrotter. El cambio se hará cuando se confirme la nueva dirección.",
+      "note": "Si no has sido tú, restablece ahora tu contraseña en la página de inicio de sesión. Así se cierra la sesión en todos los dispositivos y se anula el cambio si la nueva dirección aún no está confirmada. Si ya lo está, escribe a {contact}."
+    },
+    "invite": {
+      "subject": "Te invitan a planear un viaje",
+      "intro": "Alguien que usa GlobeTrotter te invita a planear un viaje en común. Cuando inicies sesión, el enlace mostrará quién es y de qué viaje se trata.",
+      "action": "Ver la invitación",
+      "note": "El enlace funciona durante 7 días o hasta que se retire. Necesitas una cuenta gratuita para unirte. Si no sabes de qué va esto, ignora este correo."
+    },
+    "reset": {
+      "subject": "Restablece tu contraseña",
+      "intro": "Alguien ha pedido restablecer la contraseña de tu cuenta de GlobeTrotter.",
+      "action": "Elegir una contraseña nueva",
+      "note": "El enlace funciona una sola vez, durante 1 hora. Si no has sido tú, ignora este correo: tu contraseña no cambia."
+    }
+  }
+}

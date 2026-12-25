@@ -1,11 +1,13 @@
-import { lte, sql } from 'drizzle-orm';
+import { eq, lte, sql } from 'drizzle-orm';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createTranslator } from 'next-intl';
-import en from '@/messages/en.server.json';
+import type { Locale } from '@/lib/domain/locale';
 import { getDb } from '../db/client';
-import { emailUsage } from '../db/schema';
+import { emailUsage, users } from '../db/schema';
 import { env } from '../env';
 import { AppError } from '../errors';
 import { isAllowed, rateLimit } from '../rateLimit';
+import { serverTexts } from '../texts';
 import { getMailer } from './mailer';
 
 /** Below the provider's own limit of about 500. */
@@ -92,6 +94,15 @@ function mailbox(address: string): string {
  * sent any text through sign-up.
  */
 
+/** The language of the request, for emails that code of a library asks for. */
+export const requestLanguage = new AsyncLocalStorage<Locale>();
+
+/** The language that the account has, else `otherwise`, which is that of the request. */
+export async function emailLocale(userId: string, otherwise?: Locale): Promise<Locale> {
+  const [row] = await getDb().select({ locale: users.locale }).from(users).where(eq(users.id, userId));
+  return row?.locale ?? otherwise ?? requestLanguage.getStore() ?? 'en';
+}
+
 /**
  * Emails a link to a page of this site. The token goes after `#`, which browsers
  * keep to themselves, so that no log of requests can contain it.
@@ -100,25 +111,26 @@ export async function sendLink(
   kind: 'confirm' | 'change' | 'reset' | 'invite',
   to: string,
   page: '/confirm-email' | '/reset-password' | '/join',
-  { token, returnTo }: { token: string; returnTo: string | null },
+  { token, returnTo, locale }: { token: string; returnTo: string | null; locale: Locale },
 ): Promise<void> {
   const url = new URL(page, env().APP_URL);
   if (returnTo) url.searchParams.set('returnTo', returnTo);
   url.hash = new URLSearchParams({ token }).toString();
 
-  const { subject, intro, action, note } = en.email[kind];
+  const { subject, intro, action, note } = (await serverTexts(locale)).email[kind];
   await getMailer().send({
     to,
     subject,
     text: `${intro}\n\n${action}:\n${url.href}\n\n${note}`,
-    html: `<p>${intro}</p>\n<p><a href="${url.href.replaceAll('&', '&amp;')}">${action}</a></p>\n<p>${note}</p>`,
+    html: `<p lang="${locale}">${intro}</p>\n<p><a href="${url.href.replaceAll('&', '&amp;')}">${action}</a></p>\n<p lang="${locale}">${note}</p>`,
   });
 }
 
 /** Warns the current address while a password reset can still cancel the change. */
-export async function sendChangeNotice(to: string): Promise<void> {
-  const { subject, intro } = en.email.changeNotice;
-  const t = createTranslator({ locale: 'en', messages: en, namespace: 'email.changeNotice' });
+export async function sendChangeNotice(to: string, locale: Locale): Promise<void> {
+  const messages = await serverTexts(locale);
+  const { subject, intro } = messages.email.changeNotice;
+  const t = createTranslator({ locale, messages, namespace: 'email.changeNotice' });
   const note = t('note', { contact: env().CONTACT_EMAIL });
   await getMailer().send({ to, subject, text: `${intro}\n\n${note}`, html: `<p>${intro}</p>\n<p>${note}</p>` });
 }

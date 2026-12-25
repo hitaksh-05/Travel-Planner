@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import type { Locale } from '@/lib/domain/locale';
 import type { Me } from '@/lib/domain/types';
 import { afterReply } from '../background';
 import { getDb } from '../db/client';
@@ -6,7 +7,15 @@ import { sessions, users, verifications } from '../db/schema';
 import { AppError } from '../errors';
 import { badInput } from '../http';
 import { describeError, logger } from '../logger';
-import { limitNetwork, requireEmailQuota, reserveEmails, sendChangeNotice, sendLink } from '../mail/service';
+import {
+  emailLocale,
+  limitNetwork,
+  requestLanguage,
+  requireEmailQuota,
+  reserveEmails,
+  sendChangeNotice,
+  sendLink,
+} from '../mail/service';
 import { getMe } from '../profile/service';
 import { rateLimit } from '../rateLimit';
 import { copyCookies, getAuth, withAuthErrors } from './betterAuth';
@@ -25,6 +34,7 @@ export async function signUp(
   input: { name: string; email: string; password: string; returnTo: string | null },
   network: string,
   reply: Headers,
+  locale: Locale,
 ): Promise<{ me: Me; emailSent: boolean }> {
   const { returnTo, ...body } = input;
   const { headers, response } = await withAuthErrors(() =>
@@ -37,7 +47,8 @@ export async function signUp(
   copyCookies(headers, reply);
 
   const { id, email } = response.user;
-  const emailSent = await sendConfirmation({ id, email }, returnTo, network).then(
+  await getDb().update(users).set({ locale }).where(eq(users.id, id));
+  const emailSent = await sendConfirmation({ id, email }, returnTo, network, locale).then(
     () => true,
     (error: unknown) => {
       logger.warn('confirmation_not_sent', { error: describeError(error) });
@@ -83,6 +94,7 @@ async function endSession(token: string): Promise<void> {
 export async function requestPasswordReset(
   input: { email: string; returnTo: string | null },
   network: string,
+  locale: Locale,
 ): Promise<void> {
   await rateLimit('reset-account', input.email, { max: 5, windowSec: HOUR });
   await limitNetwork(network);
@@ -92,9 +104,9 @@ export async function requestPasswordReset(
       const [user] = await getDb().select({ id: users.id }).from(users).where(eq(users.email, input.email));
       if (!user) return;
       await reserveEmails(user.id, [input.email], null);
-      await getAuth().api.requestPasswordReset({
-        body: { email: input.email, redirectTo: input.returnTo ?? undefined },
-      });
+      await requestLanguage.run(locale, () =>
+        getAuth().api.requestPasswordReset({ body: { email: input.email, redirectTo: input.returnTo ?? undefined } }),
+      );
     } catch (error) {
       logger.error('reset_not_sent', { error: describeError(error) });
     }
@@ -133,6 +145,7 @@ export async function requestEmailChange(
   user: SessionUser,
   input: { email: string; password: string; returnTo: string | null },
   network: string,
+  locale: Locale,
 ): Promise<void> {
   const { email, password, returnTo } = input;
   if (email === user.email) badInput([{ path: 'email', code: 'unchanged' }]);
@@ -142,14 +155,20 @@ export async function requestEmailChange(
   if (await isTaken(email)) throw new AppError('EMAIL_TAKEN');
 
   await reserveEmails(user.id, [user.email, email], network);
-  await sendChangeNotice(user.email);
+  const language = await emailLocale(user.id, locale);
+  await sendChangeNotice(user.email, language);
   const token = await createChangeLink(user, email, passwordHash);
-  await sendLink('change', email, '/confirm-email', { token, returnTo });
+  await sendLink('change', email, '/confirm-email', { token, returnTo, locale: language });
 }
 
 /** Does nothing when the address is confirmed already. */
-export async function resendConfirmation(user: SessionUser, returnTo: string | null, network: string): Promise<void> {
-  if (!user.emailConfirmed) await sendConfirmation(user, returnTo, network);
+export async function resendConfirmation(
+  user: SessionUser,
+  returnTo: string | null,
+  network: string,
+  locale: Locale,
+): Promise<void> {
+  if (!user.emailConfirmed) await sendConfirmation(user, returnTo, network, locale);
 }
 
 /** Works in any browser, logged in or not. */
@@ -176,10 +195,12 @@ async function sendConfirmation(
   user: { id: string; email: string },
   returnTo: string | null,
   network: string,
+  locale: Locale,
 ): Promise<void> {
   await reserveEmails(user.id, [user.email], network);
   const token = await createConfirmLink(user);
-  await sendLink('confirm', user.email, '/confirm-email', { token, returnTo });
+  const language = await emailLocale(user.id, locale);
+  await sendLink('confirm', user.email, '/confirm-email', { token, returnTo, locale: language });
 }
 
 async function isTaken(email: string): Promise<boolean> {
