@@ -179,3 +179,6 @@ export type EstimateChanges = z.infer<typeof estimateChanges>;
 
 export const currencyChange = z.strictObject({ version, currency: currencyCode });
 export type CurrencyChange = z.infer<typeof currencyChange>;
+
+export const dismissal = z.strictObject({ version, key: z.string().min(1).max(200), dismissed: z.boolean() });
+export type Dismissal = z.infer<typeof dismissal>;

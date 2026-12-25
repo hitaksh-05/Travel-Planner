@@ -476,6 +476,13 @@ export const tripLegs = app.table(
   ],
 );
 
+/** What people do not want to be told again about a trip. The keys are those of `Finding`. */
+export const dismissedFindings = app.table(
+  'dismissed_findings',
+  { tripId: tripId(), key: text().notNull() },
+  (t) => [primaryKey({ columns: [t.tripId, t.key] })],
+);
+
 export const plannedActivities = app.table(
   'planned_activities',
   {

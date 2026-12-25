@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { expect } from 'vitest';
 import { DELETE as removeActivity, PATCH as updateActivity } from '@/app/api/v1/trips/[id]/activities/[activityId]/route';
+import { PUT as dismissFinding } from '@/app/api/v1/trips/[id]/check/dismissed/route';
+import { GET as getCheck } from '@/app/api/v1/trips/[id]/check/route';
 import { POST as changeCurrency } from '@/app/api/v1/trips/[id]/currency/route';
 import { PUT as setLeg } from '@/app/api/v1/trips/[id]/legs/route';
 import { PATCH as updateEstimates } from '@/app/api/v1/trips/[id]/estimates/route';
@@ -54,6 +56,9 @@ export function tripApi(user?: string) {
       callRoute(removeExpense, { user, method: 'DELETE', params: { id, expenseId }, body }),
     updateEstimates: (id: string, body: object) =>
       callRoute(updateEstimates, { user, method: 'PATCH', params: { id }, body }),
+    check: (id: string) => callRoute(getCheck, { user, params: { id } }),
+    dismissFinding: (id: string, body: object) =>
+      callRoute(dismissFinding, { user, method: 'PUT', params: { id }, body }),
     changeCurrency: (id: string, body: object) => callRoute(changeCurrency, { user, params: { id }, body }),
   };
 }
