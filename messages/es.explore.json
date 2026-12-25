@@ -1,0 +1,89 @@
+{
+  "explore": {
+    "pageTitle": "Explorar destinos",
+    "eyebrow": "El mundo, catalogado",
+    "title": "Explorar destinos",
+    "text": "Busca cualquier ciudad del mundo, guarda las que te llamen y empieza un viaje.",
+    "plan": "Planear un viaje",
+    "search": "Buscar",
+    "searchExample": "Ciudad o país, como Roma o Japón",
+    "region": "Región",
+    "cost": "Nivel de coste",
+    "found": "{count, plural, one {# destino} other {# destinos}}",
+    "foundFirst": "Los primeros {count} destinos. Puede haber más: busca por ciudad, estado o país.",
+    "saved": "Ver guardados",
+    "none": "Ningún destino coincide",
+    "noneText": "Prueba otra ciudad, país o región.",
+    "reset": "Borrar filtros",
+    "credit": "Ciudades de <site>GeoNames</site>, licencia <licence>CC BY 4.0</licence>, con cambios."
+  },
+  "itineraries": {
+    "pageTitle": "Viajes listos",
+    "eyebrow": "Recorridos seleccionados",
+    "title": "Itinerarios listos",
+    "text": "Sáltate la planificación. Elige un viaje y hazlo tuyo.",
+    "refine": "Afina tu viaje",
+    "search": "Buscar",
+    "searchExample": "Japón, playa, cultura…",
+    "region": "Región",
+    "style": "Estilo de viaje",
+    "duration": "Duración",
+    "durations": {
+      "1-5": "Hasta 5 días",
+      "6-8": "6–8 días",
+      "9-14": "9–14 días",
+      "15-999": "15 días o más"
+    },
+    "budget": "Presupuesto",
+    "budgets": {
+      "budget": "Bajo",
+      "moderate": "Medio",
+      "premium": "Alto"
+    },
+    "sort": "Ordenar por",
+    "sorts": {
+      "recommended": "Recomendados",
+      "shortest": "Más cortos",
+      "longest": "Más largos",
+      "cheapest": "Precio orientativo más bajo",
+      "priciest": "Precio orientativo más alto"
+    },
+    "found": "{count, plural, one {# itinerario} other {# itinerarios}}",
+    "saved": "Viajes guardados",
+    "none": "Ningún itinerario coincide con tus filtros",
+    "noneText": "Prueba una región, estilo o duración más amplios.",
+    "reset": "Borrar filtros",
+    "guidePrice": "Precio orientativo {amount} por persona",
+    "view": "Ver itinerario",
+    "viewOf": "Ver itinerario: {title}",
+    "detail": {
+      "back": "Todos los itinerarios",
+      "route": "Tu ruta",
+      "day": "Día {number} · {city}",
+      "dayCosts": "Por persona, como guía: {total} el día, de ello {food} en comida y {transport} en transporte",
+      "bestTime": "Mejor época",
+      "costs": "Precio orientativo por persona",
+      "costNote": "Escritos a mano como guía aproximada. No son precios de reserva.",
+      "total": "Precio orientativo",
+      "breakdown": {
+        "accommodation": "Alojamiento",
+        "food": "Comida",
+        "localTransport": "Transporte local",
+        "intercityTransport": "Trayectos entre ciudades",
+        "activities": "Actividades",
+        "miscellaneous": "Varios"
+      }
+    },
+    "use": {
+      "title": "Hazlo tuyo",
+      "text": "Crea tu propia copia en Mis viajes. Cambia lo que quieras; esta página no cambia.",
+      "startDate": "Fecha de inicio",
+      "ends": "Termina el {date}",
+      "submit": "Usar este itinerario",
+      "busy": "Creando tu viaje…",
+      "logIn": "Inicia sesión para usarlo",
+      "logInText": "Necesitas una cuenta gratuita para hacerlo tuyo.",
+      "signUp": "Registrarse"
+    }
+  }
+}

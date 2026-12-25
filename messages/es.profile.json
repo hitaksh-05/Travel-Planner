@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "pageTitle": "Perfil",
+    "title": "Perfil",
+    "sections": "Secciones del perfil",
+    "tabs": {
+      "account": "Cuenta",
+      "saved": "Guardados ({count})"
+    },
+    "details": {
+      "title": "Ajustes de la cuenta",
+      "name": "Nombre",
+      "nameHint": "Se muestra en los viajes que compartes y a quienes van contigo en un viaje.",
+      "photo": "Enlace de foto (opcional)",
+      "photoHint": "Un enlace a una imagen que empiece por https://. Déjalo vacío para usar tus iniciales.",
+      "currency": "Moneda",
+      "currencyHint": "Para viajes nuevos. Los que ya tienes conservan la suya."
+    },
+    "email": {
+      "title": "Dirección de correo",
+      "current": "Tu dirección es <b>{email}</b>.",
+      "unconfirmed": "Aún no está confirmada.",
+      "email": "Nueva dirección de correo",
+      "password": "Contraseña actual",
+      "submit": "Cambiar dirección",
+      "busy": "Enviando…",
+      "sent": "Enviamos un enlace a {email}. Tu dirección cambia cuando lo abras y confirmes. Hasta entonces se usa la anterior."
+    },
+    "password": {
+      "title": "Contraseña",
+      "current": "Contraseña actual",
+      "new": "Contraseña nueva",
+      "repeat": "Repite la contraseña nueva",
+      "submit": "Cambiar contraseña",
+      "done": "Se cambió tu contraseña. Se cerró la sesión en tus otros dispositivos."
+    },
+    "delete": {
+      "title": "Borrar cuenta",
+      "text": "Elimina para siempre tu perfil y todos tus viajes.",
+      "open": "Borrar mi cuenta…",
+      "question": "¿Borrar tu cuenta?",
+      "lost": "Esto se borra al momento y no se puede recuperar:",
+      "items": {
+        "profile": "tu perfil y tu acceso",
+        "trips": "{count, plural, =0 {todos tus viajes, también para quienes van en ellos} one {tu viaje, con sus ciudades, actividades, notas y gastos} other {tus # viajes, con sus ciudades, actividades, notas y gastos}}",
+        "group": "tus viajes en los que hay más gente: {count}. También los pierden",
+        "joined": "tu lugar en viajes de otros: {count}, con tus votos y presupuestos privados. Los viajes se quedan",
+        "saved": "tus ciudades e itinerarios guardados",
+        "links": "los enlaces de los viajes que compartiste"
+      },
+      "copies": "Las copias que otros hicieron de tus viajes compartidos siguen siendo suyas.",
+      "password": "Tu contraseña, para confirmar",
+      "confirm": "Borrar todo",
+      "keep": "Conservar mi cuenta"
+    },
+    "saved": {
+      "cities": "Ciudades guardadas",
+      "noCities": "Aún no hay ciudades guardadas",
+      "noCitiesText": "Pulsa el marcador de una ciudad para guardarla aquí.",
+      "explore": "Explorar destinos",
+      "itineraries": "Itinerarios guardados",
+      "noItineraries": "Aún no hay itinerarios guardados",
+      "noItinerariesText": "Pulsa el marcador de un viaje listo para guardarlo aquí.",
+      "browse": "Ver itinerarios"
+    },
+    "languageHint": "Para las páginas en este dispositivo y para los correos que te enviamos."
+  }
+}

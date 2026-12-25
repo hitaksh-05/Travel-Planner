@@ -1,0 +1,275 @@
+{
+  "trip": {
+    "pageTitle": "Your trip",
+    "viewing": "You can view this trip. In “Group” you can suggest ideas and vote, and ask its owner if you want to change the plan.",
+    "sections": "Parts of the trip",
+    "tabs": {
+      "overview": "Overview",
+      "destinations": "Cities",
+      "activities": "Add activities",
+      "itinerary": "Day by day",
+      "budget": "Budget",
+      "map": "Map",
+      "check": "Check",
+      "group": "Group",
+      "assistant": "Assistant",
+      "share": "Share"
+    },
+    "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
+    "restored": "You were logged out before this was saved. Here is what you had typed.",
+    "oldCurrency": "The trip is now in {now}, but the amount in this form is still in {typed}. To change it, clear it first and enter it in {now}.",
+    "saving": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Couldn’t save",
+      "retry": "Try again",
+      "dismiss": "Forget it",
+      "apply": "{count, plural, one {Apply my change} other {Apply my changes}}",
+      "discard": "Discard",
+      "reasons": {
+        "stale": {
+          "title": "This trip was changed somewhere else",
+          "text": "The latest version is shown now. This change of yours is not saved yet:"
+        },
+        "unanswered": {
+          "title": "This may be saved already",
+          "text": "The connection was lost while saving. Look at the trip first, and apply this only if it is missing:"
+        },
+        "logged-out": {
+          "title": "You were logged out before this was saved",
+          "text": "Do you still want to make this change?"
+        },
+        "unsaved": {
+          "title": "This was not saved when you were last here",
+          "text": "Do you still want to make this change?"
+        }
+      }
+    },
+    "confirm": {
+      "extendTitle": "Extend the trip?",
+      "extendText": "This makes your trip {count, plural, one {# night} other {# nights}} longer. Extend it?",
+      "extend": "Extend the trip",
+      "shortenTitle": "Make the trip shorter?",
+      "shortenText": "These cities lose nights:",
+      "shorterStop": "{city}: {to, plural, one {# night} other {# nights}} instead of {from}",
+      "shorten": "Go ahead",
+      "unscheduleTitle": "Leave out these days?",
+      "unscheduled": "{count, plural, one {# activity loses its day and moves} other {# activities lose their day and move}} to “Not scheduled”. Nothing is deleted.",
+      "removeStopText": "{count, plural, one {Its # activity} other {Its # activities}} will be removed with it. This cannot be undone.",
+      "removeStop": "Remove",
+      "dropLegsText": "The times and costs that you entered for {count, plural, one {# journey} other {# journeys}} between cities will be removed, because those cities will not follow each other. This cannot be undone."
+    },
+    "drag": {
+      "role": "drag handle",
+      "handle": "Drag {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "help": "Press space or enter to pick this up. Move it with the arrow keys, put it down with space or enter, or press escape to cancel.",
+      "start": "Picked up {name}.",
+      "over": "{name} is over {over}.",
+      "end": "{name} was put down at {over}.",
+      "cancel": "{name} is back in its place."
+    },
+    "overview": {
+      "cities": "Cities",
+      "activities": "Activities",
+      "total": "Estimated total",
+      "totalNote": "A rough estimate where you have not entered costs yourself.",
+      "target": "Your target: {amount}",
+      "over": "{amount} over your target",
+      "route": "The route",
+      "noCities": "No cities yet. Add the first one to start your route.",
+      "noRoute": "No cities yet.",
+      "manage": "Change the cities",
+      "details": "About this trip",
+      "noNote": "No note yet.",
+      "edit": "Edit details"
+    },
+    "route": {
+      "title": "Your route",
+      "hint": "Drag a city, or use the arrows, to change the order. All dates follow.",
+      "none": "No cities yet. Add the first one below.",
+      "remove": "Remove {name}",
+      "nightsIn": "Nights in {name}",
+      "less": "One night less in {name}",
+      "more": "One more night in {name}",
+      "unit": "{count, plural, one {night} other {nights}}"
+    },
+    "leg": {
+      "note": "Travel times are rough estimates from the distance in a straight line. We cannot tell whether a road, a line or a flight exists, for example across the sea, so check before you book.",
+      "name": "From {from} to {to}",
+      "line": "From {from} to {to}: {way}",
+      "km": "{km, number} km in a straight line",
+      "mode": "Travel by",
+      "modes": {
+        "car": "Car",
+        "train": "Train",
+        "flight": "Flight",
+        "bus": "Bus",
+        "ferry": "Ferry",
+        "other": "Other"
+      },
+      "estimate": "about {duration} (rough estimate)",
+      "noEstimate": "no time estimate",
+      "times": "{depart} to {arrive}",
+      "departs": "leaves {depart}",
+      "arrives": "arrives {arrive}",
+      "details": "Times and cost",
+      "addTo": "Add times and cost: {from} to {to}",
+      "editTo": "Edit times and cost: {from} to {to}",
+      "departDate": "Departure date",
+      "departTime": "Departure time",
+      "arriveDate": "Arrival date",
+      "arriveTime": "Arrival time",
+      "localTime": "Local time in {city}",
+      "both": "Enter both the date and the time, or neither.",
+      "cost": "Cost (optional)",
+      "costHint": "In {currency}, for the whole group. Leave it empty if you do not know it."
+    },
+    "addCity": {
+      "title": "Add a city",
+      "nights": "Nights there",
+      "add": "Add {name}",
+      "added": "{name} was added to your route.",
+      "onRoute": "On your route"
+    },
+    "days": {
+      "day": "Day {number} · {date}",
+      "notScheduled": "Not scheduled",
+      "from": "You arrive from {city}",
+      "to": "You leave for {city}",
+      "add": "Add",
+      "addTo": "Add an activity: {day}",
+      "empty": "Nothing planned yet.",
+      "allScheduled": "Activities without a day are kept here.",
+      "listOf": "{city}, {day}"
+    },
+    "activity": {
+      "name": "Name",
+      "nameExample": "For example: dinner with Mia",
+      "category": "Type",
+      "categories": {
+        "sightseeing": "Sightseeing",
+        "food": "Food",
+        "culture": "Culture",
+        "adventure": "Adventure",
+        "shopping": "Shopping",
+        "entertainment": "Entertainment",
+        "other": "Other"
+      },
+      "startTime": "Start time",
+      "duration": "Duration in minutes",
+      "cost": "Cost",
+      "costHint": "In {currency}. Leave it empty if unknown. 0 means free.",
+      "basis": "The cost is",
+      "perPerson": "per person",
+      "perGroup": "for the group",
+      "priceUnknown": "price unknown",
+      "free": "free",
+      "note": "Note",
+      "moveTo": "Move “{name}” to",
+      "edit": "Edit {name}",
+      "remove": "Remove {name}",
+      "removeTitle": "Remove this activity?",
+      "removeText": "“{name}” will be removed from your trip with everything you noted about it. This cannot be undone.",
+      "removeAction": "Remove"
+    },
+    "pick": {
+      "noCities": "Add a city first",
+      "addCities": "Add cities",
+      "where": "Where does it go?",
+      "city": "City",
+      "day": "Day",
+      "own": "Add your own",
+      "ownText": "A dinner, a visit to friends, or anything that is not in the list.",
+      "noneListed": "No activities are listed for {city} yet, so start with your own.",
+      "goesTo": "It goes to {city}, {day}.",
+      "addOwn": "Add activity",
+      "listed": "Ideas for {city}",
+      "search": "Search",
+      "maxCost": "Maximum cost per person (₹)",
+      "noMatch": "No activity matches. Try other filters, or add your own.",
+      "planned": "In your plan",
+      "add": "Add {name}",
+      "addShort": "Add",
+      "added": "“{name}” was added: {day}."
+    },
+    "views": {
+      "label": "Views of your days",
+      "timeline": "By city",
+      "list": "List",
+      "calendar": "Calendar",
+      "hint": "To change, move or remove an activity, open the view by city.",
+      "noCity": "No city on this day yet.",
+      "nothing": "Nothing planned yet.",
+      "choose": "Choose a day to see its details."
+    },
+    "map": {
+      "title": "The route on a map",
+      "label": "Map of the route",
+      "text": "The numbers give the order of your cities. The lines only connect them, they are not travel routes. Small dots are places in your plan.",
+      "places": "In your plan: {names}",
+      "stop": "{numbers}. {city}",
+      "none": "Add a city first",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "credit": "© OpenStreetMap contributors"
+    },
+    "share": {
+      "title": "Share this trip",
+      "private": "Only the people on this trip can see it. Create a link to show it to others; they need no account.",
+      "ownerOnly": "Only the people on this trip can see it. Its owner can create a link to show it to others.",
+      "unconfirmed": "Confirm your email address first. The link is in the email we sent you, and you can have it sent again at the top of this page.",
+      "start": "Share this trip",
+      "create": "Create the link",
+      "dialogTitle": "Share “{title}”?",
+      "anyone": "Anyone who has the link can open the trip and make a copy of it.",
+      "public": "Anyone with this link can see the trip as it is now, also after later changes.",
+      "link": "Link to this trip",
+      "copy": "Copy the link",
+      "copied": "Copied.",
+      "copyFailed": "The link could not be copied. Select it and copy it yourself.",
+      "open": "Open the shared page",
+      "stop": "Stop sharing",
+      "stopTitle": "Stop sharing this trip?",
+      "stopText": "The link stops working at once. Copies that others made stay theirs. If you share the trip again, the same link works again.",
+      "seen": "What others can see",
+      "seenItems": {
+        "1": "The trip’s name, note, picture and dates",
+        "2": "Cities, how you travel between them, and activities with their times and costs",
+        "3": "The number of travellers and an estimated total",
+        "4": "Your name"
+      },
+      "hidden": "What stays private",
+      "hiddenItems": {
+        "1": "Your expenses",
+        "2": "Your target budget",
+        "3": "Notes on activities, and your times and costs of travel",
+        "4": "Your email address"
+      },
+      "total": "The total that others see is a rough estimate. It leaves out your expenses and costs of travel, and always includes both rough estimates, for accommodation and food, so it can differ from yours."
+    },
+    "travelCost": {
+      "missing": "Travel costs aren’t included until you add them.",
+      "partly": "{count, plural, one {The cost of # journey between cities is unknown and not included.} other {The costs of # journeys between cities are unknown and not included.}}"
+    },
+    "booking": {
+      "stay": "Find a place to stay in {city} on {site}",
+      "tickets": "Search tickets and tours in {city} on {site}",
+      "travel": "Search travel from {from} to {to} on {site}",
+      "note": "The booking and search links open other sites. Only town names, dates and the number of travellers are passed on in them. Nothing is booked here.",
+      "earns": "This site may earn a commission if you book after using these links. <a>How these links work</a>",
+      "title": "Book on other sites"
+    },
+    "offline": {
+      "banner": "You are offline. Changes to this trip are switched off.",
+      "saved": "Saved on this device {when}.",
+      "travel": "Travel",
+      "expenses": "Expenses",
+      "unscheduled": "{city}: no day yet",
+      "total": "Estimated total: {amount}",
+      "person": "{amount} per person",
+      "group": "{amount} for the group"
+    }
+  }
+}

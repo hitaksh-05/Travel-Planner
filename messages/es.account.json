@@ -1,0 +1,75 @@
+{
+  "account": {
+    "aside": {
+      "loginTitle": "Todo gran viaje <em>empieza en algún sitio.</em>",
+      "loginText": "Inicia sesión para seguir con tus viajes.",
+      "signupTitle": "Tu viaje <em>empieza hoy.</em>",
+      "signupText": "Crea una cuenta gratuita y planea un viaje por varias ciudades.",
+      "points": {
+        "route": "Varias ciudades en un viaje",
+        "days": "Un plan para cada día",
+        "budget": "Costes estimados y reales",
+        "share": "Un enlace para compartir tu plan"
+      }
+    },
+    "login": {
+      "pageTitle": "Iniciar sesión",
+      "title": "Te damos la bienvenida.",
+      "text": "Inicia sesión en tu cuenta para continuar.",
+      "submit": "Iniciar sesión",
+      "busy": "Iniciando sesión…",
+      "forgot": "¿Olvidaste la contraseña?",
+      "noAccount": "¿No tienes cuenta?",
+      "signUp": "Crea una gratis"
+    },
+    "signup": {
+      "pageTitle": "Crear una cuenta",
+      "title": "Crea tu cuenta.",
+      "text": "Es gratis.",
+      "submit": "Crear cuenta",
+      "busy": "Creando cuenta…",
+      "haveAccount": "¿Ya tienes cuenta?",
+      "logIn": "Iniciar sesión",
+      "agree": "Al crear una cuenta aceptas las <terms>condiciones</terms>. La <privacy>política de privacidad</privacy> explica qué guardamos.",
+      "unsentTitle": "Tu cuenta está lista.",
+      "unsent": "No se pudo enviar el correo para confirmar tu dirección. Ya puedes planear y pedir el correo de nuevo en la parte superior de tu panel.",
+      "continue": "Continuar"
+    },
+    "forgot": {
+      "pageTitle": "Contraseña olvidada",
+      "title": "Restablecer contraseña.",
+      "text": "Te enviaremos un enlace para elegir una nueva.",
+      "submit": "Enviar enlace",
+      "busy": "Enviando…",
+      "back": "Volver a iniciar sesión",
+      "sentTitle": "Revisa tu correo.",
+      "sent": "Si hay una cuenta para {email}, hay un enlace en camino. Funciona una vez, durante 1 hora. Mira también la carpeta de spam."
+    },
+    "reset": {
+      "pageTitle": "Elegir una contraseña nueva",
+      "title": "Contraseña nueva.",
+      "text": "Esto cierra la sesión en todos los dispositivos.",
+      "submit": "Guardar contraseña nueva",
+      "busy": "Guardando…",
+      "doneTitle": "Contraseña cambiada.",
+      "done": "Inicia sesión con tu contraseña nueva.",
+      "logIn": "Iniciar sesión",
+      "again": "Pedir un enlace nuevo"
+    },
+    "confirm": {
+      "pageTitle": "Confirma tu dirección de correo",
+      "title": "Confirmar correo.",
+      "text": "Pulsa el botón para confirmar que esta dirección de correo es tuya.",
+      "submit": "Confirmar dirección",
+      "busy": "Confirmando…",
+      "doneTitle": "Correo confirmado.",
+      "done": "Tu dirección de correo está confirmada. Úsala para iniciar sesión.",
+      "continue": "Continuar",
+      "again": "Inicia sesión para pedir un enlace nuevo"
+    },
+    "link": {
+      "missingTitle": "Enlace incompleto.",
+      "missing": "Abre otra vez el enlace de tu correo. Si no sirve, pide uno nuevo."
+    }
+  }
+}

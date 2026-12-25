@@ -8,18 +8,26 @@ export const CURRENCIES: readonly string[] = [
 // ISO 4217. Fixed here because Intl's display digits differ between runtimes.
 const NO_DECIMALS = new Set(['ISK', 'JPY', 'KRW']);
 
+/** The largest amount that can be entered, in minor units. */
+export const MAX_AMOUNT = 1_000_000_000_000;
+
 export function minorDigits(currency: string): number {
   return NO_DECIMALS.has(currency) ? 0 : 2;
 }
 
-/** `inrRate` is units of `currency` per 1 INR. */
-export function inrToMinor(inr: number, currency: string, inrRate: number): number {
-  return Math.round(inr * inrRate * 10 ** minorDigits(currency));
+/**
+ * The only place where amounts are converted and rounded; halves go up. `rate`
+ * is units of `to` per 1 unit of `from`.
+ */
+export function convertMinor(minor: number, from: string, to: string, rate: number): number {
+  const exact = (minor * rate * 10 ** minorDigits(to)) / 10 ** minorDigits(from);
+  // Floating point can leave a half slightly too small: 50 x 0.29 gives 14.499999999999998.
+  return Math.round(exact * (1 + 8 * Number.EPSILON));
 }
 
-/** `rate` is units of `to` per 1 unit of `from`. */
-export function convertMinor(minor: number, from: string, to: string, rate: number): number {
-  return Math.round((minor * rate * 10 ** minorDigits(to)) / 10 ** minorDigits(from));
+/** `inrRate` is units of `currency` per 1 INR. */
+export function inrToMinor(inr: number, currency: string, inrRate: number): number {
+  return convertMinor(inr * 10 ** minorDigits('INR'), 'INR', currency, inrRate);
 }
 
 /** Whole parts that add up to `total`; leftover units go to the first parts. */

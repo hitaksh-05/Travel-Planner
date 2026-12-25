@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Musée du Village",
+        "country": "France",
+        "country_code": "fr",
+        "city": "Exampleville",
+        "lon": 2.35,
+        "lat": 48.85,
+        "formatted": "Musée du Village, 1 Rue Exemple, 75000 Exampleville, France",
+        "address_line1": "Musée du Village",
+        "address_line2": "1 Rue Exemple, 75000 Exampleville, France",
+        "categories": ["entertainment", "entertainment.museum", "wheelchair"],
+        "details": ["details", "details.wiki_and_media"],
+        "datasource": {
+          "sourcename": "openstreetmap",
+          "attribution": "© OpenStreetMap contributors",
+          "license": "Open Database License",
+          "url": "https://www.openstreetmap.org/copyright"
+        },
+        "name_international": { "en": "Village Museum", "de": "Dorfmuseum" },
+        "opening_hours": "Tu-Su 10:00-18:00",
+        "wiki_and_media": { "wikidata": "Q1234567", "wikipedia": "fr:Musée du Village" },
+        "distance": 210,
+        "place_id": "51example0001"
+      },
+      "geometry": { "type": "Point", "coordinates": [2.35, 48.85] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Vieille Tour",
+        "lon": 2.36,
+        "lat": 48.86,
+        "address_line2": "Place Exemple, 75000 Exampleville, France",
+        "categories": ["tourism", "tourism.sights"],
+        "datasource": {
+          "sourcename": "openstreetmap",
+          "raw": {
+            "name": "Vieille Tour",
+            "name:en": "Old Tower",
+            "osm_id": 1,
+            "osm_type": "n",
+            "wikidata": "Q7654321",
+            "opening_hours": "Mo-Fr 09:00-17:00"
+          }
+        },
+        "place_id": "51example0002"
+      },
+      "geometry": { "type": "Point", "coordinates": [2.36, 48.86] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "lon": 2.37, "lat": 48.87, "categories": ["tourism.sights"], "place_id": "51example0003" },
+      "geometry": { "type": "Point", "coordinates": [2.37, 48.87] }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "offline": {
+    "title": "Pas de connexion",
+    "text": "Vous pouvez lire les voyages que vous avez ouverts sur cet appareil. Rien ne peut être modifié tant que vous n’êtes pas de nouveau en ligne.",
+    "list": "Voyages enregistrés",
+    "none": "Aucun voyage n’est encore enregistré sur cet appareil. Ouvrez un voyage quand vous êtes en ligne pour pouvoir le lire ici plus tard.",
+    "notSaved": "Ce voyage n’est pas enregistré sur cet appareil.",
+    "saved": "Copie hors ligne, enregistrée :",
+    "all": "Tous les voyages enregistrés",
+    "retry": "Réessayer",
+    "remove": "Supprimer les voyages enregistrés sur cet appareil",
+    "privacy": "Les voyages enregistrés restent sur cet appareil uniquement. La déconnexion les supprime."
+  }
+}

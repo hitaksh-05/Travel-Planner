@@ -1,0 +1,41 @@
+{
+  "legal": {
+    "back": "Retour à l’accueil",
+    "draft": "Brouillon. Le propriétaire du site n’a pas encore relu ce texte.",
+    "updated": "Dernière modification : {date}",
+    "contactTitle": "Contact",
+    "contactText": "Questions ou demandes : <mail>{address}</mail>",
+    "englishOnly": "Ce texte n’existe qu’en anglais. Les traductions n’ont pas fait l’objet d’une relecture juridique."
+  },
+  "email": {
+    "confirm": {
+      "subject": "Confirmez votre adresse e-mail",
+      "intro": "Confirmez que cette adresse e-mail est la vôtre pour terminer la création de votre compte GlobeTrotter.",
+      "action": "Confirmer l’adresse e-mail",
+      "note": "Le lien fonctionne pendant 24 heures. Si vous ne vous êtes pas inscrit, ignorez cet e-mail."
+    },
+    "change": {
+      "subject": "Confirmez votre nouvelle adresse e-mail",
+      "intro": "Confirmez cette adresse pour l’utiliser avec votre compte GlobeTrotter. D’ici là, l’ancienne adresse reste utilisée.",
+      "action": "Utiliser cette adresse",
+      "note": "Le lien fonctionne pendant 24 heures. Si vous n’avez rien demandé, ignorez cet e-mail."
+    },
+    "changeNotice": {
+      "subject": "Votre adresse e-mail est en cours de modification",
+      "intro": "Une personne qui connaît votre mot de passe a demandé à utiliser une autre adresse e-mail pour votre compte GlobeTrotter. Le changement aura lieu dès que la nouvelle adresse sera confirmée.",
+      "note": "Si ce n’était pas vous, réinitialisez dès maintenant votre mot de passe sur la page de connexion. Cela déconnecte tous les appareils et annule le changement si la nouvelle adresse n’est pas encore confirmée. Si elle l’est déjà, écrivez à {contact}."
+    },
+    "invite": {
+      "subject": "Vous êtes invité à préparer un voyage",
+      "intro": "Un utilisateur de GlobeTrotter vous invite à préparer un voyage ensemble. Une fois connecté, le lien indique de qui il s’agit et de quel voyage.",
+      "action": "Voir l’invitation",
+      "note": "Le lien fonctionne pendant 7 jours, ou jusqu’à son retrait. Il faut un compte gratuit pour participer. Si cela ne vous dit rien, ignorez cet e-mail."
+    },
+    "reset": {
+      "subject": "Réinitialisez votre mot de passe",
+      "intro": "Quelqu’un a demandé à réinitialiser le mot de passe de votre compte GlobeTrotter.",
+      "action": "Choisir un nouveau mot de passe",
+      "note": "Le lien fonctionne une seule fois, pendant 1 heure. Si ce n’était pas vous, ignorez cet e-mail : votre mot de passe ne change pas."
+    }
+  }
+}

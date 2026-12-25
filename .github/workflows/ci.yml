@@ -26,7 +26,6 @@ jobs:
     # Dummy values for a throwaway database. No real secrets belong here.
     env:
       APP_URL: http://localhost:3000
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
       DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
       DIRECT_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/globetrotter_test
@@ -38,9 +37,6 @@ jobs:
       MAIL_FROM: no-reply@example.test
       CONTACT_EMAIL: contact@example.test
       CRON_SECRET: ci-only-not-a-secret
-      MONGODB_URI: mongodb://localhost:27017/globetrotter
-      JWT_ACCESS_SECRET: ci-only-access-secret
-      JWT_REFRESH_SECRET: ci-only-refresh-secret
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,6 +50,34 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      # Report only until the old data layer is removed.
       - run: npm audit --audit-level=high
-        continue-on-error: true
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5433:5432
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # The tests bring all settings themselves, with a mail server of their own.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e -- --trace off

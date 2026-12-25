@@ -1,0 +1,31 @@
+{
+  "cityCard": {
+    "costLevel": {
+      "budget": "Coste bajo",
+      "moderate": "Coste medio",
+      "luxury": "Coste alto"
+    },
+    "daily": "Unos {amount} por persona y día",
+    "note": "Estimación aproximada",
+    "noteCountry": "Estimación aproximada para {country}",
+    "plan": "Planear un viaje",
+    "planTo": "Planear un viaje a {name}",
+    "activities": "Actividades",
+    "activitiesIn": "Actividades en {name}",
+    "noActivities": "Aún no hay actividades. Puedes añadir las tuyas a tu viaje.",
+    "price": "{amount} por persona",
+    "priceUnknown": "precio desconocido",
+    "free": "gratis",
+    "hours": "Horario: {hours}",
+    "showAll": "Ver las {count}"
+  },
+  "places": {
+    "looking": "Buscando lugares para visitar…",
+    "limit": "Hoy no se pueden buscar más lugares nuevos. Inténtalo mañana. Puedes seguir añadiendo tus propias actividades a un viaje.",
+    "unconfirmed": "Confirma tu dirección de correo para buscar lugares aquí. Ya puedes añadir tus propias actividades a un viaje.",
+    "unavailable": "Ahora mismo no se pueden buscar lugares nuevos. Puedes seguir añadiendo tus propias actividades a un viaje.",
+    "visitor": "Inicia sesión para buscar más lugares aquí.",
+    "credit": "<geoapify>Con tecnología de Geoapify</geoapify> · <osm>© colaboradores de OpenStreetMap</osm>.",
+    "hoursNote": "Los horarios pueden estar desactualizados."
+  }
+}

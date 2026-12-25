@@ -47,6 +47,17 @@ describe('errors', () => {
     expect(log.mock.calls.flat().join()).toContain(json.error.ref);
   });
 
+  it('keeps the key of a shared trip out of the log', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const broken = route({}, async () => {
+      throw new Error('gone');
+    });
+    await broken(new Request('http://localhost:3000/api/v1/shared/a-share-key/copy'), { params: Promise.resolve({ key: 'a-share-key' }) });
+    const logged = log.mock.calls.flat().join();
+    expect(logged).toContain('"path":"/api/v1/shared/[key]/copy"');
+    expect(logged).not.toContain('a-share-key');
+  });
+
   it('keeps database values out of the log', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const duplicate = route({}, async () => {

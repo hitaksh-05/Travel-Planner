@@ -1,0 +1,192 @@
+{
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "What GlobeTrotter stores about you, where, and how to delete it.",
+    "intro": "This page says what GlobeTrotter stores about you, who handles it for us, and what you can do about it.",
+    "sections": {
+      "stored": {
+        "title": "What we store",
+        "items": {
+          "1": "Your account: name, email address, whether it is confirmed, preferred currency, the language for emails, and a link to a photo if you add one.",
+          "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
+          "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, who is on them, ideas and votes, your private budgets, and the cities and ready-made trips you save.",
+          "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
+          "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses and account numbers for up to a day or so."
+        }
+      },
+      "why": {
+        "title": "Why we use it",
+        "items": {
+          "1": "To run your account and show, calculate and share your trips.",
+          "2": "To email you links to confirm your address or reset your password, invitations that people on this site send, and warnings about your account. We send no advertising.",
+          "3": "To keep the site safe and find faults."
+        }
+      },
+      "shared": {
+        "title": "Trips you share",
+        "items": {
+          "1": "Only the people on a trip can see it until its owner publishes it. Then anyone with the link can see the trip’s name, note, picture, dates, cities, activities with their costs, number of travellers, estimated total and your name, and can copy it.",
+          "2": "Your expenses, target budget, notes on activities and email address are never shown.",
+          "3": "The link stops working when you unpublish the trip. Copies that others made stay theirs."
+        }
+      },
+      "group": {
+        "title": "Trips you plan with others",
+        "items": {
+          "1": "People on the same trip see each other’s names and whether each can edit, never email addresses. They see everything in the plan, including expenses, the target budget and notes, and the ideas and how many voted for and against them.",
+          "2": "Your private budget on a trip is shown to nobody else, not even the owner of the trip. It is never part of a shared page or a copy.",
+          "3": "Invitation links work for 7 days or until they are withdrawn. Someone who opens one and logs in sees the trip’s name and dates and the owner’s name. We store links only in a scrambled form. If a link is sent by email, we do not keep the address with it.",
+          "4": "When you leave a trip or are removed, your votes and private budget are deleted. What you added to the plan and your ideas stay, the ideas without your name."
+        }
+      },
+      "others": {
+        "title": "Who handles data for us",
+        "items": {
+          "1": "Vercel runs the website. It sees technical details of each visit, such as your network address.",
+          "2": "Supabase runs the database.",
+          "3": "GitHub keeps our backups. They are encrypted, so it cannot read them.",
+          "4": "Google (Gmail) delivers our emails, so it handles your email address and their content.",
+          "5": "Sentry receives reports of technical faults, some of them straight from your browser, so it can see your network address. We ask it not to keep that, and leave out cookies, email addresses, the contents of forms and the secret parts of links.",
+          "6": "Pictures come from other sites, such as Unsplash, Wikimedia Commons and the sites travellers link to. Your browser asks them directly, so they see your network address, but not which page you are on.",
+          "7": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
+        }
+      },
+      "assistant": {
+        "title": "The trip assistant",
+        "items": {
+          "1": "Trips may have an assistant, which answers questions with a language model of an outside company. Nothing is sent there until someone on the trip asks something.",
+          "2": "Then our server sends the question, up to three earlier questions with their answers, and the plan: towns, dates, nights, how you travel between towns, the names of activities, and what the check of the trip found.",
+          "3": "It does not send your name, email address or network address, who else is on the trip, the trip’s name, notes, expenses, budgets, costs, times of day or opening hours. Email addresses in questions and names of activities are taken out. Other private things that you write there are sent as they are, so leave them out.",
+          "4": "We do not store questions or answers. They are only in the open page until you reload it or log out. We only count questions, for a day. The outside company handles what it gets under its own terms, and may keep it for a while or use it to improve its service."
+        }
+      },
+      "towns": {
+        "title": "Where the towns come from",
+        "items": {
+          "1": "The list of towns comes from GeoNames (www.geonames.org) under the licence CC BY 4.0. We shortened it and added rough costs.",
+          "2": "We keep a copy of it, so GeoNames does not learn what you search for."
+        }
+      },
+      "places": {
+        "title": "Where places and their pictures come from",
+        "items": {
+          "1": "When someone who is logged in opens a city, our server asks Geoapify (www.geoapify.com) for sights, museums, restaurants and parks near it. It sends the position of the city and those types, and nothing about you. The data is from OpenStreetMap (© OpenStreetMap contributors).",
+          "2": "Our server also asks Wikipedia, Wikidata and Wikimedia Commons for a free picture. It sends the name and position of the city, or the Wikidata number of the place, and nothing about you. The author and licence are shown with the picture.",
+          "3": "We keep the answers, so most visits ask nobody."
+        }
+      },
+      "where": {
+        "title": "Where it is kept",
+        "items": {
+          "1": "The website’s server and database are in central Europe. The companies above may handle some data in other countries, including the United States.",
+          "2": "We keep encrypted backups for 14 days."
+        }
+      },
+      "booking": {
+        "title": "Booking and search links",
+        "items": {
+          "1": "A trip has links to Booking.com, GetYourGuide, Google Flights, Google Maps and Rome2rio. Nothing is sent to them until you press one. Its address then holds town names and, where the site takes them, dates and the number of travellers, and may say that you came from this site."
+        }
+      },
+      "offline": {
+        "title": "Reading trips without a connection",
+        "items": {
+          "1": "So that you can read them offline, your browser keeps a copy of each trip that you open: its name, note, dates, towns, activities with their times, costs and notes, travel between towns, expenses and estimated total. It holds no share links, nobody else’s name and not your private budget. It stays on your device and is not encrypted, so anyone who can use your browser can read it.",
+          "2": "A copy is removed when you log out, delete your account or log in with another one, and when this browser learns that the trip is no longer open to you. It can learn that only while online. Copies are not shown after 30 days without opening the trip, and you can remove them on the page that appears without a connection.",
+          "3": "The app also keeps its own files and that page on the device. It never keeps other pages of the site or answers of our server."
+        }
+      },
+      "cookies": {
+        "title": "Cookies",
+        "items": {
+          "1": "We use one cookie to keep you logged in, and one to remember a language that you choose. There are no advertising or tracking cookies.",
+          "2": "Your browser may keep a change that was not saved yet, and for a day an invitation that you opened. Both are removed when you log out."
+        }
+      },
+      "rights": {
+        "title": "Your choices",
+        "items": {
+          "1": "You can see and change your details in your profile.",
+          "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days. Trips that you own are deleted for everyone on them. Trips of others stay, without your votes and private budgets.",
+          "3": "You can ask us for a copy of your data, or for it to be corrected or deleted. You can also complain to your data protection authority."
+        }
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "description": "The rules for using GlobeTrotter.",
+    "intro": "By using GlobeTrotter you agree to these terms.",
+    "sections": {
+      "account": {
+        "title": "Your account",
+        "items": {
+          "1": "Use an email address that is yours, and keep your password to yourself.",
+          "2": "You can delete your account at any time. We may close accounts that break these terms."
+        }
+      },
+      "use": {
+        "title": "Fair use",
+        "items": {
+          "1": "Do not use the site for anything unlawful, to harm or mislead others, to send unwanted messages, or to try to reach other people’s data.",
+          "2": "Do not overload the site or collect its content automatically."
+        }
+      },
+      "content": {
+        "title": "What you add",
+        "items": {
+          "1": "Your trips stay yours. You allow us to store and show them as far as the site needs.",
+          "2": "When you publish a trip, anyone with its link may see it and make their own copy.",
+          "3": "Only add text and pictures that you may use."
+        }
+      },
+      "estimates": {
+        "title": "Costs and information",
+        "items": {
+          "1": "City costs, activity prices and guide prices are rough estimates. Exchange rates come from the European Central Bank and may be out of date.",
+          "2": "We do not sell or book travel. Check prices, opening times, entry rules and safety with the providers and authorities before you travel.",
+          "3": "Answers of the trip assistant are made by a language model and can be wrong."
+        }
+      },
+      "liability": {
+        "title": "No guarantee",
+        "items": {
+          "1": "The site is free and offered as it is. It may be unavailable or contain mistakes, so keep your own copy of important plans.",
+          "2": "As far as the law allows, we are not liable for losses from using it. Your legal rights as a consumer stay as they are."
+        }
+      },
+      "changes": {
+        "title": "Changes",
+        "items": {
+          "1": "We may change these terms. The date at the top shows when we last did."
+        }
+      }
+    }
+  },
+  "disclosure": {
+    "title": "Booking and search links",
+    "description": "What the links to booking and search sites pass on, and whether this site earns from them.",
+    "intro": "A trip has links that search other sites for a place to stay, for travel and for tickets and tours. Nothing is booked or paid on this site, and it shows no prices from them.",
+    "sections": {
+      "links": {
+        "title": "What a link passes on",
+        "items": {
+          "1": "Only town names, dates and the number of travellers are put in the address of a link, each where the other site takes it. Your name, your email address and what you wrote on the trip are not.",
+          "2": "A link opens the other site in a new tab, and only when you press it. That site then sees your network address and handles it, and whatever you do there, under its own terms and privacy policy."
+        }
+      },
+      "free": {
+        "title": "Money",
+        "items": {
+          "1": "This site does not earn anything from these links."
+        }
+      },
+      "earns": {
+        "title": "Money",
+        "items": {
+          "1": "This site may earn a commission if you book after using some of these links. The other site then knows that you came from this one. Which links are shown does not depend on it."
+        }
+      }
+    }
+  }
+}

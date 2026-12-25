@@ -1,0 +1,98 @@
+{
+  "landing": {
+    "hero": {
+      "eyebrow": "Una experiencia para planear viajes",
+      "title": "Planifica menos. <em>Viaja más.</em>",
+      "text": "Arma un viaje por varias ciudades, encuentra cosas que hacer, controla el coste y comparte el plan terminado.",
+      "start": "Empieza a planear",
+      "demo": "Ver un viaje de ejemplo",
+      "scroll": "Desliza"
+    },
+    "destinations": {
+      "eyebrow": "Destinos destacados",
+      "plan": "Planear un viaje",
+      "choose": "Elige un destino",
+      "coordinates": "{lat} · {lng}",
+      "taglines": {
+        "rome": "Historia, comida y calles en las que perderse vale la pena.",
+        "tokyo": "Barrios bulliciosos, templos tranquilos y una comida increíble.",
+        "paris": "Arte, cafés, arquitectura y largas tardes."
+      }
+    },
+    "journey": {
+      "eyebrow": "La ruta",
+      "title": "Arma un viaje, <em>parada a parada.</em>",
+      "text": "Elige las ciudades y cuánto quedarte. Cambia el orden o las noches y todas las fechas se ajustan.",
+      "nights": "{count, plural, one {# noche} other {# noches}}",
+      "activities": "{count, plural, one {# actividad} other {# actividades}}",
+      "note": "Este es nuestro viaje de ejemplo.",
+      "open": "Abrir el viaje de ejemplo"
+    },
+    "budget": {
+      "eyebrow": "El presupuesto",
+      "title": "Conoce tus <em>números.</em>",
+      "text": "El alojamiento y la comida parten de estimaciones aproximadas. Añade tus costes y compara el total con tu objetivo.",
+      "example": "Cifras de ejemplo",
+      "target": "Presupuesto objetivo",
+      "total": "Total",
+      "left": "Queda",
+      "perDay": "Por día",
+      "accommodation": "Alojamiento",
+      "transport": "Transporte",
+      "activities": "Actividades",
+      "food": "Comida",
+      "miscellaneous": "Varios",
+      "share": "{percent} %"
+    },
+    "day": {
+      "eyebrow": "Día a día",
+      "title": "Cada día, <em>en un solo sitio.</em>",
+      "text": "Pon actividades en un día, con hora o sin ella. Muévelas cuando cambien los planes. Los días vacíos siguen a la vista.",
+      "example": "Un día de ejemplo en Roma",
+      "items": {
+        "breakfast": {
+          "time": "08:00",
+          "title": "Desayuno en Campo de’ Fiori",
+          "type": "Comida",
+          "duration": "1 h"
+        },
+        "forum": {
+          "time": "10:00",
+          "title": "Coliseo y Foro Romano",
+          "type": "Visitas",
+          "duration": "3 h"
+        },
+        "lunch": {
+          "time": "13:30",
+          "title": "Almuerzo en el Trastévere",
+          "type": "Comida",
+          "duration": "1,5 h"
+        },
+        "vatican": {
+          "time": "16:00",
+          "title": "Museos Vaticanos",
+          "type": "Cultura",
+          "duration": "2,5 h"
+        },
+        "dinner": {
+          "time": "20:00",
+          "title": "Cena en Prati",
+          "type": "Comida",
+          "duration": "2 h"
+        }
+      }
+    },
+    "share": {
+      "eyebrow": "Comparte tu viaje",
+      "title": "Un enlace. <em>Así de fácil.</em>",
+      "text": "Publica un viaje para obtener un enlace. Quien lo tenga puede ver el plan y copiarlo con una cuenta gratuita. Tus costes y notas de actividades siguen siendo privados.",
+      "open": "Abrir el viaje de ejemplo"
+    },
+    "cta": {
+      "title": "Tu próxima aventura <em>empieza aquí.</em>",
+      "text": "Regístrate y planea tu primer viaje por varias ciudades.",
+      "start": "Empieza a planear",
+      "note": "Gratis. No hace falta tarjeta."
+    }
+  }
+}

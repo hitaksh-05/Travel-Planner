@@ -5,6 +5,7 @@ import {
   check,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -18,14 +19,20 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { Category } from '../../domain/budget';
 import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
+import { LOCALES } from '../../domain/locale';
+import { TRAVEL_MODES } from '../../domain/travel';
 
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
 export const app = pgSchema('app');
 
-const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
+export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'activities', 'food', 'misc'] as const satisfies Category[];
 const USER_ROLES = ['user', 'admin'] as const;
+const CATALOGUE_KINDS = ['city', 'itinerary'] as const;
+const PLACE_SOURCES = ['geoapify'] as const;
 const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
-const COST_BASES = ['person', 'group'] as const;
+/** There is one owner, so nobody is invited as one. */
+export const GUEST_ROLES = ['editor', 'viewer'] as const;
+export const COST_BASES = ['person', 'group'] as const;
 
 const id = () => uuid().primaryKey().defaultRandom();
 const moment = () => timestamp({ withTimezone: true });
@@ -35,8 +42,17 @@ const updatedAt = () =>
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date());
+/** When an admin made or last edited the row. The catalogue load leaves such rows alone. */
+const adminEditedAt = () => moment();
 /** Whole minor units. JavaScript numbers hold them exactly up to 9 × 10^15. */
 const money = () => bigint({ mode: 'number' });
+
+/** For a picture found at Wikimedia: its author and licence, which must be shown with it, and when one was looked for last. */
+const foundImage = () => ({
+  imageCredit: text(),
+  imageLicence: text(),
+  imageCheckedAt: moment(),
+});
 
 const oneOf = (column: AnyPgColumn, values: readonly string[]): SQL =>
   sql`${column} in (${sql.raw(values.map((value) => `'${value}'`).join(', '))})`;
@@ -58,10 +74,20 @@ export const users = app.table(
     image: text(),
     currency: text().notNull().default('INR'),
     role: text({ enum: USER_ROLES }).notNull().default('user'),
+    /** Not a person: the owner of the demo trip. */
+    isSystem: boolean().notNull().default(false),
+    /** The language of emails to this person. Null for accounts from before there was a choice. */
+    locale: text({ enum: LOCALES }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [check('users_currency', currencyCode(t.currency)), check('users_role', oneOf(t.role, USER_ROLES))],
+  (t) => [
+    check('users_currency', currencyCode(t.currency)),
+    check('users_role', oneOf(t.role, USER_ROLES)),
+    check('users_locale', oneOf(t.locale, LOCALES)),
+    // Every way to log in starts with an email address, so nobody can log in to an account that has none.
+    check('users_system', sql`not ${t.isSystem} or (${t.role} = 'user' and position('@' in ${t.email}) = 0)`),
+  ],
 );
 const userId = () =>
   uuid()
@@ -133,12 +159,28 @@ export const cities = app.table(
     lat: doublePrecision().notNull(),
     lng: doublePrecision().notNull(),
     imageUrl: text(),
+    ...foundImage(),
     description: text().notNull(),
     costLevel: text({ enum: COST_LEVELS }).notNull(),
     dailyCostInr: integer().notNull(),
     popularity: integer().notNull().default(0),
+    /** Its number at GeoNames. Null for a city that is not there, or that an admin made. */
+    geonameId: integer().unique('cities_geoname_id'),
+    /** Such as `Europe/Paris`. */
+    timeZone: text(),
+    /** State or province. */
+    admin: text().notNull().default(''),
+    /** 0 if unknown. */
+    population: integer().notNull().default(0),
+    /** What search looks in. A trigger writes it; see `citySearch`. */
+    search: text().notNull().default(''),
+    adminEditedAt: adminEditedAt(),
   },
   (t) => [
+    // For `POPULAR_FIRST`. PostgreSQL uses it only if the nulls, of which there are none, are where that has them.
+    index('cities_by_popularity').on(t.popularity.desc().nullsFirst(), t.population.desc().nullsFirst(), t.name, t.key),
+    index('cities_search').using('gin', sql`${t.search} app.gin_trgm_ops`),
+    check('cities_population', sql`${t.population} >= 0`),
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
     check('cities_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
     check('cities_cost_level', oneOf(t.costLevel, COST_LEVELS)),
@@ -159,17 +201,50 @@ export const activities = app.table(
     category: text({ enum: ACTIVITY_CATEGORIES }).notNull(),
     description: text().notNull(),
     imageUrl: text(),
-    /** Per person. */
-    costInr: integer().notNull(),
+    ...foundImage(),
+    /** Per person. Null means unknown, never free. */
+    costInr: integer(),
     durationMin: integer().notNull(),
+    /** Where a place was found. Null for those in `lib/data`, and then so is everything below. */
+    source: text({ enum: PLACE_SOURCES }),
+    /** Its id there. Two towns near each other can both have it, each with a row of its own. */
+    placeId: text(),
+    lat: doublePrecision(),
+    lng: doublePrecision(),
+    /** As OpenStreetMap writes them, such as `Mo-Fr 09:00-17:00`. */
+    openingHours: text(),
+    /** Its entry at Wikidata, such as `Q243`. */
+    wikidataId: text(),
   },
   (t) => [
     index().on(t.cityId),
+    uniqueIndex('activities_place').on(t.cityId, t.placeId),
+    check('activities_source', oneOf(t.source, PLACE_SOURCES)),
+    check('activities_position', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
     check('activities_category', oneOf(t.category, ACTIVITY_CATEGORIES)),
     check('activities_cost', sql`${t.costInr} >= 0`),
     check('activities_duration', sql`${t.durationMin} > 0`),
   ],
 );
+
+/** When the places of a city were fetched. Also makes sure that only one server does so at a time. */
+export const cityPlaceFetches = app.table('city_place_fetches', {
+  cityId: uuid()
+    .primaryKey()
+    .references(() => cities.id, { onDelete: 'cascade' }),
+  /** Set while a fetch is under way. */
+  startedAt: moment(),
+  /** The last one that worked. */
+  fetchedAt: moment(),
+  /** Set after one that failed: not again before then. */
+  retryAt: moment(),
+});
+
+/** Credits spent at the places service per UTC day, to stay within its free plan. */
+export const dailyCredits = app.table('daily_credits', {
+  day: date({ mode: 'string' }).primaryKey(),
+  credits: integer().notNull().default(0),
+});
 
 export const itineraries = app.table(
   'itineraries',
@@ -188,6 +263,7 @@ export const itineraries = app.table(
     costBreakdown: jsonb().$type<CostBreakdown>().notNull(),
     featured: boolean().notNull().default(false),
     published: boolean().notNull().default(true),
+    adminEditedAt: adminEditedAt(),
   },
   (t) => [
     check('itineraries_budget_category', oneOf(t.budgetCategory, BUDGET_CATEGORIES)),
@@ -222,6 +298,26 @@ export const itineraryDays = app.table(
   ],
 );
 
+/**
+ * Catalogue items that an admin deleted, so that the catalogue load does not
+ * bring them back. A row stays when an admin makes an item with the same key:
+ * that one is the admin's, and the load must not touch it.
+ */
+export const catalogueDeletions = app.table(
+  'catalogue_deletions',
+  {
+    kind: text({ enum: CATALOGUE_KINDS }).notNull(),
+    key: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.key] }), check('catalogue_deletions_kind', oneOf(t.kind, CATALOGUE_KINDS))],
+);
+
+/** Which version of a data file was loaded last, so that a release loads it only when it has changed. */
+export const loadedData = app.table('loaded_data', {
+  name: text().primaryKey(),
+  version: text().notNull(),
+});
+
 export const savedCities = app.table(
   'saved_cities',
   {
@@ -250,7 +346,7 @@ export const trips = app.table(
   'trips',
   {
     id: id(),
-    /** Also the owner in stage 1. Deleting this user deletes the trip. */
+    /** Always the owner. Deleting this user deletes the trip, for all its members. */
     createdBy: userId(),
     /** Chosen by the browser, so that sending the same trip twice creates it once. */
     clientToken: uuid().notNull(),
@@ -304,6 +400,107 @@ export const tripMembers = app.table(
   ],
 );
 
+/** Links that let people join a trip. Anyone who has one can use it until it expires or is withdrawn. */
+export const tripInvites = app.table(
+  'trip_invites',
+  {
+    id: id(),
+    tripId: tripId(),
+    role: text({ enum: GUEST_ROLES }).notNull(),
+    /** Of the secret in the link, which itself is stored nowhere. */
+    tokenHash: text().notNull().unique('trip_invites_token'),
+    expiresAt: moment().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.tripId), check('trip_invites_role', oneOf(t.role, GUEST_ROLES))],
+);
+
+/** A town or, with a name, an activity in that town that someone suggests for the trip. */
+export const tripIdeas = app.table(
+  'trip_ideas',
+  {
+    id: id(),
+    tripId: tripId(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'cascade' }),
+    /** Empty for the member's own activities, and for towns. */
+    activityId: uuid().references(() => activities.id, { onDelete: 'set null' }),
+    name: text(),
+    note: text().notNull().default(''),
+    /** Empty once the account is deleted. */
+    createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.tripId),
+    index().on(t.cityId),
+    index().on(t.activityId),
+    index().on(t.createdBy),
+    check('trip_ideas_activity', sql`${t.activityId} is null or ${t.name} is not null`),
+  ],
+);
+
+/** What belongs to one member of a trip. It goes when they leave, however that happens. */
+const memberOf = (t: { tripId: AnyPgColumn; userId: AnyPgColumn }, name: string) =>
+  foreignKey({ name, columns: [t.tripId, t.userId], foreignColumns: [tripMembers.tripId, tripMembers.userId] }).onDelete('cascade');
+
+export const ideaVotes = app.table(
+  'idea_votes',
+  {
+    ideaId: uuid()
+      .notNull()
+      .references(() => tripIdeas.id, { onDelete: 'cascade' }),
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    inFavour: boolean().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ideaId, t.userId] }), index().on(t.tripId, t.userId), memberOf(t, 'idea_votes_member')],
+);
+
+/**
+ * What a member plans to spend themselves. Private: only `group/myBudget.ts` reads
+ * this and the next table, and only for that member. Not even the owner may learn
+ * that there is anything.
+ */
+export const privateBudgets = app.table(
+  'private_budgets',
+  {
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    /** Of every amount in it. The trip's own can change without it, because others change that. */
+    currency: text().notNull(),
+    targetMinor: money(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tripId, t.userId] }),
+    memberOf(t, 'private_budgets_member'),
+    check('private_budgets_currency', currencyCode(t.currency)),
+    check('private_budgets_target', sql`${t.targetMinor} >= 0`),
+  ],
+);
+
+export const privateExpenses = app.table(
+  'private_expenses',
+  {
+    id: id(),
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    title: text().notNull(),
+    amountMinor: money().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.tripId, t.userId),
+    foreignKey({
+      name: 'private_expenses_budget',
+      columns: [t.tripId, t.userId],
+      foreignColumns: [privateBudgets.tripId, privateBudgets.userId],
+    }).onDelete('cascade'),
+    check('private_expenses_amount', sql`${t.amountMinor} >= 0`),
+  ],
+);
+
 export const expenses = app.table(
   'expenses',
   {
@@ -346,6 +543,54 @@ export const stops = app.table(
   ],
 );
 
+/**
+ * What the traveller chose or entered for the way from a stop to the next one.
+ * It only counts while the two are neighbours; a pair without a row has a suggestion.
+ */
+export const tripLegs = app.table(
+  'trip_legs',
+  {
+    tripId: tripId(),
+    fromStopId: uuid()
+      .primaryKey()
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    toStopId: uuid()
+      .notNull()
+      .unique('trip_legs_to_stop')
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    mode: text({ enum: TRAVEL_MODES }).notNull(),
+    /** On the clocks of the city it starts from. */
+    departDate: date({ mode: 'string' }),
+    /** `HH:MM`. */
+    departTime: text(),
+    /** On the clocks of the city it goes to. */
+    arriveDate: date({ mode: 'string' }),
+    arriveTime: text(),
+    /** For the whole group. Empty means unknown. */
+    costMinor: money(),
+    /** Of the cost. An older version of the app can change the currency of the trip without it. */
+    costCurrency: text(),
+  },
+  (t) => [
+    index().on(t.tripId),
+    check('trip_legs_mode', oneOf(t.mode, TRAVEL_MODES)),
+    check('trip_legs_stops', sql`${t.fromStopId} <> ${t.toStopId}`),
+    check('trip_legs_depart', sql`(${t.departDate} is null) = (${t.departTime} is null)`),
+    check('trip_legs_arrive', sql`(${t.arriveDate} is null) = (${t.arriveTime} is null)`),
+    check('trip_legs_depart_time', sql`${t.departTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check('trip_legs_arrive_time', sql`${t.arriveTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check('trip_legs_cost', sql`${t.costMinor} >= 0`),
+    check('trip_legs_cost_currency', sql`(${t.costMinor} is null) = (${t.costCurrency} is null)`),
+  ],
+);
+
+/** What people do not want to be told again about a trip. The keys are those of `Finding`. */
+export const dismissedFindings = app.table(
+  'dismissed_findings',
+  { tripId: tripId(), key: text().notNull() },
+  (t) => [primaryKey({ columns: [t.tripId, t.key] })],
+);
+
 export const plannedActivities = app.table(
   'planned_activities',
   {
@@ -363,7 +608,8 @@ export const plannedActivities = app.table(
     /** `HH:MM`. */
     startTime: text(),
     durationMin: integer(),
-    costMinor: money().notNull().default(0),
+    /** Null means unknown, never free. */
+    costMinor: money(),
     costBasis: text({ enum: COST_BASES }).notNull().default('person'),
     note: text().notNull().default(''),
     position: integer().notNull(),

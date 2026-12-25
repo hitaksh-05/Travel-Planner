@@ -1,0 +1,33 @@
+{
+  "sharedTrip": {
+    "badge": "Shared trip",
+    "by": "Planned by",
+    "dates": "Dates",
+    "travellers": "Travellers",
+    "total": "Estimated total",
+    "totalNote": "A rough estimate of accommodation and food, plus the activities on this page. The planner’s own expenses and travel costs are not included.",
+    "about": "About this trip",
+    "route": "The route",
+    "plan": "Day by day",
+    "noCities": "No cities yet.",
+    "noActivities": "No activities planned here.",
+    "notScheduled": "Not scheduled",
+    "perPerson": "per person",
+    "perGroup": "for the group",
+    "priceUnknown": "price unknown",
+    "free": "free",
+    "unpriced": "{count, plural, one {# activity has no price and is not included.} other {# activities have no price and are not included.}}",
+    "copyLink": "Copy this trip",
+    "copy": {
+      "title": "Copy this trip",
+      "text": "Makes a private trip of your own with the same cities, nights, ways of travelling, activities, travellers and currency. The planner’s private figures are not copied. Notes, expenses and target budget start empty, and are yours to fill in.",
+      "startDate": "Start date",
+      "ends": "Ends on {date}",
+      "submit": "Copy this trip",
+      "busy": "Copying the trip…",
+      "logIn": "Log in",
+      "signUp": "Sign up to copy it",
+      "logInText": "You need a free account to copy this trip. You will come back to this page."
+    }
+  }
+}

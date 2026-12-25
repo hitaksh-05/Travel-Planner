@@ -1,0 +1,3 @@
+ALTER TABLE "app"."trip_legs" ADD COLUMN "cost_currency" text;--> statement-breakpoint
+UPDATE "app"."trip_legs" SET "cost_currency" = "trips"."currency" FROM "app"."trips" WHERE "trips"."id" = "trip_legs"."trip_id" AND "cost_minor" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "app"."trip_legs" ADD CONSTRAINT "trip_legs_cost_currency" CHECK (("app"."trip_legs"."cost_minor" is null) = ("app"."trip_legs"."cost_currency" is null));

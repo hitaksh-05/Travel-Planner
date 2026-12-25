@@ -1,0 +1,91 @@
+{
+  "trip": {
+    "budget": {
+      "summary": "Budget",
+      "total": "Estimated total",
+      "perDay": "Average per day",
+      "target": "Your target",
+      "noTarget": "No target set",
+      "setTarget": "Set one in the trip’s details",
+      "left": "{amount} left of your target of {target}",
+      "over": "{amount} over your target of {target}",
+      "breakdown": "Where it goes",
+      "categories": {
+        "accommodation": "Accommodation",
+        "transport": "Transport",
+        "food": "Food",
+        "activities": "Activities",
+        "misc": "Miscellaneous"
+      },
+      "allEstimate": "Rough estimate",
+      "partEstimate": "{amount} of it is a rough estimate",
+      "share": "{percent}%",
+      "estimates": {
+        "title": "Rough estimates",
+        "text": "Worked out from each city’s average daily cost for everyone on the trip. Switch one off once your own expenses cover it.",
+        "accommodation": "Accommodation, per night",
+        "food": "Food, per day",
+        "off": "Off",
+        "amount": "{amount}, rough estimate"
+      },
+      "days": {
+        "title": "Day by day",
+        "chart": "Cost of each day of the trip, in a chart. The table below it has the same amounts.",
+        "table": "Show as a table",
+        "day": "Day",
+        "cost": "Cost",
+        "unscheduled": "The total also has {amount} for activities without a day."
+      },
+      "expenses": {
+        "title": "Expenses",
+        "text": "What you paid or expect to pay, for the whole group.",
+        "none": "No expenses yet. Add bookings, tickets or anything else you pay for.",
+        "noneYet": "No expenses yet.",
+        "add": "Add an expense",
+        "name": "What is it for?",
+        "nameExample": "For example: train to Rome",
+        "amount": "Amount",
+        "amountHint": "In {currency}, for the whole group",
+        "category": "Category",
+        "day": "Day (optional)",
+        "noDay": "No day: spread over the trip",
+        "outside": "{date}, outside the trip, so spread over all days",
+        "outsideOption": "{date} (outside the trip)",
+        "spread": "Spread over all days",
+        "submit": "Add expense",
+        "added": "“{name}” was added.",
+        "edit": "Edit {name}",
+        "remove": "Remove {name}",
+        "removeTitle": "Remove this expense?",
+        "removeText": "“{name}” ({amount}) will be removed. Rough estimates stay as they are now. This cannot be undone.",
+        "removeAction": "Remove",
+        "replace": "Does this replace the rough estimate for {category}?",
+        "replaceAmount": "Does this replace the rough estimate for {category} ({amount})?",
+        "replaceYes": "Yes, count only what I enter",
+        "replaceNo": "No, keep the estimate and add this to it",
+        "replaceNames": {
+          "accommodation": "accommodation",
+          "food": "food"
+        }
+      },
+      "save": {
+        "title": "Ways to save",
+        "text": "These are your largest costs, so changing one of them makes the most difference. Nothing is changed until you do it.",
+        "none": "There are no costs yet.",
+        "estimate": "{category}, rough estimate",
+        "expense": "Expense",
+        "activity": "Activity in {city}",
+        "travel": "Travel"
+      },
+      "currency": {
+        "title": "Currency",
+        "text": "All amounts of this trip are in {currency}.",
+        "label": "Currency",
+        "change": "Change to {currency}",
+        "confirmTitle": "Change the currency to {currency}?",
+        "confirmText": "This converts every amount of the trip once, at the latest exchange rate: activities, expenses, estimates and your target. Changing back later can give slightly different amounts.",
+        "convert": "Convert"
+      }
+    }
+  }
+}

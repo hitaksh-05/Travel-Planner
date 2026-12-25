@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from '../testing';
 import { createDb, type Db } from './client';
@@ -64,7 +68,7 @@ describe('schema', () => {
     await expect(Promise.all([migrateDatabase(url), migrateDatabase(url)])).resolves.toBeDefined();
   });
 
-  it('moves an accent extension that is already installed elsewhere, as Supabase may have done', async () => {
+  it('moves extensions that are already installed elsewhere, as Supabase may have done', async () => {
     const name = 'globetrotter_extension_test';
     const url = new URL(process.env.DATABASE_URL!);
     url.pathname = name;
@@ -74,11 +78,69 @@ describe('schema', () => {
     try {
       await other.execute(sql`create schema extensions`);
       await other.execute(sql`create extension unaccent with schema extensions`);
+      await other.execute(sql`create extension pg_trgm with schema extensions`);
       await migrateDatabase(url.href);
       const { rows } = await other.execute(sql`select app.unaccent('Málaga') as plain`);
       expect(rows).toEqual([{ plain: 'Malaga' }]);
     } finally {
       await other.$client.end();
+      await db.execute(sql.raw(`drop database ${name}`));
+    }
+  });
+
+  it('updates a database that has data, changing none of it', async () => {
+    const name = 'globetrotter_upgrade_test';
+    const url = new URL(process.env.DATABASE_URL!);
+    url.pathname = name;
+    await db.execute(sql.raw(`drop database if exists ${name}`));
+    await db.execute(sql.raw(`create database ${name}`));
+    const old = createDb(url.href, 1);
+    const migrationsFolder = mkdtempSync(path.join(tmpdir(), 'migrations-'));
+    try {
+      // The first release: only its migration, and rows as it wrote them.
+      cpSync(path.join(import.meta.dirname, 'migrations'), migrationsFolder, { recursive: true });
+      const journalFile = path.join(migrationsFolder, 'meta/_journal.json');
+      const journal = JSON.parse(readFileSync(journalFile, 'utf8'));
+      writeFileSync(journalFile, JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }));
+      await migrate(old, { migrationsFolder, migrationsSchema: 'app', migrationsTable: '__migrations' });
+      await old.execute(sql`insert into app.users (name, email, role) values ('A', 'a@example.test', 'admin')`);
+      await old.execute(sql`
+        insert into app.cities
+          (key, name, country_name, country_code, region, lat, lng, description, cost_level, daily_cost_inr)
+        values ('rome', 'Rome', 'Italy', 'IT', 'Europe', 41.9, 12.5, 'Old', 'moderate', 1)`);
+      await old.execute(sql`
+        with u as (insert into app.users (name, email) values ('B', 'b@example.test') returning id),
+          t as (insert into app.trips (created_by, client_token, title, start_date, end_date)
+            select id, gen_random_uuid(), 'T', '2027-01-01', '2027-01-02' from u returning id),
+          s as (insert into app.stops (trip_id, city_id, position, nights)
+            select t.id, c.id, 0, 1 from t, app.cities c returning id),
+          a as (insert into app.activities (key, city_id, name, category, description, cost_inr, duration_min)
+            select 'free', id, 'Free', 'other', '', 0, 60 from app.cities returning id)
+        insert into app.planned_activities (stop_id, activity_id, name, cost_minor, position)
+        select s.id, null::uuid, 'Left empty', 0, 0 from s
+        union all select s.id, null, 'Priced', 5, 1 from s
+        union all select s.id, a.id, 'Free', 0, 2 from s, a`);
+      const read = async () => [
+        ...(await old.execute(sql`select to_jsonb(u) as row from app.users u where name = 'A'`)).rows,
+        ...(await old.execute(sql`select to_jsonb(c) as row from app.cities c`)).rows,
+      ].map(({ row }) => row as object);
+      const before = await read();
+
+      await migrateDatabase(url.href);
+      expect(await read()).toEqual([
+        { ...before[0], is_system: false, locale: null },
+        {
+          ...before[1], admin_edited_at: null, geoname_id: null, time_zone: null, admin: '', population: 0,
+          image_credit: null, image_licence: null, image_checked_at: null,
+          search: '\nrome\n\n\titaly\n',
+        },
+      ]);
+      // An empty cost was stored as 0, which now means free.
+      const { rows } = await old.execute(sql`select name, cost_minor::int as cost from app.planned_activities order by position`);
+      expect(rows).toEqual([{ name: 'Left empty', cost: null }, { name: 'Priced', cost: 5 }, { name: 'Free', cost: 0 }]);
+    } finally {
+      rmSync(migrationsFolder, { recursive: true });
+      await old.$client.end();
       await db.execute(sql.raw(`drop database ${name}`));
     }
   });

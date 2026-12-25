@@ -8,7 +8,7 @@ import { accounts, sessions, users, verifications } from '../db/schema';
 import { env } from '../env';
 import { AppError } from '../errors';
 import { describeError, logger } from '../logger';
-import { sendLink } from '../mail/service';
+import { emailLocale, sendLink } from '../mail/service';
 import { clearLinks } from './links';
 import { endSessions } from './passwords';
 
@@ -39,7 +39,8 @@ export function createAuth() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url, token }) => {
         const returnTo = safeReturnTo(new URL(url).searchParams.get('callbackURL'));
-        await sendLink('reset', user.email, '/reset-password', { token, returnTo });
+        const locale = await emailLocale(user.id);
+        await sendLink('reset', user.email, '/reset-password', { token, returnTo, locale });
       },
       onPasswordReset: async ({ user }) => {
         await endSessions(user.id);
@@ -53,6 +54,10 @@ export function createAuth() {
         currency: { type: 'string', input: false, required: false },
         role: { type: ['user', 'admin'], input: false, required: false },
       },
+    },
+    // Neither the browser nor the address is stored, as the privacy policy says.
+    databaseHooks: {
+      session: { create: { before: async (session) => ({ data: { ...session, userAgent: null, ipAddress: null } }) } },
     },
     verification: { storeIdentifier: 'hashed' },
     advanced: {

@@ -1,0 +1,91 @@
+{
+  "trip": {
+    "budget": {
+      "summary": "Presupuesto",
+      "total": "Total estimado",
+      "perDay": "Media por día",
+      "target": "Tu objetivo",
+      "noTarget": "Sin objetivo",
+      "setTarget": "Fija uno en los datos del viaje",
+      "left": "Quedan {amount} de tu objetivo de {target}",
+      "over": "{amount} por encima de tu objetivo de {target}",
+      "breakdown": "En qué se gasta",
+      "categories": {
+        "accommodation": "Alojamiento",
+        "transport": "Transporte",
+        "food": "Comida",
+        "activities": "Actividades",
+        "misc": "Varios"
+      },
+      "allEstimate": "Estimación aproximada",
+      "partEstimate": "{amount} de esto es una estimación aproximada",
+      "share": "{percent} %",
+      "estimates": {
+        "title": "Estimaciones aproximadas",
+        "text": "Calculadas con el coste medio diario de cada ciudad para todos los del viaje. Desactiva una cuando tus propios gastos la cubran.",
+        "accommodation": "Alojamiento, por noche",
+        "food": "Comida, por día",
+        "off": "Desactivada",
+        "amount": "{amount}, estimación aproximada"
+      },
+      "days": {
+        "title": "Día a día",
+        "chart": "Coste de cada día del viaje, en un gráfico. La tabla de abajo tiene los mismos importes.",
+        "table": "Ver como tabla",
+        "day": "Día",
+        "cost": "Coste",
+        "unscheduled": "El total incluye además {amount} de actividades sin día."
+      },
+      "expenses": {
+        "title": "Gastos",
+        "text": "Lo que pagaste o piensas pagar, para todo el grupo.",
+        "none": "Aún no hay gastos. Añade reservas, entradas o cualquier otra cosa que pagues.",
+        "noneYet": "Aún no hay gastos.",
+        "add": "Añadir un gasto",
+        "name": "¿Para qué es?",
+        "nameExample": "Por ejemplo: tren a Roma",
+        "amount": "Importe",
+        "amountHint": "En {currency}, para todo el grupo",
+        "category": "Categoría",
+        "day": "Día (opcional)",
+        "noDay": "Sin día: se reparte en el viaje",
+        "outside": "{date}, fuera del viaje, así que se reparte entre todos los días",
+        "outsideOption": "{date} (fuera del viaje)",
+        "spread": "Repartido entre todos los días",
+        "submit": "Añadir gasto",
+        "added": "Se añadió «{name}».",
+        "edit": "Editar {name}",
+        "remove": "Quitar {name}",
+        "removeTitle": "¿Quitar este gasto?",
+        "removeText": "Se quitará «{name}» ({amount}). Las estimaciones quedan como están. No se puede deshacer.",
+        "removeAction": "Quitar",
+        "replace": "¿Sustituye a la estimación aproximada de {category}?",
+        "replaceAmount": "¿Sustituye a la estimación aproximada de {category} ({amount})?",
+        "replaceYes": "Sí, contar solo lo que escribo",
+        "replaceNo": "No, mantener la estimación y sumar esto",
+        "replaceNames": {
+          "accommodation": "alojamiento",
+          "food": "comida"
+        }
+      },
+      "save": {
+        "title": "Formas de ahorrar",
+        "text": "Son tus costes más altos, así que cambiar uno es lo que más se nota. Nada cambia hasta que lo hagas.",
+        "none": "Aún no hay costes.",
+        "estimate": "{category}, estimación aproximada",
+        "expense": "Gasto",
+        "activity": "Actividad en {city}",
+        "travel": "Desplazamiento"
+      },
+      "currency": {
+        "title": "Moneda",
+        "text": "Todos los importes de este viaje están en {currency}.",
+        "label": "Moneda",
+        "change": "Cambiar a {currency}",
+        "confirmTitle": "¿Cambiar la moneda a {currency}?",
+        "confirmText": "Esto convierte una vez todos los importes del viaje al último tipo de cambio: actividades, gastos, estimaciones y tu objetivo. Si vuelves atrás, los importes pueden variar un poco.",
+        "convert": "Convertir"
+      }
+    }
+  }
+}

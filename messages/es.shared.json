@@ -1,0 +1,33 @@
+{
+  "sharedTrip": {
+    "badge": "Viaje compartido",
+    "by": "Planeado por",
+    "dates": "Fechas",
+    "travellers": "Viajeros",
+    "total": "Total estimado",
+    "totalNote": "Una estimación aproximada de alojamiento y comida, más las actividades de esta página. No incluye los gastos propios de quien lo planeó ni los de desplazamiento.",
+    "about": "Sobre este viaje",
+    "route": "La ruta",
+    "plan": "Día a día",
+    "noCities": "Aún no hay ciudades.",
+    "noActivities": "No hay actividades previstas aquí.",
+    "notScheduled": "Sin día",
+    "perPerson": "por persona",
+    "perGroup": "para el grupo",
+    "priceUnknown": "precio desconocido",
+    "free": "gratis",
+    "unpriced": "{count, plural, one {# actividad no tiene precio y no está incluida.} other {# actividades no tienen precio y no están incluidas.}}",
+    "copyLink": "Copiar este viaje",
+    "copy": {
+      "title": "Copiar este viaje",
+      "text": "Crea un viaje privado tuyo con las mismas ciudades, noches, formas de viajar, actividades, viajeros y moneda. Las cifras privadas de quien lo planeó no se copian. Notas, gastos y presupuesto objetivo empiezan vacíos, para que los rellenes.",
+      "startDate": "Fecha de inicio",
+      "ends": "Termina el {date}",
+      "submit": "Copiar este viaje",
+      "busy": "Copiando el viaje…",
+      "logIn": "Iniciar sesión",
+      "signUp": "Regístrate para copiarlo",
+      "logInText": "Necesitas una cuenta gratuita para copiar este viaje. Volverás a esta página."
+    }
+  }
+}

@@ -24,6 +24,7 @@ import * as background from '../background';
 import * as mailer from '../mail/mailer';
 import type { Mail } from '../mail/mailer';
 import { callRoute, testDb } from '../testing';
+import { POST as chooseLanguage } from '@/app/api/v1/language/route';
 import { makeAdmin } from './admin';
 import { createAuth } from './betterAuth';
 
@@ -72,7 +73,7 @@ const EMAIL = 'ana@example.test';
 const PASSWORD = 'correct horse 1';
 const ana = { name: 'Ana', email: EMAIL, password: PASSWORD };
 
-type Options = { cookie?: string; address?: string; origin?: string | null };
+type Options = { cookie?: string; address?: string; origin?: string | null; language?: string };
 const post = (path: string, body: unknown = {}, options: Options = {}) =>
   callRoute(POST, { body, params: { all: path.split('/') as never }, ...options });
 
@@ -93,7 +94,7 @@ function link(sent: Mail): URL {
   expect(sent.html).toContain(url.replaceAll('&', '&amp;'));
   return new URL(url);
 }
-const token = (sent: Mail) => link(sent).searchParams.get('token')!;
+const token = (sent: Mail) => new URLSearchParams(link(sent).hash.slice(1)).get('token')!;
 const confirm = (sent: Mail) => post('verify-email', { token: token(sent) });
 
 const changeEmail = (cookie: string, email: string, password = PASSWORD) =>
@@ -144,6 +145,18 @@ describe('signing up', () => {
     expect(await db.$count(users)).toBe(0);
   });
 
+  it.each([
+    ['Ana\nBen', 'line_break'],
+    ['Ana\u2028Ben', 'line_break'],
+    ['\u200b\u3164', 'invisible'],
+    ['x'.repeat(101), 'too_big'],
+  ])('refuses the name %j', async (name, code) => {
+    const { status, json } = await post('sign-up/email', { ...ana, name });
+    expect(status).toBe(400);
+    expect(issues(json)).toEqual([{ path: 'name', code }]);
+    expect(await db.$count(users)).toBe(0);
+  });
+
   it.each(['qzvjxkwb', 'x'.repeat(128), '😀'.repeat(128)])('accepts the password %s', async (password) => {
     await signUp({ password });
     expect((await logIn(password)).status).toBe(200);
@@ -178,6 +191,19 @@ describe('signing up', () => {
     expect(log.mock.calls.flat().join()).toContain('confirmation_not_sent');
     expect(log.mock.calls.flat().join()).not.toContain(EMAIL);
     log.mockRestore();
+  });
+
+  it('keeps secrets of emailed links out of what is sent to the server, and so out of its logs', async () => {
+    const cookie = await signUp({ returnTo: '/trips' });
+    await post('request-password-reset', { email: EMAIL, returnTo: '/trips' });
+    await changeEmail(cookie, 'new@example.test');
+    const links = mail.filter(({ text }) => text.includes('http')).map(link);
+    expect(links.map(({ pathname, search }) => pathname + search)).toEqual([
+      '/confirm-email?returnTo=%2Ftrips',
+      '/reset-password?returnTo=%2Ftrips',
+      '/confirm-email',
+    ]);
+    for (const { hash } of links) expect(hash).toMatch(/^#token=[\w%.~-]{20,}$/);
   });
 
   it('puts the page to return to in the link, but only one on this site', async () => {
@@ -254,6 +280,35 @@ describe('sessions', () => {
     const cookie = await signUp();
     await db.update(sessions).set({ expiresAt: sql`now() - interval '1 second'` });
     expect((await me(cookie)).status).toBe(401);
+  });
+});
+
+describe('what is kept about a login', () => {
+  it('never says which browser or address it came from', async () => {
+    const check = async (count: number) => {
+      const rows = await db.select().from(sessions);
+      expect(rows.map(({ userAgent, ipAddress }) => [userAgent, ipAddress])).toEqual(Array(count).fill([null, null]));
+    };
+    const address = '192.0.2.7';
+    let cookie = jar((await post('sign-up/email', ana, { address })).cookies);
+    await check(1);
+    expect((await logIn(PASSWORD, { address })).status).toBe(200);
+    await check(2);
+    const passwords = { currentPassword: PASSWORD, newPassword: 'a new password 2' };
+    const changed = await post('change-password', passwords, { cookie, address });
+    expect(changed.status).toBe(200);
+    cookie = jar(changed.cookies);
+    await check(1);
+    expect((await changeEmail(cookie, 'new@example.test', 'a new password 2')).status).toBe(200);
+    expect((await confirm(mail.at(-1)!)).status).toBe(200);
+    expect((await me(cookie)).json.email).toBe('new@example.test');
+    await check(1);
+    await post('request-password-reset', { email: 'new@example.test' }, { address });
+    const reset = { token: token(mail.at(-1)!), password: 'a third password 3' };
+    expect((await post('reset-password', reset, { address })).status).toBe(200);
+    await check(0);
+    await post('sign-in/email', { email: 'new@example.test', password: 'a third password 3' }, { address });
+    await check(1);
   });
 });
 
@@ -499,6 +554,9 @@ describe('changing an email address', () => {
     const [notice] = sentTo(EMAIL);
     expect(notice.subject).toMatch(/being changed/);
     expect(notice.text).toMatch(/reset your password/i);
+    // A reset does not undo a change that is confirmed already, so there is someone to write to.
+    expect(notice.text).toMatch(/if the new address is not confirmed yet/);
+    for (const part of [notice.text, notice.html]) expect(part).toContain('write to contact@example.test');
     expect(notice.text + notice.html).not.toMatch(/https?:|href|thief/);
   });
 
@@ -715,5 +773,37 @@ describe('make-admin', () => {
     await makeAdmin(db, 'ANA@example.test');
     expect((await me(cookie)).json.role).toBe('admin');
     expect(await db.$count(users, and(eq(users.role, 'admin'), eq(users.email, EMAIL)))).toBe(1);
+  });
+});
+
+describe('the language of emails', () => {
+  const storedLocale = async () => (await db.select({ locale: users.locale }).from(users))[0].locale;
+  const choose = (locale: string, cookie?: string) => callRoute(chooseLanguage, { body: { locale }, cookie });
+
+  it('is the one of the sign-up, and stays for later ones', async () => {
+    await post('sign-up/email', ana, { language: 'fr-FR,fr;q=0.9' });
+    expect(await storedLocale()).toBe('fr');
+    await post('request-password-reset', { email: EMAIL }, { language: 'es' });
+    expect(mail.map(({ subject }) => subject)).toEqual(['Confirmez votre adresse e-mail', 'Réinitialisez votre mot de passe']);
+  });
+
+  it('of an account without one is the one of the request', async () => {
+    await signUp();
+    await db.update(users).set({ locale: null });
+    await post('request-password-reset', { email: EMAIL }, { language: 'es' });
+    expect(mail.at(-1)!.subject).toBe('Restablece tu contraseña');
+  });
+
+  it('follows the choice of someone who is logged in, which is kept in a cookie', async () => {
+    const cookie = await signUp();
+    const chosen = await choose('hi', cookie);
+    expect(chosen.status).toBe(200);
+    expect(chosen.cookies.join()).toMatch(/locale=hi; Path=\/; Max-Age=31536000; HttpOnly; SameSite=Lax/);
+    expect(await storedLocale()).toBe('hi');
+  });
+
+  it('can be chosen without an account, but only one that there is', async () => {
+    expect((await choose('es')).status).toBe(200);
+    expect((await choose('de')).status).toBe(400);
   });
 });

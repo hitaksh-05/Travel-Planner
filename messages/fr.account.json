@@ -1,0 +1,75 @@
+{
+  "account": {
+    "aside": {
+      "loginTitle": "Tout grand voyage <em>commence quelque part.</em>",
+      "loginText": "Connectez-vous pour retrouver vos voyages.",
+      "signupTitle": "Votre voyage <em>commence aujourd’hui.</em>",
+      "signupText": "Créez un compte gratuit et préparez un voyage à travers plusieurs villes.",
+      "points": {
+        "route": "Plusieurs villes en un voyage",
+        "days": "Un programme pour chaque jour",
+        "budget": "Coûts estimés et réels",
+        "share": "Un lien pour partager votre programme"
+      }
+    },
+    "login": {
+      "pageTitle": "Se connecter",
+      "title": "Content de vous revoir.",
+      "text": "Connectez-vous à votre compte pour continuer.",
+      "submit": "Se connecter",
+      "busy": "Connexion…",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas de compte ?",
+      "signUp": "Créez-en un gratuitement"
+    },
+    "signup": {
+      "pageTitle": "Créer un compte",
+      "title": "Créer un compte.",
+      "text": "C’est gratuit.",
+      "submit": "Créer le compte",
+      "busy": "Création du compte…",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "logIn": "Se connecter",
+      "agree": "En créant un compte, vous acceptez les <terms>conditions</terms>. La <privacy>politique de confidentialité</privacy> indique ce que nous conservons.",
+      "unsentTitle": "Votre compte est prêt.",
+      "unsent": "L’e-mail de confirmation de votre adresse n’a pas pu être envoyé. Vous pouvez déjà préparer vos voyages et redemander l’e-mail en haut de votre tableau de bord.",
+      "continue": "Continuer"
+    },
+    "forgot": {
+      "pageTitle": "Mot de passe oublié",
+      "title": "Réinitialiser le mot de passe.",
+      "text": "Nous vous enverrons un lien pour en choisir un nouveau.",
+      "submit": "Envoyer le lien",
+      "busy": "Envoi…",
+      "back": "Retour à la connexion",
+      "sentTitle": "Consultez vos e-mails.",
+      "sent": "S’il existe un compte pour {email}, un lien est en route. Il fonctionne une fois, pendant 1 heure. Vérifiez aussi vos indésirables."
+    },
+    "reset": {
+      "pageTitle": "Choisir un nouveau mot de passe",
+      "title": "Nouveau mot de passe.",
+      "text": "Cela déconnecte tous les appareils.",
+      "submit": "Enregistrer le nouveau mot de passe",
+      "busy": "Enregistrement…",
+      "doneTitle": "Mot de passe modifié.",
+      "done": "Connectez-vous avec votre nouveau mot de passe.",
+      "logIn": "Se connecter",
+      "again": "Demander un nouveau lien"
+    },
+    "confirm": {
+      "pageTitle": "Confirmez votre adresse e-mail",
+      "title": "Confirmer l’e-mail.",
+      "text": "Appuyez sur le bouton pour confirmer que cette adresse e-mail est la vôtre.",
+      "submit": "Confirmer l’adresse",
+      "busy": "Confirmation…",
+      "doneTitle": "E-mail confirmé.",
+      "done": "Votre adresse e-mail est confirmée. Utilisez-la pour vous connecter.",
+      "continue": "Continuer",
+      "again": "Connectez-vous pour demander un nouveau lien"
+    },
+    "link": {
+      "missingTitle": "Lien incomplet.",
+      "missing": "Rouvrez le lien dans votre e-mail. Si cela ne marche pas, demandez-en un nouveau."
+    }
+  }
+}

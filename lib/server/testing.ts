@@ -70,8 +70,11 @@ export async function callRoute(
     params?: Record<string, string>;
     origin?: string | null;
     cookie?: string;
+    authorization?: string;
     /** The visitor's network address, for rate limits. */
     address?: string;
+    /** What the browser asks for. */
+    language?: string;
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests read many shapes
 ): Promise<{ status: number; json: any; cookies: string[] }> {
@@ -80,9 +83,12 @@ export async function callRoute(
   const request = new Request(url, {
     method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'),
     headers: {
+      'user-agent': 'Test Browser',
       ...(origin === null ? {} : { origin }),
       ...(opts.cookie === undefined ? {} : { cookie: opts.cookie }),
+      ...(opts.authorization === undefined ? {} : { authorization: opts.authorization }),
       ...(opts.address === undefined ? {} : { 'x-forwarded-for': opts.address }),
+      ...(opts.language === undefined ? {} : { 'accept-language': opts.language }),
     },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });

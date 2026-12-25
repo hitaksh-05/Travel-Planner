@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GET, PATCH } from '@/app/api/v1/me/route';
+import { GET as getSavedCities } from '@/app/api/v1/me/saved-cities/route';
 import { DELETE as unsaveCity, PUT as saveCity } from '@/app/api/v1/me/saved-cities/[key]/route';
 import { DELETE as unsaveItinerary, PUT as saveItinerary } from '@/app/api/v1/me/saved-itineraries/[key]/route';
 import type { Db } from '../db/client';
@@ -63,6 +64,16 @@ describe('the profile', () => {
     expect((await me()).photoUrl).toBeNull();
   });
 
+  it.each([
+    ['Ana\nBen', 'line_break'],
+    ['\u200f \u200b', 'invisible'],
+  ])('refuses the name %j', async (name, code) => {
+    const reply = await patch({ name });
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.details.issues).toEqual([{ path: 'name', code }]);
+    expect((await me()).name).toBe('Ana');
+  });
+
   it.each([{ name: ' ' }, { name: 'x'.repeat(101) }, { currency: 'XXX' }, { email: 'x@example.test' }, { role: 'admin' }])(
     'refuses %j',
     async (body) => {
@@ -79,6 +90,11 @@ describe('saved places', () => {
     await Promise.all([save('rome'), save('rome'), save('paris')]);
     expect((await me()).savedCityKeys).toEqual(['paris', 'rome']);
     expect((await me(other)).savedCityKeys).toEqual([]);
+
+    const saved = async (user: string) => (await callRoute(getSavedCities, { user })).json;
+    expect(await saved(user)).toEqual([expect.objectContaining({ name: 'Paris' }), expect.objectContaining({ name: 'Rome' })]);
+    expect(await saved(other)).toEqual([]);
+    expect((await callRoute(getSavedCities, {})).status).toBe(401);
 
     const remove = () => callRoute(unsaveCity, { user, method: 'DELETE', params: { key: 'rome' } });
     expect((await remove()).json.savedCityKeys).toEqual(['paris']);

@@ -1,0 +1,14 @@
+{
+  "offline": {
+    "title": "No connection",
+    "text": "You can read the trips that you opened on this device. Nothing can be changed until you are online again.",
+    "list": "Saved trips",
+    "none": "No trips are saved on this device yet. Open a trip while you are online, and it can be read here later.",
+    "notSaved": "This trip is not saved on this device.",
+    "saved": "Offline copy, saved:",
+    "all": "All saved trips",
+    "retry": "Try again",
+    "remove": "Remove saved trips from this device",
+    "privacy": "Saved trips stay on this device only. Logging out removes them."
+  }
+}

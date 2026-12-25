@@ -5,7 +5,7 @@ import { findActivities, findCities, findCity } from './queries';
 
 const searchText = z.string().trim().max(100).optional();
 
-export const citySearch = z.strictObject({
+export const cityQuery = z.strictObject({
   q: searchText,
   region: z.string().max(100).optional(),
   costLevel: z.enum(COST_LEVELS).optional(),
@@ -21,8 +21,7 @@ export const activitySearch = z.strictObject({
     .optional(),
 });
 
-/** Most popular first. */
-export function listCities(search: z.infer<typeof citySearch>): Promise<City[]> {
+export function listCities(search: z.infer<typeof cityQuery>): Promise<City[]> {
   return findCities(search);
 }
 
@@ -35,7 +34,7 @@ export async function listActivities(cityKey: string, search: z.infer<typeof act
   return findActivities(id, search);
 }
 
-async function requireCity(key: string): Promise<{ id: string; city: City }> {
+export async function requireCity(key: string): Promise<{ id: string; city: City }> {
   const found = await findCity(key);
   if (!found) throw new AppError('NOT_FOUND');
   return found;

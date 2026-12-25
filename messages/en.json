@@ -1,27 +1,187 @@
 {
-  "email": {
-    "confirm": {
-      "subject": "Confirm your email address",
-      "intro": "Confirm that this email address is yours to finish setting up your GlobeTrotter account.",
-      "action": "Confirm email address",
-      "note": "The link works for 24 hours. If you did not sign up, ignore this email."
+  "site": {
+    "name": "GlobeTrotter",
+    "initials": "GT",
+    "title": "GlobeTrotter: Plan less. Travel more.",
+    "titleTemplate": "%s | GlobeTrotter",
+    "description": "Plan a trip through several cities, day by day. See what it may cost and share it with a link.",
+    "copyright": "© {year} GlobeTrotter",
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "main": "Main",
+    "footer": "Footer",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "home": "Home",
+    "explore": "Explore",
+    "itineraries": "Itineraries",
+    "dashboard": "Dashboard",
+    "trips": "My trips",
+    "profile": "Profile",
+    "admin": "Admin",
+    "destinations": "Destinations",
+    "journey": "Build a journey",
+    "newTrip": "New trip",
+    "logIn": "Log in",
+    "signUp": "Start planning",
+    "logOut": "Log out",
+    "loggingOut": "Logging out…",
+    "profileOf": "Profile of {name}",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "language": "Language",
+    "accountFailed": "Your account could not be loaded."
+  },
+  "ui": {
+    "photo": "Photo: {credit}",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "dismiss": "Dismiss message",
+    "loadFailed": "This could not be loaded"
+  },
+  "saved": {
+    "failed": "Your saved places could not be changed. {reason}",
+    "loading": "Your account is still being loaded. Try again in a moment."
+  },
+  "confirmBar": {
+    "text": "Confirm your email address, {email}, to be able to share trips and look for new places.",
+    "send": "Send the link again",
+    "sending": "Sending…",
+    "sent": "We sent a new link to {email}. It works for 24 hours."
+  },
+  "notFound": {
+    "eyebrow": "404: off the route",
+    "title": "Looks like you’ve <em>wandered off route.</em>",
+    "text": "This page does not exist, has moved, or is not open to you.",
+    "home": "Back to the start",
+    "dashboard": "Go to the dashboard",
+    "pageTitle": "Page not found"
+  },
+  "crash": {
+    "eyebrow": "Unexpected problem",
+    "title": "Something went off track",
+    "text": "This page could not be shown. Try again, or come back in a few minutes.",
+    "reference": "Reference: {ref}",
+    "retry": "Try again",
+    "home": "Back to the start"
+  },
+  "sharedLimit": {
+    "title": "Too many visits just now",
+    "text": "Shared trips were opened too often from your network. Wait a minute, then reload this page."
+  },
+  "errors": {
+    "codes": {
+      "BAD_INPUT": "Something in the form is not right. Check it and try again.",
+      "LOGIN_REQUIRED": "You are logged out. Log in to continue.",
+      "LOGIN_FAILED": "The email address or password is wrong.",
+      "WRONG_PASSWORD": "Your current password is wrong.",
+      "LINK_INVALID": "This link no longer works. It was used, replaced or is too old.",
+      "EMAIL_UNCONFIRMED": "Confirm your email address first. The link is in the email we sent you.",
+      "FORBIDDEN": "You are not allowed to do this.",
+      "NOT_FOUND": "This does not exist, or it is not open to you.",
+      "EMAIL_TAKEN": "There is already an account with this email address.",
+      "CONFIRM_REQUIRED": "This also changes other parts of your trip. Confirm it first.",
+      "STALE_VERSION": "This trip was changed somewhere else. The latest version is shown now.",
+      "LIMIT_REACHED": "There is no room for more.",
+      "IN_USE": "This is still being used, so it cannot be deleted.",
+      "TOO_LARGE": "That is too much to save at once.",
+      "RATE_LIMITED": "Too many attempts. Wait a while, then try again.",
+      "RATES_UNAVAILABLE": "There is no exchange rate for this currency at the moment. Try again later.",
+      "EMAIL_QUOTA": "We cannot send more emails today. Try again tomorrow.",
+      "INTERNAL": "Something went wrong on our side. Try again in a moment.",
+      "NETWORK": "No connection. Check your internet and try again.",
+      "CURRENCY_CHANGED": "The currency of the trip has changed. Enter the amount again, in the new one."
     },
-    "change": {
-      "subject": "Confirm your new email address",
-      "intro": "Confirm this address to use it for your GlobeTrotter account. Until then, your old address stays in use.",
-      "action": "Use this email address",
-      "note": "The link works for 24 hours. If you did not ask for this, ignore this email."
-    },
-    "changeNotice": {
-      "subject": "Your email address is being changed",
-      "intro": "Someone who knows your password asked to use a different email address for your GlobeTrotter account. It changes once the new address is confirmed.",
-      "note": "If this was not you, reset your password on the login page now. That cancels the change and logs out every device."
-    },
-    "reset": {
-      "subject": "Reset your password",
-      "intro": "Someone asked to reset the password of your GlobeTrotter account.",
-      "action": "Choose a new password",
-      "note": "The link works once, for 1 hour. If this was not you, ignore this email: your password stays the same."
+    "limit": "The limit of {max} is reached.",
+    "waitMinutes": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
+    "waitHours": "Too many attempts. Try again in {count, plural, one {# hour} other {# hours}}.",
+    "reference": "{text} Reference: {ref}",
+    "listItem": "Number {number}: {text}",
+    "issues": {
+      "other": "Check this.",
+      "unknown": "This does not exist. Choose something else.",
+      "other_city": "This activity is in another city.",
+      "key": "Use small letters, numbers and hyphens, such as new-york.",
+      "country_code": "Use two capital letters, such as IN.",
+      "required": "Fill this in.",
+      "too_small": "This is too small.",
+      "too_big": "This is too long or too large.",
+      "too_common": "This password is too common. Choose another one.",
+      "password_too_small": "Use at least 8 characters.",
+      "password_too_big": "Use at most 128 characters.",
+      "email": "Enter an email address, such as you@example.com.",
+      "link": "Enter a link that starts with https://.",
+      "unchanged": "This is already your address.",
+      "line_break": "Use one line only.",
+      "invisible": "Use at least one letter or number.",
+      "before_start": "The end date is before the start date.",
+      "too_long": "A trip can last 365 nights at most.",
+      "too_late": "This date is too far in the future.",
+      "not_next": "These two cities no longer follow each other.",
+      "before_departure": "The arrival is not after the departure. Each time is in the local time of its city.",
+      "taken": "This is already in use.",
+      "amount_too_big": "An amount would become too large in this currency."
     }
+  },
+  "common": {
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "activities": "{count, plural, one {# activity} other {# activities}}",
+    "cities": "{count, plural, one {# city} other {# cities}}",
+    "travellers": "{count, plural, one {# traveller} other {# travellers}}",
+    "updating": "Searching…",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "deleting": "Deleting…",
+    "all": "All"
+  },
+  "hearts": {
+    "save": "Save {name}"
+  },
+  "account": {
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "repeat": "Repeat password",
+      "emailExample": "you@example.com",
+      "passwordHint": "At least 8 characters. Very common passwords are refused.",
+      "mismatch": "The passwords are not the same."
+    }
+  },
+  "unpriced": "{count, plural, one {# activity has no price and is not included.} other {# activities have no price and are not included.}}",
+  "tripEdit": {
+    "details": "Changes to the trip’s details",
+    "addStop": "Add {city}",
+    "nights": "{city}: {count, plural, one {# night} other {# nights}}",
+    "moveStop": "Move {city} to place {number}",
+    "removeStop": "Remove {city}",
+    "addActivity": "Add “{name}” to {city}",
+    "changeActivity": "Changes to “{name}”",
+    "moveActivity": "Move “{name}” to {date}",
+    "unschedule": "Take “{name}” off its day",
+    "removeActivity": "Remove “{name}”",
+    "orderActivities": "New order of activities in {city}",
+    "lost": "{text}: this could not be saved. {reason}",
+    "addExpense": "Add the expense “{name}” of {amount}",
+    "changeExpense": "Changes to the expense “{name}”",
+    "removeExpense": "Remove the expense “{name}”",
+    "estimateOn": "Switch on the rough estimate: {category}",
+    "estimateOff": "Switch off the rough estimate: {category}",
+    "currency": "Change the currency to {currency}",
+    "publish": "Share the trip",
+    "unpublish": "Stop sharing the trip",
+    "legMode": "Travel from {from} to {to}: {mode}",
+    "legDetails": "Times and cost of travel from {from} to {to}"
+  },
+  "install": {
+    "button": "Install the app",
+    "ios": "To put this app on your home screen, open the Share menu and choose “Add to Home Screen”."
   }
 }

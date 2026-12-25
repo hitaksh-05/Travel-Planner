@@ -1,0 +1,87 @@
+{
+  "tripCheck": {
+    "title": "¿Funcionará este viaje?",
+    "clean": "No encontramos nada que impida este viaje. Abajo verás qué se revisó y qué no.",
+    "onlyDismissed": "No hay nada nuevo que mirar, pero eso no significa que todo esté bien. Se descartaron {problems} y {warnings}, que aparecen al final.",
+    "problems": "{count, plural, one {# problema} other {# problemas}}",
+    "warnings": "{count, plural, one {# aviso} other {# avisos}}",
+    "summary": "{problems} y {warnings}. Empieza por arriba.",
+    "levels": {
+      "problem": "No puede funcionar así",
+      "warning": "Échale otro vistazo",
+      "note": "Conviene saber"
+    },
+    "wholeTrip": "Todo el viaje",
+    "findings": {
+      "fullDay": "Este día tiene unas {duration} de planes y trayectos.",
+      "overfullDay": "Este día tiene unas {duration} de planes y trayectos. Es más de lo que cabe en un día.",
+      "clash": "«{name}» empieza a las {time}, antes de que termine «{other}».",
+      "clashOnTheWay": "«{name}» en {to} empieza a las {time}, pero «{other}» en {from} no habrá terminado.",
+      "beforeArrival": "«{name}» está prevista antes de que llegues a {city} ({arrive}).",
+      "afterDeparture": "«{name}» no ha terminado cuando sales de {city} ({depart}).",
+      "beforeDeparture": "«{name}» en {city} está prevista antes de que salgas de {from} ({depart}).",
+      "afterArrival": "«{name}» en {city} no ha terminado cuando llegas a {to} ({arrive}).",
+      "closed": "«{name}» parece estar cerrado entonces. Horario: {hours}",
+      "closesEarly": "«{name}» parece cerrar antes de que termines. Horario: {hours}",
+      "longLeg": "El camino de {from} a {to} dura unas {duration} y te quedas {nights, plural, =0 {solo ese día} one {solo # noche} other {# noches}}.",
+      "legTimes": "El trayecto de {from} a {to} aún no tiene hora de salida ni de llegada, así que no sabemos si encaja con tus planes.",
+      "unplannedNights": "{count, plural, one {# noche aún no tiene} other {# noches aún no tienen}} ciudad.",
+      "emptyStop": "{city} está en la ruta, pero sin ninguna noche ni nada que hacer allí.",
+      "emptyDays": "{count, plural, one {# día completo en {city} no tiene} other {# días completos en {city} no tienen}} nada previsto.",
+      "overTarget": "El viaje cuesta {amount} más que tu presupuesto objetivo.",
+      "unpricedActivities": "{count, plural, one {# actividad no tiene precio, así que el total es} other {# actividades no tienen precio, así que el total es}} demasiado bajo.",
+      "unpricedTravel": "{count, plural, one {# trayecto entre ciudades no tiene coste} other {# trayectos entre ciudades no tienen coste}}. Salvo que lo hayas anotado como gasto, el total es demasiado bajo.",
+      "schengen": "Pasas {days} días en el espacio Schengen dentro de 180 días. Los visitantes normalmente pueden quedarse 90. Esto solo mira este viaje, no otros que hagas. No se aplica a ciudadanos de la UE, Islandia, Liechtenstein, Noruega y Suiza, y un permiso de residencia o un visado de larga duración puede cambiarlo.",
+      "holiday": "{name} es festivo en {country}. Puede haber cosas cerradas."
+    },
+    "calculator": "Calculadora oficial de estancias cortas de la UE",
+    "open": {
+      "cities": "Cambiar las ciudades",
+      "budget": "Abrir el presupuesto",
+      "leg": "Abrir este trayecto",
+      "activity": "Abrir la actividad",
+      "day": "Planear este día"
+    },
+    "dismiss": "Descartar",
+    "restore": "Mostrar de nuevo",
+    "dismissed": "Descartados ({count})",
+    "entry": {
+      "title": "Visados y requisitos de entrada",
+      "text": "No los comprobamos. Dependen de tu pasaporte y pueden cambiar en cualquier momento. Consulta cada país con tu propio gobierno antes de reservar:",
+      "other": "Con otro pasaporte, pregunta a tu gobierno o a la embajada del país.",
+      "country": "Requisitos de entrada de {country}: sin comprobar",
+      "done": "Ya lo miré"
+    },
+    "scope": {
+      "title": "Qué se ha revisado",
+      "yes": "Revisado",
+      "no": "Sin revisar",
+      "checked": {
+        "days": "Tiempo que ocupan planes y trayectos cada día",
+        "clashes": "Planes que se solapan, o antes de llegar o después de irse",
+        "hours": "Horarios de apertura, cuando se conocen",
+        "holidays": "Festivos nacionales",
+        "someHolidays": "Festivos nacionales, salvo en los países indicados como sin revisar",
+        "travel": "Horas y duración de los trayectos entre ciudades",
+        "unplanned": "Noches, días y ciudades sin planes",
+        "budget": "Presupuesto objetivo y precios que faltan",
+        "schengen": "Días en el espacio Schengen"
+      },
+      "hours": "{count, plural, one {Horario de # actividad prevista} other {Horarios de # actividades previstas}}: desconocido, difícil de leer o en festivo",
+      "durations": "{count, plural, one {# actividad prevista sin duración, que cuenta} other {# actividades previstas sin duración, que cuentan}} como cero tiempo",
+      "holidays": "Festivos en {countries}",
+      "incompleteHolidays": "Algunos festivos en {countries}: nuestra lista está incompleta",
+      "always": {
+        "regions": "Festivos de estados o regiones concretos. Las fechas que siguen la luna pueden variar un día.",
+        "entry": "Visados y requisitos de entrada",
+        "events": "Cierres, huelgas, tiempo y seguridad",
+        "routes": "Si existe una carretera, una línea o un vuelo"
+      }
+    },
+    "holidayCredit": "Festivos: <list>date-holidays</list>, licencia <licence>CC BY-SA 4.0</licence>.",
+    "edit": {
+      "dismiss": "Descartar: {finding}",
+      "restore": "Mostrar de nuevo: {finding}"
+    }
+  }
+}

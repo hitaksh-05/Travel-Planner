@@ -1,0 +1,31 @@
+{
+  "cityCard": {
+    "costLevel": {
+      "budget": "Low cost",
+      "moderate": "Medium cost",
+      "luxury": "High cost"
+    },
+    "daily": "About {amount} per person and day",
+    "note": "Rough estimate",
+    "noteCountry": "Rough estimate for {country}",
+    "plan": "Plan a trip",
+    "planTo": "Plan a trip to {name}",
+    "activities": "Activities",
+    "activitiesIn": "Activities in {name}",
+    "noActivities": "No activities listed yet. You can add your own to your trip.",
+    "price": "{amount} per person",
+    "priceUnknown": "price unknown",
+    "free": "free",
+    "hours": "Opening hours: {hours}",
+    "showAll": "Show all {count}"
+  },
+  "places": {
+    "looking": "Looking for places to visit…",
+    "limit": "No more new places can be looked up today. Please try again tomorrow. You can still add your own activities to a trip.",
+    "unconfirmed": "Confirm your email address to look for places here. You can already add your own activities to a trip.",
+    "unavailable": "New places cannot be looked up right now. You can still add your own activities to a trip.",
+    "visitor": "Log in to look for more places here.",
+    "credit": "<geoapify>Powered by Geoapify</geoapify> · <osm>© OpenStreetMap contributors</osm>.",
+    "hoursNote": "Opening hours can be out of date."
+  }
+}

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIPv6 } from 'node:net';
 import { z, type ZodType } from 'zod';
+import { hideShareKeys } from '@/lib/domain/faultReport';
 import type { ErrorCode } from '@/lib/domain/types';
 import { getSessionUser, type SessionUser } from './auth/session';
 import { env, type Env } from './env';
@@ -98,7 +99,7 @@ function errorResponse(error: unknown, request: Request, headers: Headers): Resp
     logger.error('request_failed', {
       ref,
       method: request.method,
-      path: new URL(request.url).pathname,
+      path: hideShareKeys(new URL(request.url).pathname),
       error: describeError(error),
     });
   }
@@ -124,9 +125,17 @@ function checkOrigin(request: Request): void {
  * with the address that connected to it, so visitors cannot choose it. Another
  * host must do the same. Next.js fills it in when there is no proxy.
  */
-function clientNetwork(headers: Headers): string {
+export function clientNetwork(headers: Headers): string {
   const address = headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
   return isIPv6(address) ? ipv6Network(address) : address;
+}
+
+/**
+ * For limits on what costs a lot: of an IPv6 network, only the first 48 bits.
+ * Many providers and hosts give that many addresses to one customer.
+ */
+export function widerNetwork(network: string): string {
+  return network.endsWith('::/64') ? `${network.split(':').slice(0, 3).join(':')}::/48` : network;
 }
 
 /** The first 64 bits, because one customer usually has all addresses below them. */

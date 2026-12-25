@@ -1,12 +1,52 @@
 import { z } from 'zod';
 import { isCommonPassword } from '@/lib/data/commonPasswords';
-import { CURRENCIES } from '@/lib/domain/money';
+import { isDateStr } from '@/lib/domain/dates';
+import { CURRENCIES, MAX_AMOUNT } from '@/lib/domain/money';
 import { safeReturnTo } from '@/lib/domain/returnTo';
 
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 128;
 
-/** A password being chosen. Counts characters as people see them, so an emoji is one. */
+/** For `superRefine`. Counts Unicode code points: a simple emoji is one, a joined one such as a family several. */
+const atMost = (max: number) => (text: string, ctx: z.RefinementCtx) => {
+  if ([...text].length > max) ctx.addIssue({ code: 'custom', params: { code: 'too_big' } });
+};
+
+const LINE_BREAK = /[\n\v\f\r\u0085\u2028\u2029]/;
+/** Anything but spaces, control characters, joiners, direction marks and blank letters. */
+const VISIBLE = /[^\p{White_Space}\p{Cc}\p{Default_Ignorable_Code_Point}\u2800]/u;
+
+export const hasVisible = (text: string): boolean => VISIBLE.test(text);
+
+/** For `superRefine`. */
+const oneVisibleLine = (text: string, ctx: z.RefinementCtx) => {
+  const refuse = (code: string) => ctx.addIssue({ code: 'custom', params: { code } });
+  if (LINE_BREAK.test(text)) refuse('line_break');
+  // An empty text is already refused as too small.
+  else if (text !== '' && !hasVisible(text)) refuse('invisible');
+};
+
+/** A name or title, on one line and with something to see. */
+export const shortText = (max: number) => z.string().trim().min(1).superRefine(oneVisibleLine).superRefine(atMost(max));
+
+/** Free text, kept exactly as typed. May be empty. */
+export const longText = (max: number) => z.string().superRefine(atMost(max));
+
+/** Whether a trip can have this date. The years leave room for date arithmetic and catch slips such as 20270. */
+export const isTripDate = (date: string): boolean => isDateStr(date) && date >= '1900' && date < '2200';
+
+export const calendarDate = z.string().refine(isTripDate);
+
+/** Whole minor units. */
+export const amount = z.int().min(0).max(MAX_AMOUNT);
+
+/** `HH:MM`, as the database keeps it. */
+export const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+/** Whether an id from an address can be looked up; PostgreSQL fails on anything else. */
+export const isId = (text: string): boolean => z.guid().safeParse(text).success;
+
+/** A password being chosen. Counts Unicode code points. */
 export const newPassword = z.string().superRefine((password, ctx) => {
   const refuse = (code: string) => ctx.addIssue({ code: 'custom', params: { code } });
   const { length } = [...password];
@@ -20,7 +60,7 @@ export const typedPassword = z.string().min(1).max(MAX_PASSWORD * 2);
 
 export const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
-export const personName = z.string().trim().min(1).max(100);
+export const personName = shortText(100);
 
 export const currencyCode = z.string().refine((code) => CURRENCIES.includes(code));
 

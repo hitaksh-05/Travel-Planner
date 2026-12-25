@@ -1,0 +1,41 @@
+{
+  "legal": {
+    "back": "Back to the start",
+    "draft": "Draft. The site owner has not reviewed this text yet.",
+    "updated": "Last changed: {date}",
+    "contactTitle": "Contact",
+    "contactText": "Questions or requests: <mail>{address}</mail>",
+    "englishOnly": "This text is only in English, the language it was written in."
+  },
+  "email": {
+    "confirm": {
+      "subject": "Confirm your email address",
+      "intro": "Confirm that this email address is yours to finish setting up your GlobeTrotter account.",
+      "action": "Confirm email address",
+      "note": "The link works for 24 hours. If you did not sign up, ignore this email."
+    },
+    "change": {
+      "subject": "Confirm your new email address",
+      "intro": "Confirm this address to use it for your GlobeTrotter account. Until then, your old address stays in use.",
+      "action": "Use this email address",
+      "note": "The link works for 24 hours. If you did not ask for this, ignore this email."
+    },
+    "changeNotice": {
+      "subject": "Your email address is being changed",
+      "intro": "Someone who knows your password asked to use a different email address for your GlobeTrotter account. It changes once the new address is confirmed.",
+      "note": "If this was not you, reset your password on the login page now. That logs out every device, and it cancels the change if the new address is not confirmed yet. If it is already confirmed, write to {contact}."
+    },
+    "invite": {
+      "subject": "You are invited to plan a trip",
+      "intro": "Someone who uses GlobeTrotter invites you to plan a trip together. Once you are logged in, the link shows who it is and which trip.",
+      "action": "See the invitation",
+      "note": "The link works for 7 days, or until it is withdrawn. You need a free account to join. If you do not know what this is about, ignore this email."
+    },
+    "reset": {
+      "subject": "Reset your password",
+      "intro": "Someone asked to reset the password of your GlobeTrotter account.",
+      "action": "Choose a new password",
+      "note": "The link works once, for 1 hour. If this was not you, ignore this email: your password stays the same."
+    }
+  }
+}

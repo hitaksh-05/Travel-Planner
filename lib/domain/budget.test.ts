@@ -105,6 +105,21 @@ describe('computeBudget estimates', () => {
     expect(b2.totalMinor).toBe(4);
   });
 
+  it('charges nothing to a day visit between two nights', () => {
+    const b2 = computeBudget({
+      ...base,
+      travellers: 1,
+      endDate: '2027-03-03',
+      stops: [
+        { id: 'a', nights: 1, dailyCostInr: 1000, activities: [] },
+        { id: 'b', nights: 0, dailyCostInr: 2000, activities: [] },
+        { id: 'c', nights: 1, dailyCostInr: 3000, activities: [] },
+      ],
+    });
+    expect(dayTotals(b2)).toEqual([70000, 210000, 90000]);
+    expect(b2.totalMinor).toBe(370000);
+  });
+
   it('counts only the nights inside the trip', () => {
     const b2 = computeBudget({ ...base, endDate: '2027-03-05' });
     expect(b2.categories.accommodation.totalMinor).toBe(2800000); // a 3 nights, b 1
@@ -130,6 +145,18 @@ describe('computeBudget activities and expenses', () => {
     });
     expect(b.categories.activities).toEqual({ totalMinor: 1307, estimateMinor: 0 });
     expect(dayTotals(b)).toEqual([0, 300, 0, 1007, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('counts activities without a price, and adds nothing for them', () => {
+    const b = computeBudget({
+      ...noEstimates,
+      stops: [{ ...base.stops[0], activities: [
+        { dayOffset: 0, costMinor: null, costBasis: 'person' },
+        { dayOffset: null, costMinor: null, costBasis: 'group' },
+        { dayOffset: 0, costMinor: 0, costBasis: 'person' },
+      ] }],
+    });
+    expect(b).toMatchObject({ totalMinor: 0, unscheduledMinor: 0, unpricedActivities: 2 });
   });
 
   it('counts an unscheduled activity in the total but on no day', () => {
