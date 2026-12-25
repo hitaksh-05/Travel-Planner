@@ -86,7 +86,7 @@ function keep(wanted: (trip: SavedTrip) => boolean): void {
 
 export const removeSaved = (id: string): void => keep((trip) => trip.id !== id);
 
-/** `ids`: all trips of the person, as the server lists them. */
-export function keepOnly(user: string, ids: string[]): void {
-  if (readSaved().user === user) keep((trip) => ids.includes(trip.id));
+/** `ids`: all trips of the person, as the server listed them at `askedAt`. Copies made since then stay. */
+export function keepOnly(user: string, ids: string[], askedAt = Date.now()): void {
+  if (readSaved().user === user) keep((trip) => ids.includes(trip.id) || trip.savedAt > askedAt);
 }

@@ -9,14 +9,17 @@ const CODE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 function worker(query = 'v=1&lang=fr') {
   const listeners: Record<string, (event: object) => void> = {};
   const stores = new Map<string, Map<string, Response>>();
-  const state = { online: true, asked: [] as string[] };
+  const state = { online: true, full: false, asked: [] as string[] };
   const nameOf = (request: string | { url: string }) => (typeof request === 'string' ? request : request.url);
   const open = async (name: string) => {
     const store = stores.get(name) ?? new Map<string, Response>();
     stores.set(name, store);
     return {
       match: async (request: string | { url: string }) => store.get(nameOf(request))?.clone(),
-      put: async (request: string | { url: string }, response: Response) => void store.set(nameOf(request), response),
+      put: async (request: string | { url: string }, response: Response) => {
+        if (state.full) throw new DOMException('Quota', 'QuotaExceededError');
+        store.set(nameOf(request), response);
+      },
     };
   };
   runInNewContext(CODE, {
@@ -84,6 +87,12 @@ describe('the service worker', () => {
     const { get, state } = worker();
     await get('/_next/static/chunks/a.js');
     state.online = false;
+    expect(await (await get('/_next/static/chunks/a.js'))!.text()).toContain('a.js');
+  });
+
+  it('gives a file even when it cannot be kept', async () => {
+    const { get, state } = worker();
+    state.full = true;
     expect(await (await get('/_next/static/chunks/a.js'))!.text()).toContain('a.js');
   });
 

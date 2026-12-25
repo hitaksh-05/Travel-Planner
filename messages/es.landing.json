@@ -108,7 +108,8 @@
       "previous": "Mes anterior",
       "next": "Mes siguiente",
       "pickStart": "Elige el primer día",
-      "pickEnd": "Ahora elige el último día"
+      "pickEnd": "Ahora elige el último día",
+      "budgetWrong": "Escribe el presupuesto como una cantidad, por ejemplo 2000."
     },
     "popular": {
       "eyebrow": "¿Adónde ahora?",
@@ -132,7 +133,9 @@
       "eyebrow": "Por todo el mundo",
       "title": "Un viaje, <em>muchas ciudades.</em>",
       "text": "Elige tus paradas en cualquier punto del mapa y velas como una sola ruta, con fechas que se siguen unas a otras.",
-      "start": "Crear un recorrido"
+      "start": "Crear un recorrido",
+      "pause": "Pausar el globo",
+      "play": "Mover el globo"
     }
   }
 }

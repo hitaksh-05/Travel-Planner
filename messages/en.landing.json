@@ -108,7 +108,8 @@
       "previous": "Previous month",
       "next": "Next month",
       "pickStart": "Choose the first day",
-      "pickEnd": "Now choose the last day"
+      "pickEnd": "Now choose the last day",
+      "budgetWrong": "Enter the budget as an amount, such as 2000."
     },
     "popular": {
       "eyebrow": "Where next",
@@ -132,7 +133,9 @@
       "eyebrow": "Across the world",
       "title": "One trip, <em>many cities.</em>",
       "text": "Pick your stops anywhere on the map and see them as one route, with dates that follow each other.",
-      "start": "Build a journey"
+      "start": "Build a journey",
+      "pause": "Pause the globe",
+      "play": "Play the globe"
     }
   }
 }

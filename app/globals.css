@@ -1236,6 +1236,18 @@ html:lang(hi) .hero-city { font-size: clamp(4.5rem, 15vw, 11rem); line-height: 1
   cursor: pointer;
   align-self: center;
 }
+.globe-pause {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  color: var(--ink);
+}
+/* Nothing moves by itself then, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-pause {
+    display: none;
+  }
+}
 
 /* ── Search bar ────────────────────────────────────────────── */
 .search-bar {

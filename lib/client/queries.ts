@@ -43,6 +43,9 @@ function interval(query: object, { data, dataUpdateCount: load }: { data?: unkno
   return LIVE_MS;
 }
 
+/** When the request behind the last answer of each path was sent. */
+const askedAt = new Map<string, number>();
+
 const isGone = (error: Error | null) => error instanceof ApiError && error.code === 'NOT_FOUND';
 
 /**
@@ -52,7 +55,12 @@ const isGone = (error: Error | null) => error instanceof ApiError && error.code 
 export function useGet<T>(queryKey: QueryKey, path: string, isLive?: (data: T | undefined) => Live): Loaded<T> {
   const result = useQuery({
     queryKey,
-    queryFn: ({ signal }) => api<T>('GET', path, undefined, signal),
+    queryFn: async ({ signal }) => {
+      const at = Date.now();
+      const answer = await api<T>('GET', path, undefined, signal);
+      askedAt.set(path, at);
+      return answer;
+    },
     ...(isLive && {
       refetchInterval: (query: { state: { data?: T; dataUpdateCount: number; error: Error | null } }) =>
         !isGone(query.state.error) && interval(query, query.state, isLive(query.state.data)),
@@ -141,7 +149,8 @@ export function useTrips(q?: string): LoadedList<TripSummary[]> {
   // The full list says which trips are still the person's, so copies of others go.
   const all = !q?.trim() && !list.updating ? list.data : undefined;
   useEffect(() => {
-    if (me && all) keepOnly(me.id, all.map(({ id }) => id));
+    // A list from memory can be older than a copy, so only copies from before it was asked for go.
+    if (me && all) keepOnly(me.id, all.map(({ id }) => id), askedAt.get('/api/v1/trips'));
   }, [me, all]);
   return list;
 }

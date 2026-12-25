@@ -108,7 +108,8 @@
       "previous": "Mois précédent",
       "next": "Mois suivant",
       "pickStart": "Choisissez le premier jour",
-      "pickEnd": "Choisissez le dernier jour"
+      "pickEnd": "Choisissez le dernier jour",
+      "budgetWrong": "Indiquez le budget sous forme de montant, par exemple 2000."
     },
     "popular": {
       "eyebrow": "Et ensuite ?",
@@ -132,7 +133,9 @@
       "eyebrow": "À travers le monde",
       "title": "Un voyage, <em>plusieurs villes.</em>",
       "text": "Choisissez vos étapes partout sur la carte et voyez-les comme un seul itinéraire, avec des dates qui s’enchaînent.",
-      "start": "Composer un itinéraire"
+      "start": "Composer un itinéraire",
+      "pause": "Mettre le globe en pause",
+      "play": "Relancer le globe"
     }
   }
 }
