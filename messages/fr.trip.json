@@ -1,0 +1,263 @@
+{
+  "trip": {
+    "pageTitle": "Votre voyage",
+    "viewing": "Vous pouvez consulter ce voyage. Dans « Groupe », vous pouvez proposer des idées et voter, et demander au propriétaire de modifier le programme.",
+    "sections": "Parties du voyage",
+    "tabs": {
+      "overview": "Aperçu",
+      "destinations": "Villes",
+      "activities": "Ajouter des activités",
+      "itinerary": "Jour par jour",
+      "budget": "Budget",
+      "map": "Carte",
+      "check": "Vérification",
+      "group": "Groupe",
+      "assistant": "Assistant",
+      "share": "Partager"
+    },
+    "stillToPlan": "{count, plural, one {# nuit} other {# nuits}} à planifier",
+    "restored": "Vous avez été déconnecté avant l’enregistrement. Voici ce que vous aviez saisi.",
+    "oldCurrency": "Le voyage est maintenant en {now}, mais le montant de ce formulaire est encore en {typed}. Pour le modifier, effacez-le puis saisissez-le en {now}.",
+    "saving": {
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "failed": "Échec de l’enregistrement",
+      "retry": "Réessayer",
+      "dismiss": "Abandonner",
+      "apply": "{count, plural, one {Appliquer ma modification} other {Appliquer mes modifications}}",
+      "discard": "Abandonner",
+      "reasons": {
+        "stale": {
+          "title": "Ce voyage a été modifié ailleurs",
+          "text": "La dernière version est affichée. Votre modification n’est pas encore enregistrée :"
+        },
+        "unanswered": {
+          "title": "C’est peut-être déjà enregistré",
+          "text": "La connexion a été perdue pendant l’enregistrement. Vérifiez d’abord le voyage et n’appliquez que si cela manque :"
+        },
+        "logged-out": {
+          "title": "Vous avez été déconnecté avant l’enregistrement",
+          "text": "Voulez-vous toujours faire cette modification ?"
+        },
+        "unsaved": {
+          "title": "Ceci n’a pas été enregistré lors de votre dernière visite",
+          "text": "Voulez-vous toujours faire cette modification ?"
+        }
+      }
+    },
+    "confirm": {
+      "extendTitle": "Prolonger le voyage ?",
+      "extendText": "Cela prolonge votre voyage de {count, plural, one {# nuit} other {# nuits}}. Le prolonger ?",
+      "extend": "Prolonger le voyage",
+      "shortenTitle": "Raccourcir le voyage ?",
+      "shortenText": "Ces villes perdent des nuits :",
+      "shorterStop": "{city} : {to, plural, one {# nuit} other {# nuits}} au lieu de {from}",
+      "shorten": "Continuer",
+      "unscheduleTitle": "Retirer ces jours ?",
+      "unscheduled": "{count, plural, one {# activité perd son jour et passe} other {# activités perdent leur jour et passent}} dans « Sans jour ». Rien n’est supprimé.",
+      "removeStopText": "{count, plural, one {Son # activité sera supprimée} other {Ses # activités seront supprimées}} avec elle. Cette action est irréversible.",
+      "removeStop": "Retirer",
+      "dropLegsText": "Les horaires et coûts saisis pour {count, plural, one {# trajet} other {# trajets}} entre villes seront supprimés, car ces villes ne se suivront plus. Cette action est irréversible."
+    },
+    "drag": {
+      "role": "poignée de déplacement",
+      "handle": "Faire glisser {name}",
+      "up": "Monter {name}",
+      "down": "Descendre {name}",
+      "help": "Appuyez sur espace ou entrée pour le saisir. Déplacez-le avec les flèches, posez-le avec espace ou entrée, ou appuyez sur Échap pour annuler.",
+      "start": "{name} saisi.",
+      "over": "{name} est au-dessus de {over}.",
+      "end": "{name} a été posé sur {over}.",
+      "cancel": "{name} est revenu à sa place."
+    },
+    "overview": {
+      "cities": "Villes",
+      "activities": "Activités",
+      "total": "Total estimé",
+      "totalNote": "Estimation approximative là où vous n’avez pas saisi de coûts.",
+      "target": "Votre objectif : {amount}",
+      "over": "{amount} au-dessus de votre objectif",
+      "route": "L’itinéraire",
+      "noCities": "Aucune ville pour l’instant. Ajoutez la première pour commencer votre itinéraire.",
+      "noRoute": "Aucune ville pour l’instant.",
+      "manage": "Modifier les villes",
+      "details": "À propos de ce voyage",
+      "noNote": "Aucune note pour l’instant.",
+      "edit": "Modifier les détails"
+    },
+    "route": {
+      "title": "Votre itinéraire",
+      "hint": "Faites glisser une ville ou utilisez les flèches pour changer l’ordre. Toutes les dates suivent.",
+      "none": "Aucune ville pour l’instant. Ajoutez la première ci-dessous.",
+      "remove": "Retirer {name}",
+      "nightsIn": "Nuits à {name}",
+      "less": "Une nuit de moins à {name}",
+      "more": "Une nuit de plus à {name}",
+      "unit": "{count, plural, one {nuit} other {nuits}}"
+    },
+    "leg": {
+      "note": "Les durées de trajet sont estimées à partir de la distance à vol d’oiseau. Nous ne savons pas si une route, une ligne ou un vol existe, par exemple par-delà la mer : vérifiez avant de réserver.",
+      "name": "De {from} à {to}",
+      "line": "De {from} à {to} : {way}",
+      "km": "{km, number} km à vol d’oiseau",
+      "mode": "Moyen de transport",
+      "modes": {
+        "car": "Voiture",
+        "train": "Train",
+        "flight": "Avion",
+        "bus": "Bus",
+        "ferry": "Ferry",
+        "other": "Autre"
+      },
+      "estimate": "environ {duration} (estimation approximative)",
+      "noEstimate": "aucune estimation de durée",
+      "times": "{depart} à {arrive}",
+      "departs": "départ {depart}",
+      "arrives": "arrivée {arrive}",
+      "details": "Horaires et coût",
+      "addTo": "Ajouter horaires et coût : {from} à {to}",
+      "editTo": "Modifier horaires et coût : {from} à {to}",
+      "departDate": "Date de départ",
+      "departTime": "Heure de départ",
+      "arriveDate": "Date d’arrivée",
+      "arriveTime": "Heure d’arrivée",
+      "localTime": "Heure locale de {city}",
+      "both": "Saisissez la date et l’heure, ou aucune des deux.",
+      "cost": "Coût (facultatif)",
+      "costHint": "En {currency}, pour tout le groupe. Laissez vide si vous ne le connaissez pas."
+    },
+    "addCity": {
+      "title": "Ajouter une ville",
+      "nights": "Nuits sur place",
+      "add": "Ajouter {name}",
+      "added": "{name} a été ajouté à votre itinéraire.",
+      "onRoute": "Sur votre itinéraire"
+    },
+    "days": {
+      "day": "Jour {number} · {date}",
+      "notScheduled": "Sans jour",
+      "from": "Vous arrivez de {city}",
+      "to": "Vous partez pour {city}",
+      "add": "Ajouter",
+      "addTo": "Ajouter une activité : {day}",
+      "empty": "Rien de prévu pour l’instant.",
+      "allScheduled": "Les activités sans jour sont gardées ici.",
+      "listOf": "{city}, {day}"
+    },
+    "activity": {
+      "name": "Nom",
+      "nameExample": "Par exemple : dîner avec Mia",
+      "category": "Type",
+      "categories": {
+        "sightseeing": "Visite",
+        "food": "Repas",
+        "culture": "Culture",
+        "adventure": "Aventure",
+        "shopping": "Shopping",
+        "entertainment": "Divertissement",
+        "other": "Autre"
+      },
+      "startTime": "Heure de début",
+      "duration": "Durée en minutes",
+      "cost": "Coût",
+      "costHint": "En {currency}. Laissez vide si inconnu. 0 veut dire gratuit.",
+      "basis": "Le coût est",
+      "perPerson": "par personne",
+      "perGroup": "pour le groupe",
+      "priceUnknown": "prix inconnu",
+      "free": "gratuit",
+      "note": "Note",
+      "moveTo": "Déplacer « {name} » vers",
+      "edit": "Modifier {name}",
+      "remove": "Retirer {name}",
+      "removeTitle": "Retirer cette activité ?",
+      "removeText": "« {name} » sera retiré de votre voyage avec tout ce que vous avez noté. Cette action est irréversible.",
+      "removeAction": "Retirer"
+    },
+    "pick": {
+      "noCities": "Ajoutez d’abord une ville",
+      "addCities": "Ajouter des villes",
+      "where": "Où l’ajouter ?",
+      "city": "Ville",
+      "day": "Jour",
+      "own": "Ajoutez la vôtre",
+      "ownText": "Un dîner, une visite chez des amis, ou tout ce qui n’est pas dans la liste.",
+      "noneListed": "Aucune activité répertoriée pour {city} pour l’instant : commencez par les vôtres.",
+      "goesTo": "Elle va à {city}, {day}.",
+      "addOwn": "Ajouter l’activité",
+      "listed": "Idées pour {city}",
+      "search": "Rechercher",
+      "maxCost": "Coût maximal par personne (₹)",
+      "noMatch": "Aucune activité ne correspond. Essayez d’autres filtres ou ajoutez la vôtre.",
+      "planned": "Dans votre programme",
+      "add": "Ajouter {name}",
+      "addShort": "Ajouter",
+      "added": "« {name} » a été ajouté : {day}."
+    },
+    "views": {
+      "label": "Vues de vos jours",
+      "timeline": "Par ville",
+      "list": "Liste",
+      "calendar": "Calendrier",
+      "hint": "Pour modifier, déplacer ou retirer une activité, ouvrez la vue par ville.",
+      "noCity": "Aucune ville ce jour-là pour l’instant.",
+      "nothing": "Rien de prévu pour l’instant.",
+      "choose": "Choisissez un jour pour voir ses détails."
+    },
+    "map": {
+      "title": "L’itinéraire sur une carte",
+      "label": "Carte de l’itinéraire",
+      "text": "Les numéros donnent l’ordre de vos villes. Les traits les relient seulement, ce ne sont pas des trajets. Les petits points sont des lieux de votre programme.",
+      "places": "Dans votre programme : {names}",
+      "stop": "{numbers}. {city}",
+      "none": "Ajoutez d’abord une ville",
+      "credit": "© les contributeurs d’OpenStreetMap"
+    },
+    "share": {
+      "title": "Partager ce voyage",
+      "private": "Seuls les participants peuvent voir ce voyage. Créez un lien pour le montrer à d’autres ; ils n’ont pas besoin de compte.",
+      "ownerOnly": "Seuls les participants peuvent voir ce voyage. Son propriétaire peut créer un lien pour le montrer à d’autres.",
+      "unconfirmed": "Confirmez d’abord votre adresse e-mail. Le lien est dans l’e-mail envoyé, et vous pouvez le redemander en haut de cette page.",
+      "start": "Partager ce voyage",
+      "create": "Créer le lien",
+      "dialogTitle": "Partager « {title} » ?",
+      "anyone": "Toute personne ayant le lien peut ouvrir le voyage et en faire une copie.",
+      "public": "Toute personne ayant ce lien voit le voyage tel qu’il est, y compris après des modifications.",
+      "link": "Lien vers ce voyage",
+      "copy": "Copier le lien",
+      "copied": "Copié.",
+      "copyFailed": "Impossible de copier le lien. Sélectionnez-le et copiez-le vous-même.",
+      "open": "Ouvrir la page partagée",
+      "stop": "Ne plus partager",
+      "stopTitle": "Ne plus partager ce voyage ?",
+      "stopText": "Le lien cesse de fonctionner immédiatement. Les copies faites par d’autres restent les leurs. Si vous repartagez le voyage, le même lien fonctionne à nouveau.",
+      "seen": "Ce que les autres peuvent voir",
+      "seenItems": {
+        "1": "Le nom, la note, l’image et les dates du voyage",
+        "2": "Les villes, les moyens de transport entre elles et les activités avec leurs heures et coûts",
+        "3": "Le nombre de voyageurs et un total estimé",
+        "4": "Votre nom"
+      },
+      "hidden": "Ce qui reste privé",
+      "hiddenItems": {
+        "1": "Vos dépenses",
+        "2": "Votre budget visé",
+        "3": "Les notes des activités, ainsi que vos horaires et coûts de trajet",
+        "4": "Votre adresse e-mail"
+      },
+      "total": "Le total vu par les autres est une estimation approximative. Il exclut vos dépenses et frais de trajet et comprend toujours les estimations d’hébergement et de repas : il peut donc différer du vôtre."
+    },
+    "travelCost": {
+      "missing": "Les frais de trajet ne sont pas inclus tant que vous ne les ajoutez pas.",
+      "partly": "{count, plural, one {Le coût de # trajet entre villes est inconnu et non inclus.} other {Les coûts de # trajets entre villes sont inconnus et non inclus.}}"
+    },
+    "booking": {
+      "stay": "Trouver un hébergement à {city} sur {site}",
+      "tickets": "Chercher billets et visites à {city} sur {site}",
+      "travel": "Chercher un trajet de {from} à {to} sur {site}",
+      "note": "Les liens de réservation et de recherche ouvrent d’autres sites. Seuls les noms de villes, les dates et le nombre de voyageurs y sont transmis. Rien n’est réservé ici.",
+      "earns": "Ce site peut toucher une commission si vous réservez après avoir utilisé ces liens. <a>Comment fonctionnent ces liens</a>",
+      "title": "Réserver sur d’autres sites"
+    }
+  }
+}

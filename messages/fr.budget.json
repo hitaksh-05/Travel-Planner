@@ -1,0 +1,91 @@
+{
+  "trip": {
+    "budget": {
+      "summary": "Budget",
+      "total": "Total estimé",
+      "perDay": "Moyenne par jour",
+      "target": "Votre objectif",
+      "noTarget": "Aucun objectif",
+      "setTarget": "Définissez-en un dans les détails du voyage",
+      "left": "Il reste {amount} sur votre objectif de {target}",
+      "over": "{amount} au-dessus de votre objectif de {target}",
+      "breakdown": "Répartition",
+      "categories": {
+        "accommodation": "Hébergement",
+        "transport": "Transport",
+        "food": "Repas",
+        "activities": "Activités",
+        "misc": "Divers"
+      },
+      "allEstimate": "Estimation approximative",
+      "partEstimate": "Dont {amount} d’estimation approximative",
+      "share": "{percent} %",
+      "estimates": {
+        "title": "Estimations approximatives",
+        "text": "Calculées à partir du coût quotidien moyen de chaque ville pour tous les participants. Désactivez-en une dès que vos propres dépenses la couvrent.",
+        "accommodation": "Hébergement, par nuit",
+        "food": "Repas, par jour",
+        "off": "Désactivée",
+        "amount": "{amount}, estimation approximative"
+      },
+      "days": {
+        "title": "Jour par jour",
+        "chart": "Coût de chaque jour du voyage, en graphique. Le tableau ci-dessous contient les mêmes montants.",
+        "table": "Afficher en tableau",
+        "day": "Jour",
+        "cost": "Coût",
+        "unscheduled": "Le total comprend aussi {amount} pour des activités sans jour."
+      },
+      "expenses": {
+        "title": "Dépenses",
+        "text": "Ce que vous avez payé ou pensez payer, pour tout le groupe.",
+        "none": "Aucune dépense pour l’instant. Ajoutez des réservations, des billets ou tout autre achat.",
+        "noneYet": "Aucune dépense pour l’instant.",
+        "add": "Ajouter une dépense",
+        "name": "C’est pour quoi ?",
+        "nameExample": "Par exemple : train pour Rome",
+        "amount": "Montant",
+        "amountHint": "En {currency}, pour tout le groupe",
+        "category": "Catégorie",
+        "day": "Jour (facultatif)",
+        "noDay": "Aucun jour : réparti sur le voyage",
+        "outside": "{date}, hors du voyage, donc réparti sur tous les jours",
+        "outsideOption": "{date} (hors du voyage)",
+        "spread": "Réparti sur tous les jours",
+        "submit": "Ajouter la dépense",
+        "added": "« {name} » a été ajouté.",
+        "edit": "Modifier {name}",
+        "remove": "Supprimer {name}",
+        "removeTitle": "Supprimer cette dépense ?",
+        "removeText": "« {name} » ({amount}) sera supprimé. Les estimations restent inchangées. Cette action est irréversible.",
+        "removeAction": "Supprimer",
+        "replace": "Cela remplace-t-il l’estimation approximative pour {category} ?",
+        "replaceAmount": "Cela remplace-t-il l’estimation approximative pour {category} ({amount}) ?",
+        "replaceYes": "Oui, ne compter que ce que je saisis",
+        "replaceNo": "Non, garder l’estimation et ajouter ceci",
+        "replaceNames": {
+          "accommodation": "l’hébergement",
+          "food": "les repas"
+        }
+      },
+      "save": {
+        "title": "Pistes pour économiser",
+        "text": "Ce sont vos plus grosses dépenses : en changer une a le plus d’effet. Rien n’est modifié tant que vous ne le faites pas.",
+        "none": "Aucun coût pour l’instant.",
+        "estimate": "{category}, estimation approximative",
+        "expense": "Dépense",
+        "activity": "Activité à {city}",
+        "travel": "Trajet"
+      },
+      "currency": {
+        "title": "Devise",
+        "text": "Tous les montants de ce voyage sont en {currency}.",
+        "label": "Devise",
+        "change": "Passer en {currency}",
+        "confirmTitle": "Changer la devise en {currency} ?",
+        "confirmText": "Tous les montants du voyage sont convertis une fois au dernier taux de change : activités, dépenses, estimations et objectif. Revenir en arrière plus tard peut donner des montants légèrement différents.",
+        "convert": "Convertir"
+      }
+    }
+  }
+}

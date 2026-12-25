@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "pageTitle": "Profil",
+    "title": "Profil",
+    "sections": "Sections du profil",
+    "tabs": {
+      "account": "Compte",
+      "saved": "Enregistrés ({count})"
+    },
+    "details": {
+      "title": "Paramètres du compte",
+      "name": "Nom",
+      "nameHint": "Affiché sur les voyages que vous partagez et aux personnes qui voyagent avec vous.",
+      "photo": "Lien de photo (facultatif)",
+      "photoHint": "Un lien vers une image commençant par https://. Laissez vide pour afficher vos initiales.",
+      "currency": "Devise",
+      "currencyHint": "Pour les nouveaux voyages. Les voyages existants gardent la leur."
+    },
+    "email": {
+      "title": "Adresse e-mail",
+      "current": "Votre adresse est <b>{email}</b>.",
+      "unconfirmed": "Elle n’est pas encore confirmée.",
+      "email": "Nouvelle adresse e-mail",
+      "password": "Mot de passe actuel",
+      "submit": "Changer d’adresse",
+      "busy": "Envoi…",
+      "sent": "Nous avons envoyé un lien à {email}. Votre adresse changera quand vous l’aurez ouvert et confirmé. D’ici là, l’ancienne reste utilisée."
+    },
+    "password": {
+      "title": "Mot de passe",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "repeat": "Répétez le nouveau mot de passe",
+      "submit": "Changer le mot de passe",
+      "done": "Votre mot de passe a été modifié. Tous vos autres appareils ont été déconnectés."
+    },
+    "delete": {
+      "title": "Supprimer le compte",
+      "text": "Supprime définitivement votre profil et tous vos voyages.",
+      "open": "Supprimer mon compte…",
+      "question": "Supprimer votre compte ?",
+      "lost": "Ceci est supprimé immédiatement et définitivement :",
+      "items": {
+        "profile": "votre profil et votre connexion",
+        "trips": "{count, plural, =0 {tous vos voyages, aussi pour les personnes qui y participent} one {votre voyage, avec ses villes, activités, notes et dépenses} other {vos # voyages, avec leurs villes, activités, notes et dépenses}}",
+        "group": "vos voyages auxquels d’autres participent : {count}. Ils les perdent aussi",
+        "joined": "votre place dans des voyages d’autres personnes : {count}, avec vos votes et budgets privés. Les voyages restent",
+        "saved": "vos villes et itinéraires enregistrés",
+        "links": "les liens vers les voyages partagés"
+      },
+      "copies": "Les copies faites par d’autres de vos voyages partagés restent les leurs.",
+      "password": "Votre mot de passe, pour confirmer",
+      "confirm": "Tout supprimer",
+      "keep": "Garder mon compte"
+    },
+    "saved": {
+      "cities": "Villes enregistrées",
+      "noCities": "Aucune ville enregistrée",
+      "noCitiesText": "Appuyez sur le marque-page d’une ville pour la garder ici.",
+      "explore": "Explorer les destinations",
+      "itineraries": "Itinéraires enregistrés",
+      "noItineraries": "Aucun itinéraire enregistré",
+      "noItinerariesText": "Appuyez sur le marque-page d’un voyage tout prêt pour le garder ici.",
+      "browse": "Parcourir les itinéraires"
+    },
+    "languageHint": "Pour les pages sur cet appareil et les e-mails que nous vous envoyons."
+  }
+}

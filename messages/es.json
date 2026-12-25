@@ -1,0 +1,183 @@
+{
+  "site": {
+    "name": "GlobeTrotter",
+    "initials": "GT",
+    "title": "GlobeTrotter: planifica menos, viaja más.",
+    "titleTemplate": "%s | GlobeTrotter",
+    "description": "Planea un viaje por varias ciudades, día a día. Mira cuánto puede costar y compártelo con un enlace.",
+    "copyright": "© {year} GlobeTrotter",
+    "skip": "Saltar al contenido"
+  },
+  "nav": {
+    "main": "Principal",
+    "footer": "Pie de página",
+    "menu": "Menú",
+    "closeMenu": "Cerrar menú",
+    "home": "Inicio",
+    "explore": "Explorar",
+    "itineraries": "Itinerarios",
+    "dashboard": "Panel",
+    "trips": "Mis viajes",
+    "profile": "Perfil",
+    "admin": "Admin",
+    "destinations": "Destinos",
+    "journey": "Arma un recorrido",
+    "newTrip": "Nuevo viaje",
+    "logIn": "Iniciar sesión",
+    "signUp": "Empieza a planear",
+    "logOut": "Cerrar sesión",
+    "loggingOut": "Cerrando sesión…",
+    "profileOf": "Perfil de {name}",
+    "privacy": "Privacidad",
+    "terms": "Condiciones",
+    "contact": "Contacto",
+    "language": "Idioma",
+    "accountFailed": "No se pudo cargar tu cuenta."
+  },
+  "ui": {
+    "photo": "Foto: {credit}",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "dismiss": "Descartar mensaje",
+    "loadFailed": "No se pudo cargar"
+  },
+  "saved": {
+    "failed": "No se pudieron cambiar tus lugares guardados. {reason}",
+    "loading": "Tu cuenta aún se está cargando. Inténtalo de nuevo en un momento."
+  },
+  "confirmBar": {
+    "text": "Confirma tu dirección de correo, {email}, para poder compartir viajes y buscar lugares nuevos.",
+    "send": "Enviar el enlace otra vez",
+    "sending": "Enviando…",
+    "sent": "Enviamos un enlace nuevo a {email}. Funciona durante 24 horas."
+  },
+  "notFound": {
+    "eyebrow": "404: fuera de ruta",
+    "title": "Parece que te has <em>salido de la ruta.</em>",
+    "text": "Esta página no existe, se ha movido o no puedes verla.",
+    "home": "Volver al inicio",
+    "dashboard": "Ir al panel",
+    "pageTitle": "Página no encontrada"
+  },
+  "crash": {
+    "eyebrow": "Problema inesperado",
+    "title": "Algo se salió del camino",
+    "text": "No se pudo mostrar esta página. Inténtalo de nuevo o vuelve en unos minutos.",
+    "reference": "Referencia: {ref}",
+    "retry": "Reintentar",
+    "home": "Volver al inicio"
+  },
+  "sharedLimit": {
+    "title": "Demasiadas visitas ahora mismo",
+    "text": "Desde tu red se abrieron viajes compartidos con demasiada frecuencia. Espera un minuto y recarga la página."
+  },
+  "errors": {
+    "codes": {
+      "BAD_INPUT": "Algo del formulario no está bien. Revísalo e inténtalo de nuevo.",
+      "LOGIN_REQUIRED": "Has cerrado sesión. Inicia sesión para continuar.",
+      "LOGIN_FAILED": "La dirección de correo o la contraseña no son correctas.",
+      "WRONG_PASSWORD": "Tu contraseña actual no es correcta.",
+      "LINK_INVALID": "Este enlace ya no funciona. Se usó, se sustituyó o es demasiado antiguo.",
+      "EMAIL_UNCONFIRMED": "Primero confirma tu dirección de correo. El enlace está en el correo que te enviamos.",
+      "FORBIDDEN": "No tienes permiso para hacer esto.",
+      "NOT_FOUND": "Esto no existe o no puedes verlo.",
+      "EMAIL_TAKEN": "Ya hay una cuenta con esta dirección de correo.",
+      "CONFIRM_REQUIRED": "Esto cambia también otras partes de tu viaje. Confírmalo primero.",
+      "STALE_VERSION": "Este viaje se cambió en otro sitio. Ahora se muestra la última versión.",
+      "LIMIT_REACHED": "No cabe nada más.",
+      "IN_USE": "Todavía se está usando, así que no se puede borrar.",
+      "TOO_LARGE": "Es demasiado para guardarlo de una vez.",
+      "RATE_LIMITED": "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
+      "RATES_UNAVAILABLE": "Ahora mismo no hay tipo de cambio para esta moneda. Inténtalo más tarde.",
+      "EMAIL_QUOTA": "Hoy no podemos enviar más correos. Inténtalo mañana.",
+      "INTERNAL": "Algo falló por nuestra parte. Inténtalo de nuevo en un momento.",
+      "NETWORK": "Sin conexión. Comprueba tu internet e inténtalo de nuevo.",
+      "CURRENCY_CHANGED": "La moneda del viaje ha cambiado. Escribe de nuevo el importe en la nueva."
+    },
+    "limit": "Se ha alcanzado el límite de {max}.",
+    "waitMinutes": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# minuto} other {# minutos}}.",
+    "waitHours": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# hora} other {# horas}}.",
+    "reference": "{text} Referencia: {ref}",
+    "listItem": "Número {number}: {text}",
+    "issues": {
+      "other": "Revisa esto.",
+      "unknown": "Esto no existe. Elige otra cosa.",
+      "other_city": "Esta actividad está en otra ciudad.",
+      "key": "Usa minúsculas, números y guiones, como new-york.",
+      "country_code": "Usa dos letras mayúsculas, como IN.",
+      "required": "Rellena este campo.",
+      "too_small": "Es demasiado pequeño.",
+      "too_big": "Es demasiado largo o grande.",
+      "too_common": "Esta contraseña es demasiado común. Elige otra.",
+      "password_too_small": "Usa al menos 8 caracteres.",
+      "password_too_big": "Usa como máximo 128 caracteres.",
+      "email": "Escribe una dirección de correo, como tu@ejemplo.com.",
+      "link": "Escribe un enlace que empiece por https://.",
+      "unchanged": "Esta ya es tu dirección.",
+      "line_break": "Usa una sola línea.",
+      "invisible": "Usa al menos una letra o un número.",
+      "before_start": "La fecha final es anterior a la inicial.",
+      "too_long": "Un viaje puede durar 365 noches como máximo.",
+      "too_late": "Esta fecha queda demasiado lejos en el futuro.",
+      "not_next": "Estas dos ciudades ya no van seguidas.",
+      "before_departure": "La llegada no es posterior a la salida. Cada hora es la local de su ciudad.",
+      "taken": "Ya está en uso.",
+      "amount_too_big": "Un importe sería demasiado grande en esta moneda."
+    }
+  },
+  "common": {
+    "nights": "{count, plural, one {# noche} other {# noches}}",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "activities": "{count, plural, one {# actividad} other {# actividades}}",
+    "cities": "{count, plural, one {# ciudad} other {# ciudades}}",
+    "travellers": "{count, plural, one {# viajero} other {# viajeros}}",
+    "updating": "Buscando…",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Guardado.",
+    "deleting": "Borrando…",
+    "all": "Todo"
+  },
+  "hearts": {
+    "save": "Guardar {name}"
+  },
+  "account": {
+    "fields": {
+      "name": "Nombre completo",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "newPassword": "Contraseña nueva",
+      "repeat": "Repite la contraseña",
+      "emailExample": "tu@ejemplo.com",
+      "passwordHint": "Al menos 8 caracteres. No se aceptan contraseñas muy comunes.",
+      "mismatch": "Las contraseñas no coinciden."
+    }
+  },
+  "unpriced": "{count, plural, one {# actividad no tiene precio y no está incluida.} other {# actividades no tienen precio y no están incluidas.}}",
+  "tripEdit": {
+    "details": "Cambios en los datos del viaje",
+    "addStop": "Añadir {city}",
+    "nights": "{city}: {count, plural, one {# noche} other {# noches}}",
+    "moveStop": "Mover {city} a la posición {number}",
+    "removeStop": "Quitar {city}",
+    "addActivity": "Añadir «{name}» a {city}",
+    "changeActivity": "Cambios en «{name}»",
+    "moveActivity": "Mover «{name}» al {date}",
+    "unschedule": "Quitar «{name}» de su día",
+    "removeActivity": "Quitar «{name}»",
+    "orderActivities": "Nuevo orden de actividades en {city}",
+    "lost": "{text}: no se pudo guardar. {reason}",
+    "addExpense": "Añadir el gasto «{name}» de {amount}",
+    "changeExpense": "Cambios en el gasto «{name}»",
+    "removeExpense": "Quitar el gasto «{name}»",
+    "estimateOn": "Activar la estimación aproximada: {category}",
+    "estimateOff": "Desactivar la estimación aproximada: {category}",
+    "currency": "Cambiar la moneda a {currency}",
+    "publish": "Compartir el viaje",
+    "unpublish": "Dejar de compartir el viaje",
+    "legMode": "Viaje de {from} a {to}: {mode}",
+    "legDetails": "Horarios y coste del viaje de {from} a {to}"
+  }
+}

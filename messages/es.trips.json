@@ -1,0 +1,117 @@
+{
+  "dashboard": {
+    "pageTitle": "Panel",
+    "welcome": "Bienvenido de nuevo",
+    "title": "Panel",
+    "newTrip": "Planear un viaje nuevo",
+    "stats": {
+      "trips": "Viajes planeados",
+      "cities": "Ciudades en tus rutas",
+      "total": "Total estimado",
+      "saved": "Ciudades guardadas"
+    },
+    "trips": "Mis viajes",
+    "allTrips": "Ver todos",
+    "noTrips": "Aún no hay viajes",
+    "noTripsText": "Empieza a planear tu próxima aventura.",
+    "recommended": "Destinos recomendados",
+    "explore": "Explorar más",
+    "next": "Próximo viaje",
+    "nextNone": "Tu próximo capítulo empieza aquí",
+    "nextNoneText": "Arma una ruta, fija un presupuesto y hazla tuya.",
+    "open": "Abrir viaje",
+    "start": "Empieza a planear",
+    "budget": "Presupuesto de este viaje",
+    "budgetNone": "Aún no hay un viaje próximo",
+    "ofTarget": "Total estimado. Tu objetivo es {target}.",
+    "noTarget": "Total estimado. No has fijado un objetivo.",
+    "travel": "Los desplazamientos entre ciudades solo cuentan si los añadiste."
+  },
+  "trips": {
+    "pageTitle": "Mis viajes",
+    "eyebrow": "Tus itinerarios",
+    "title": "Mis viajes",
+    "create": "Crear un viaje",
+    "createFirst": "Crea tu primer viaje",
+    "search": "Buscar",
+    "searchExample": "Nombre, nota, ciudad o país",
+    "show": "Mostrar",
+    "tabs": {
+      "all": "Todos",
+      "upcoming": "Próximos",
+      "past": "Pasados"
+    },
+    "found": "{count, plural, =0 {Ningún viaje} one {# viaje} other {# viajes}}",
+    "none": "Aún no hay viajes",
+    "noneText": "Arma tu primer viaje por varias ciudades.",
+    "noMatch": "Ningún viaje coincide con «{q}»",
+    "noMatchText": "Prueba otro nombre, ciudad o país.",
+    "noneUpcoming": "No hay viajes próximos",
+    "nonePast": "No hay viajes pasados",
+    "card": {
+      "timing": {
+        "upcoming": "Próximo",
+        "ongoing": "En curso",
+        "past": "Pasado"
+      },
+      "dates": "{start} – {end}",
+      "more": "+{count} más",
+      "noCities": "Aún sin ciudades",
+      "total": "Total estimado",
+      "ofTarget": "{total} de {target}",
+      "over": "{amount} por encima de tu objetivo",
+      "shared": "Compartido",
+      "open": "Abrir",
+      "openTrip": "Abrir {title}",
+      "delete": "Borrar {title}"
+    },
+    "delete": {
+      "title": "¿Borrar este viaje?",
+      "text": "«{title}» se borrará con sus ciudades, actividades, notas y gastos. No se puede deshacer.",
+      "shared": "Su enlace compartido dejará de funcionar. Las copias que otros hicieron siguen siendo suyas.",
+      "members": "Otras personas en este viaje: {count}. También desaparecerá para ellas, con sus ideas y presupuestos privados.",
+      "confirm": "Borrar viaje",
+      "done": "Se borró el viaje.",
+      "gone": "Este viaje ya estaba borrado."
+    }
+  },
+  "newTrip": {
+    "pageTitle": "Crear un viaje",
+    "eyebrow": "Empieza a planear",
+    "title": "Crear un viaje",
+    "preview": "Nuevo viaje",
+    "untitled": "Viaje sin título",
+    "restored": "Se cerró tu sesión antes de guardar este viaje. Aquí está lo que habías rellenado.",
+    "cityMissing": "No se pudo cargar la ciudad elegida. Elige tus ciudades abajo.",
+    "fields": {
+      "title": "Nombre del viaje",
+      "titleExample": "Por ejemplo: Roma con amigos",
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha final",
+      "travellers": "Viajeros",
+      "currency": "Moneda",
+      "target": "Presupuesto objetivo (opcional)",
+      "targetHint": "Para todo el viaje y todos los que van.",
+      "targetHintIn": "En {currency}, para todo el viaje y todos los que van.",
+      "targetWrong": "Escribe un importe, como 1200 o 1200,50.",
+      "note": "Nota (opcional)",
+      "noteExample": "Ideas, reservas, quién viene…",
+      "cover": "Imagen (opcional)",
+      "coverHint": "Un enlace que empiece por https://. Sin él se usa la imagen de la primera ciudad."
+    },
+    "cities": {
+      "title": "Ciudades (opcional)",
+      "hint": "Elígelas en el orden en que quieres visitarlas. Puedes cambiarlo todo después.",
+      "search": "Buscar una ciudad",
+      "searchExample": "Cualquier ciudad o un país",
+      "choices": "Ciudades para elegir",
+      "none": "No se encontró ninguna ciudad. Prueba otro nombre u ortografía, o el país.",
+      "chosen": "Tu ruta",
+      "split": "Por ahora las noches se reparten por igual.",
+      "dayVisit": "visita de un día",
+      "remove": "Quitar {name}"
+    },
+    "submit": "Crear viaje",
+    "busy": "Creando…"
+  }
+}

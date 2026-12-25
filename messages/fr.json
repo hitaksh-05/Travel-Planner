@@ -1,0 +1,183 @@
+{
+  "site": {
+    "name": "GlobeTrotter",
+    "initials": "GT",
+    "title": "GlobeTrotter : planifiez moins, voyagez plus.",
+    "titleTemplate": "%s | GlobeTrotter",
+    "description": "Préparez un voyage à travers plusieurs villes, jour par jour. Voyez ce qu’il peut coûter et partagez-le avec un lien.",
+    "copyright": "© {year} GlobeTrotter",
+    "skip": "Aller au contenu"
+  },
+  "nav": {
+    "main": "Principale",
+    "footer": "Pied de page",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "home": "Accueil",
+    "explore": "Explorer",
+    "itineraries": "Itinéraires",
+    "dashboard": "Tableau de bord",
+    "trips": "Mes voyages",
+    "profile": "Profil",
+    "admin": "Admin",
+    "destinations": "Destinations",
+    "journey": "Composer un parcours",
+    "newTrip": "Nouveau voyage",
+    "logIn": "Se connecter",
+    "signUp": "Commencer",
+    "logOut": "Se déconnecter",
+    "loggingOut": "Déconnexion…",
+    "profileOf": "Profil de {name}",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "contact": "Contact",
+    "language": "Langue",
+    "accountFailed": "Votre compte n’a pas pu être chargé."
+  },
+  "ui": {
+    "photo": "Photo : {credit}",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "dismiss": "Masquer le message",
+    "loadFailed": "Le chargement a échoué"
+  },
+  "saved": {
+    "failed": "Vos lieux enregistrés n’ont pas pu être modifiés. {reason}",
+    "loading": "Votre compte est encore en cours de chargement. Réessayez dans un instant."
+  },
+  "confirmBar": {
+    "text": "Confirmez votre adresse e-mail, {email}, pour pouvoir partager des voyages et chercher de nouveaux lieux.",
+    "send": "Renvoyer le lien",
+    "sending": "Envoi…",
+    "sent": "Nous avons envoyé un nouveau lien à {email}. Il fonctionne pendant 24 heures."
+  },
+  "notFound": {
+    "eyebrow": "404 : hors itinéraire",
+    "title": "Il semble que vous vous soyez <em>écarté de la route.</em>",
+    "text": "Cette page n’existe pas, a été déplacée ou ne vous est pas accessible.",
+    "home": "Retour à l’accueil",
+    "dashboard": "Aller au tableau de bord",
+    "pageTitle": "Page introuvable"
+  },
+  "crash": {
+    "eyebrow": "Problème inattendu",
+    "title": "Quelque chose a déraillé",
+    "text": "Cette page n’a pas pu s’afficher. Réessayez ou revenez dans quelques minutes.",
+    "reference": "Référence : {ref}",
+    "retry": "Réessayer",
+    "home": "Retour à l’accueil"
+  },
+  "sharedLimit": {
+    "title": "Trop de visites en ce moment",
+    "text": "Des voyages partagés ont été ouverts trop souvent depuis votre réseau. Attendez une minute, puis rechargez la page."
+  },
+  "errors": {
+    "codes": {
+      "BAD_INPUT": "Une information du formulaire n’est pas correcte. Vérifiez-la et réessayez.",
+      "LOGIN_REQUIRED": "Vous êtes déconnecté. Connectez-vous pour continuer.",
+      "LOGIN_FAILED": "L’adresse e-mail ou le mot de passe est incorrect.",
+      "WRONG_PASSWORD": "Votre mot de passe actuel est incorrect.",
+      "LINK_INVALID": "Ce lien ne fonctionne plus. Il a été utilisé, remplacé ou est trop ancien.",
+      "EMAIL_UNCONFIRMED": "Confirmez d’abord votre adresse e-mail. Le lien est dans l’e-mail que nous vous avons envoyé.",
+      "FORBIDDEN": "Vous n’êtes pas autorisé à faire cela.",
+      "NOT_FOUND": "Cela n’existe pas ou ne vous est pas accessible.",
+      "EMAIL_TAKEN": "Un compte existe déjà avec cette adresse e-mail.",
+      "CONFIRM_REQUIRED": "Cela modifie aussi d’autres parties de votre voyage. Confirmez d’abord.",
+      "STALE_VERSION": "Ce voyage a été modifié ailleurs. La dernière version est maintenant affichée.",
+      "LIMIT_REACHED": "Il n’y a plus de place.",
+      "IN_USE": "Il est encore utilisé et ne peut donc pas être supprimé.",
+      "TOO_LARGE": "C’est trop pour être enregistré en une fois.",
+      "RATE_LIMITED": "Trop de tentatives. Patientez un moment, puis réessayez.",
+      "RATES_UNAVAILABLE": "Aucun taux de change n’est disponible pour cette devise pour le moment. Réessayez plus tard.",
+      "EMAIL_QUOTA": "Nous ne pouvons plus envoyer d’e-mails aujourd’hui. Réessayez demain.",
+      "INTERNAL": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+      "NETWORK": "Pas de connexion. Vérifiez votre accès à internet et réessayez.",
+      "CURRENCY_CHANGED": "La devise du voyage a changé. Saisissez à nouveau le montant dans la nouvelle."
+    },
+    "limit": "La limite de {max} est atteinte.",
+    "waitMinutes": "Trop de tentatives. Réessayez dans {count, plural, one {# minute} other {# minutes}}.",
+    "waitHours": "Trop de tentatives. Réessayez dans {count, plural, one {# heure} other {# heures}}.",
+    "reference": "{text} Référence : {ref}",
+    "listItem": "Numéro {number} : {text}",
+    "issues": {
+      "other": "Vérifiez ceci.",
+      "unknown": "Cela n’existe pas. Choisissez autre chose.",
+      "other_city": "Cette activité est dans une autre ville.",
+      "key": "Utilisez des minuscules, des chiffres et des traits d’union, comme new-york.",
+      "country_code": "Utilisez deux lettres majuscules, comme IN.",
+      "required": "Remplissez ce champ.",
+      "too_small": "C’est trop petit.",
+      "too_big": "C’est trop long ou trop grand.",
+      "too_common": "Ce mot de passe est trop courant. Choisissez-en un autre.",
+      "password_too_small": "Utilisez au moins 8 caractères.",
+      "password_too_big": "Utilisez au maximum 128 caractères.",
+      "email": "Saisissez une adresse e-mail, comme vous@exemple.com.",
+      "link": "Saisissez un lien qui commence par https://.",
+      "unchanged": "C’est déjà votre adresse.",
+      "line_break": "Utilisez une seule ligne.",
+      "invisible": "Utilisez au moins une lettre ou un chiffre.",
+      "before_start": "La date de fin précède la date de début.",
+      "too_long": "Un voyage peut durer 365 nuits au maximum.",
+      "too_late": "Cette date est trop éloignée dans le futur.",
+      "not_next": "Ces deux villes ne se suivent plus.",
+      "before_departure": "L’arrivée n’est pas après le départ. Chaque heure est celle de sa ville.",
+      "taken": "C’est déjà utilisé.",
+      "amount_too_big": "Un montant deviendrait trop grand dans cette devise."
+    }
+  },
+  "common": {
+    "nights": "{count, plural, one {# nuit} other {# nuits}}",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "activities": "{count, plural, one {# activité} other {# activités}}",
+    "cities": "{count, plural, one {# ville} other {# villes}}",
+    "travellers": "{count, plural, one {# voyageur} other {# voyageurs}}",
+    "updating": "Recherche…",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "deleting": "Suppression…",
+    "all": "Tout"
+  },
+  "hearts": {
+    "save": "Enregistrer {name}"
+  },
+  "account": {
+    "fields": {
+      "name": "Nom complet",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "repeat": "Répétez le mot de passe",
+      "emailExample": "vous@exemple.com",
+      "passwordHint": "Au moins 8 caractères. Les mots de passe très courants sont refusés.",
+      "mismatch": "Les mots de passe ne sont pas identiques."
+    }
+  },
+  "unpriced": "{count, plural, one {# activité n’a pas de prix et n’est pas comptée.} other {# activités n’ont pas de prix et ne sont pas comptées.}}",
+  "tripEdit": {
+    "details": "Modifications des détails du voyage",
+    "addStop": "Ajouter {city}",
+    "nights": "{city} : {count, plural, one {# nuit} other {# nuits}}",
+    "moveStop": "Déplacer {city} à la position {number}",
+    "removeStop": "Retirer {city}",
+    "addActivity": "Ajouter « {name} » à {city}",
+    "changeActivity": "Modifications de « {name} »",
+    "moveActivity": "Déplacer « {name} » au {date}",
+    "unschedule": "Retirer « {name} » de son jour",
+    "removeActivity": "Retirer « {name} »",
+    "orderActivities": "Nouvel ordre des activités à {city}",
+    "lost": "{text} : l’enregistrement a échoué. {reason}",
+    "addExpense": "Ajouter la dépense « {name} » de {amount}",
+    "changeExpense": "Modifications de la dépense « {name} »",
+    "removeExpense": "Supprimer la dépense « {name} »",
+    "estimateOn": "Activer l’estimation approximative : {category}",
+    "estimateOff": "Désactiver l’estimation approximative : {category}",
+    "currency": "Changer la devise en {currency}",
+    "publish": "Partager le voyage",
+    "unpublish": "Ne plus partager le voyage",
+    "legMode": "Trajet de {from} à {to} : {mode}",
+    "legDetails": "Horaires et coût du trajet de {from} à {to}"
+  }
+}
