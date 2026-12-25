@@ -15,7 +15,7 @@ test('two people plan a trip together, and one keeps a private budget', async ({
   const guest = await newBrowser();
   const vic = somebody('Vic Guest');
   await open(guest, link);
-  expect(guest.url()).not.toContain('token');
+  await expect(guest).toHaveURL(/\/join$/);
   await guest.getByRole('link', { name: 'Create a free account' }).click();
   await guest.waitForURL(/\/signup/);
   await isReady(guest);
