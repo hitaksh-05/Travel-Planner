@@ -1078,8 +1078,9 @@ input[type="range"]::-webkit-slider-thumb:active {
   background-clip: text;
   color: transparent;
 }
-html:lang(hi) .hero-title { letter-spacing: 0.1em; }
-html:lang(hi) .hero-city { line-height: 1.3; letter-spacing: 0; }
+/* Devanagari is taller, so smaller, and any words after the city stay above the drawing. */
+html:lang(hi) .hero-title { letter-spacing: 0.1em; font-size: 1.15rem; }
+html:lang(hi) .hero-city { font-size: clamp(4.5rem, 15vw, 11rem); line-height: 1.15; letter-spacing: 0; }
 /* The next place wipes in from the right behind a band of mist, as if a camera moved on. */
 .hero-scene.arriving {
   -webkit-mask-image: linear-gradient(to right, transparent 46%, #000 54%);

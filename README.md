@@ -270,3 +270,5 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 - Public holidays: [date-holidays](https://github.com/commenthol/date-holidays), data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Update the package now and then, because holidays change, and look again at the countries that `lib/server/check/holidays.ts` calls incomplete. The countries of the Schengen area are listed in `lib/domain/check.ts`.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
 - Pictures: [Unsplash](https://unsplash.com), and [Wikimedia Commons](https://commons.wikimedia.org) with the author and licence beside each.
+- Fonts: Urbanist, Gilda Display, Noto Sans Devanagari and Noto Serif Devanagari, under the [SIL Open Font License](https://openfontlicense.org), served by the site itself from their [Fontsource](https://fontsource.org) packages.
+- The drawings of places and the globe's outlines of the land were made for this site. They decorate and are not maps.

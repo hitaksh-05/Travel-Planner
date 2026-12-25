@@ -45,7 +45,7 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
       action="/trips/new"
       onSubmit={(event) => {
         event.preventDefault();
-        router.push(tripLink({ city, budget, ...dates }));
+        router.push(tripLink({ city, ...dates, budget }));
       }}
     >
       <label className="search-field">
