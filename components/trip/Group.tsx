@@ -31,8 +31,8 @@ const GUEST_ROLES = ['editor', 'viewer'] as const satisfies GuestRole[];
 export function Group(props: TabProps) {
   const { trip } = props;
   const client = useQueryClient();
-  // Also for someone who is still alone, and waits for the first to join.
-  const part = useTripPart<TripGroup>(trip, 'members', true);
+  // Someone who is still alone waits for the first to join, which can take long.
+  const part = useTripPart<TripGroup>(trip, 'members', trip.memberCount > 1 ? 'calm' : 'slow');
   const { data } = part.loaded;
   const count = data?.members.length;
   useEffect(() => {

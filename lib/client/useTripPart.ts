@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { TripView } from '@/lib/domain/types';
 import { ApiError } from './api';
-import { useGet, useSend, type Loaded } from './queries';
+import { useGet, useSend, type Live, type Loaded } from './queries';
 import { queryKeys, tripKey } from './queryClient';
 import { tripPath } from './useTrip';
 
@@ -14,11 +14,11 @@ export interface TripPart<T> {
 }
 
 /** What belongs to a trip but not to its plan, such as its members. The trip's version does not count for it. */
-export function useTripPart<T>(trip: TripView, name: string, isLive: boolean): TripPart<T> {
+export function useTripPart<T>(trip: TripView, name: string, isLive: Live): TripPart<T> {
   const client = useQueryClient();
   const send = useSend();
   const key = [...queryKeys.trips, name, trip.id];
-  const loaded = useGet<T>(key, `${tripPath(trip.id)}/${name}`, isLive ? () => true : undefined);
+  const loaded = useGet<T>(key, `${tripPath(trip.id)}/${name}`, isLive ? () => isLive : undefined);
   return {
     loaded,
     change: async (method, path, body, read = (answer) => answer as unknown as T | null) => {

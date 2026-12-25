@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
 import * as navigate from './navigate';
-import { useCities, useItineraries, useMe, useSend, useToggleSaved, useTrips } from './queries';
+import { useCities, useGet, useItineraries, useMe, useSend, useToggleSaved, useTrips } from './queries';
 import { fakeServer, ME, refused, sentTo, show } from './testing';
 
 const wrapper = ({ children }: { children: ReactNode }) => <Providers>{children}</Providers>;
@@ -23,6 +23,25 @@ describe('useMe', () => {
     const result = use(useMe);
     await waitFor(() => expect(result.current.me).toBeNull());
     expect(result.current.error).toBeNull();
+  });
+});
+
+describe('loading again', () => {
+  it('stops once the thing is gone', async () => {
+    let gone = false;
+    const sent = fakeServer({ 'GET /api/v1/x': () => (gone ? refused('NOT_FOUND', 404) : []) });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const result = use(() => useGet(['x'], '/api/v1/x', () => true));
+    try {
+      await waitFor(() => expect(result.current.data).toEqual([]));
+      gone = true;
+      await act(() => vi.advanceTimersByTimeAsync(30_500));
+      await waitFor(() => expect(result.current.data).toBeUndefined());
+      await act(() => vi.advanceTimersByTimeAsync(300_000));
+      expect(sentTo(sent, 'GET /api/v1/x')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

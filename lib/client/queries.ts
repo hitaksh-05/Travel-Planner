@@ -26,25 +26,43 @@ export interface LoadedList<T> extends Loaded<T> {
 
 /** How often what others can change is loaded again, while its page is seen. */
 const LIVE_MS = 30_000;
+const SLOW_MS = 120_000;
+
+/** `calm` slows down once a load brings nothing new, until something changes again. `slow` is slow always. */
+export type Live = boolean | 'calm' | 'slow';
+
+/** For each query: what it last had, and the load that brought it. Unchanged data stays the same object. */
+const news = new WeakMap<object, { data: unknown; load: number }>();
+
+function interval(query: object, { data, dataUpdateCount: load }: { data?: unknown; dataUpdateCount: number }, live: Live) {
+  if (live !== 'calm') return live === 'slow' ? SLOW_MS : live && LIVE_MS;
+  const last = news.get(query);
+  if (!last || last.data !== data) news.set(query, { data, load });
+  else if (load > last.load) return SLOW_MS;
+  return LIVE_MS;
+}
+
+const isGone = (error: Error | null) => error instanceof ApiError && error.code === 'NOT_FOUND';
 
 /**
  * `isLive` says whether others may be changing it, so that it is loaded again now
  * and then, and always on coming back to the page.
  */
-export function useGet<T>(queryKey: QueryKey, path: string, isLive?: (data: T | undefined) => boolean): Loaded<T> {
+export function useGet<T>(queryKey: QueryKey, path: string, isLive?: (data: T | undefined) => Live): Loaded<T> {
   const result = useQuery({
     queryKey,
     queryFn: ({ signal }) => api<T>('GET', path, undefined, signal),
     ...(isLive && {
-      refetchInterval: ({ state }: { state: { data?: T } }) => isLive(state.data) && LIVE_MS,
+      refetchInterval: (query: { state: { data?: T; dataUpdateCount: number; error: Error | null } }) =>
+        !isGone(query.state.error) && interval(query, query.state, isLive(query.state.data)),
       refetchOnWindowFocus: 'always' as const,
     }),
   });
   const { error, isFetching, refetch } = result;
   // Deleted, or closed to this person: then what was loaded before must go too.
-  const isGone = error instanceof ApiError && error.code === 'NOT_FOUND';
-  const data = isGone ? undefined : result.data;
-  const loading = data === undefined && isFetching && !isGone;
+  const gone = isGone(error);
+  const data = gone ? undefined : result.data;
+  const loading = data === undefined && isFetching && !gone;
   return { data, error: data === undefined && !loading ? error : null, loading, retry: () => void refetch() };
 }
 

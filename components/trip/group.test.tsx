@@ -164,6 +164,59 @@ describe('members', () => {
   });
 });
 
+describe('how often members are loaded again', () => {
+  const run = async (test: (count: () => number, wait: (seconds: number) => Promise<void>) => Promise<void>, memberCount = 3, answer = () => OWNED) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const sent = await open('group', 'owner', { [`GET ${BASE}/members`]: answer }, { memberCount });
+      await test(
+        () => sentTo(sent, `GET ${BASE}/members`).length,
+        async (seconds) => void (await act(() => vi.advanceTimersByTimeAsync(seconds * 1000))),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+
+  it('every 30 seconds, then every 2 minutes while nothing changes', () =>
+    run(async (count, wait) => {
+      await wait(31);
+      expect(count()).toBe(2);
+      await wait(100);
+      expect(count()).toBe(2);
+      await wait(25);
+      expect(count()).toBe(3);
+    }));
+
+  it('every 30 seconds again after a change', () => {
+    let invites = OWNED.invites;
+    return run(
+      async (count, wait) => {
+        await wait(31);
+        invites = [];
+        await wait(121);
+        expect(count()).toBe(3);
+        await wait(31);
+        expect(count()).toBe(4);
+      },
+      3,
+      () => ({ ...OWNED, invites }),
+    );
+  });
+
+  it('only every 2 minutes for someone who is alone', () =>
+    run(
+      async (count, wait) => {
+        await wait(100);
+        expect(count()).toBe(1);
+        await wait(25);
+        expect(count()).toBe(2);
+      },
+      1,
+      () => ({ members: OWNED.members.slice(0, 1), invites: OWNED.invites }),
+    ));
+});
+
 describe('inviting', () => {
   it('gives a link with the secret after the #, and says that it is shown once', async () => {
     const sent = await open('group', 'owner', { [`POST ${BASE}/invites`]: () => ({ token: 'abc-123', group: OWNED }) });
@@ -271,6 +324,18 @@ describe('ideas', () => {
         async () => userEvent.click(await screen.findByRole('button', { name: /^Suggest Oslo/ })),
       ),
     ).toEqual({ cityKey: 'oslo' });
+  });
+});
+
+describe('suggesting an activity', () => {
+  it('turns into suggesting a town when someone else removes the last stop', async () => {
+    let stops = TRIP.stops;
+    await open('group', 'editor', { [`GET ${BASE}`]: () => ({ ...TRIP, role: 'editor', stops }) });
+    await userEvent.click(button('Suggest something'));
+    expect(screen.getByLabelText('Where?')).toBeInTheDocument();
+    stops = [];
+    await loadTripsAgain();
+    expect(await screen.findByLabelText('Which town?')).toBeInTheDocument();
   });
 });
 
