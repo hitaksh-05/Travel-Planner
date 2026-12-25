@@ -13,7 +13,6 @@ import { useMe } from '@/lib/client/queries';
 import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
 import type { Me, TripView } from '@/lib/domain/types';
-import { Activities } from './Activities';
 import { Budget } from './Budget';
 import { Header } from './Header';
 import { Overview } from './Overview';
@@ -28,7 +27,8 @@ export interface TabProps {
   edit: TripEditor;
 }
 
-// Only loaded for their tabs: Leaflet and what does the dragging are large, and checking and sharing are needed seldom.
+// Only loaded for their tabs, so that a trip opens fast. Leaflet and what does the dragging are the largest.
+const Activities = lazy(() => import('./Activities').then(({ Activities }) => ({ default: Activities })));
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
 const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));

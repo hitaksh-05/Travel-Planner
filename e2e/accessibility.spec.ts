@@ -153,6 +153,10 @@ test('every part of a trip', async ({ page, context, db }) => {
   await expect(page.getByRole('region', { name: 'Map of the route' }).getByRole('button', { name: '1. Rome' })).toBeVisible();
   await check(page, 'Map');
 
+  await openTab(page, 'Check');
+  await expect(page.getByRole('heading', { name: 'Will this trip work?' })).toBeVisible();
+  await check(page, 'Check');
+
   await openTab(page, 'Share');
   await page.getByRole('button', { name: 'Share this trip' }).click();
   await check(page, 'the question before sharing');

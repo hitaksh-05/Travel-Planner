@@ -1,6 +1,6 @@
 import { ArrowRight, CircleAlert, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { Button } from '@/components/ui/Button';
@@ -10,10 +10,11 @@ import { Panel } from '@/components/ui/Panel';
 import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
 import { useGet, useKept } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
-import { dismissFinding } from '@/lib/client/tripEdits';
 import { tripPath } from '@/lib/client/useTrip';
 import { FINDING_LEVELS, type Finding, type FindingLevel, type FindingPlace, type NotChecked, type TripCheck } from '@/lib/domain/check';
 import type { LocalMoment } from '@/lib/domain/travel';
+import check from '@/messages/en.check.json';
+import en from '@/messages/en.json';
 import { useDateName } from './days';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
@@ -42,15 +43,22 @@ const HOLIDAY_LINKS = {
   licence: outside('https://creativecommons.org/licenses/by-sa/4.0/'),
 };
 
+// Only loaded with this tab.
+const texts = { ...en, ...check };
+
 /** What may go wrong on the trip. The server looks for it again after every change. */
 export function Check(props: TabProps) {
   const { trip } = props;
   const loaded = useKept(useGet<TripCheck>([...queryKeys.trips, 'check', trip.id, trip.version], `${tripPath(trip.id)}/check`));
-  return <WhenLoaded of={loaded}>{(check) => <Result {...props} check={check} />}</WhenLoaded>;
+  return (
+    <NextIntlClientProvider locale="en" messages={texts} timeZone="UTC">
+      <WhenLoaded of={loaded}>{(check) => <Result {...props} check={check} />}</WhenLoaded>
+    </NextIntlClientProvider>
+  );
 }
 
 function Result({ check: { findings, notChecked }, ...props }: TabProps & { check: TripCheck }) {
-  const t = useTranslations('trip.check');
+  const t = useTranslations('tripCheck');
   const { trip } = props;
   const open = findings.filter(({ dismissed }) => !dismissed);
   const dismissed = findings.filter((finding) => finding.dismissed);
@@ -110,12 +118,21 @@ function Findings({ title, findings, ...props }: Omit<TabProps, 'me'> & { title?
 }
 
 function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripCheck['findings'][number] }) {
-  const t = useTranslations('trip.check');
+  const t = useTranslations('tripCheck');
   const dateName = useDateName(trip);
   const text = useFindingText()(finding);
   const textId = useId();
   const { key, level, code, date, place, dismissed } = finding;
   const Icon = ICONS[level];
+  // What was found is loaded again with the answer.
+  const toggle = () =>
+    edit.run({
+      method: 'PUT',
+      path: '/check/dismissed',
+      target: key,
+      body: { key, dismissed: !dismissed },
+      text: t(dismissed ? 'edit.restore' : 'edit.dismiss', { finding: text }),
+    });
   const dismiss = code === 'entry' ? t('entry.done') : t('dismiss');
   return (
     <li className="flex gap-3 py-4 text-sm">
@@ -135,7 +152,7 @@ function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripChec
               variant="outline"
               busy={edit.status === 'saving'}
               aria-describedby={textId}
-              onClick={() => void edit.run(dismissFinding(key, text, !dismissed))}
+              onClick={() => void toggle()}
             >
               {dismissed ? t('restore') : dismiss}
             </Button>
@@ -162,8 +179,8 @@ function hrefOf(tripId: string, place: FindingPlace): string {
 }
 
 function useFindingText(): (finding: Finding) => string {
-  const t = useTranslations('trip.check.findings');
-  const entry = useTranslations('trip.check.entry');
+  const t = useTranslations('tripCheck.findings');
+  const entry = useTranslations('tripCheck.entry');
   const inWords = ({ date, time }: LocalMoment) => `${formatDate(date, 'day')}, ${time}`;
   return (finding) => {
     switch (finding.code) {
@@ -214,8 +231,8 @@ const NEVER_CHECKED = ['regions', 'entry', 'events', 'routes'] as const;
 
 /** So that nobody takes an empty list for a promise. */
 function Scope({ notChecked: { hours, durations, holidays } }: { notChecked: NotChecked }) {
-  const t = useTranslations('trip.check.scope');
-  const credit = useTranslations('trip.check');
+  const t = useTranslations('tripCheck.scope');
+  const credit = useTranslations('tripCheck');
   const missing = [
     hours > 0 && t('hours', { count: hours }),
     durations > 0 && t('durations', { count: durations }),

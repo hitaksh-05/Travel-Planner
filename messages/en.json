@@ -795,82 +795,6 @@
         "4": "Your email address"
       },
       "total": "The total that others see is a rough estimate. It leaves out your expenses and costs of travel, and always includes both rough estimates, for accommodation and food, so it can differ from yours."
-    },
-    "check": {
-      "title": "Will this trip work?",
-      "clean": "We found nothing that stands in the way of this trip. See below what was checked and what was not.",
-      "problems": "{count, plural, one {# problem} other {# problems}}",
-      "warnings": "{count, plural, one {# warning} other {# warnings}}",
-      "summary": "{problems} and {warnings}. Start at the top.",
-      "levels": {
-        "problem": "Cannot work as planned",
-        "warning": "Take another look",
-        "note": "Good to know"
-      },
-      "wholeTrip": "Whole trip",
-      "findings": {
-        "fullDay": "This day has about {duration} of plans and travel.",
-        "overfullDay": "This day has about {duration} of plans and travel. That is more than fits in a day.",
-        "clash": "“{name}” starts at {time}, before “{other}” is over.",
-        "clashOnTheWay": "“{name}” in {to} starts at {time}, but “{other}” in {from} is not over by then.",
-        "beforeArrival": "“{name}” is planned before you arrive in {city} ({arrive}).",
-        "afterDeparture": "“{name}” is not over when you leave {city} ({depart}).",
-        "closed": "“{name}” seems to be closed then. Opening hours: {hours}",
-        "closesEarly": "“{name}” seems to close before you are done. Opening hours: {hours}",
-        "longLeg": "The way from {from} to {to} takes about {duration}, and you stay {nights, plural, =0 {only for the day} one {only # night} other {# nights}}.",
-        "legTimes": "The way from {from} to {to} has no departure or arrival time yet, so we cannot tell whether it fits your plans.",
-        "unplannedNights": "{count, plural, one {# night has} other {# nights have}} no city yet.",
-        "emptyStop": "{city} is on the route, but without a night or anything to do there.",
-        "emptyDays": "{count, plural, one {# full day in {city} has} other {# full days in {city} have}} nothing planned.",
-        "overTarget": "The trip costs {amount} more than your target budget.",
-        "unpricedActivities": "{count, plural, one {# activity has no price, so the total is} other {# activities have no price, so the total is}} too low.",
-        "unpricedTravel": "{count, plural, one {# journey between cities has no cost} other {# journeys between cities have no cost}}. Unless you entered it as an expense, the total is too low.",
-        "schengen": "You spend {days} days in the Schengen area within 180 days. Visitors can usually stay for 90. This looks at this trip only, not at others you make. It does not apply to citizens of the EU, Iceland, Liechtenstein, Norway and Switzerland, and a residence permit or long-stay visa can change it.",
-        "holiday": "{name} is a public holiday in {country}. Things may be closed."
-      },
-      "calculator": "Official short-stay calculator of the EU",
-      "open": {
-        "cities": "Change the cities",
-        "budget": "Open the budget",
-        "leg": "Open this journey",
-        "activity": "Open the activity",
-        "day": "Plan this day"
-      },
-      "dismiss": "Dismiss",
-      "restore": "Show again",
-      "dismissed": "Dismissed ({count})",
-      "entry": {
-        "title": "Visas and entry rules",
-        "text": "We do not check these. They depend on your passport and can change at any time. Look up each country with your own government before you book:",
-        "other": "With another passport, ask your own government or the country’s embassy.",
-        "country": "Entry rules for {country}: not checked",
-        "done": "I looked it up"
-      },
-      "scope": {
-        "title": "What was checked",
-        "yes": "Checked",
-        "no": "Not checked",
-        "checked": {
-          "days": "Time that plans and travel take on each day",
-          "clashes": "Plans that overlap, or are before arriving or after leaving",
-          "hours": "Opening hours, where they are known",
-          "holidays": "National public holidays",
-          "travel": "Times and length of travel between cities",
-          "unplanned": "Nights, days and cities without plans",
-          "budget": "Target budget and missing prices",
-          "schengen": "Days in the Schengen area"
-        },
-        "hours": "{count, plural, one {Opening hours of # planned activity} other {Opening hours of # planned activities}}: unknown, hard to read, or on a public holiday",
-        "durations": "{count, plural, one {# planned activity without a duration, which counts} other {# planned activities without a duration, which count}} as no time",
-        "holidays": "Public holidays in {countries}",
-        "always": {
-          "regions": "Public holidays of single states or regions. Dates that follow the moon can move by a day.",
-          "entry": "Visas and entry rules",
-          "events": "Closures, strikes, weather and safety",
-          "routes": "Whether a road, a line or a flight exists"
-        }
-      },
-      "holidayCredit": "Public holidays: <list>date-holidays</list>, licence <licence>CC BY-SA 4.0</licence>."
     }
   },
   "tripEdit": {
@@ -895,9 +819,7 @@
     "publish": "Share the trip",
     "unpublish": "Stop sharing the trip",
     "legMode": "Travel from {from} to {to}: {mode}",
-    "legDetails": "Times and cost of travel from {from} to {to}",
-    "dismissFinding": "Dismiss: {finding}",
-    "restoreFinding": "Show again: {finding}"
+    "legDetails": "Times and cost of travel from {from} to {to}"
   },
   "explore": {
     "pageTitle": "Explore destinations",

@@ -11,6 +11,7 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Catalogue:** about 65,000 towns from all over the world to plan with, 39 of them with a description, a small list of activities (you can add your own) and 12 ready-made trips that can be copied into a private trip. Cities and ready-made trips can be saved.
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
 - **Map:** the route and the planned places on an OpenStreetMap map.
+- **Check:** what may go wrong on a trip, worst first: days that are too full, plans that overlap or are outside opening hours, public holidays, travel that does not fit, days without plans, the budget and the 90 days in the Schengen area. Findings can be dismissed. Visas and entry rules are not checked, only linked to.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
@@ -95,7 +96,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |
 | `lib/data/` | Catalogue data |
-| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.server.json` (legal pages and emails) never |
+| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.server.json` (legal pages and emails) never |
 
 ## Deployment
 
@@ -237,5 +238,6 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 - Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Towns: [GeoNames](https://www.geonames.org), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, with costs added. `scripts/buildTowns.ts` makes the file.
 - Places to visit: Powered by [Geoapify](https://www.geoapify.com/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Public holidays: [date-holidays](https://github.com/commenthol/date-holidays), data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Update the package now and then, because holidays change. The countries of the Schengen area are listed in `lib/domain/check.ts`.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
 - Pictures: [Unsplash](https://unsplash.com), and [Wikimedia Commons](https://commons.wikimedia.org) with the author and licence beside each.
