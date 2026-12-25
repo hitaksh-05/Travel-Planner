@@ -1364,6 +1364,28 @@ html:lang(hi) .hero-city { font-size: clamp(4.5rem, 15vw, 11rem); line-height: 1
   }
 }
 
+/* The landmark leaves the title to be read, also on wide screens that are not tall. */
+@media (min-width: 1024px) {
+  .art.hero-mid {
+    --width: min(106%, calc((max(100svh, 46rem) - 22rem) * 2.7));
+    width: var(--width);
+    left: calc(50% - var(--width) / 2);
+    right: auto;
+    overflow: visible;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .art.hero-far,
+  .art.hero-mid,
+  .art.hero-near {
+    inset-inline: -30%;
+    width: 160%;
+  }
+  .hero-title {
+    top: 17rem;
+  }
+}
+
 @media (max-width: 767px) {
   .hero {
     min-height: max(100svh, 45rem);

@@ -51,7 +51,8 @@ const palm = (x: number, base: number, h: number) => (
     ))}
   </g>
 );
-const ground = (top: number) => `M0 600V${top}Q300 ${top - 24} 600 ${top}T1200 ${top - 6}V600Z`;
+/** It reaches past both edges, for where the drawing is narrower than the screen. */
+const ground = (top: number) => `M-900 600V${top}H0Q300 ${top - 24} 600 ${top}T1200 ${top - 6}H2100V600Z`;
 const hills = 'M0 600V430Q130 360 270 410T560 390Q700 330 860 400T1200 380V600Z';
 
 const ART: Record<Scene, Record<Layer, ReactNode>> = {
