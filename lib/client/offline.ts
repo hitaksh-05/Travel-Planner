@@ -71,9 +71,10 @@ export function claim(user: string): void {
 }
 
 export function saveTrip(user: string, outline: Outline): void {
-  if (owner !== user) return;
   const saved = readSaved();
-  const others = saved.user === user ? saved.trips.filter(({ id }) => id !== outline.id) : [];
+  // Another tab may have logged someone else in.
+  if (owner !== user || (saved.user !== null && saved.user !== user)) return;
+  const others = saved.trips.filter(({ id }) => id !== outline.id);
   write({ user, trips: [{ ...outline, savedAt: Date.now() }, ...others].slice(0, MAX_TRIPS) });
 }
 

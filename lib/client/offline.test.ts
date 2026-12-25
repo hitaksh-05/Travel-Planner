@@ -36,6 +36,14 @@ describe('trips saved on the device', () => {
     expect(stored.size).toBe(0);
   });
 
+  it('leaves alone what another tab saved for another account', () => {
+    claim('ana');
+    stored.set('offlineTrips', JSON.stringify({ user: 'ben', trips: [{ ...outline('b'), savedAt: Date.now() }] }));
+    saveTrip('ana', outline('a'));
+    expect(readSaved().user).toBe('ben');
+    expect(ids()).toEqual(['b']);
+  });
+
   it('forgets everything, and a late save brings nothing back', () => {
     claim('ana');
     saveTrip('ana', outline('a'));
