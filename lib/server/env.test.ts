@@ -46,6 +46,8 @@ describe('loadEnv', () => {
     expect(failure({ ...base, ...all, ASSISTANT_MODEL: '' })).toContain('Missing environment variables: ASSISTANT_MODEL.');
     expect(failure({ ...base, ASSISTANT_FALLBACK_API_KEY: 'x' })).toContain('ASSISTANT_FALLBACK_BASE_URL, ASSISTANT_FALLBACK_MODEL');
     expect(loadEnv({ ...base, ASSISTANT_DAILY_LIMIT: '50' }).ASSISTANT_DAILY_LIMIT).toBe(50);
+    expect(loadEnv({ ...base, ASSISTANT_MINUTE_LIMIT: '30' }).ASSISTANT_MINUTE_LIMIT).toBe(30);
+    expect(failure({ ...base, ASSISTANT_MINUTE_LIMIT: '-1' })).toContain('ASSISTANT_MINUTE_LIMIT');
     expect(failure({ ...base, ASSISTANT_DAILY_LIMIT: 'many' })).toContain('ASSISTANT_DAILY_LIMIT');
   });
 

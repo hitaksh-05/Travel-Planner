@@ -8,6 +8,8 @@ export const MAX_ANSWER = 1_200;
 export const MAX_EARLIER = 3;
 /** Per person. */
 export const MESSAGES_A_DAY = 20;
+/** The same while an account is less than a day old, so that making many accounts helps little. */
+export const MESSAGES_ON_FIRST_DAY = 5;
 
 /** Something the trip assistant suggests. It is only ever done by the person, as any other change to the trip. */
 export type AssistantChange =

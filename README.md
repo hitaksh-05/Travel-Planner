@@ -142,10 +142,10 @@ Without a key, the assistant is not shown anywhere.
 2. **Read its terms before you use it**, above all what it does with questions sent on the free plan. Many providers use those to train their models or let people read them, and some do not allow free use for a public website or for visitors from Europe. Questions of your visitors and their plans go there. If you do not agree with that, leave the assistant off.
 3. Create a key. Set `ASSISTANT_API_KEY`, `ASSISTANT_MODEL` (the name of a model, as the provider writes it) and `ASSISTANT_BASE_URL` (the address up to, but without, `/chat/completions`; it often ends in `/v1`). A small, quick model is enough: each provider gets 20 seconds.
 4. A second provider can take over when the first one fails, is too slow or has had enough for the day. Set the same three with `ASSISTANT_FALLBACK_` in front. The same terms apply to it.
-5. Each person can ask 20 questions a day, each network address 60 and everyone together 500. Set `ASSISTANT_DAILY_LIMIT` to what your provider's free plan allows. One question is one request, or one to each provider if the first fails, and up to about 8,000 tokens for a large trip.
+5. Each person can ask 20 questions a day (5 while their account is less than a day old), each network address 60 and everyone together 500 a day and 10 a minute. An IPv6 network of the size /48 counts as one address. Set `ASSISTANT_DAILY_LIMIT` and `ASSISTANT_MINUTE_LIMIT` to what your provider's free plan allows. One question is one request, or one to each provider if the first fails, and up to about 8,000 tokens for a large trip.
 6. Name the providers on the privacy page (`legal.privacy.sections.assistant` in `messages/en.server.json`).
 
-The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times and money. It checks every suggestion, and only a person can apply it. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
+The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times, opening hours and money. It checks every suggestion, and only a person can apply it. **Whether a question is off topic is mostly up to the model**, which is told to refuse such questions: the site itself only stops answers that look like programs or web pages. Someone who tries can get other answers, and the limits above are what keeps that small. For visas, health and safety the site also looks for words in the main European and Asian languages, but no such list is complete. Web addresses in answers are masked. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
 
 ### Booking links (optional)
 
@@ -188,7 +188,7 @@ From now on, push changes to another branch and open a pull request. It lists th
    | `SENTRY_DSN` | From step 3, or leave it out |
    | `GEOAPIFY_API_KEY` | From step 4, or leave it out |
    | `ASSISTANT_BASE_URL`, `ASSISTANT_API_KEY`, `ASSISTANT_MODEL` | From step 5, or leave them out |
-   | `ASSISTANT_FALLBACK_BASE_URL`, `ASSISTANT_FALLBACK_API_KEY`, `ASSISTANT_FALLBACK_MODEL`, `ASSISTANT_DAILY_LIMIT` | From step 5, or leave them out |
+   | `ASSISTANT_FALLBACK_BASE_URL`, `ASSISTANT_FALLBACK_API_KEY`, `ASSISTANT_FALLBACK_MODEL`, `ASSISTANT_DAILY_LIMIT`, `ASSISTANT_MINUTE_LIMIT` | From step 5, or leave them out |
 
 3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why. Release stage 2 (places and unknown prices) at a quiet time and reload any tabs you have open afterwards, because the old version saves unknown prices as 0.
 4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.

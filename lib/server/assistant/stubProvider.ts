@@ -37,7 +37,7 @@ export async function startStub() {
     /** Sets the site up to use it, with a second provider if `fallback`. */
     use: ({ fallback = false } = {}) => {
       asked.length = 0;
-      Object.assign(env(), { ASSISTANT_BASE_URL: `${baseUrl}/main/v1/`, ASSISTANT_API_KEY: 'test-main-key', ASSISTANT_MODEL: 'main-model' });
+      Object.assign(env(), { ASSISTANT_BASE_URL: `${baseUrl}/main/v1/`, ASSISTANT_API_KEY: 'test-main-key', ASSISTANT_MODEL: 'main-model', ASSISTANT_MINUTE_LIMIT: 1_000 });
       if (!fallback) return;
       Object.assign(env(), {
         ASSISTANT_FALLBACK_BASE_URL: `${baseUrl}/second/v1`, ASSISTANT_FALLBACK_API_KEY: 'test-second-key', ASSISTANT_FALLBACK_MODEL: 'second-model',

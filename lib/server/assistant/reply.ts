@@ -4,6 +4,7 @@ import { TRAVEL_MODES } from '@/lib/domain/travel';
 import { findCities } from '../catalogue/queries';
 import { shortText } from '../inputs';
 import { MAX_NIGHTS, MAX_TITLE } from '../trips/schemas';
+import { isOfficial } from './official';
 import type { Plan } from './plan';
 import { AssistantError, parseJson } from './provider';
 
@@ -12,11 +13,27 @@ export const MAX_CHANGES = 10;
 /** Of an answer. More is never shown, and would only take time. */
 const MAX_READ = 5 * MAX_ANSWER;
 
-const LINK = /(?:\bhttps?:|\bwww\.)\S*/gi;
+const PATH = String.raw`(?:[/:?#]\S+)?`;
+const LABEL = String.raw`[\p{L}\p{M}\p{N}-]`;
+/**
+ * Addresses, also bare ones such as `example.com/x`, as many programs make links
+ * of them. Any ending counts, because there are more than a thousand. A sentence
+ * without a space after its full stop is taken for one too, which does no harm.
+ */
+const LINK = new RegExp(
+  [
+    String.raw`\b[a-z][a-z\d+.-]*:\/\/\S*|\bhttps?:\S*|\bwww\.\S*`,
+    // The name before the ending has a letter, unlike "7.Mai".
+    String.raw`(?<!${LABEL})(?:[\w.+-]+@)?(?:${LABEL}+\.)*(?=[\p{N}-]*\p{L})${LABEL}+\.(?:xn--[a-z\d-]+|[a-z]{2,}(?![a-z\d])|\p{L}[\p{L}\p{M}]+(?!${LABEL}))${PATH}`,
+    String.raw`(?<!${LABEL})\d+\.(?:com|net|org|info|cn|xyz|top|vip)\b${PATH}`,
+    String.raw`(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.]*\d)${PATH}`,
+    // Browsers read these full stops as dots.
+    String.raw`(?<![a-z\d-])[a-z\d-]+[．。｡](?:[a-z\d-]+[.．。｡])*[a-z]{2,}(?![a-z\d])${PATH}`,
+  ].join('|'),
+  'giu',
+);
 /** Programs and web pages, which no question about a trip needs. */
 const CODE = /```|<\/?(?:script|html|body|div|style|svg|iframe)\b|=>|;\s*\n|\b(?:def|function|class)\s+\w+\s*[({:]/i;
-/** What only official sources can answer, whatever the provider makes of it. */
-const OFFICIAL = /\bvisas?\b|\bpassports?\b|\bvaccin|\b(?:un)?safe(?:ty|ly)?\b|\bcrime\b|\bterroris/i;
 
 /** Without control characters and those that turn the direction of the text around. */
 const clean = (text: string): string =>
@@ -63,7 +80,7 @@ export async function readReply(written: string, { question, plan, mayChange }: 
   if (data.kind === 'offTopic' || CODE.test(text)) return { kind: 'offTopic', text: '', changes: [], unusable: 0 };
 
   const { changes, unusable } = mayChange ? await readChanges(data.changes, plan) : { changes: [], unusable: 0 };
-  if (data.kind === 'official' || OFFICIAL.test(question) || OFFICIAL.test(text)) return { kind: 'official', text: '', changes, unusable };
+  if (data.kind === 'official' || isOfficial(question) || isOfficial(text)) return { kind: 'official', text: '', changes, unusable };
   if (text === '' && changes.length === 0) throw new AssistantError('The provider gave an empty answer.');
   return { kind: 'answer', text: shorten(text.replace(LINK, '[…]')), changes, unusable };
 }

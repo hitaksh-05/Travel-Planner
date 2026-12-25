@@ -1,10 +1,14 @@
-import { MESSAGES_A_DAY, type AssistantReply } from '@/lib/domain/assistant';
+import { eq, sql } from 'drizzle-orm';
+import { MESSAGES_A_DAY, MESSAGES_ON_FIRST_DAY, type AssistantReply } from '@/lib/domain/assistant';
 import type { SessionUser } from '../auth/session';
 import { getTripAndCheck } from '../check/service';
+import { getDb } from '../db/client';
+import { users } from '../db/schema';
 import { env } from '../env';
 import { AppError } from '../errors';
+import { widerNetwork } from '../http';
 import { describeError, logger } from '../logger';
-import { rateLimit } from '../rateLimit';
+import { checkLimit, rateLimit } from '../rateLimit';
 import { INSTRUCTIONS } from './instructions';
 import { describePlan, withoutEmails } from './plan';
 import { AssistantError, complete, providers, type Message } from './provider';
@@ -12,12 +16,36 @@ import { readReply } from './reply';
 import type { AssistantQuestion } from './schemas';
 
 const DAY_SEC = 24 * 60 * 60;
-const PER_PERSON = { max: MESSAGES_A_DAY, windowSec: DAY_SEC };
 /** For each network address, so that many accounts do not help. A family or office shares one. */
 const PER_NETWORK = { max: 60, windowSec: DAY_SEC };
 const ALL_TOGETHER = 500;
+/** Free plans often allow 10 to 30 requests a minute. */
+const ALL_TOGETHER_A_MINUTE = 10;
 /** For each provider. Both together stay well below `maxDuration` of the route. */
 export const wait = { timeoutMs: 20_000 };
+
+/**
+ * Someone who is over their own limit takes nothing from the others, neither of
+ * the minute nor of the day. A minute that is full costs nobody a question of the day.
+ */
+async function countQuestion(userId: string, network: string): Promise<void> {
+  const perPerson = { max: (await isNew(userId)) ? MESSAGES_ON_FIRST_DAY : MESSAGES_A_DAY, windowSec: DAY_SEC };
+  await checkLimit('assistant', userId, perPerson);
+  await checkLimit('assistant-network', network, PER_NETWORK);
+  await rateLimit('assistant-minute', 'all', { max: env().ASSISTANT_MINUTE_LIMIT ?? ALL_TOGETHER_A_MINUTE, windowSec: 60 });
+  await rateLimit('assistant', userId, perPerson);
+  await rateLimit('assistant-network', network, PER_NETWORK);
+  await rateLimit('assistant-all', 'all', { max: env().ASSISTANT_DAILY_LIMIT ?? ALL_TOGETHER, windowSec: DAY_SEC });
+}
+
+/** Whether the account is less than a day old. */
+async function isNew(userId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ isNew: sql<boolean>`${users.createdAt} > now() - interval '1 day'` })
+    .from(users)
+    .where(eq(users.id, userId));
+  return row?.isNew ?? true;
+}
 
 /**
  * Asks a provider about a trip, for any member of it. Changes nothing: what is
@@ -34,10 +62,7 @@ export async function askAssistant(
   // No connection to the database is held while the provider thinks.
   const { trip, check } = await getTripAndCheck(user.id, tripId);
   if (!user.emailConfirmed) throw new AppError('EMAIL_UNCONFIRMED');
-  // In this order, so that someone who is over their own limit takes nothing from the others.
-  await rateLimit('assistant', user.id, PER_PERSON);
-  await rateLimit('assistant-network', network, PER_NETWORK);
-  await rateLimit('assistant-all', 'all', { max: env().ASSISTANT_DAILY_LIMIT ?? ALL_TOGETHER, windowSec: DAY_SEC });
+  await countQuestion(user.id, widerNetwork(network));
 
   const plan = describePlan(trip, check);
   const mayChange = trip.role !== 'viewer';

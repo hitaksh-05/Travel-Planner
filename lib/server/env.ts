@@ -36,8 +36,9 @@ const common = z.object({
   ASSISTANT_FALLBACK_BASE_URL: providerAddress.optional(),
   ASSISTANT_FALLBACK_API_KEY: text.optional(),
   ASSISTANT_FALLBACK_MODEL: text.optional(),
-  /** Messages of all people together. */
+  /** Messages of all people together, in a day and in a minute. */
   ASSISTANT_DAILY_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
+  ASSISTANT_MINUTE_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
   /** Ids of affiliate accounts, added to the links to those sites. Both are optional. */
   BOOKING_AFFILIATE_ID: partnerId.optional(),
   GETYOURGUIDE_PARTNER_ID: partnerId.optional(),

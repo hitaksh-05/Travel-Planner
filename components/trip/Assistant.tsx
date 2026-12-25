@@ -14,7 +14,7 @@ import { formatDate } from '@/lib/client/format';
 import { addActivity, addStop, moveToDay, removeStop, setLegMode, setNights } from '@/lib/client/tripEdits';
 import { useAssistant, type Chat, type Turn } from '@/lib/client/useAssistant';
 import type { TripEdit } from '@/lib/client/useTripEdit';
-import { MAX_QUESTION, MESSAGES_A_DAY, type AssistantChange, type AssistantReply } from '@/lib/domain/assistant';
+import { MAX_QUESTION, MESSAGES_A_DAY, MESSAGES_ON_FIRST_DAY, type AssistantChange, type AssistantReply } from '@/lib/domain/assistant';
 import { addDays } from '@/lib/domain/dates';
 import type { TripView } from '@/lib/domain/types';
 import assistant from '@/messages/en.assistant.json';
@@ -72,7 +72,7 @@ function Ask({ chat: { turns, waiting, ask } }: { chat: Chat }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {turns.length === 0 && <p className="text-sm text-[var(--text-muted)]">{t('examples')}</p>}
-      <Field label={t('question')} hint={t('hint', { max: MAX_QUESTION, count: MESSAGES_A_DAY })}>
+      <Field label={t('question')} hint={t('hint', { max: MAX_QUESTION, count: MESSAGES_A_DAY, first: MESSAGES_ON_FIRST_DAY })}>
         {(props) => (
           <textarea {...props} rows={3} dir="auto" required maxLength={MAX_QUESTION} value={text} onChange={(event) => setText(event.target.value)} />
         )}

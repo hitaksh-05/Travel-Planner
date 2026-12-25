@@ -34,6 +34,7 @@ export const APP_ENV = {
   ASSISTANT_MODEL: 'e2e',
   ASSISTANT_FALLBACK_API_KEY: '',
   ASSISTANT_DAILY_LIMIT: '',
+  ASSISTANT_MINUTE_LIMIT: '',
   // Pretends to be the sites that the server asks.
   NODE_OPTIONS: '--import ./e2e/support/outside.mjs',
 };

@@ -51,6 +51,7 @@ export default defineConfig({
       ASSISTANT_API_KEY: '',
       ASSISTANT_FALLBACK_API_KEY: '',
       ASSISTANT_DAILY_LIMIT: '',
+      ASSISTANT_MINUTE_LIMIT: '',
     },
   },
 });

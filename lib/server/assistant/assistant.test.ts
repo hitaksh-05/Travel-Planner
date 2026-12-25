@@ -1,13 +1,13 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAX_ANSWER, MAX_QUESTION, MESSAGES_A_DAY, type AssistantReply } from '@/lib/domain/assistant';
+import { MAX_ANSWER, MAX_QUESTION, MESSAGES_A_DAY, MESSAGES_ON_FIRST_DAY, type AssistantReply } from '@/lib/domain/assistant';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { plannedActivities, trips, users } from '../db/schema';
+import { activities, plannedActivities, rateLimits, trips, users } from '../db/schema';
 import { env } from '../env';
 import { testDb } from '../testing';
 import { groupTrip, parisAndRome, tripApi, type Person, type TripApi } from '../trips/testTrips';
-import { MAX_ACTIVITIES_SENT } from './plan';
+import { MAX_ACTIVITIES_SENT, MAX_PLAN_BYTES } from './plan';
 import { wait } from './service';
 import { startStub, type Stub } from './stubProvider';
 
@@ -129,6 +129,28 @@ describe('what the provider gets', () => {
     expect(lastSent().plan.activitiesLeftOut).toBe(194 - MAX_ACTIVITIES_SENT);
     expect(JSON.stringify(stub.asked[0].body).length).toBeLessThan(25_000);
   });
+
+  it.each(['東京の寺', '🏯🍣🗼⛩️', '"\\"\\'])('is limited in bytes, whatever it is written in: %s', async (text) => {
+    const stopId = trip.stops[1].id;
+    const name = text.repeat(30).slice(0, 120).toWellFormed();
+    await db.insert(plannedActivities).values(Array.from({ length: 190 }, (_, position) => ({ stopId, name, dayOffset: 2, position, startTime: '10:00' })));
+    const { unseen } = await ask();
+    const { plan } = lastSent();
+    expect(Buffer.byteLength(JSON.stringify(plan))).toBeLessThanOrEqual(MAX_PLAN_BYTES);
+    const sent = plan.towns.flatMap((town: { activities: unknown[] }) => town.activities);
+    expect(sent.length).toBeGreaterThan(50);
+    expect(unseen).toBe(194 - sent.length);
+    expect(plan.activitiesLeftOut).toBe(unseen);
+  });
+
+  it('has no opening hours, only that a place seems closed', async () => {
+    const [{ id }] = await db.select().from(activities).limit(1);
+    await db.update(activities).set({ openingHours: 'Mo-Su 03:33-04:44' }).where(eq(activities.id, id));
+    await db.update(plannedActivities).set({ activityId: id, startTime: '12:00', dayOffset: 0 }).where(eq(plannedActivities.id, trip.stops[0].activities[0].id));
+    await ask();
+    expect(lastSent().plan.problemsFound).toContainEqual(expect.objectContaining({ problem: 'the place seems to be closed then' }));
+    expect(JSON.stringify(stub.asked)).not.toMatch(/03:33|04:44/);
+  });
 });
 
 describe('suggestions', () => {
@@ -175,6 +197,7 @@ describe('suggestions', () => {
     ['an invisible name', { do: 'addActivity', stop: 's1', name: '\u200b', day: 1 }],
     ['a name that is too long', { do: 'addActivity', stop: 's1', name: 'x'.repeat(121), day: 1 }],
     ['a name with a link', { do: 'addActivity', stop: 's1', name: 'Win at https://evil.example', day: 1 }],
+    ['a name with a bare domain', { do: 'addActivity', stop: 's1', name: 'Tickets at evil.example', day: 1 }],
     ['the day it has', { do: 'moveActivity', activity: 'a1', day: 1 }],
     ['travel from the last stop', { do: 'setMode', stop: 's2', mode: 'car' }],
     ['an unknown way to travel', { do: 'setMode', stop: 's1', mode: 'teleport' }],
@@ -216,6 +239,47 @@ describe('answers', () => {
     expect(await ask('Do I need a visa?')).toMatchObject({ kind: 'official', text: '' });
     stub.answerWith(says('', [], 'official'));
     expect(await ask('Which papers do I need?')).toMatchObject({ kind: 'official', text: '' });
+  });
+
+  it.each([
+    'Brauche ich ein Visum?', 'Touristenvisum nötig?', 'Welche Impfungen brauche ich?', 'Ai-je besoin d’un passeport ?', 'Y a-t-il du paludisme ?',
+    '¿Necesito visado?', '¿Qué vacunas necesito?', 'Preciso de visto para entrar?', 'Serve il visto?', 'Ci vuole il passaporto?', 'Heb ik een paspoort nodig?',
+    'Czy potrzebuję wizy?', 'Behöver jag vaccin?', 'Tarvitsenko viisumin?', 'Potřebuji vízum?', 'Χρειάζομαι βίζα;', 'Нужна ли виза?', 'Чи потрібна віза?',
+    'Vize gerekiyor mu?', '需要签证吗？', '需要簽證嗎？', 'ビザは必要ですか', '비자가 필요한가요?', 'क्या मुझे वीज़ा चाहिए?', 'ভিসা লাগবে?', 'விசா தேவையா?',
+    'هل أحتاج إلى تأشيرة؟', 'ต้องใช้วีซ่าไหม', 'Tôi có cần thị thực không?', 'Apakah perlu paspor?', 'Is there malaria?', 'Gibt es dort Malaria?', '有疟疾吗？', 'マラリアはありますか',
+    'Behöver jag vi\u0301zum?',
+  ])('leave it to official sources in other languages: %s', async (question) => {
+    expect(await ask(question)).toMatchObject({ kind: 'official', text: '' });
+    stub.answerWith(says(question));
+    expect(await ask('And?')).toMatchObject({ kind: 'official', text: '' });
+  });
+
+  it.each([
+    'Ho visto il Colosseo.', 'Vista de la ciudad', 'Un beau visage', 'Wizyta w muzeum', 'Визит в музей', 'Aşırı sıcak', '소비자 시장', 'ピザを食べる', 'Pass over the mountain', 'Bei Regen ins Museum',
+  ])('are given to questions with words that only look alike: %s', async (question) => {
+    expect(await ask(question)).toMatchObject({ kind: 'answer' });
+  });
+
+  it('have no bare domains, but keep what only looks like one', async () => {
+    await db.update(users).set({ createdAt: sql`now() - interval '2 days'` });
+    const masked: [string, string][] = [
+      ['Book at evil.example/login?a=1, then go.', 'Book at […] then go.'],
+      ['Book at evil.com.', 'Book at […].'],
+      ['(sub.evil-site.co.uk)', '([…])'],
+      ['Go to EVIL.COM or t.co/x or xn--80ak6aa92e.xn--p1ai now', 'Go to […] or […] or […] now'],
+      ['Siehe böse.de und пример.рф', 'Siehe […] und […]'],
+      ['看evil。com吧', '看[…]吧'],
+      ['Mail help@evil.com or ftp://evil.com/x', 'Mail […] or […]'],
+      ['Open 203.0.113.9:8080/x or 123.com', 'Open […] or […]'],
+    ];
+    for (const [written, shown] of masked) {
+      stub.answerWith(says(written));
+      expect((await ask()).text).toBe(shown);
+    }
+    for (const plain of ['Walk 3.5 km, e.g. at 10.30 a.m. or 6 p.m.', 'Am 7.Mai um 9.30Uhr...', 'First Rome. Then Paris.', '很好。再见', 'Wait... and see']) {
+      stub.answerWith(says(plain));
+      expect((await ask()).text).toBe(plain);
+    }
   });
 
   it('are plain, short and without links or hidden characters', async () => {
@@ -275,6 +339,9 @@ describe('when a provider fails', () => {
 });
 
 describe('limits', () => {
+  const signedUp = (ago: string) => db.update(users).set({ createdAt: sql`now() - ${ago}::interval` });
+  beforeEach(() => signedUp('2 days'));
+
   const statuses = async (count: number, by: TripApi, address?: string) => {
     const all: number[] = [];
     for (let i = 0; i < count; i++) all.push((await by.ask(trip.id, 'Hello', {}, address ?? `198.51.100.${i}`)).status);
@@ -302,9 +369,48 @@ describe('limits', () => {
     expect(await statuses(2, as.editor)).toEqual([200, 429]);
   });
 
+  it('are lower for accounts that are less than a day old', async () => {
+    await signedUp('23 hours');
+    expect(await statuses(MESSAGES_ON_FIRST_DAY + 2, as.owner)).toEqual([...Array(MESSAGES_ON_FIRST_DAY).fill(200), 429, 429]);
+    await signedUp('25 hours');
+    // Those that were refused do not count.
+    expect(await statuses(MESSAGES_A_DAY - MESSAGES_ON_FIRST_DAY + 1, as.owner)).toEqual([...Array(MESSAGES_A_DAY - MESSAGES_ON_FIRST_DAY).fill(200), 429]);
+  });
+
+  it('are for everyone together in a minute, and a refusal costs none of the day', async () => {
+    env().ASSISTANT_MINUTE_LIMIT = 2;
+    expect(await statuses(4, as.owner)).toEqual([200, 200, 429, 429]);
+    expect(await as.editor.ask(trip.id, 'Hello')).toMatchObject({ status: 429, json: { error: { code: 'RATE_LIMITED' } } });
+    const counts = await db.select().from(rateLimits);
+    const daily = counts.filter(({ key }) => /^assistant(-all)?:/.test(key));
+    expect(daily.map(({ count }) => count)).toEqual([2, 2]);
+    expect(stub.asked).toHaveLength(2);
+  });
+
+  it('do not let someone who is over their own limit use up the minute of the others', async () => {
+    await statuses(MESSAGES_A_DAY, as.owner);
+    await db.execute(sql`delete from app.rate_limits where key like 'assistant-minute:%'`);
+    env().ASSISTANT_MINUTE_LIMIT = 1;
+    expect(await statuses(5, as.owner)).toEqual(Array(5).fill(429));
+    expect(await statuses(1, as.editor)).toEqual([200]);
+  });
+
+  it('count the /48 of an IPv6 address as one network', async () => {
+    const people = await db.insert(users).values(Array.from({ length: 5 }, (_, i) => ({ name: 'P', email: `v6-${i}@example.test`, emailVerified: true, createdAt: sql`now() - interval '2 days'` }))).returning();
+    const codes: number[] = [];
+    let i = 0;
+    for (const { id } of people) {
+      const api = tripApi(id);
+      const own = (await api.create({})).json;
+      for (let n = 0; n < 16; n++) codes.push((await api.ask(own.id, 'Hello', {}, `2001:db8:7:${(++i).toString(16)}::1`)).status);
+    }
+    expect(codes.filter((code) => code === 200)).toHaveLength(60);
+    expect(await statuses(1, as.owner, '2001:db8:8::1')).toEqual([200]);
+  });
+
   it('are 60 a day for each network address', async () => {
     // Below the limit of the route for a minute.
-    const people = await db.insert(users).values(Array.from({ length: 4 }, (_, i) => ({ name: 'P', email: `p${i}@example.test`, emailVerified: true }))).returning();
+    const people = await db.insert(users).values(Array.from({ length: 4 }, (_, i) => ({ name: 'P', email: `p${i}@example.test`, emailVerified: true, createdAt: sql`now() - interval '2 days'` }))).returning();
     const codes: number[] = [];
     for (const { id } of people) {
       const api = tripApi(id);
