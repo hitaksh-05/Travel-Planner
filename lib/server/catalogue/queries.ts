@@ -49,7 +49,10 @@ export async function findCities(filter: { q?: string; region?: string; costLeve
         costLevel ? eq(cities.costLevel, costLevel) : undefined,
       ),
     )
-    .orderBy(desc(cities.popularity), asc(cities.name));
+    .orderBy(desc(cities.popularity), asc(cities.name))
+    // A later version adds many towns to this table. Should this version run against them
+    // during an upgrade or after a rollback, it must not send them all.
+    .limit(100);
 }
 
 export async function findCity(key: string): Promise<{ id: string; city: City } | undefined> {

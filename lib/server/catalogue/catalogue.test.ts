@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, like } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GET as getActivities } from '@/app/api/v1/cities/[key]/activities/route';
 import { GET as getCity } from '@/app/api/v1/cities/[key]/route';
@@ -88,6 +88,20 @@ describe('GET /cities', () => {
     expect(await search({ region: 'Europe', costLevel: 'budget' })).toEqual(['istanbul']);
     expect(await search({ region: 'Asia', q: 'japan' })).toEqual(['tokyo', 'kyoto', 'osaka']);
     expect((await callRoute(getCities, { query: { costLevel: 'cheap' } })).status).toBe(400);
+  });
+});
+
+describe('GET /cities with a very large catalogue', () => {
+  it('never sends more than 100 cities', async () => {
+    const [sample] = await db.select().from(cities).limit(1);
+    const many = Array.from({ length: 150 }, (_, i) => ({ ...sample, id: undefined, key: `extra-${i}`, popularity: 0 }));
+    await db.insert(cities).values(many);
+    try {
+      const { json } = await callRoute(getCities, {});
+      expect(json).toHaveLength(100);
+    } finally {
+      await db.delete(cities).where(like(cities.key, 'extra-%'));
+    }
   });
 });
 
