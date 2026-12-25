@@ -215,10 +215,10 @@ describe('ideas', () => {
     });
     expect(screen.queryByRole('button', { name: /^Add to the plan/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Remove the idea/ })).toBeNull();
-    await userEvent.click(button('Vote for Gelato'));
-    await waitFor(() => expect(button('Vote for Gelato')).toHaveAttribute('aria-pressed', 'true'));
+    await userEvent.click(button('Yes to Gelato'));
+    await waitFor(() => expect(button('Yes to Gelato')).toHaveAttribute('aria-pressed', 'true'));
     expect(screen.getByText('3 for, 1 against')).toBeInTheDocument();
-    await userEvent.click(button('Vote for Gelato'));
+    await userEvent.click(button('Yes to Gelato'));
     await waitFor(() => expect(sentTo(sent, `PUT ${BASE}/ideas/i1/vote`).map(({ body }) => body)).toEqual([{ vote: 'yes' }, { vote: null }]));
   });
 

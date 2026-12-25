@@ -47,10 +47,10 @@ test('two people plan a trip together, and one keeps a private budget', async ({
   await page.reload();
   await expect(page.getByRole('list', { name: 'Who is on this trip' }).getByRole('listitem')).toHaveCount(2);
   await expect(page.getByText(vic.email)).toHaveCount(0);
-  await saving(page, () => page.getByRole('button', { name: 'Vote for Picnic by the river' }).click());
+  await saving(page, () => page.getByRole('button', { name: 'Yes to Picnic by the river' }).click());
   await expect(page.getByText('2 for, 0 against')).toBeVisible();
   await saving(page, () => page.getByRole('button', { name: 'Add to the plan: Picnic by the river' }).click());
-  await expect(page.getByRole('button', { name: 'Vote for Picnic by the river' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Yes to Picnic by the river' })).toHaveCount(0);
   await expect(page.getByText('Surprise for Olga')).toHaveCount(0);
 
   // An editor's change shows on the owner's open page without loading it again.

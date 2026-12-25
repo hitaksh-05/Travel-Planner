@@ -139,7 +139,7 @@ describe('deleting the account', () => {
     const other = new BroadcastChannel('session');
     other.onmessage = heard;
     const { sent, dialog, element } = await start({ 'POST /api/v1/me/delete': () => null });
-    expect(element).toHaveTextContent('all 2 of your trips');
+    await waitFor(() => expect(element).toHaveTextContent('all 2 of your trips'));
     expect(element).toHaveTextContent('cannot be brought back');
     await userEvent.click(dialog.getByRole('button', { name: 'Delete everything' }));
     expect(sentTo(sent, 'POST /api/v1/me/delete')).toHaveLength(0);
@@ -159,8 +159,8 @@ describe('deleting the account', () => {
     const trips = [OWN, { ...OWN, id: 't2', memberCount: 3 }, { id: 't3', role: 'viewer', memberCount: 2 }];
     const { element } = await start({ 'GET /api/v1/trips': () => trips });
     await waitFor(() => expect(element).toHaveTextContent('all 2 of your trips'));
-    expect(element).toHaveTextContent('One of these trips has other people on it, who lose it too.');
-    expect(element).toHaveTextContent('your place on one trip of someone else');
+    expect(element).toHaveTextContent('trips of yours that others are on: 1. They lose them too');
+    expect(element).toHaveTextContent('your place on trips of others: 1');
   });
 
   it('keeps everything after a wrong password or a change of mind', async () => {

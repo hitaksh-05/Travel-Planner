@@ -316,7 +316,7 @@ describe('trip list', () => {
     const dialog = screen.getByRole('dialog', { name: 'Delete this trip?' });
     expect(dialog).toHaveTextContent('“<b>Spring</b> روما” will be deleted with its cities, activities, notes and expenses');
     expect(dialog).toHaveTextContent('Its shared link will stop working');
-    expect(dialog).toHaveTextContent('2 other people are on this trip. It will be gone for them too');
+    expect(dialog).toHaveTextContent('Others on this trip: 2. It will be gone for them too');
     expect(sentTo(sent, 'DELETE /api/v1/trips/t2')).toHaveLength(0);
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete trip' }));

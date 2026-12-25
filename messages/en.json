@@ -420,7 +420,7 @@
       "title": "Delete this trip?",
       "text": "“{title}” will be deleted with its cities, activities, notes and expenses. This cannot be undone.",
       "shared": "Its shared link will stop working. Copies that others made stay theirs.",
-      "members": "{count, plural, one {# other person is} other {# other people are}} on this trip. It will be gone for them too, with their ideas and private budgets.",
+      "members": "Others on this trip: {count}. It will be gone for them too, with their ideas and private budgets.",
       "confirm": "Delete trip",
       "done": "The trip was deleted.",
       "gone": "This trip was deleted already."
@@ -957,9 +957,9 @@
       "lost": "This is deleted at once and cannot be brought back:",
       "items": {
         "profile": "your profile and login",
-        "trips": "{count, plural, =0 {all your trips} one {your trip, with its cities, activities, notes and expenses} other {all # of your trips, with their cities, activities, notes and expenses}}",
-        "group": "{count, plural, one {One of these trips has other people on it, who lose it too.} other {# of these trips have other people on them, who lose them too.}}",
-        "joined": "{count, plural, one {your place on one trip of someone else, with your votes and private budget; the trip itself stays} other {your place on # trips of others, with your votes and private budgets; the trips themselves stay}}",
+        "trips": "{count, plural, =0 {all your trips, also for others who are on them} one {your trip, with its cities, activities, notes and expenses} other {all # of your trips, with their cities, activities, notes and expenses}}",
+        "group": "trips of yours that others are on: {count}. They lose them too",
+        "joined": "your place on trips of others: {count}, with your votes and private budgets. The trips stay",
         "saved": "your saved cities and itineraries",
         "links": "the links to trips you shared"
       },
