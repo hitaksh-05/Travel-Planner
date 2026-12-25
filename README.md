@@ -13,6 +13,7 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Map:** the route and the planned places on an OpenStreetMap map.
 - **Check:** what may go wrong on a trip, worst first: days that are too full, plans that overlap or are outside opening hours, public holidays, travel that does not fit, days without plans, the budget and the 90 days in the Schengen area. Findings can be dismissed. Visas and entry rules are not checked, only linked to.
 - **Planning together:** invite up to 19 others by a link or email that works for 7 days, to change the plan or only view it. Everyone can suggest ideas and vote, and keep a private budget that nobody else on the trip can see. Changes by others appear within half a minute.
+- **Trip assistant (optional):** answers questions about a trip and suggests changes, which happen only when someone who can edit applies them. It uses a language model of a provider that you choose, and may be wrong.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
@@ -36,7 +37,7 @@ npm run db:seed      # catalogue and example data, about 10 seconds
 npm run dev
 ```
 
-Places to visit need a free key from Geoapify in `GEOAPIFY_API_KEY` (step 4 of the deployment). Without it everything else works.
+Places to visit need a free key from Geoapify in `GEOAPIFY_API_KEY` (step 4 of the deployment). Without it everything else works. The same goes for the trip assistant and the `ASSISTANT_` settings (step 5).
 
 Open <http://localhost:3000>. Without SMTP settings, emails are printed in the terminal, including confirmation and password reset links.
 
@@ -97,7 +98,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |
 | `lib/data/` | Catalogue data |
-| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.group.json` with its Group tab and invitations, `en.server.json` (legal pages and emails) never |
+| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.assistant.json` with its Assistant tab, `en.group.json` with its Group tab and invitations, `en.server.json` (legal pages and emails) never |
 
 ## Deployment
 
@@ -133,7 +134,20 @@ Create an account at <https://sentry.io> with its data in the European Union, an
 
 Without a key, cities have no suggestions beyond the few in the catalogue. Pictures come from Wikimedia, which needs no key. It asks programs to name a contact address in their requests. `HEADERS` in `lib/server/places/photos.ts` has only a general name; add the address of your site there if Wikimedia refuses requests.
 
-### 5. Protect the live version (GitHub)
+### 5. Trip assistant (optional)
+
+Without a key, the assistant is not shown anywhere.
+
+1. Choose a provider whose API has the widely used `/chat/completions` address with a bearer key, JSON answers (`response_format`) and a free plan without a payment card. Several exist, and their free plans change often, so compare what they offer now.
+2. **Read its terms before you use it**, above all what it does with questions sent on the free plan. Many providers use those to train their models or let people read them, and some do not allow free use for a public website or for visitors from Europe. Questions of your visitors and their plans go there. If you do not agree with that, leave the assistant off.
+3. Create a key. Set `ASSISTANT_API_KEY`, `ASSISTANT_MODEL` (the name of a model, as the provider writes it) and `ASSISTANT_BASE_URL` (the address up to, but without, `/chat/completions`; it often ends in `/v1`). A small, quick model is enough: each provider gets 20 seconds.
+4. A second provider can take over when the first one fails, is too slow or has had enough for the day. Set the same three with `ASSISTANT_FALLBACK_` in front. The same terms apply to it.
+5. Each person can ask 20 questions a day, each network address 60 and everyone together 500. Set `ASSISTANT_DAILY_LIMIT` to what your provider's free plan allows. One question is one request, or one to each provider if the first fails, and up to about 8,000 tokens for a large trip.
+6. Name the providers on the privacy page (`legal.privacy.sections.assistant` in `messages/en.server.json`).
+
+The site sends the question, the last three with their answers, and the plan without names of people, email addresses, notes, times and money. It checks every suggestion, and only a person can apply it. If the assistant says that it cannot answer, look for `assistant_failed` in the logs: 401 or 403 means a wrong key, 404 often a wrong address or model, 429 that the plan is used up.
+
+### 6. Protect the live version (GitHub)
 
 Vercel puts whatever is on `master` live at once, also when a test fails. This rule keeps changes away from `master` until the tests have passed. Set it up before the first deployment.
 
@@ -148,7 +162,7 @@ Vercel puts whatever is on `master` live at once, also when a test fails. This r
 
 From now on, push changes to another branch and open a pull request. It lists the two as **CI / checks (push)** and **CI / browser (push)**, and the merge button works once both are green. If one stays at "Waiting for status to be reported", its name in the rule is wrong: it must be exactly `checks` or `browser`, the names of the jobs in `.github/workflows/ci.yml`.
 
-### 6. Website (Vercel)
+### 7. Website (Vercel)
 
 1. Sign up at <https://vercel.com> with your GitHub account, choose the Hobby plan and import this repository. Vercel puts the default branch, `master`, live. Leave the build settings alone; they are in `vercel.json`.
 2. Before the first deployment, add these environment variables. Tick **Production** only, for every one of them.
@@ -167,11 +181,13 @@ From now on, push changes to another branch and open a pull request. It lists th
    | `CONTACT_EMAIL` | An address you read. Everyone can see it, on the privacy and terms pages and in emails |
    | `SENTRY_DSN` | From step 3, or leave it out |
    | `GEOAPIFY_API_KEY` | From step 4, or leave it out |
+   | `ASSISTANT_BASE_URL`, `ASSISTANT_API_KEY`, `ASSISTANT_MODEL` | From step 5, or leave them out |
+   | `ASSISTANT_FALLBACK_BASE_URL`, `ASSISTANT_FALLBACK_API_KEY`, `ASSISTANT_FALLBACK_MODEL`, `ASSISTANT_DAILY_LIMIT` | From step 5, or leave them out |
 
 3. Select **Deploy**. Every release first updates the tables and the catalogue, then builds the site. If anything fails, nothing goes live and the old version stays; the build log says why. Release stage 2 (places and unknown prices) at a quiet time and reload any tabs you have open afterwards, because the old version saves unknown prices as 0.
 4. If Vercel gave the site another address, correct `APP_URL` and deploy again. Every changed variable needs a new deployment.
 
-### 7. Check it
+### 8. Check it
 
 1. `https://<address>/api/v1/health` answers `{"ok":true}`. A free uptime service can check that address and email you when it fails.
 2. Sign up on the site. The confirmation email arrives. Ask for a password reset too.
@@ -181,9 +197,10 @@ From now on, push changes to another branch and open a pull request. It lists th
    - Geoapify's own statistics show 5 credits for it, not more.
    - A town without a picture gets one, or stays without. Opened again after a minute, some places have pictures too. Each has a credit that leads to its page at Wikimedia Commons.
    - If the app says that places cannot be looked up, look for `places_failed`, `places_full` or `photos_failed` in Vercel's logs.
-5. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
+5. With the trip assistant switched on, open **Assistant** on a trip, ask which days are full and ask for a city to be added. The tests only use made-up answers, so check that real ones make sense, that nothing changes before you select **Apply**, and that a question about something else is refused.
+6. Read the privacy and terms pages. They are drafts and you are responsible for them. Once you agree with them, remove the text `legal.draft` from `messages/en.server.json` and the line that shows it from `components/legal/LegalPage.tsx`.
 
-### 8. Make yourself an admin
+### 9. Make yourself an admin
 
 Sign up on the site and confirm your email address. Then open the **SQL Editor** in Supabase and run this with your address, in small letters:
 
@@ -193,7 +210,7 @@ update app.users set role = 'admin' where email = 'you@example.com' and email_ve
 
 It must show one line. `npm run make-admin -- <email>` does the same from a computer with `DIRECT_URL` and `DATABASE_CA` in `.env.local`.
 
-### 9. Backups
+### 10. Backups
 
 Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one every night and keeps it for 14 days. Anyone can download it from this public repository, so it is encrypted, and only the passphrase protects it.
 
@@ -203,7 +220,7 @@ Supabase's free plan makes none, so `.github/workflows/backup.yml` makes one eve
 
 GitHub emails you when a backup fails. It also switches the nightly run off after 60 days without any change to the repository; turn it on again under **Actions**, **Backup**.
 
-### 10. Restore a backup
+### 11. Restore a backup
 
 You need Docker and a copy of this repository. Try it once before you rely on it.
 

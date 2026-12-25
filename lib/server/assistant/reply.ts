@@ -9,9 +9,12 @@ import { AssistantError, parseJson } from './provider';
 
 export const MAX_CHANGES = 10;
 
+/** Of an answer. More is never shown, and would only take time. */
+const MAX_READ = 5 * MAX_ANSWER;
+
 const LINK = /(?:\bhttps?:|\bwww\.)\S*/gi;
 /** Programs and web pages, which no question about a trip needs. */
-const CODE = /```|<\/?[a-z][^<>]*>|=>|;\s*\n|\b(?:def|function|class)\s+\w+\s*[({:]/i;
+const CODE = /```|<\/?(?:script|html|body|div|style|svg|iframe)\b|=>|;\s*\n|\b(?:def|function|class)\s+\w+\s*[({:]/i;
 /** What only official sources can answer, whatever the provider makes of it. */
 const OFFICIAL = /\bvisas?\b|\bpassports?\b|\bvaccin|\b(?:un)?safe(?:ty|ly)?\b|\bcrime\b|\bterroris/i;
 
@@ -56,7 +59,7 @@ export async function readReply(written: string, { question, plan, mayChange }: 
   // Some models put words or a fence around the object.
   const { success, data } = answer.safeParse(parseJson(written.slice(written.indexOf('{'), written.lastIndexOf('}') + 1)));
   if (!success) throw new AssistantError('The provider did not keep to the form of an answer.');
-  const text = clean(data.answer);
+  const text = clean(data.answer.slice(0, MAX_READ));
   if (data.kind === 'offTopic' || CODE.test(text)) return { kind: 'offTopic', text: '', changes: [], unusable: 0 };
 
   const { changes, unusable } = mayChange ? await readChanges(data.changes, plan) : { changes: [], unusable: 0 };

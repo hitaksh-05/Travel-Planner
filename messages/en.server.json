@@ -57,6 +57,15 @@
             "7": "Maps come from OpenStreetMap. Your browser asks for them directly, so OpenStreetMap sees your network address and that you use this site, but not which page you are on."
           }
         },
+        "assistant": {
+          "title": "The trip assistant",
+          "items": {
+            "1": "Trips may have an assistant, which answers questions with a language model of an outside company. Nothing is sent there until someone on the trip asks something.",
+            "2": "Then our server sends the question, up to three earlier questions with their answers, and the plan: towns, dates, nights, how you travel between towns, the names of activities, and what the check of the trip found.",
+            "3": "It does not send your name, email address or network address, who else is on the trip, the trip’s name, notes, expenses, budgets, costs, or any times. Email addresses in questions and names of activities are taken out. Other private things that you write there are sent as they are, so leave them out.",
+            "4": "We do not store questions or answers. They are only in the open page until you reload it or log out. We only count questions, for a day. The outside company handles what it gets under its own terms, and may keep it for a while or use it to improve its service."
+          }
+        },
         "towns": {
           "title": "Where the towns come from",
           "items": {
@@ -127,7 +136,8 @@
           "title": "Costs and information",
           "items": {
             "1": "City costs, activity prices and guide prices are rough estimates. Exchange rates come from the European Central Bank and may be out of date.",
-            "2": "We do not sell or book travel. Check prices, opening times, entry rules and safety with the providers and authorities before you travel."
+            "2": "We do not sell or book travel. Check prices, opening times, entry rules and safety with the providers and authorities before you travel.",
+            "3": "Answers of the trip assistant are made by a language model and can be wrong."
           }
         },
         "liability": {
