@@ -27,6 +27,8 @@ export const APP_ENV = {
   CRON_SECRET: 'e2e-only-not-a-secret',
   SENTRY_DSN: '',
   GEOAPIFY_API_KEY: 'e2e-only-not-a-key',
+  BOOKING_AFFILIATE_ID: 'e2e-partner',
+  GETYOURGUIDE_PARTNER_ID: '',
   ASSISTANT_BASE_URL: 'https://assistant.example.test/v1',
   ASSISTANT_API_KEY: 'e2e-only-not-a-key',
   ASSISTANT_MODEL: 'e2e',

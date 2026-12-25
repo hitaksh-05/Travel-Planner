@@ -129,6 +129,8 @@ test('a trip from signing up to a copy made by someone else', async ({ page, new
     await expect(visitor.getByText('Dinner with Mia')).toBeVisible();
     await expect(visitor.getByText(/^London → Rome: Train, about/)).toBeVisible();
     await expect(visitor.getByRole('link', { name: 'Sign up to copy it' })).toBeVisible();
+    // No booking links there.
+    await expect(visitor.getByRole('link', { name: /place to stay|Search travel|tickets and tours/ })).toHaveCount(0);
     await expectNoSidewaysScroll(visitor);
 
     // Everything that reached the visitor, also what the page carries but does not show.

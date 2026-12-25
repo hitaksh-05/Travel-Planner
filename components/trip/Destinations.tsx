@@ -13,6 +13,7 @@ import { moveStop, removeStop, setNights } from '@/lib/client/tripEdits';
 import type { Opened } from '@/lib/client/useTripEdit';
 import type { StopView } from '@/lib/domain/types';
 import { AddCity } from './AddCity';
+import { BookingLinks } from './BookingLinks';
 import { useDragging, useDragRow } from './dragging';
 import { DragHandle } from './DragHandle';
 import { Leg } from './Leg';
@@ -24,7 +25,12 @@ import type { TabProps } from './TripPage';
 
 /** The route: which cities, in which order, for how many nights. */
 export function Destinations(props: TabProps) {
-  return canEdit(props.trip) ? <Changeable {...props} /> : <Readable trip={props.trip} />;
+  return (
+    <div className="space-y-8">
+      {canEdit(props.trip) ? <Changeable {...props} /> : <Readable trip={props.trip} />}
+      <BookingLinks trip={props.trip} partners={props.partners} />
+    </div>
+  );
 }
 
 /** The same route for viewers. */

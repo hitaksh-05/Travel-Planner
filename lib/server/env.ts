@@ -13,6 +13,8 @@ const providerAddress = z.url({ protocol: /^https?$/ }).refine((address) => {
   const { protocol, hostname } = new URL(address);
   return protocol === 'https:' || ['localhost', '127.0.0.1'].includes(hostname);
 });
+/** It goes into addresses that travellers open. */
+const partnerId = z.string().regex(/^[\w-]{1,64}$/);
 const common = z.object({
   DATABASE_URL: text,
   /** The certificate of the database's own authority, for hosts such as Supabase that use one. */
@@ -36,6 +38,9 @@ const common = z.object({
   ASSISTANT_FALLBACK_MODEL: text.optional(),
   /** Messages of all people together. */
   ASSISTANT_DAILY_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
+  /** Ids of affiliate accounts, added to the links to those sites. Both are optional. */
+  BOOKING_AFFILIATE_ID: partnerId.optional(),
+  GETYOURGUIDE_PARTNER_ID: partnerId.optional(),
   /** Set by Vercel: the addresses of this deployment, without `https://`. */
   VERCEL_URL: text.optional(),
   VERCEL_BRANCH_URL: text.optional(),

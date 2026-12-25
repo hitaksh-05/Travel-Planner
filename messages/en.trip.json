@@ -250,6 +250,14 @@
     "travelCost": {
       "missing": "Travel costs aren’t included until you add them.",
       "partly": "{count, plural, one {The cost of # journey between cities is unknown and not included.} other {The costs of # journeys between cities are unknown and not included.}}"
+    },
+    "booking": {
+      "stay": "Find a place to stay in {city} on {site}",
+      "tickets": "Search tickets and tours in {city} on {site}",
+      "travel": "Search travel from {from} to {to} on {site}",
+      "note": "The booking and search links open other sites. Only town names, dates and the number of travellers are passed on in them. Nothing is booked here.",
+      "earns": "This site may earn a commission if you book after using these links. <a>How these links work</a>",
+      "title": "Book on other sites"
     }
   }
 }

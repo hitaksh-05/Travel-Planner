@@ -13,6 +13,7 @@ import { canEdit } from '@/lib/client/access';
 import { useMe } from '@/lib/client/queries';
 import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
+import type { Partners } from '@/lib/domain/booking';
 import type { Me, TripView } from '@/lib/domain/types';
 import { Header } from './Header';
 import { Overview } from './Overview';
@@ -25,6 +26,8 @@ export interface TabProps {
   /** With the edits that are still being saved. */
   trip: TripView;
   edit: TripEditor;
+  /** Affiliate accounts that are set up. */
+  partners?: Partners;
 }
 
 // Only loaded for their tabs, so that a trip opens fast. Leaflet and what does the dragging are the largest.
@@ -57,13 +60,13 @@ export type TabName = keyof typeof TABS;
 const TAB_NAMES = Object.keys(TABS) as TabName[];
 
 /** One trip. `?tab=` says which part of it. `assistant`: whether this site has one. */
-export function TripPage({ id, assistant = false }: { id: string; assistant?: boolean }) {
+export function TripPage({ id, assistant = false, partners }: { id: string; assistant?: boolean; partners?: Partners }) {
   const { trip, error, retry } = useTrip(id);
   const { me } = useMe();
   const edit = useTripEdit(id);
   if (error instanceof ApiError && error.code === 'NOT_FOUND') return <NotFoundPage />;
   if (!trip || !me) return <Page>{error ? <LoadError error={error} retry={retry} /> : <Loading />}</Page>;
-  return <Loaded me={me} trip={edit.show(trip)} edit={edit} assistant={assistant} />;
+  return <Loaded me={me} trip={edit.show(trip)} edit={edit} assistant={assistant} partners={partners} />;
 }
 
 function Loaded({ assistant, ...props }: TabProps & { assistant: boolean }) {
