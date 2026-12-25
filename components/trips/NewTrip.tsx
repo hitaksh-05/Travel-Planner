@@ -8,7 +8,7 @@ import { useCity, useMe } from '@/lib/client/queries';
 import { useToday } from '@/lib/client/useToday';
 import { NewTripForm, type FormStart } from './NewTripForm';
 
-/** `?city=rome` starts the route there. */
+/** `?city=rome` starts the route there. `start`, `end` and `budget` fill in the dates and the target. */
 export function NewTrip() {
   const t = useTranslations('newTrip');
   const cityKey = useSearchParams().get('city');
