@@ -21,7 +21,7 @@ test('pages load little script at first', async ({ page, db }, { project }) => {
     return size / 1024;
   };
   const paths = [
-    '/', '/explore', '/login', '/signup', '/itineraries', '/itineraries/rajasthan-heritage', '/shared/demo', '/privacy',
+    '/', '/explore', '/login', '/signup', '/join', '/itineraries', '/itineraries/rajasthan-heritage', '/shared/demo', '/privacy',
     '/dashboard', '/trips', '/trips/new', '/profile',
   ];
   for (const path of paths) expect.soft(await sizeOf(path), path).toBeLessThan(LIMIT);

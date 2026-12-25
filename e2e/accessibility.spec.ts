@@ -38,6 +38,7 @@ const PUBLIC_PAGES = [
   { path: '/reset-password#token=made-up', heading: 'New password.' },
   { path: '/reset-password', heading: 'Link incomplete.' },
   { path: '/confirm-email#token=made-up', heading: 'Confirm email.' },
+  { path: '/join#token=made-up', heading: 'Join a trip.' },
 ];
 
 test('pages for everyone', async ({ page, isMobile }) => {
@@ -108,7 +109,7 @@ test('pages of a traveller', async ({ page, db }) => {
   await check(page, '/profile?tab=saved');
 });
 
-test('every part of a trip', async ({ page, context, db }) => {
+test('every part of a trip', async ({ page, context, newBrowser, db }) => {
   test.slow();
   await haveAccount(page, db, 'Tessa Tabs');
   const trip = await filledTrip(page);
@@ -156,6 +157,30 @@ test('every part of a trip', async ({ page, context, db }) => {
   await openTab(page, 'Check');
   await expect(page.getByRole('heading', { name: 'Will this trip work?' })).toBeVisible();
   await check(page, 'Check');
+
+  await openTab(page, 'Group');
+  const group = `/api/v1/trips/${trip.id}`;
+  await send(page, 'POST', `${group}/ideas`, { cityKey: 'rome', name: 'W'.repeat(120), note: 'N'.repeat(300) });
+  await send(page, 'POST', `${group}/ideas`, { cityKey: 'tokyo' });
+  await send(page, 'POST', `${group}/my-budget/expenses`, { currency: 'EUR', title: 'M'.repeat(120), amountMinor: 1_234_567_89 });
+  await send(page, 'PUT', `${group}/my-budget`, { currency: 'EUR', targetMinor: 100 });
+  const { token } = await send<{ token: string }>(page, 'POST', `${group}/invites`, { role: 'editor' });
+  const guest = await newBrowser();
+  await haveAccount(guest, db, 'G'.repeat(90));
+  await open(guest, `/join#token=${token}`);
+  await expect(guest.getByRole('button', { name: 'Join this trip' })).toBeVisible();
+  await check(guest, 'an invitation');
+  await guest.getByRole('button', { name: 'Join this trip' }).click();
+  await guest.waitForURL(at);
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Remove G/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Create a link' }).click();
+  await expect(page.getByLabel('Invitation link')).toBeVisible();
+  await page.getByRole('button', { name: 'Suggest something' }).click();
+  await check(page, 'Group');
+  await openTab(guest, 'Group');
+  await expect(guest.getByRole('button', { name: 'Leave this trip…' })).toBeVisible();
+  await check(guest, 'Group for a guest');
 
   await openTab(page, 'Share');
   await page.getByRole('button', { name: 'Share this trip' }).click();
