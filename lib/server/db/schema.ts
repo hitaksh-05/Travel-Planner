@@ -5,6 +5,7 @@ import {
   check,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -28,6 +29,8 @@ const USER_ROLES = ['user', 'admin'] as const;
 const CATALOGUE_KINDS = ['city', 'itinerary'] as const;
 const PLACE_SOURCES = ['geoapify'] as const;
 const TRIP_ROLES = ['owner', 'editor', 'viewer'] as const;
+/** There is one owner, so nobody is invited as one. */
+export const GUEST_ROLES = ['editor', 'viewer'] as const;
 export const COST_BASES = ['person', 'group'] as const;
 
 const id = () => uuid().primaryKey().defaultRandom();
@@ -339,7 +342,7 @@ export const trips = app.table(
   'trips',
   {
     id: id(),
-    /** Also the owner in stage 1. Deleting this user deletes the trip. */
+    /** Always the owner. Deleting this user deletes the trip, for all its members. */
     createdBy: userId(),
     /** Chosen by the browser, so that sending the same trip twice creates it once. */
     clientToken: uuid().notNull(),
@@ -390,6 +393,107 @@ export const tripMembers = app.table(
       .on(t.tripId)
       .where(sql`${t.role} = 'owner'`),
     check('trip_members_role', oneOf(t.role, TRIP_ROLES)),
+  ],
+);
+
+/** Links that let people join a trip. Anyone who has one can use it until it expires or is withdrawn. */
+export const tripInvites = app.table(
+  'trip_invites',
+  {
+    id: id(),
+    tripId: tripId(),
+    role: text({ enum: GUEST_ROLES }).notNull(),
+    /** Of the secret in the link, which itself is stored nowhere. */
+    tokenHash: text().notNull().unique('trip_invites_token'),
+    expiresAt: moment().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.tripId), check('trip_invites_role', oneOf(t.role, GUEST_ROLES))],
+);
+
+/** A town or, with a name, an activity in that town that someone suggests for the trip. */
+export const tripIdeas = app.table(
+  'trip_ideas',
+  {
+    id: id(),
+    tripId: tripId(),
+    cityId: uuid()
+      .notNull()
+      .references(() => cities.id, { onDelete: 'cascade' }),
+    /** Empty for the member's own activities, and for towns. */
+    activityId: uuid().references(() => activities.id, { onDelete: 'set null' }),
+    name: text(),
+    note: text().notNull().default(''),
+    /** Empty once the account is deleted. */
+    createdBy: uuid().references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.tripId),
+    index().on(t.cityId),
+    index().on(t.activityId),
+    index().on(t.createdBy),
+    check('trip_ideas_activity', sql`${t.activityId} is null or ${t.name} is not null`),
+  ],
+);
+
+/** What belongs to one member of a trip. It goes when they leave, however that happens. */
+const memberOf = (t: { tripId: AnyPgColumn; userId: AnyPgColumn }, name: string) =>
+  foreignKey({ name, columns: [t.tripId, t.userId], foreignColumns: [tripMembers.tripId, tripMembers.userId] }).onDelete('cascade');
+
+export const ideaVotes = app.table(
+  'idea_votes',
+  {
+    ideaId: uuid()
+      .notNull()
+      .references(() => tripIdeas.id, { onDelete: 'cascade' }),
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    inFavour: boolean().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ideaId, t.userId] }), index().on(t.tripId, t.userId), memberOf(t, 'idea_votes_member')],
+);
+
+/**
+ * What a member plans to spend themselves. Private: only `group/myBudget.ts` reads
+ * this and the next table, and only for that member. Not even the owner may learn
+ * that there is anything.
+ */
+export const privateBudgets = app.table(
+  'private_budgets',
+  {
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    /** Of every amount in it. The trip's own can change without it, because others change that. */
+    currency: text().notNull(),
+    targetMinor: money(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tripId, t.userId] }),
+    memberOf(t, 'private_budgets_member'),
+    check('private_budgets_currency', currencyCode(t.currency)),
+    check('private_budgets_target', sql`${t.targetMinor} >= 0`),
+  ],
+);
+
+export const privateExpenses = app.table(
+  'private_expenses',
+  {
+    id: id(),
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    title: text().notNull(),
+    amountMinor: money().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.tripId, t.userId),
+    foreignKey({
+      name: 'private_expenses_budget',
+      columns: [t.tripId, t.userId],
+      foreignColumns: [privateBudgets.tripId, privateBudgets.userId],
+    }).onDelete('cascade'),
+    check('private_expenses_amount', sql`${t.amountMinor} >= 0`),
   ],
 );
 

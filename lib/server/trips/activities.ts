@@ -25,17 +25,22 @@ import { requireStop } from './stops';
 // orders goes to its end, so positions in it are never equal. Gaps do not matter.
 
 export function addActivity(userId: string, tripId: string, stopId: string, input: NewActivity): Promise<TripView> {
-  const { version, activityKey, name, ...details } = input;
+  const { version, ...activity } = input;
   return mutateTrip(userId, tripId, version, 'edit', async (tx, trip) => {
-    const stop = requireStop(await findStops(tx, tripId), stopId);
-    if ((await countActivities(tx, stop.id)) >= MAX_ACTIVITIES) {
-      throw new AppError('LIMIT_REACHED', { max: MAX_ACTIVITIES });
-    }
-    requireDay(details.dayOffset, stop.nights);
-    const position = await nextPosition(tx, stop.id, details.dayOffset);
-    const own = activityKey === undefined ? { name: name! } : await fromCatalogue(tx, trip, stop, activityKey);
-    await insertPlannedActivities(tx, [{ ...own, ...details, stopId: stop.id, position }]);
+    await appendActivity(tx, trip, requireStop(await findStops(tx, tripId), stopId), activity);
   });
+}
+
+/** Within a change to the trip. */
+export async function appendActivity(tx: Tx, trip: TripRow, stop: StopRow, activity: Omit<NewActivity, 'version'>): Promise<void> {
+  const { activityKey, name, ...details } = activity;
+  if ((await countActivities(tx, stop.id)) >= MAX_ACTIVITIES) {
+    throw new AppError('LIMIT_REACHED', { max: MAX_ACTIVITIES });
+  }
+  requireDay(details.dayOffset, stop.nights);
+  const position = await nextPosition(tx, stop.id, details.dayOffset);
+  const own = activityKey === undefined ? { name: name! } : await fromCatalogue(tx, trip, stop, activityKey);
+  await insertPlannedActivities(tx, [{ ...own, ...details, stopId: stop.id, position }]);
 }
 
 /** The catalogue's costs are per person. */

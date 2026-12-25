@@ -109,7 +109,7 @@ describe('publishing', () => {
       body: { version: trip.version },
     });
     expect(errorOf(loggedOut)).toEqual([401, 'LOGIN_REQUIRED']);
-    expect((await api.get(trip.id)).json).toEqual(trip);
+    expect((await api.get(trip.id)).json).toEqual({ ...trip, memberCount: 2 });
   });
 
   it('treats unknown, malformed, differently written and unpublished keys alike', async () => {

@@ -155,6 +155,12 @@
       "intro": "Someone who knows your password asked to use a different email address for your GlobeTrotter account. It changes once the new address is confirmed.",
       "note": "If this was not you, reset your password on the login page now. That logs out every device, and it cancels the change if the new address is not confirmed yet. If it is already confirmed, write to {contact}."
     },
+    "invite": {
+      "subject": "You are invited to plan a trip",
+      "intro": "Someone who uses GlobeTrotter invites you to plan a trip together. Once you are logged in, the link shows who it is and which trip.",
+      "action": "See the invitation",
+      "note": "The link works for 7 days, or until it is withdrawn. You need a free account to join. If you do not know what this is about, ignore this email."
+    },
     "reset": {
       "subject": "Reset your password",
       "intro": "Someone asked to reset the password of your GlobeTrotter account.",

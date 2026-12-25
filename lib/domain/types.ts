@@ -166,6 +166,8 @@ export interface TripView {
   version: number;
   /** Of the person asking. */
   role: TripRole;
+  /** With the owner, so 1 for a trip that nobody else is on. */
+  memberCount: number;
   stops: StopView[];
   /** One between each two neighbouring stops, in route order. */
   legs: LegView[];
@@ -232,11 +234,57 @@ export interface TripSummary
     | 'isPublic'
     | 'version'
     | 'role'
+    | 'memberCount'
   > {
   totalMinor: number;
   /** Activities whose price is unknown, so not in the total. */
   unpricedActivities: number;
   cities: CitySummary[];
+}
+
+export type GuestRole = Exclude<TripRole, 'owner'>;
+
+/** Who is on a trip. Members see each other's names, and never email addresses. */
+export interface TripGroup {
+  /** The owner first, then by name. */
+  members: { id: string; name: string; role: TripRole }[];
+  /** Links that still work. Only the owner gets them; for others this is empty. */
+  invites: { id: string; role: GuestRole; /** ISO 8601. */ expiresAt: string }[];
+}
+
+/** What someone with an invitation sees before they join. */
+export interface InvitePreview extends Pick<TripView, 'title' | 'startDate' | 'endDate'> {
+  ownerName: string;
+  role: GuestRole;
+  /** Set for someone who is on the trip already. */
+  tripId: string | null;
+}
+
+/** A town, or an activity in it, that a member suggests. */
+export interface TripIdea {
+  id: string;
+  city: CitySummary;
+  /** Null for a town. */
+  name: string | null;
+  note: string;
+  /** Null if that person is no longer on the trip. */
+  suggestedBy: string | null;
+  /** Whether the person asking may remove it. */
+  removable: boolean;
+  yes: number;
+  no: number;
+  /** Of the person asking. */
+  vote: Vote | null;
+}
+export const VOTES = ['yes', 'no'] as const;
+export type Vote = (typeof VOTES)[number];
+
+/** A member's own budget for a trip. Never sent to anyone else, so never part of anything about the trip. */
+export interface PrivateBudget {
+  /** Of the amounts here. The trip can have another one. */
+  currency: string;
+  targetMinor: number | null;
+  expenses: { id: string; title: string; amountMinor: number }[];
 }
 
 /** A published trip, as anyone with its link sees it. Nothing here may come from expenses, notes on activities, the target, or the times and costs of travel. */

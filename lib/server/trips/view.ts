@@ -5,7 +5,7 @@ import { legsBetween } from '@/lib/domain/travel';
 import type { ExpenseView, PlannedActivity, TripView } from '@/lib/domain/types';
 import { citySummaryFields } from '../catalogue/queries';
 import { getDb, type Tx } from '../db/client';
-import { activities, cities, expenses, plannedActivities, stops } from '../db/schema';
+import { activities, cities, expenses, plannedActivities, stops, tripMembers } from '../db/schema';
 import { findLegs } from './legs';
 import type { TripRow } from './queries';
 
@@ -39,9 +39,11 @@ export async function loadTripView(tx: Tx, trip: TripRow): Promise<TripView> {
     estimateAccommodation: trip.estimateAccommodation,
     estimateFood: trip.estimateFood,
     isPublic: trip.isPublic,
-    shareKey: trip.shareKey,
+    // It opens the trip again once the owner publishes it again, so until then only they have it.
+    shareKey: trip.isPublic || trip.role === 'owner' ? trip.shareKey : null,
     version: trip.version,
     role: trip.role,
+    memberCount: await tx.$count(tripMembers, eq(tripMembers.tripId, trip.id)),
     stops: stopRows.map(({ id, nights, city }, i) => ({
       id,
       nights,

@@ -5,8 +5,8 @@ import { isId } from '../inputs';
 import { findTrip, updateTripRow, type TripRow } from './queries';
 import { loadTripView } from './view';
 
-type Need = 'edit' | 'own';
-const ALLOWED: Record<Need, TripRole[]> = { edit: ['owner', 'editor'], own: ['owner'] };
+type Need = 'read' | 'edit' | 'own';
+const ALLOWED: Record<Need, TripRole[]> = { read: ['owner', 'editor', 'viewer'], edit: ['owner', 'editor'], own: ['owner'] };
 
 /**
  * Changes a trip as one step. Checks access and version, runs `fn`, raises the
@@ -35,9 +35,29 @@ export async function lockTrip(
   version: number,
   need: Need,
 ): Promise<TripRow> {
+  const trip = await requireRole(tx, userId, tripId, need);
+  if (trip.version !== version) throw new AppError('STALE_VERSION', { trip: await loadTripView(tx, trip) });
+  return trip;
+}
+
+/**
+ * For what belongs to a trip but not to its plan, such as members and votes, so
+ * that the version stays as it is. Checks access and lets one change at a time
+ * work on the trip. If `fn` throws, nothing it did is kept.
+ */
+export function asMember<T>(
+  userId: string,
+  tripId: string,
+  need: Need,
+  fn: (tx: Tx, trip: TripRow) => Promise<T>,
+): Promise<T> {
+  return getDb().transaction(async (tx) => fn(tx, await requireRole(tx, userId, tripId, need)));
+}
+
+/** Locks the trip. FORBIDDEN only for its members; for all others it does not exist. */
+async function requireRole(tx: Tx, userId: string, tripId: string, need: Need): Promise<TripRow> {
   const trip = await requireTrip(tx, userId, tripId, true);
   if (!ALLOWED[need].includes(trip.role)) throw new AppError('FORBIDDEN');
-  if (trip.version !== version) throw new AppError('STALE_VERSION', { trip: await loadTripView(tx, trip) });
   return trip;
 }
 

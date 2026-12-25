@@ -70,9 +70,9 @@ function mailbox(address: string): string {
  * keep to themselves, so that no log of requests can contain it.
  */
 export async function sendLink(
-  kind: 'confirm' | 'change' | 'reset',
+  kind: 'confirm' | 'change' | 'reset' | 'invite',
   to: string,
-  page: '/confirm-email' | '/reset-password',
+  page: '/confirm-email' | '/reset-password' | '/join',
   { token, returnTo }: { token: string; returnTo: string | null },
 ): Promise<void> {
   const url = new URL(page, env().APP_URL);

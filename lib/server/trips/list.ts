@@ -55,6 +55,7 @@ function findTrips(tx: Tx, userId: string, q: string | undefined) {
       isPublic: trips.isPublic,
       version: trips.version,
       role: tripMembers.role,
+      memberCount: tx.$count(sql`${tripMembers} as others`, sql`others.trip_id = ${trips.id}`),
       inrRate: trips.inrRate,
       estimateAccommodation: trips.estimateAccommodation,
       estimateFood: trips.estimateFood,

@@ -28,7 +28,7 @@ export function testTrip(parts: StopParts[], more: Partial<TripView> = {}): Trip
   return {
     id: 't1', title: 'Spring', note: '', coverUrl: null, startDate, endDate, travellers: 2, currency: 'EUR',
     targetMinor: null, estimateAccommodation: true, estimateFood: true, isPublic: false, shareKey: null, version: 1,
-    role: 'owner', stops, legs: legsBetween(stops, []), expenses: [], unplannedNights: 9 - planned,
+    role: 'owner', memberCount: 1, stops, legs: legsBetween(stops, []), expenses: [], unplannedNights: 9 - planned,
     budget: {
       totalMinor: 120_000, averageDailyMinor: 12_000, remainingMinor: null, unscheduledMinor: 0, unpricedActivities: 0, days: [],
       categories: { transport: none, accommodation: none, activities: none, food: none, misc: none },

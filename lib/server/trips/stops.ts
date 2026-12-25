@@ -23,15 +23,19 @@ import { MAX_NIGHTS, MAX_STOPS, type NewStop, type StopChanges, type StopOrder, 
 
 /** Adds a city at the end of the route. */
 export function addStop(userId: string, tripId: string, input: NewStop): Promise<TripView> {
-  const { version, confirm, cityKey, nights } = input;
-  return mutateTrip(userId, tripId, version, 'edit', async (tx, trip) => {
-    const route = await findStops(tx, tripId);
-    if (route.length >= MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
-    const cityId = (await findCityIds(tx, [cityKey])).get(cityKey);
-    if (!cityId) return badInput([{ path: 'cityKey', code: 'unknown' }]);
-    await makeRoom(tx, trip, route, nights, confirm);
-    await insertStops(tx, tripId, [{ cityId, nights }], route.length);
-  });
+  const { version, ...stop } = input;
+  return mutateTrip(userId, tripId, version, 'edit', (tx, trip) => appendStop(tx, trip, stop));
+}
+
+/** Within a change to the trip. */
+export async function appendStop(tx: Tx, trip: TripRow, stop: Omit<NewStop, 'version'>): Promise<void> {
+  const { confirm, cityKey, nights } = stop;
+  const route = await findStops(tx, trip.id);
+  if (route.length >= MAX_STOPS) throw new AppError('LIMIT_REACHED', { max: MAX_STOPS });
+  const cityId = (await findCityIds(tx, [cityKey])).get(cityKey);
+  if (!cityId) return badInput([{ path: 'cityKey', code: 'unknown' }]);
+  await makeRoom(tx, trip, route, nights, confirm);
+  await insertStops(tx, trip.id, [{ cityId, nights }], route.length);
 }
 
 export function updateStop(userId: string, tripId: string, stopId: string, input: StopChanges): Promise<TripView> {

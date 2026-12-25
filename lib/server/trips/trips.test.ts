@@ -60,6 +60,7 @@ describe('creating a trip', () => {
       shareKey: null,
       version: 1,
       role: 'owner',
+      memberCount: 1,
       stops: [],
       legs: [],
       expenses: [],
@@ -468,6 +469,7 @@ describe('the list of trips', () => {
       isPublic: false,
       version: 1,
       role: 'owner',
+      memberCount: 1,
       cities: trip.stops.map((stop) => stop.city),
     });
   });

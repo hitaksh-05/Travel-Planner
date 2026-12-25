@@ -14,11 +14,26 @@ import { PUT as orderActivities } from '@/app/api/v1/trips/[id]/stops/[stopId]/a
 import { PUT as orderStops } from '@/app/api/v1/trips/[id]/stops/order/route';
 import { DELETE as removeStop, PATCH as updateStop } from '@/app/api/v1/trips/[id]/stops/[stopId]/route';
 import { POST as addStop } from '@/app/api/v1/trips/[id]/stops/route';
+import { POST as addIdea } from '@/app/api/v1/trips/[id]/ideas/[ideaId]/add/route';
+import { DELETE as removeIdea } from '@/app/api/v1/trips/[id]/ideas/[ideaId]/route';
+import { PUT as vote } from '@/app/api/v1/trips/[id]/ideas/[ideaId]/vote/route';
+import { GET as getIdeas, POST as suggest } from '@/app/api/v1/trips/[id]/ideas/route';
+import { DELETE as withdraw } from '@/app/api/v1/trips/[id]/invites/[inviteId]/route';
+import { POST as invite } from '@/app/api/v1/trips/[id]/invites/route';
+import { DELETE as removeMember, PATCH as changeRole } from '@/app/api/v1/trips/[id]/members/[userId]/route';
+import { GET as getMembers } from '@/app/api/v1/trips/[id]/members/route';
+import { DELETE as removeMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/[expenseId]/route';
+import { POST as addMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/route';
+import { GET as getMyBudget, PUT as setMyTarget } from '@/app/api/v1/trips/[id]/my-budget/route';
+import { POST as publish } from '@/app/api/v1/trips/[id]/publish/route';
+import { POST as unpublish } from '@/app/api/v1/trips/[id]/unpublish/route';
+import { POST as join } from '@/app/api/v1/invites/join/route';
+import { POST as preview } from '@/app/api/v1/invites/preview/route';
 import { DELETE as deleteTrip, GET as getTrip, PATCH as updateTrip } from '@/app/api/v1/trips/[id]/route';
 import { GET as listTrips, POST as createTrip } from '@/app/api/v1/trips/route';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { expenses, plannedActivities, trips, users } from '../db/schema';
+import { expenses, plannedActivities, tripMembers, trips, users } from '../db/schema';
 import { callRoute } from '../testing';
 
 /** Only for tests. Every trip route, called as one person. */
@@ -60,6 +75,32 @@ export function tripApi(user?: string) {
     dismissFinding: (id: string, body: object) =>
       callRoute(dismissFinding, { user, method: 'PUT', params: { id }, body }),
     changeCurrency: (id: string, body: object) => callRoute(changeCurrency, { user, params: { id }, body }),
+    publish: (id: string, body: object) => callRoute(publish, { user, params: { id }, body }),
+    unpublish: (id: string, body: object) => callRoute(unpublish, { user, params: { id }, body }),
+    members: (id: string) => callRoute(getMembers, { user, params: { id } }),
+    changeRole: (id: string, userId: string, role: string) =>
+      callRoute(changeRole, { user, method: 'PATCH', params: { id, userId }, body: { role } }),
+    removeMember: (id: string, userId: string) =>
+      callRoute(removeMember, { user, method: 'DELETE', params: { id, userId } }),
+    invite: (id: string, body: object) => callRoute(invite, { user, params: { id }, body }),
+    withdraw: (id: string, inviteId: string) =>
+      callRoute(withdraw, { user, method: 'DELETE', params: { id, inviteId } }),
+    preview: (token: string) => callRoute(preview, { user, body: { token } }),
+    join: (token: string) => callRoute(join, { user, body: { token } }),
+    ideas: (id: string) => callRoute(getIdeas, { user, params: { id } }),
+    suggest: (id: string, body: object) => callRoute(suggest, { user, params: { id }, body }),
+    vote: (id: string, ideaId: string, choice: string | null) =>
+      callRoute(vote, { user, method: 'PUT', params: { id, ideaId }, body: { vote: choice } }),
+    removeIdea: (id: string, ideaId: string) =>
+      callRoute(removeIdea, { user, method: 'DELETE', params: { id, ideaId } }),
+    addIdea: (id: string, ideaId: string, body: object) => callRoute(addIdea, { user, params: { id, ideaId }, body }),
+    myBudget: (id: string) => callRoute(getMyBudget, { user, params: { id } }),
+    setMyTarget: (id: string, body: object) =>
+      callRoute(setMyTarget, { user, method: 'PUT', params: { id }, body: { currency: 'INR', ...body } }),
+    addMyExpense: (id: string, body: object) =>
+      callRoute(addMyExpense, { user, params: { id }, body: { currency: 'INR', ...body } }),
+    removeMyExpense: (id: string, expenseId: string) =>
+      callRoute(removeMyExpense, { user, method: 'DELETE', params: { id, expenseId } }),
   };
 }
 export type TripApi = ReturnType<typeof tripApi>;
@@ -113,4 +154,26 @@ export async function fullTrip(db: Db, api: TripApi, days: (number | null)[][]):
     { tripId: id, title: 'Dinner', category: 'food', amountMinor: 40_000, date: '2027-03-02' },
   ]);
   return (await api.get(id)).json;
+}
+
+export const PEOPLE = ['owner', 'editor', 'viewer', 'removed', 'stranger'] as const;
+export type Person = (typeof PEOPLE)[number];
+
+/** `fullTrip` with a group: someone in each role, another viewer, someone who was removed, and someone who never was on it. */
+export async function groupTrip(db: Db) {
+  const rows = await db
+    .insert(users)
+    .values([...PEOPLE, 'other' as const].map((name) => ({ name, email: `${name}-${randomUUID()}@example.test`, emailVerified: true })))
+    .returning();
+  const ids = Object.fromEntries(rows.map(({ name, id }) => [name, id])) as Record<Person | 'other', string>;
+  const as = Object.fromEntries(rows.map(({ name, id }) => [name, tripApi(id)])) as Record<Person | 'other', TripApi>;
+  const { id } = await fullTrip(db, as.owner, [[0, 0, null], [1]]);
+  await db.insert(tripMembers).values([
+    { tripId: id, userId: ids.editor, role: 'editor' },
+    { tripId: id, userId: ids.viewer, role: 'viewer' },
+    { tripId: id, userId: ids.other, role: 'viewer' },
+    { tripId: id, userId: ids.removed, role: 'editor' },
+  ]);
+  expect((await as.owner.removeMember(id, ids.removed)).status).toBe(200);
+  return { trip: (await as.owner.get(id)).json as TripView, ids, as };
 }

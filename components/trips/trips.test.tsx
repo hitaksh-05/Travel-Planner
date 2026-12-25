@@ -20,7 +20,7 @@ const PARIS = city('paris', 'Paris', 'France');
 const today = todayLocal();
 const trip = (id: string, title: string, startDate: string, endDate: string, more: Partial<TripSummary> = {}): TripSummary => ({
   id, title, startDate, endDate, coverUrl: null, travellers: 1, currency: 'EUR', targetMinor: null, totalMinor: 100_000, unpricedActivities: 0,
-  isPublic: false, version: 3, role: 'owner', cities: [ROME], ...more,
+  isPublic: false, version: 3, role: 'owner', memberCount: 1, cities: [ROME], ...more,
 });
 
 const push = navigation.useRouter().push;
