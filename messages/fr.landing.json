@@ -1,23 +1,23 @@
 {
   "landing": {
     "hero": {
-      "eyebrow": "Une expérience de préparation de voyage",
       "title": "Planifiez moins. <em>Voyagez plus.</em>",
       "text": "Composez un voyage à travers plusieurs villes, trouvez des choses à faire, surveillez le coût et partagez le programme.",
       "start": "Commencer",
       "demo": "Voir un voyage d’exemple",
-      "scroll": "Défiler"
-    },
-    "destinations": {
-      "eyebrow": "Destinations à la une",
-      "plan": "Préparer un voyage",
-      "choose": "Choisissez une destination",
-      "coordinates": "{lat} · {lng}",
+      "titles": {
+        "rome": "Découvrez <city>Rome</city>",
+        "tokyo": "Explorez <city>Tokyo</city>",
+        "paris": "Flânez à <city>Paris</city>"
+      },
       "taglines": {
         "rome": "De l’histoire, de la cuisine et des rues où il fait bon se perdre.",
         "tokyo": "Des quartiers animés, des temples paisibles, une cuisine incroyable.",
         "paris": "Art, cafés, architecture et longues soirées."
-      }
+      },
+      "choose": "Choisir une destination",
+      "pause": "Mettre le diaporama en pause",
+      "play": "Relancer le diaporama"
     },
     "journey": {
       "eyebrow": "L’itinéraire",
@@ -93,6 +93,46 @@
       "text": "Inscrivez-vous et préparez votre premier voyage à travers plusieurs villes.",
       "start": "Commencer",
       "note": "Gratuit. Aucune carte bancaire requise."
+    },
+    "search": {
+      "label": "Commencer un voyage",
+      "where": "Destination",
+      "anywhere": "Partout",
+      "start": "Date de départ",
+      "end": "Date de retour",
+      "add": "Ajouter",
+      "budget": "Budget",
+      "budgetHint": "Votre devise",
+      "submit": "Préparer ce voyage",
+      "calendar": "Choisir les dates",
+      "previous": "Mois précédent",
+      "next": "Mois suivant",
+      "pickStart": "Choisissez le premier jour",
+      "pickEnd": "Choisissez le dernier jour"
+    },
+    "popular": {
+      "eyebrow": "Et ensuite ?",
+      "title": "Destinations populaires",
+      "all": "Tout voir",
+      "daily": "Environ {amount} par jour",
+      "estimate": "Les coûts par jour sont des estimations approximatives par personne."
+    },
+    "city": {
+      "daily": "Environ {amount} par jour",
+      "estimate": "Une estimation approximative par personne, pas un devis.",
+      "activities": "À faire",
+      "none": "Aucune activité pour le moment.",
+      "price": "Environ {amount}",
+      "free": "Gratuit",
+      "unknown": "Prix inconnu",
+      "plan": "Préparer ce voyage",
+      "others": "Autres villes"
+    },
+    "globe": {
+      "eyebrow": "À travers le monde",
+      "title": "Un voyage, <em>plusieurs villes.</em>",
+      "text": "Choisissez vos étapes partout sur la carte et voyez-les comme un seul itinéraire, avec des dates qui s’enchaînent.",
+      "start": "Composer un itinéraire"
     }
   }
 }

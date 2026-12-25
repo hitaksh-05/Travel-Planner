@@ -21,6 +21,15 @@ describe('the header', () => {
     expect(screen.queryByRole('link', { name: 'My trips' })).not.toBeInTheDocument();
   });
 
+  it('leads from the landing page to the parts of the site', async () => {
+    fakeServer();
+    open('/');
+    expect(await screen.findByRole('link', { name: 'Start planning' })).toHaveAttribute('href', '/signup');
+    for (const [name, href] of [['Explore', '/explore'], ['Build a journey', '/trips/new'], ['Sample trips', '/itineraries']]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
+  });
+
   it('says when it cannot tell who is logged in, and tries again', async () => {
     let broken = true;
     fakeServer({ 'GET /api/v1/me': () => (broken ? refused('BAD_INPUT', 400) : ME) });

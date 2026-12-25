@@ -1,23 +1,23 @@
 {
   "landing": {
     "hero": {
-      "eyebrow": "A travel planning experience",
       "title": "Plan less. <em>Travel more.</em>",
       "text": "Build a trip through several cities, find things to do, keep an eye on the cost, and share the finished plan.",
       "start": "Start planning",
       "demo": "See an example trip",
-      "scroll": "Scroll"
-    },
-    "destinations": {
-      "eyebrow": "Featured destinations",
-      "plan": "Plan a trip",
-      "choose": "Choose a destination",
-      "coordinates": "{lat} · {lng}",
+      "titles": {
+        "rome": "Discover <city>Rome</city>",
+        "tokyo": "Explore <city>Tokyo</city>",
+        "paris": "Wander <city>Paris</city>"
+      },
       "taglines": {
         "rome": "History, food, and streets worth getting lost in.",
         "tokyo": "Bustling neighbourhoods, quiet temples, incredible food.",
         "paris": "Art, cafés, architecture, and long evenings."
-      }
+      },
+      "choose": "Choose a destination",
+      "pause": "Pause the slideshow",
+      "play": "Play the slideshow"
     },
     "journey": {
       "eyebrow": "The route",
@@ -93,6 +93,46 @@
       "text": "Sign up and plan your first trip through several cities.",
       "start": "Start planning",
       "note": "Free to use. No credit card needed."
+    },
+    "search": {
+      "label": "Start a trip",
+      "where": "Where to",
+      "anywhere": "Anywhere",
+      "start": "Start date",
+      "end": "End date",
+      "add": "Add date",
+      "budget": "Budget",
+      "budgetHint": "Your currency",
+      "submit": "Plan this trip",
+      "calendar": "Choose dates",
+      "previous": "Previous month",
+      "next": "Next month",
+      "pickStart": "Choose the first day",
+      "pickEnd": "Now choose the last day"
+    },
+    "popular": {
+      "eyebrow": "Where next",
+      "title": "Popular destinations",
+      "all": "See all",
+      "daily": "About {amount} a day",
+      "estimate": "Daily costs are rough estimates per person."
+    },
+    "city": {
+      "daily": "About {amount} a day",
+      "estimate": "A rough estimate per person, not a quote.",
+      "activities": "Things to do",
+      "none": "No activities listed yet.",
+      "price": "About {amount}",
+      "free": "Free",
+      "unknown": "Price not known",
+      "plan": "Plan this trip",
+      "others": "Other cities"
+    },
+    "globe": {
+      "eyebrow": "Across the world",
+      "title": "One trip, <em>many cities.</em>",
+      "text": "Pick your stops anywhere on the map and see them as one route, with dates that follow each other.",
+      "start": "Build a journey"
     }
   }
 }
