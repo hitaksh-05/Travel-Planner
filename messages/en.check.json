@@ -18,6 +18,8 @@
       "clashOnTheWay": "“{name}” in {to} starts at {time}, but “{other}” in {from} is not over by then.",
       "beforeArrival": "“{name}” is planned before you arrive in {city} ({arrive}).",
       "afterDeparture": "“{name}” is not over when you leave {city} ({depart}).",
+      "beforeDeparture": "“{name}” in {city} is planned before you leave {from} ({depart}).",
+      "afterArrival": "“{name}” in {city} is not over when you arrive in {to} ({arrive}).",
       "closed": "“{name}” seems to be closed then. Opening hours: {hours}",
       "closesEarly": "“{name}” seems to close before you are done. Opening hours: {hours}",
       "longLeg": "The way from {from} to {to} takes about {duration}, and you stay {nights, plural, =0 {only for the day} one {only # night} other {# nights}}.",

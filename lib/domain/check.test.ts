@@ -48,8 +48,14 @@ describe('full days', () => {
     expect(find(twoCities([act('a', 4, null, 60)], [], { estimatedMinutes: 1600 }), 'overfullDay')).toHaveLength(1);
   });
 
-  it('leaves out what takes several days, and what is after midnight', () => {
-    expect(find(twoCities([act('a', 1, null, 3000), act('b', 2, '18:00', 1000)]), 'overfullDay')).toEqual([]);
+  it('leaves out what takes several days', () => {
+    expect(find(twoCities([act('a', 1, null, 3000), act('b', 1, null, 60)]), 'fullDay')).toEqual([]);
+  });
+
+  it('counts what is after midnight on the next day', () => {
+    const trip = twoCities([act('a', 1, '18:00', 1000), act('b', 2, null, 400)]);
+    expect(find(trip, 'overfullDay')).toMatchObject([{ date: '2027-03-03', minutes: 1040, place: { id: 'a' } }]);
+    expect(find(trip, 'fullDay')).toEqual([]);
   });
 });
 
@@ -88,6 +94,29 @@ describe('travel', () => {
     const milan = [act('e', 0, '14:59'), act('f', 0, '15:00'), act('g', 0, null)];
     expect(find(twoCities(rome, milan, leg), 'afterDeparture')).toMatchObject([{ name: 'B' }, { name: 'C', city: 'Rome', depart: leg.depart }]);
     expect(find(twoCities(rome, milan, leg), 'beforeArrival')).toMatchObject([{ name: 'E', level: 'problem', city: 'Milan' }]);
+  });
+
+  it('compares plans in the other city with the only time that is entered', () => {
+    const { depart, arrive } = { depart: on('2027-03-05', '14:00'), arrive: on('2027-03-05', '14:00') };
+    const milan = [act('a', 0, '09:00'), act('b', 0, '14:00'), act('c', 0, null)];
+    expect(find(twoCities([], milan, { depart }), 'beforeDeparture')).toMatchObject([
+      { name: 'A', level: 'problem', city: 'Milan', from: 'Rome', depart, key: 'beforeDeparture:a', place: { kind: 'activity', id: 'a' } },
+    ]);
+    const rome = [act('d', 4, '13:00', 60), act('e', 4, '13:30', 60), act('f', 4, null)];
+    expect(find(twoCities(rome, [], { arrive }), 'afterArrival')).toMatchObject([
+      { name: 'E', level: 'problem', city: 'Rome', to: 'Milan', arrive, key: 'afterArrival:e' },
+    ]);
+  });
+
+  it('does not say it twice, nor compare clocks that differ a lot', () => {
+    const about = (trip: TripView) => checkTrip(trip, facts()).findings.filter(({ level }) => level === 'problem').map(({ code }) => code);
+    const depart = on('2027-03-05', '14:00');
+    const [rome, milan] = [[act('a', 4, '12:00', 60)], [act('b', 0, '09:00')]];
+    expect(about(twoCities(rome, milan, { depart }))).toEqual(['beforeDeparture']);
+    expect(about(twoCities(rome, milan, { depart, arrive: on('2027-03-05', '17:00') }))).toEqual(['beforeArrival']);
+    const far = twoCities(rome, milan, { depart });
+    far.stops[1].city.lng = -120;
+    expect(about(far)).toEqual([]);
   });
 
   it('counts whole days for activities without a time', () => {
@@ -154,6 +183,23 @@ describe('what is not planned', () => {
       { city: 'Milan', count: 4, date: '2027-03-06' },
     ]);
   });
+
+  it('takes an activity of several days as a plan for each of them', () => {
+    expect(find(twoCities([act('a', 1, null, 2 * 1440)]), 'emptyDays')).toMatchObject([{ city: 'Rome', count: 1, place: { day: 3 } }, {}]);
+    expect(find(twoCities([act('a', 1, '10:00', 2 * 1440)]), 'emptyDays')).toMatchObject([{ city: 'Milan' }]);
+    // An evening that ends after midnight leaves the next day free.
+    expect(find(twoCities([act('a', 1, '22:00', 300)]), 'emptyDays')).toMatchObject([{ city: 'Rome', count: 2 }, {}]);
+  });
+});
+
+it('gives what has grown another key, so that dismissing it once does not hide it', () => {
+  const over = (minor: number) => {
+    const trip = twoCities();
+    return find({ ...trip, budget: { ...trip.budget, remainingMinor: -minor } }, 'overTarget')[0].key;
+  };
+  expect(over(500)).toBe('overTarget:EUR:500');
+  expect(over(50_000)).not.toBe(over(500));
+  expect(find(testTrip([['rome', 'Rome', 7]]), 'unplannedNights')[0].key).toBe('unplannedNights:2');
 });
 
 it('budget: over the target, and what the total leaves out', () => {
@@ -180,7 +226,19 @@ describe('Schengen', () => {
   it('leaves out other countries, and what is more than 180 days ago', () => {
     expect(stay(['IT', 89], ['GB', 20])).toEqual([]);
     expect(stay(['IT', 80], ['GB', 100], ['IT', 80])).toEqual([]);
-    expect(stay(['IT', 80], ['GB', 30], ['IT', 40])).toMatchObject([{ days: 122 }]);
+    expect(stay(['IT', 80], ['GB', 30], ['IT', 40])).toMatchObject([{ days: 122, key: 'schengen:122' }]);
+  });
+  it('goes by the times of travel at the border, if they are known', () => {
+    const trip = testTrip([['uk', 'London', 5], ['rome', 'Rome', 45], ['milan', 'Milan', 45], ['cairo', 'Cairo', 5]], { endDate: '2027-06-09' });
+    trip.stops[0].city.countryCode = 'GB';
+    trip.stops[3].city.countryCode = 'EG';
+    const days = (...changes: Partial<LegView>[]) =>
+      find({ ...trip, legs: trip.legs.map((leg, i) => ({ ...leg, ...changes[i] })) }, 'schengen')[0]?.days;
+    expect(days()).toBe(91);
+    // Overnight into the area, inside it, and out of it a day later than planned.
+    expect(days({ arrive: on('2027-03-07', '07:00') })).toBeUndefined();
+    expect(days({}, { arrive: on('2027-04-21', '07:00') })).toBe(91);
+    expect(days({}, {}, { depart: on('2027-06-05', '01:00') })).toBe(92);
   });
 });
 

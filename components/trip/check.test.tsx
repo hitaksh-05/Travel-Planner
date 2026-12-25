@@ -86,8 +86,8 @@ describe('the check of a trip', () => {
     expect(await screen.findByRole('heading', { name: 'Take another look' })).toBeInTheDocument();
     expect(screen.queryByText(/^Dismissed/)).toBeNull();
     expect(sentTo(sent, `PUT ${BASE}/check/dismissed`).map(({ body }) => body)).toEqual([
-      { version: 1, key: 'unplannedNights', dismissed: true },
-      { version: 2, key: 'unplannedNights', dismissed: false },
+      { version: 1, key: 'unplannedNights:2', dismissed: true },
+      { version: 2, key: 'unplannedNights:2', dismissed: false },
     ]);
   });
 

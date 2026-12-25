@@ -64,26 +64,26 @@ describe('checking a trip', () => {
   });
 
   it('dismisses a finding for the trip, and brings it back', async () => {
-    expect(keys(await check())).toContain('unplannedNights');
-    const done = await api.dismissFinding(trip.id, { version: trip.version, key: 'unplannedNights', dismissed: true });
+    expect(keys(await check())).toContain('unplannedNights:2');
+    const done = await api.dismissFinding(trip.id, { version: trip.version, key: 'unplannedNights:2', dismissed: true });
     expect(done).toMatchObject({ status: 200, json: { id: trip.id, version: trip.version + 1 } });
-    const isDismissed = async () => (await check()).findings.find(({ key }) => key === 'unplannedNights')?.dismissed;
+    const isDismissed = async () => (await check()).findings.find(({ key }) => key === 'unplannedNights:2')?.dismissed;
     expect(await isDismissed()).toBe(true);
-    await api.dismissFinding(trip.id, { version: trip.version + 1, key: 'unplannedNights', dismissed: false });
+    await api.dismissFinding(trip.id, { version: trip.version + 1, key: 'unplannedNights:2', dismissed: false });
     expect(await isDismissed()).toBe(false);
   });
 
   it('refuses what is not a finding, and an old version', async () => {
     const unknown = await api.dismissFinding(trip.id, { version: trip.version, key: 'anything', dismissed: true });
     expect(unknown).toMatchObject({ status: 400, json: { error: { details: { issues: [{ path: 'key', code: 'unknown' }] } } } });
-    const old = await api.dismissFinding(trip.id, { version: trip.version - 1, key: 'unplannedNights', dismissed: true });
+    const old = await api.dismissFinding(trip.id, { version: trip.version - 1, key: 'unplannedNights:2', dismissed: true });
     expect(old).toMatchObject({ status: 409, json: { error: { code: 'STALE_VERSION' } } });
     expect(await db.$count(dismissedFindings)).toBe(0);
   });
 
   it('is for members only, and viewers cannot dismiss', async () => {
     const other = tripApi(ben);
-    const body = { version: trip.version, key: 'unplannedNights', dismissed: true };
+    const body = { version: trip.version, key: 'unplannedNights:2', dismissed: true };
     expect((await other.check(trip.id)).status).toBe(404);
     expect((await other.dismissFinding(trip.id, body)).status).toBe(404);
     expect((await other.check(randomUUID())).status).toBe(404);
@@ -94,7 +94,7 @@ describe('checking a trip', () => {
   });
 
   it('forgets what was dismissed when the trip is deleted', async () => {
-    const { json } = await api.dismissFinding(trip.id, { version: trip.version, key: 'unplannedNights', dismissed: true });
+    const { json } = await api.dismissFinding(trip.id, { version: trip.version, key: 'unplannedNights:2', dismissed: true });
     expect((await api.remove(trip.id, { version: json.version })).status).toBeLessThan(300);
     expect(await db.$count(dismissedFindings)).toBe(0);
   });

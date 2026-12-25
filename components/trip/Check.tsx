@@ -202,6 +202,10 @@ function useFindingText(): (finding: Finding) => string {
         return t('beforeArrival', { name: finding.name, city: finding.city, arrive: inWords(finding.arrive) });
       case 'afterDeparture':
         return t('afterDeparture', { name: finding.name, city: finding.city, depart: inWords(finding.depart) });
+      case 'beforeDeparture':
+        return t('beforeDeparture', { name: finding.name, city: finding.city, from: finding.from, depart: inWords(finding.depart) });
+      case 'afterArrival':
+        return t('afterArrival', { name: finding.name, city: finding.city, to: finding.to, arrive: inWords(finding.arrive) });
       case 'closed':
       case 'closesEarly':
         return t(finding.code, { name: finding.name, hours: finding.hours });

@@ -26,6 +26,10 @@ type Details =
   | { code: 'clashOnTheWay'; name: string; to: string; time: string; other: string; from: string }
   | { code: 'beforeArrival'; name: string; city: string; arrive: LocalMoment }
   | { code: 'afterDeparture'; name: string; city: string; depart: LocalMoment }
+  /** With only one time of the way known: in the city it goes to, before leaving `from`. */
+  | { code: 'beforeDeparture'; name: string; city: string; from: string; depart: LocalMoment }
+  /** And in the city it starts from, after arriving in `to`. */
+  | { code: 'afterArrival'; name: string; city: string; to: string; arrive: LocalMoment }
   | { code: 'closed' | 'closesEarly'; name: string; hours: string }
   | { code: 'longLeg'; from: string; to: string; minutes: number; nights: number }
   | { code: 'legTimes'; from: string; to: string }
@@ -40,7 +44,10 @@ type Details =
   | { code: 'entry'; country: string };
 
 export type Finding = Details & {
-  /** Stays the same while it is about the same thing, so that it can be dismissed. */
+  /**
+   * Stays the same while it is about the same thing, so that it can be dismissed. A warning
+   * about an amount has the amount in it, so that it comes back when that changes.
+   */
   key: string;
   level: FindingLevel;
   date: DateStr | null;
@@ -148,6 +155,9 @@ const travelOf = ({ legs, stops }: TripView) =>
     .map((leg, i) => ({ leg, from: stops[i], to: stops[i + 1], isLast: i === legs.length - 1 }))
     .filter(({ from, to }) => from.city.key !== to.city.key);
 
+/** Whether the clocks of two cities are too far apart to compare times. */
+const isFarApart = (a: StopView, b: StopView) => Math.abs(a.city.lng - b.city.lng) > 90;
+
 const minutesOf = ({ minutes, estimatedMinutes }: LegView) => minutes ?? estimatedMinutes;
 
 function fullDays(trip: TripView): Finding[] {
@@ -161,8 +171,9 @@ function fullDays(trip: TripView): Finding[] {
     const { id, startTime, durationMin } = activity;
     // One that takes days cannot be split between them.
     if (durationMin === null || durationMin > DAY_MIN) continue;
-    const left = startTime === null ? DAY_MIN : DAY_MIN - minuteOfDay(startTime);
-    add(date, Math.min(durationMin, left), { kind: 'activity', id });
+    const today = startTime === null ? durationMin : Math.min(durationMin, DAY_MIN - minuteOfDay(startTime));
+    add(date, today, { kind: 'activity', id });
+    add(addDays(date, 1), durationMin - today, { kind: 'activity', id });
   }
   for (const { leg, from } of travelOf(trip)) {
     const place: FindingPlace = { kind: 'leg', stopId: from.id };
@@ -227,7 +238,7 @@ function clashes(trip: TripView): Finding[] {
   // if the times of travel do not say more already.
   const onTheWay = trip.legs.flatMap(({ depart, arrive }, i): Finding[] => {
     const [from, to] = [trip.stops[i], trip.stops[i + 1]];
-    if ((depart && arrive) || Math.abs(from.city.lng - to.city.lng) > 90) return [];
+    if (depart || arrive || isFarApart(from, to)) return [];
     const [next] = timedAt(trip, to);
     const last = timedAt(trip, from).reduce<ReturnType<typeof timedAt>[number] | undefined>(
       (latest, each) => (latest && latest.end >= each.end ? latest : each),
@@ -266,6 +277,19 @@ function checkLegs(trip: TripView): Finding[] {
       const begin = momentOf(trip, arrive.date, arrive.time);
       for (const activity of tooEarlyOrLate(trip, to, (start, date) => (start === null ? date < arrive.date : start < begin))) {
         findings.push({ ...activity, code: 'beforeArrival', key: `beforeArrival:${activity.id}`, city: to.city.name, arrive });
+      }
+    }
+    // With both times, the two above say all there is to say.
+    if (depart && !arrive && !isFarApart(from, to)) {
+      const end = momentOf(trip, depart.date, depart.time);
+      for (const activity of tooEarlyOrLate(trip, to, (start, date) => (start === null ? date < depart.date : start < end))) {
+        findings.push({ ...activity, code: 'beforeDeparture', key: `beforeDeparture:${activity.id}`, city: to.city.name, from: from.city.name, depart });
+      }
+    }
+    if (arrive && !depart && !isFarApart(from, to)) {
+      const begin = momentOf(trip, arrive.date, arrive.time);
+      for (const activity of tooEarlyOrLate(trip, from, (start, date, minutes) => (start === null ? date > arrive.date : start + minutes > begin))) {
+        findings.push({ ...activity, code: 'afterArrival', key: `afterArrival:${activity.id}`, city: from.city.name, to: to.city.name, arrive });
       }
     }
     if (!depart || !arrive) {
@@ -316,12 +340,19 @@ function checkHours(trip: TripView, { hours, holidays }: CheckFacts): { findings
   return { findings, unknown };
 }
 
+/** All dates of an activity that takes days. Only the first of one that just goes on after midnight. */
+function datesOf({ startTime, durationMin }: PlannedActivity, date: DateStr): DateStr[] {
+  if (durationMin === null || durationMin <= DAY_MIN) return [date];
+  const end = (startTime === null ? 0 : minuteOfDay(startTime)) + durationMin;
+  return Array.from({ length: Math.ceil(end / DAY_MIN) }, (_, i) => addDays(date, i));
+}
+
 function unplanned(trip: TripView): Finding[] {
   const { stops, startDate, endDate, unplannedNights } = trip;
   const findings: Finding[] = [];
   if (unplannedNights > 0) {
     const date = addDays(endDate, -unplannedNights);
-    findings.push({ code: 'unplannedNights', key: 'unplannedNights', level: 'warning', date, place: { kind: 'cities' }, count: unplannedNights });
+    findings.push({ code: 'unplannedNights', key: `unplannedNights:${unplannedNights}`, level: 'warning', date, place: { kind: 'cities' }, count: unplannedNights });
   }
   stops.forEach(({ id, nights, activities, arrival, city }, i) => {
     // The first and the last can stand for home.
@@ -330,12 +361,13 @@ function unplanned(trip: TripView): Finding[] {
     }
   });
   // Days of travel are often left free, and so are the first and the last.
+  const planned = new Set(onDays(trip).flatMap(({ activity, date }) => datesOf(activity, date)));
   const free = new Map<string, number[]>();
   for (const { date, stops: here } of tripDays(startDate, endDate, stops)) {
     const stop = stops.find(({ id }) => id === here[0]?.id);
     if (!stop || here.length > 1 || date === startDate || date === endDate) continue;
     const day = here[0].dayOffset;
-    if (!stop.activities.some(({ dayOffset }) => dayOffset === day)) free.set(stop.id, [...(free.get(stop.id) ?? []), day]);
+    if (!planned.has(date)) free.set(stop.id, [...(free.get(stop.id) ?? []), day]);
   }
   for (const { id, city, arrival } of stops) {
     const days = free.get(id);
@@ -351,7 +383,8 @@ function checkBudget(trip: TripView): Finding[] {
   const common = { date: null, place: { kind: 'budget' } } as const;
   const findings: Finding[] = [];
   if (remainingMinor !== null && remainingMinor < 0) {
-    findings.push({ ...common, code: 'overTarget', key: 'overTarget', level: 'warning', minor: -remainingMinor, currency: trip.currency });
+    const [minor, currency] = [-remainingMinor, trip.currency];
+    findings.push({ ...common, code: 'overTarget', key: `overTarget:${currency}:${minor}`, level: 'warning', minor, currency });
   }
   if (unpricedActivities > 0) {
     findings.push({ ...common, code: 'unpricedActivities', key: 'unpricedActivities', level: 'note', count: unpricedActivities });
@@ -364,17 +397,23 @@ function checkBudget(trip: TripView): Finding[] {
   return findings;
 }
 
-/** Days of arrival and departure count too. */
-function checkSchengen({ startDate, endDate, stops }: TripView): Finding[] {
-  const inside = new Set(stops.filter(({ city }) => SCHENGEN.has(city.countryCode)).map(({ id }) => id));
-  const days = tripDays(startDate, endDate, stops).map(({ stops: here }) => here.some(({ id }) => inside.has(id)));
+/** Days of arrival and departure count too. At the border the times of travel say which days those are, if they are known. */
+function checkSchengen({ startDate, endDate, stops, legs }: TripView): Finding[] {
+  const isIn = (stop: StopView | undefined) => stop !== undefined && SCHENGEN.has(stop.city.countryCode);
+  const stays = stops.flatMap((stop, i) => {
+    if (!isIn(stop)) return [];
+    const from = (!isIn(stops[i - 1]) && legs[i - 1]?.arrive?.date) || stop.arrival;
+    const to = (!isIn(stops[i + 1]) && legs[i]?.depart?.date) || stop.departure;
+    return [{ from, to }];
+  });
+  const days = tripDays(startDate, endDate, stops).map(({ date }) => stays.some(({ from, to }) => from <= date && date <= to));
   let [now, most] = [0, 0];
   days.forEach((isInside, i) => {
     now += Number(isInside) - Number(days[i - SCHENGEN_WINDOW] ?? false);
     most = Math.max(most, now);
   });
   if (most <= SCHENGEN_DAYS) return [];
-  return [{ code: 'schengen', key: 'schengen', level: 'warning', date: null, place: { kind: 'cities' }, days: most }];
+  return [{ code: 'schengen', key: `schengen:${most}`, level: 'warning', date: null, place: { kind: 'cities' }, days: most }];
 }
 
 function checkHolidays(trip: TripView, { holidays }: CheckFacts): Finding[] {
