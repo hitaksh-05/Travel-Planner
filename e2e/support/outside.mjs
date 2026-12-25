@@ -1,7 +1,7 @@
 /**
  * Loaded into the app's server before anything else during browser tests. Stands
- * in for Geoapify and Wikimedia, so that tests depend on neither. Only the town
- * of Tromsø has places and pictures.
+ * in for Geoapify, Wikimedia and the provider of the trip assistant, so that tests
+ * depend on none. Only the town of Tromsø has places and pictures.
  */
 const realFetch = globalThis.fetch;
 const PHOTO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Town.jpg/960px-Town.jpg';
@@ -16,12 +16,25 @@ const PLACES = {
   'tourism.sights': [place('e2e-2', 'Harbour Church', { lat: 69.66 })],
 };
 
+/** The same for every question. Its second suggestion is not possible. */
+const CHAT = {
+  kind: 'answer',
+  answer: `You have a free day in Paris. <b>Maybe</b> https://example.test ${'W'.repeat(80)}`,
+  changes: [
+    { do: 'addActivity', stop: 's2', name: 'Picnic by the river', day: 2 },
+    { do: 'deleteTrip' },
+    { do: 'removeStop', stop: 's1' },
+    { do: 'addStop', town: 'Tromsø', countryCode: 'NO', nights: 3 },
+  ],
+};
+
 function answer(url) {
   const { hostname, searchParams } = url;
   if (hostname === 'api.geoapify.com') {
     const features = isNear(searchParams.get('filter')) ? (PLACES[searchParams.get('categories')] ?? []) : [];
     return { type: 'FeatureCollection', features };
   }
+  if (hostname === 'assistant.example.test') return { choices: [{ message: { content: JSON.stringify(CHAT) } }] };
   if (hostname === 'www.wikidata.org') return { entities: {} };
   if (hostname === 'en.wikipedia.org') {
     if (!isNear(searchParams.get('gsrsearch'))) return { batchcomplete: true };

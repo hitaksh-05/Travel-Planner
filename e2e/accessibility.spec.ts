@@ -158,6 +158,12 @@ test('every part of a trip', async ({ page, context, newBrowser, db }) => {
   await expect(page.getByRole('heading', { name: 'Will this trip work?' })).toBeVisible();
   await check(page, 'Check');
 
+  await openTab(page, 'Assistant');
+  await page.getByLabel('Your question').fill('W'.repeat(200));
+  await page.getByRole('button', { name: 'Ask' }).click();
+  await expect(page.getByRole('button', { name: 'Apply all' })).toBeVisible();
+  await check(page, 'Assistant');
+
   await openTab(page, 'Group');
   const group = `/api/v1/trips/${trip.id}`;
   await send(page, 'POST', `${group}/ideas`, { cityKey: 'rome', name: 'W'.repeat(120), note: 'N'.repeat(300) });

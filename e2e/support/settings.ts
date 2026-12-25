@@ -27,6 +27,11 @@ export const APP_ENV = {
   CRON_SECRET: 'e2e-only-not-a-secret',
   SENTRY_DSN: '',
   GEOAPIFY_API_KEY: 'e2e-only-not-a-key',
+  ASSISTANT_BASE_URL: 'https://assistant.example.test/v1',
+  ASSISTANT_API_KEY: 'e2e-only-not-a-key',
+  ASSISTANT_MODEL: 'e2e',
+  ASSISTANT_FALLBACK_API_KEY: '',
+  ASSISTANT_DAILY_LIMIT: '',
   // Pretends to be the sites that the server asks.
   NODE_OPTIONS: '--import ./e2e/support/outside.mjs',
 };

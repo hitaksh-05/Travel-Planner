@@ -478,6 +478,7 @@
       "map": "Map",
       "check": "Check",
       "group": "Group",
+      "assistant": "Assistant",
       "share": "Share"
     },
     "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
