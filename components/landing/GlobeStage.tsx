@@ -1,16 +1,20 @@
 'use client';
 
+import { Pause, Play } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { PLACES } from './globePlaces';
 import { landDots } from './land';
 import { prefersLessMotion } from './motion';
 
-type Globe = ComponentType<{ onReady(): void }>;
+type Globe = ComponentType<{ onReady(): void; paused: boolean }>;
 
 /** A drawn globe at first. The turning one follows once it is near and the browser is idle, on devices that suit it. */
 export function GlobeStage() {
   const [Globe, setGlobe] = useState<Globe | null>(null);
   const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const t = useTranslations('landing.globe');
 
   const box = useRef<HTMLDivElement>(null);
 
@@ -45,16 +49,24 @@ export function GlobeStage() {
   }, []);
 
   return (
-    <div ref={box} aria-hidden className="absolute inset-0">
-      {!ready && <DrawnGlobe />}
-      {Globe && (
-        <StopErrors>
-          <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-            <Globe onReady={() => setReady(true)} />
-          </div>
-        </StopErrors>
+    <>
+      <div ref={box} aria-hidden className="absolute inset-0">
+        {!ready && <DrawnGlobe />}
+        {Globe && (
+          <StopErrors>
+            <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+              <Globe paused={paused} onReady={() => setReady(true)} />
+            </div>
+          </StopErrors>
+        )}
+      </div>
+      {/* The drawn globe stands still, so there is nothing to pause. */}
+      {ready && (
+        <button type="button" className="hero-pause globe-pause" aria-label={paused ? t('play') : t('pause')} onClick={() => setPaused(!paused)}>
+          {paused ? <Play className="w-4 h-4" aria-hidden /> : <Pause className="w-4 h-4" aria-hidden />}
+        </button>
       )}
-    </div>
+    </>
   );
 }
 

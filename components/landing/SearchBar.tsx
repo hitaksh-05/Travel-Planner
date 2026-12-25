@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState, type ComponentType } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useToday } from '@/lib/client/useToday';
-import { pickDate, tripLink, type DateRange } from '@/lib/domain/tripLinks';
+import { isBudget, pickDate, tripLink, type DateRange } from '@/lib/domain/tripLinks';
 import type { CalendarProps } from './DatePopover';
 
 /** Where, when and for how much. It opens the form for a new trip, filled in with that. */
@@ -20,6 +20,7 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
   const [dates, setDates] = useState<DateRange>({ start: '', end: '' });
   const [Popover, setPopover] = useState<ComponentType<CalendarProps> | null>(null);
   const [open, setOpen] = useState(false);
+  const [isBudgetWrong, setBudgetWrong] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
 
   const shown = (day: string) =>
@@ -45,6 +46,7 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
       action="/trips/new"
       onSubmit={(event) => {
         event.preventDefault();
+        if (budget.trim() !== '' && !isBudget(budget)) return setBudgetWrong(true);
         router.push(tripLink({ city, ...dates, budget }));
       }}
     >
@@ -74,12 +76,29 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
       ))}
       <label className="search-field">
         <span>{t('budget')}</span>
-        <input name="budget" inputMode="decimal" autoComplete="off" placeholder={t('budgetHint')} value={budget} onChange={(event) => setBudget(event.target.value)} />
+        <input
+          name="budget"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder={t('budgetHint')}
+          value={budget}
+          aria-invalid={isBudgetWrong || undefined}
+          aria-describedby={isBudgetWrong ? 'search-budget-wrong' : undefined}
+          onChange={(event) => {
+            setBudget(event.target.value);
+            setBudgetWrong(false);
+          }}
+        />
       </label>
       <Button type="submit" className="search-submit">
         <Search className="w-4 h-4" aria-hidden />
         {t('submit')}
       </Button>
+      {isBudgetWrong && (
+        <p id="search-budget-wrong" role="alert" className="field-error col-span-full px-3 pb-1">
+          {t('budgetWrong')}
+        </p>
+      )}
       {open && Popover && today && (
         <Popover
           today={today}

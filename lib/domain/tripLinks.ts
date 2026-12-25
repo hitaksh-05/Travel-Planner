@@ -14,8 +14,14 @@ export function tripLink(search: TripSearch): string {
   return chosen.length ? `/trips/new?${new URLSearchParams(chosen)}` : '/trips/new';
 }
 
-/** Digits with separators, as the form's own input takes them. */
-const AMOUNT = /^\d[\d.,  ]{0,19}$/;
+/**
+ * Anything that may be meant as an amount, such as `₹50,000` or `50k`. The form
+ * reads it in its currency, or says that it cannot.
+ */
+const AMOUNT = /^(?=.*\d)[\p{L}\p{Sc}\d.,'’\s]{1,20}$/u;
+
+/** Whether a budget in such a link gets to the form. */
+export const isBudget = (text: string): boolean => AMOUNT.test(text.trim());
 
 /** What such a link fills in, apart from the city. Anyone can write an address, so only what makes sense is taken. */
 export function readTripStart(params: Pick<URLSearchParams, 'get'>): { startDate?: DateStr; endDate?: DateStr; target?: string } {
@@ -24,7 +30,7 @@ export function readTripStart(params: Pick<URLSearchParams, 'get'>): { startDate
   const budget = params.get('budget')?.trim();
   return {
     ...(isDateStr(start) && { startDate: start, endDate: isDateStr(end) && end >= start ? end : addDays(start, 7) }),
-    ...(budget && AMOUNT.test(budget) && { target: budget }),
+    ...(budget && isBudget(budget) && { target: budget }),
   };
 }
 

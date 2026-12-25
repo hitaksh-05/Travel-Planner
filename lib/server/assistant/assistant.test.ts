@@ -272,12 +272,16 @@ describe('answers', () => {
     '¿Es seguro viajar allí?', '¿Qué tal la seguridad?', '¿Hay mucha delincuencia?', '¿Hay fiebre amarilla?',
     'Est-ce dangereux la nuit ?', 'Quelle est la sécurité là-bas ?', 'Y a-t-il de la criminalité ?',
     'क्या वहाँ जाना सुरक्षित है?', 'वहाँ सुरक्षा कैसी है?', 'क्या वहाँ खतरनाक है?', 'क्या वहाँ अपराध ज़्यादा है?', 'क्या पीला बुखार का टीका चाहिए?', 'क्या टीका लगवाना होगा?',
+    '¿Es Nápoles segura de noche?', '¿Es Nápoles seguro de noche?', '¿Qué tan seguro es el barrio?', 'Es una zona muy segura', 'es bastante seguro',
+    'Est-ce que Naples est sûre la nuit ?', 'Est-il sûr de se promener la nuit ?', 'Naples est très sûr la nuit',
+    'क्या मुझे कोई टीके लगवाने होंगे?', 'कौन सा टीका चाहिए?', 'घूमना सेफ है?', 'क्या वहां खतरा है?',
   ])('leave safety and health to official sources in the languages of the site: %s', async (question) => {
     expect(await ask(question)).toMatchObject({ kind: 'official', text: '' });
   });
 
   it.each([
-    'El seguro de viaje está en Roma.', 'Seguro que llueve.', 'La Sécurité sociale est un musée ?', 'दिन का टिकट कहाँ मिलेगा?', 'Une visite guidée ?',
+    'El seguro de viaje está en Roma.', 'Seguro que llueve.',
+    'Bien sûr, voici une idée.', 'Je suis sûr que c’est beau.', 'Seguramente hace sol.', 'Para asegurar la entrada, reserva.', 'Estoy muy seguro de que te gustará.', 'Es un seguro de viaje.', 'सटीक समय क्या है?', 'La Sécurité sociale est un musée ?', 'दिन का टिकट कहाँ मिलेगा?', 'Une visite guidée ?',
   ])('are given to questions of those languages about other things: %s', async (question) => {
     expect(await ask(question)).toMatchObject({ kind: 'answer' });
   });

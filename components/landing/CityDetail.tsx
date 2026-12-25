@@ -37,9 +37,14 @@ export function CityDetail({ city, others, onChoose, onClose }: DetailProps) {
       if (before instanceof HTMLElement) before.focus({ preventScroll: true });
     };
   }, []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownKey = useRef(key);
   useEffect(() => {
     // Newer browsers give a promise, which an effect must not return.
     dialog.current!.scrollTo?.({ top: 0 });
+    // The pressed button is gone with the city that was shown.
+    if (shownKey.current !== key) heading.current!.focus({ preventScroll: true });
+    shownKey.current = key;
   }, [key]);
 
   return (
@@ -60,7 +65,7 @@ export function CityDetail({ city, others, onChoose, onClose }: DetailProps) {
           <X className="w-5 h-5" aria-hidden />
         </button>
         <div className="city-detail-name">
-          <h2 id="city-detail-name" className="font-display text-5xl sm:text-7xl">{name}</h2>
+          <h2 ref={heading} tabIndex={-1} id="city-detail-name" className="font-display text-5xl sm:text-7xl">{name}</h2>
           <p className="text-lg">{countryName(countryCode, city.countryName)}</p>
         </div>
       </div>
