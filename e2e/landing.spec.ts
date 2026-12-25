@@ -37,6 +37,12 @@ test('a search on the first screen leads through login to a filled-in trip', asy
   await expect(page.getByRole('button', { name: /Remove Rome/ })).toBeVisible();
 });
 
+test('with reduced motion nothing moves, so nothing offers to pause it', async ({ page }) => {
+  await open(page, '/');
+  await expect(page.getByRole('button', { name: 'Rome', exact: true }).first()).toBeVisible();
+  await expect(page.locator('.hero-pause')).toBeHidden();
+});
+
 test('a city opens over the page, and Back, Escape and the cross close it', async ({ page }) => {
   await open(page, '/');
   const card = page.locator('#explore').getByRole('button', { name: 'Rome', exact: true });

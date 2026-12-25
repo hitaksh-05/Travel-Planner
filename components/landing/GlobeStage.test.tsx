@@ -1,11 +1,18 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { show } from '@/lib/client/testing';
 import { GlobeStage } from './GlobeStage';
 
 const loaded = vi.hoisted(() => vi.fn());
 vi.mock('@/components/ImmersiveGlobe', () => {
   loaded();
-  return { ImmersiveGlobe: () => <p>turning</p> };
+  return {
+    ImmersiveGlobe: function Fake({ onReady, paused }: { onReady(): void; paused: boolean }) {
+      useEffect(onReady, [onReady]);
+      return <p>{paused ? 'resting' : 'turning'}</p>;
+    },
+  };
 });
 
 let idle: (() => void)[] = [];
@@ -37,28 +44,33 @@ describe('the globe', () => {
     ['without WebGL', { webgl: false }],
   ])('stays a drawing %s', async (_, limits) => {
     device(limits);
-    const { container } = render(<GlobeStage />);
+    const { container } = show(<GlobeStage />);
     await near?.();
     await runIdleWork();
     expect(loaded).not.toHaveBeenCalled();
     expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('is not loaded while it is far from view', async () => {
     device({});
-    render(<GlobeStage />);
+    show(<GlobeStage />);
     await runIdleWork();
     expect(loaded).not.toHaveBeenCalled();
   });
 
   it('is loaded only once it is near and the browser is idle', async () => {
     device({});
-    const { container } = render(<GlobeStage />);
+    const { container } = show(<GlobeStage />);
     await near();
     expect(container.querySelector('svg')).toBeInTheDocument();
     await act(async () => {});
     expect(loaded).not.toHaveBeenCalled();
     await runIdleWork();
     await waitFor(() => expect(container).toHaveTextContent('turning'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the globe' }));
+    expect(container).toHaveTextContent('resting');
+    fireEvent.click(screen.getByRole('button', { name: 'Play the globe' }));
+    expect(container).toHaveTextContent('turning');
   });
 });

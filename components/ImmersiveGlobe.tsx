@@ -62,10 +62,13 @@ function Land() {
 }
 
 /** A bright point that travels along a route, again and again. */
-function Traveller({ route, offset }: { route: THREE.Vector3[]; offset: number }) {
+function Traveller({ route, offset, paused }: { route: THREE.Vector3[]; offset: number; paused: boolean }) {
   const mesh = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    const at = ((clock.elapsedTime * 0.22 + offset) % 1) * SEGMENTS;
+  // Its own time, so that it goes on from where it was paused.
+  const elapsed = useRef(0);
+  useFrame((_, delta) => {
+    if (!paused) elapsed.current += Math.min(delta, 0.1);
+    const at = ((elapsed.current * 0.22 + offset) % 1) * SEGMENTS;
     const i = Math.min(Math.floor(at), SEGMENTS - 1);
     mesh.current?.position.lerpVectors(route[i], route[i + 1], at - i);
   });
@@ -80,10 +83,11 @@ function Traveller({ route, offset }: { route: THREE.Vector3[]; offset: number }
 /** Europe and Asia face the visitor at first. */
 const FIRST_TURN = THREE.MathUtils.degToRad(-35);
 
-function Earth() {
+function Earth({ paused }: { paused: boolean }) {
   const group = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
-    if (group.current) group.current.rotation.y += delta * 0.07;
+    // The first frame after a rest would otherwise jump.
+    if (group.current && !paused) group.current.rotation.y += Math.min(delta, 0.1) * 0.07;
   });
   return (
     <group ref={group} rotation={[0, FIRST_TURN, 0]}>
@@ -110,7 +114,7 @@ function Earth() {
       {ROUTES.map((points, i) => (
         <group key={i}>
           <Line points={points} color="#F39419" lineWidth={2} transparent opacity={0.75} />
-          <Traveller route={points} offset={i / ROUTES.length} />
+          <Traveller route={points} offset={i / ROUTES.length} paused={paused} />
         </group>
       ))}
     </group>
@@ -143,8 +147,8 @@ function Flight({ box }: { box: { current: HTMLDivElement | null } }) {
   return null;
 }
 
-/** The turning globe. Decoration only. It rests while it is out of sight. */
-export function ImmersiveGlobe({ onReady }: { onReady(): void }) {
+/** The turning globe. Decoration only. It rests while it is out of sight or paused. */
+export function ImmersiveGlobe({ onReady, paused }: { onReady(): void; paused: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -159,15 +163,16 @@ export function ImmersiveGlobe({ onReady }: { onReady(): void }) {
         camera={{ position: [0, 0.5, 5], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
         dpr={[1, 2]}
-        frameloop={visible ? 'always' : 'never'}
+        // Paused, it is only drawn again when it has to be, such as after a new size.
+        frameloop={!visible ? 'never' : paused ? 'demand' : 'always'}
         onCreated={onReady}
       >
         <ambientLight intensity={0.9} color="#F7D9C6" />
         <directionalLight position={[4, 3, 3]} intensity={1.8} color="#FFD9B0" />
         <directionalLight position={[-4, -1, -2]} intensity={0.8} color="#B58AC0" />
-        <Stars radius={60} depth={40} count={1400} factor={3} saturation={0} fade speed={0.6} />
+        <Stars radius={60} depth={40} count={1400} factor={3} saturation={0} fade speed={paused ? 0 : 0.6} />
         <Flight box={box} />
-        <Earth />
+        <Earth paused={paused} />
         <mesh scale={1.17}>
           <sphereGeometry args={[1, 64, 64]} />
           <shaderMaterial {...AIR} side={THREE.BackSide} blending={THREE.AdditiveBlending} transparent depthWrite={false} />

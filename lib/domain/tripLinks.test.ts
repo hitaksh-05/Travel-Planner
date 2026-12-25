@@ -30,6 +30,10 @@ describe('a link to a new trip', () => {
     `budget=${'9'.repeat(30)}`,
   ])('ignores %s', (query) => expect(readTripStart(new URLSearchParams(query))).toEqual({}));
 
+  it.each(['₹50000', '€2000', '50,000', '50k', '₹ 1,20,000', '2000 CHF'])('passes on %s for the form to read or refuse', (budget) => {
+    expect(readTripStart(new URLSearchParams({ budget }))).toEqual({ target: budget });
+  });
+
   it('does not take an end before the start', () => {
     expect(readTripStart(new URLSearchParams('start=2031-05-09&end=2031-05-01'))).toEqual({
       startDate: '2031-05-09',

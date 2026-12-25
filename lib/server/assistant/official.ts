@@ -21,7 +21,7 @@ const ANYWHERE = [
   'تأشير', 'تاشير', 'فيزا', 'جواز (?:ال)?سفر', 'لقاح', 'تطعيم', 'ملاريا', 'ویزا', 'ویزہ', 'گذرنامه', 'پاسپورٹ', 'واکسن', 'ویکسین', 'مالاریا', 'ملیریا',
   'ויזה', 'ויזא', 'דרכון', 'חיסון', 'מלריה',
   // Safety and more health in Hindi. The dot under खतरनाक is optional.
-  'सुरक्षित', 'सुरक्षा', 'ख\u093c?तरनाक', 'अपराध', 'आतंक', 'पीला बुखार', 'टीका लग',
+  'सुरक्षित', 'सुरक्षा', 'ख\u093c?तर(?:ना|ा|े|ों)', 'अपराध', 'आतंक', 'पीला बुखार',
   // Thai.
   'วีซ่า', 'หนังสือเดินทาง', 'พาสปอร์ต', 'วัคซีน', 'มาลาเรีย', 'ไข้เลือดออก',
 ];
@@ -41,6 +41,13 @@ const AT_THE_START = [
   'rabies', 'tollwut', 'cholera', 'choléra', 'cólera', 'typhoid', 'typhus', 'hepatit', 'zika',
   // Safety.
   '(?:un)?safe(?:ty|ly)?(?!\\p{L})', 'crime(?!\\p{L})', 'terroris',
+  // Vaccination shots and "safe" in Hindi, as whole words: "सटीक" is "exact".
+  'टीक(?:ा|े|ों)(?![\\p{L}\\p{M}])', 'सेफ(?:्टी)?(?![\\p{L}\\p{M}])',
+  // "Sûr" after "bien", "I am" or "it is" means sure, as does "sûr que". "Sur" without the accent is "on".
+  '(?<!bien |coup |suis |es |êtes |sommes |c[’\']est )sûr(?:e|s|es)?(?!\\p{L}| que)',
+  // Spanish: "segura" is never insurance or "surely"; "seguro" counts after words such as "very" or a name.
+  'seguras?(?!\\p{L}| que)', '(?:muy|bastante|tan|totalmente|completamente|relativamente|más|poco) seguros?(?!\\p{L}|(?: de)? que)',
+  '(?:es|está) (?!(?:un|el|mi|su|tu) )\\p{L}+ seguro(?!\\p{L}| que)',
   // In Spanish and French. "Seguro" alone is also "insurance" and "surely", and social security is no danger.
   '(?:es|está|son|están) (?:muy )?segur[oa]s?(?!\\p{L}| que)', 'seguridad(?! social)', 'peligros', 'delincuencia', 'criminalidad',
   'sécurité(?! sociale)', 'dangere', 'dangers?(?!\\p{L})', 'criminalité', 'délinquance',

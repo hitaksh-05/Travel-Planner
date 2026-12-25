@@ -1,8 +1,9 @@
-import { act, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import * as navigate from './navigate';
+import { claim, readSaved, saveTrip } from './offline';
 import { useCities, useGet, useItineraries, useMe, useSend, useToggleSaved, useTrips } from './queries';
 import { fakeServer, ME, refused, sentTo, show, TestProviders } from './testing';
 
@@ -41,6 +42,40 @@ describe('loading again', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+function TripsPage() {
+  const { data } = useTrips();
+  return <p>{data?.map(({ id }) => id).join()}</p>;
+}
+
+describe('copies kept for reading offline', () => {
+  const copy = (id: string) => ({ id, title: id, summary: [], sections: [] });
+  const ids = () => readSaved().trips.map(({ id }) => id).sort();
+
+  it('go by a list that was just loaded, never by one loaded before the copy was made', async () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => void stored.set(key, value),
+      removeItem: (key: string) => void stored.delete(key),
+    });
+    claim(ME.id);
+    saveTrip(ME.id, copy('gone'));
+    await new Promise((done) => setTimeout(done, 10));
+    const sent = fakeServer({ 'GET /api/v1/trips': () => [{ id: 't1' }] }, ME);
+    const page = (shown: boolean) => <TestProviders>{shown && <TripsPage />}</TestProviders>;
+    const { rerender } = render(page(true));
+    await waitFor(() => expect(ids()).toEqual([]));
+    // A trip made and opened afterwards, while the list is still in memory.
+    rerender(page(false));
+    await new Promise((done) => setTimeout(done, 10));
+    saveTrip(ME.id, copy('new'));
+    rerender(page(true));
+    await screen.findByText('t1');
+    expect(sentTo(sent, 'GET /api/v1/trips')).toHaveLength(1);
+    expect(ids()).toEqual(['new']);
   });
 });
 

@@ -49,6 +49,7 @@ async function staticFile(request) {
   const kept = await cache.match(request);
   if (kept) return kept;
   const response = await fetch(request);
-  if (response.status === 200) await cache.put(request, response.clone());
+  // A full disk must not lose the file that is already here.
+  if (response.status === 200) await cache.put(request, response.clone()).catch(() => {});
   return response;
 }
