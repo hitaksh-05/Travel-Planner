@@ -62,6 +62,6 @@ async function prepare(context: BrowserContext, complaints: string[]): Promise<v
   context.on('console', (message) => {
     // The browser itself notes every refusal, such as 401 for a visitor who is not logged in.
     const isRefusal = /^Failed to load resource: .* status of 4\d\d/.test(message.text());
-    if (message.type() === 'error' && !isRefusal) complaints.push(message.text());
+    if (message.type() === 'error' && !isRefusal) complaints.push(`${message.text()} (${message.location().url})`);
   });
 }
