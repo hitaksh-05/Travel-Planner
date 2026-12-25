@@ -24,12 +24,27 @@ export interface LoadedList<T> extends Loaded<T> {
   updating: boolean;
 }
 
-export function useGet<T>(queryKey: QueryKey, path: string): Loaded<T> {
-  const { data, error, isFetching, refetch } = useQuery({
+/** How often what others can change is loaded again, while its page is seen. */
+const LIVE_MS = 30_000;
+
+/**
+ * `isLive` says whether others may be changing it, so that it is loaded again now
+ * and then, and always on coming back to the page.
+ */
+export function useGet<T>(queryKey: QueryKey, path: string, isLive?: (data: T | undefined) => boolean): Loaded<T> {
+  const result = useQuery({
     queryKey,
     queryFn: ({ signal }) => api<T>('GET', path, undefined, signal),
+    ...(isLive && {
+      refetchInterval: ({ state }: { state: { data?: T } }) => isLive(state.data) && LIVE_MS,
+      refetchOnWindowFocus: 'always' as const,
+    }),
   });
-  const loading = data === undefined && isFetching;
+  const { error, isFetching, refetch } = result;
+  // Deleted, or closed to this person: then what was loaded before must go too.
+  const isGone = error instanceof ApiError && error.code === 'NOT_FOUND';
+  const data = isGone ? undefined : result.data;
+  const loading = data === undefined && isFetching && !isGone;
   return { data, error: data === undefined && !loading ? error : null, loading, retry: () => void refetch() };
 }
 

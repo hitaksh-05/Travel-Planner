@@ -10,6 +10,7 @@ import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
 import { Tabs } from '@/components/ui/Tabs';
+import { canEdit } from '@/lib/client/access';
 import { dayPlace, dropActivity, ofDay } from '@/lib/client/tripEdits';
 import type { StopView } from '@/lib/domain/types';
 import { ActivityRow } from './ActivityRow';
@@ -29,15 +30,20 @@ const VIEW_NAMES = Object.keys(VIEWS) as (keyof typeof VIEWS)[];
 export function Itinerary(props: TabProps) {
   const t = useTranslations('trip.pick');
   const views = useTranslations('trip.views');
+  const empty = useTranslations('trip.overview')('noRoute');
   const asked = useSearchParams().get('view');
-  const current = VIEW_NAMES.find((name) => name === asked) ?? 'timeline';
   const { trip } = props;
+  // The view by city is for making changes.
+  const names = canEdit(trip) ? VIEW_NAMES : VIEW_NAMES.filter((name) => name !== 'timeline');
+  const current = names.find((name) => name === asked) ?? names[0];
   if (trip.stops.length === 0) {
     return (
-      <EmptyState title={t('noCities')}>
-        <Link href={tabPage(trip.id, 'destinations')} className={buttonClass('primary')}>
-          {t('addCities')}
-        </Link>
+      <EmptyState title={canEdit(trip) ? t('noCities') : empty}>
+        {canEdit(trip) && (
+          <Link href={tabPage(trip.id, 'destinations')} className={buttonClass('primary')}>
+            {t('addCities')}
+          </Link>
+        )}
       </EmptyState>
     );
   }
@@ -45,14 +51,14 @@ export function Itinerary(props: TabProps) {
     <section aria-label={views('label')} className="space-y-8">
       <Tabs
         label={views('label')}
-        tabs={VIEW_NAMES.map((name) => ({
-          href: tabPage(trip.id, 'itinerary', name === 'timeline' ? {} : { view: name }),
+        tabs={names.map((name) => ({
+          href: tabPage(trip.id, 'itinerary', name === names[0] ? {} : { view: name }),
           label: views(name),
           icon: VIEWS[name],
           current: name === current,
         }))}
       />
-      {current !== 'timeline' && <p className="text-sm text-[var(--text-muted)]">{views('hint')}</p>}
+      {canEdit(trip) && current !== 'timeline' && <p className="text-sm text-[var(--text-muted)]">{views('hint')}</p>}
       {current === 'timeline' && <Timeline {...props} />}
       {current === 'list' && <DayList trip={trip} />}
       {current === 'calendar' && <Calendar trip={trip} />}

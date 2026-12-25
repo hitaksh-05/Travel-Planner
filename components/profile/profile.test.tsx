@@ -12,9 +12,10 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/profile');
 });
 
+const OWN = { id: 't1', role: 'owner', memberCount: 1 };
 const form = (name: string) => within(screen.getByRole('region', { name }));
 const open = async (routes = {}, me = ME) => {
-  const sent = fakeServer({ 'GET /api/v1/trips': () => [{ id: 't1' }, { id: 't2' }], ...routes }, me);
+  const sent = fakeServer({ 'GET /api/v1/trips': () => [OWN, { ...OWN, id: 't2' }], ...routes }, me);
   show(<Profile />);
   await screen.findByRole('heading', { level: 1, name: me.name });
   return sent;
@@ -152,6 +153,14 @@ describe('deleting the account', () => {
     expect(document.body).not.toHaveTextContent(ME.name);
     await waitFor(() => expect(heard.mock.calls.map(([{ data }]) => data)).toContain('logged-out'));
     other.close();
+  });
+
+  it('says what becomes of trips with other people on them', async () => {
+    const trips = [OWN, { ...OWN, id: 't2', memberCount: 3 }, { id: 't3', role: 'viewer', memberCount: 2 }];
+    const { element } = await start({ 'GET /api/v1/trips': () => trips });
+    await waitFor(() => expect(element).toHaveTextContent('all 2 of your trips'));
+    expect(element).toHaveTextContent('One of these trips has other people on it, who lose it too.');
+    expect(element).toHaveTextContent('your place on one trip of someone else');
   });
 
   it('keeps everything after a wrong password or a change of mind', async () => {

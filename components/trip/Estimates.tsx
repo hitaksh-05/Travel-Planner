@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Panel } from '@/components/ui/Panel';
+import { canEdit } from '@/lib/client/access';
 import { formatMoney } from '@/lib/client/format';
 import { setEstimate } from '@/lib/client/moneyEdits';
 import type { TabProps } from './TripPage';
@@ -19,10 +20,11 @@ export function Estimates({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
       <Panel title={t('title')}>
         <p className="text-sm text-[var(--text-muted)]">{t('text')}</p>
         {estimates.map(({ category, on }) => (
-          <label key={category} className="flex items-center gap-3 min-h-11 text-sm cursor-pointer">
+          <label key={category} className="flex items-center gap-3 min-h-11 text-sm has-enabled:cursor-pointer">
             <input
               type="checkbox"
               checked={on}
+              disabled={!canEdit(trip)}
               onChange={(event) => void edit.run(setEstimate(category, event.target.checked))}
               className="w-5 h-5 shrink-0 accent-[var(--terracotta)]"
             />

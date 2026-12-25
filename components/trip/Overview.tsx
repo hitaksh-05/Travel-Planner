@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { MORE_LINK } from '@/components/ui/Page';
 import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
+import { canEdit } from '@/lib/client/access';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { TripView } from '@/lib/domain/types';
@@ -24,7 +25,7 @@ export function Overview({ me, trip, edit }: TabProps) {
       <Numbers trip={trip} />
       <Panel title={t('route')}>
         {trip.stops.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">{t('noCities')}</p>
+          <p className="text-sm text-[var(--text-muted)]">{t(canEdit(trip) ? 'noCities' : 'noRoute')}</p>
         ) : (
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {trip.stops.map(({ id, city, nights, arrival, departure }, i) => (
@@ -40,21 +41,25 @@ export function Overview({ me, trip, edit }: TabProps) {
           </ol>
         )}
         <StillToPlan nights={trip.unplannedNights} />
-        <Link href={tabPage(trip.id, 'destinations')} className={MORE_LINK}>
-          {t('manage')} <ArrowRight className="w-4 h-4" aria-hidden />
-        </Link>
+        {canEdit(trip) && (
+          <Link href={tabPage(trip.id, 'destinations')} className={MORE_LINK}>
+            {t('manage')} <ArrowRight className="w-4 h-4" aria-hidden />
+          </Link>
+        )}
       </Panel>
       <Panel title={t('details')}>
-        {editing ? (
+        {editing && canEdit(trip) ? (
           <DetailsForm me={me} trip={trip} edit={edit} onClose={() => setEditing(false)} />
         ) : (
           <>
             <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">
               {trip.note || t('noNote')}
             </p>
-            <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil className="w-4 h-4" aria-hidden /> {t('edit')}
-            </Button>
+            {canEdit(trip) && (
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Pencil className="w-4 h-4" aria-hidden /> {t('edit')}
+              </Button>
+            )}
           </>
         )}
       </Panel>

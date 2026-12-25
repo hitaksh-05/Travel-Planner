@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Loading } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
+import { canEdit } from '@/lib/client/access';
 import { formatDate, formatMoney } from '@/lib/client/format';
 import type { TripView } from '@/lib/domain/types';
 import { Breakdown, TravelCostNote } from './Breakdown';
@@ -31,7 +32,7 @@ export function Budget(props: TabProps) {
       <Suspense fallback={<Loading />}>
         <WaysToSave trip={trip} />
       </Suspense>
-      <Currency trip={trip} edit={edit} />
+      {canEdit(trip) && <Currency trip={trip} edit={edit} />}
     </div>
   );
 }
@@ -52,9 +53,11 @@ function Summary({ trip }: { trip: TripView }) {
       <Fact label={t('perDay')} value={money(averageDailyMinor)} />
       <Fact label={t('target')} value={targetMinor === null ? t('noTarget') : money(targetMinor)}>
         {left === null || targetMinor === null ? (
-          <Link href={tabPage(trip.id, 'overview')} className="underline">
-            {t('setTarget')}
-          </Link>
+          canEdit(trip) && (
+            <Link href={tabPage(trip.id, 'overview')} className="underline">
+              {t('setTarget')}
+            </Link>
+          )
         ) : (
           <p className={left < 0 ? 'font-semibold text-[var(--terracotta-dim)]' : ''}>
             {t(left < 0 ? 'over' : 'left', { amount: money(Math.abs(left)), target: money(targetMinor) })}

@@ -1,30 +1,41 @@
-import { Check, Copy, ExternalLink, EyeOff, Eye } from 'lucide-react';
+import { ExternalLink, EyeOff, Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
-import { TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { publish, unpublish } from '@/lib/client/tripEdits';
+import { CopyLink } from './CopyLink';
 import type { TabProps } from './TripPage';
 
-/** Opens the trip to anyone with its link, and closes it again. */
+/** Opens the trip to anyone with its link, and closes it again. Only its owner can. */
 export function Share({ me, trip, edit }: TabProps) {
   const t = useTranslations('trip.share');
   const [asking, setAsking] = useState<'publish' | 'unpublish' | null>(null);
   const close = () => setAsking(null);
   const { isPublic, shareKey } = trip;
+  const isOwner = trip.role === 'owner';
+  const link = `${window.location.origin}/shared/${encodeURIComponent(shareKey ?? '')}`;
   return (
     <div className="space-y-8">
       <Panel title={t('title')}>
         {isPublic && shareKey ? (
           <>
             <p className="text-sm text-[var(--text-secondary)]">{t('public')}</p>
-            <SharedLink link={`${window.location.origin}/shared/${encodeURIComponent(shareKey)}`} />
-            <Button variant="outline" onClick={() => setAsking('unpublish')}>
-              <EyeOff className="w-4 h-4" aria-hidden /> {t('stop')}
-            </Button>
+            <CopyLink label={t('link')} link={link}>
+              {/* Not a `Link`: loading it ahead would count as a visit. */}
+              <a href={link} target="_blank" className={buttonClass('outline')}>
+                <ExternalLink className="w-4 h-4" aria-hidden /> {t('open')}
+              </a>
+            </CopyLink>
+            {isOwner && (
+              <Button variant="outline" onClick={() => setAsking('unpublish')}>
+                <EyeOff className="w-4 h-4" aria-hidden /> {t('stop')}
+              </Button>
+            )}
           </>
+        ) : !isOwner ? (
+          <p className="text-sm text-[var(--text-secondary)]">{t('ownerOnly')}</p>
         ) : (
           <>
             <p className="text-sm text-[var(--text-secondary)]">{t('private')}</p>
@@ -87,41 +98,6 @@ function Visibility() {
         })}
       </div>
       <p>{t('total')}</p>
-    </div>
-  );
-}
-
-function SharedLink({ link }: { link: string }) {
-  const t = useTranslations('trip.share');
-  const [result, setResult] = useState<'copied' | 'copyFailed' | null>(null);
-  const place = useRef<HTMLDivElement>(null);
-  const copy = async () => {
-    setResult(null);
-    try {
-      await navigator.clipboard.writeText(link);
-      setResult('copied');
-    } catch {
-      // Refused by the browser, or not there on an address without https.
-      place.current?.querySelector('input')?.select();
-      setResult('copyFailed');
-    }
-  };
-  return (
-    <div ref={place} className="space-y-3">
-      <TextField label={t('link')} readOnly value={link} onFocus={(event) => event.target.select()} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => void copy()}>
-          <Copy className="w-4 h-4" aria-hidden /> {t('copy')}
-        </Button>
-        {/* Not a `Link`: loading it ahead would count as a visit. */}
-        <a href={link} target="_blank" className={buttonClass('outline')}>
-          <ExternalLink className="w-4 h-4" aria-hidden /> {t('open')}
-        </a>
-      </div>
-      <p role="status" className="flex items-center gap-1.5 min-h-6 text-sm text-[var(--deep-forest)]">
-        {result === 'copied' && <Check className="w-4 h-4" aria-hidden />}
-        {result && t(result)}
-      </p>
     </div>
   );
 }

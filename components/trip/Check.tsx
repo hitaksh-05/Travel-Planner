@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { MORE_LINK } from '@/components/ui/Page';
 import { Panel } from '@/components/ui/Panel';
+import { canEdit } from '@/lib/client/access';
 import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
 import { useGet, useKept } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { tripPath } from '@/lib/client/useTrip';
 import { FINDING_LEVELS, type Finding, type FindingLevel, type FindingPlace, type NotChecked, type TripCheck } from '@/lib/domain/check';
 import type { LocalMoment } from '@/lib/domain/travel';
+import type { TripView } from '@/lib/domain/types';
 import check from '@/messages/en.check.json';
 import en from '@/messages/en.json';
 import { useDateName } from './days';
@@ -143,11 +145,11 @@ function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripChec
         {code === 'schengen' && <p>{outside(SCHENGEN_CALCULATOR)(t('calculator'))}</p>}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {place && (
-            <Link href={hrefOf(trip.id, place)} aria-describedby={textId} className={MORE_LINK}>
+            <Link href={hrefOf(trip, place)} aria-describedby={textId} className={MORE_LINK}>
               {t(`open.${place.kind}`)} <ArrowRight className="w-4 h-4" aria-hidden />
             </Link>
           )}
-          {trip.role !== 'viewer' && (
+          {canEdit(trip) && (
             <Button
               variant="outline"
               busy={edit.status === 'saving'}
@@ -163,7 +165,8 @@ function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripChec
   );
 }
 
-function hrefOf(tripId: string, place: FindingPlace): string {
+function hrefOf(trip: TripView, place: FindingPlace): string {
+  const tripId = trip.id;
   switch (place.kind) {
     case 'cities':
       return tabPage(tripId, 'destinations');
@@ -174,6 +177,8 @@ function hrefOf(tripId: string, place: FindingPlace): string {
     case 'activity':
       return `${tabPage(tripId, 'itinerary')}#activity-${place.id}`;
     case 'day':
+      // Viewers have no list to add from.
+      if (!canEdit(trip)) return tabPage(tripId, 'itinerary');
       return tabPage(tripId, 'activities', { stop: place.stopId, day: String(place.day) });
   }
 }

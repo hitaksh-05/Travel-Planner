@@ -259,7 +259,7 @@ describe('trip list', () => {
   const past = trip('t0', 'Old trip', addDays(today, -9), addDays(today, -1));
   const now = trip('t1', 'This week', addDays(today, -2), today);
   const later = trip('t2', '<b>Spring</b> روما', addDays(today, 60), addDays(today, 67), {
-    targetMinor: 90_000, isPublic: true, cities: [ROME, PARIS, ROME, PARIS, ROME, PARIS],
+    targetMinor: 90_000, isPublic: true, memberCount: 3, cities: [ROME, PARIS, ROME, PARIS, ROME, PARIS],
   });
   const list = (trips = [past, now, later]) => ({ 'GET /api/v1/trips': () => trips });
   const titles = () => screen.queryAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
@@ -316,6 +316,7 @@ describe('trip list', () => {
     const dialog = screen.getByRole('dialog', { name: 'Delete this trip?' });
     expect(dialog).toHaveTextContent('“<b>Spring</b> روما” will be deleted with its cities, activities, notes and expenses');
     expect(dialog).toHaveTextContent('Its shared link will stop working');
+    expect(dialog).toHaveTextContent('2 other people are on this trip. It will be gone for them too');
     expect(sentTo(sent, 'DELETE /api/v1/trips/t2')).toHaveLength(0);
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete trip' }));

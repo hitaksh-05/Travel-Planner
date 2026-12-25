@@ -29,7 +29,12 @@ function Question({ onClose }: { onClose(): void }) {
   const send = useSend();
   const { end } = useLogOut();
   // Without the number, if it is not known, it still says that all trips go.
-  const count = useTrips().data?.length ?? 0;
+  const trips = useTrips().data ?? [];
+  const own = trips.filter(({ role }) => role === 'owner');
+  const withOthers = own.filter(({ memberCount }) => memberCount > 1).length;
+  const joined = trips.length - own.length;
+  // "All your trips" would be wrong for someone who only has those of others.
+  const saysOwn = own.length > 0 || joined === 0;
   const remove = async (values: FormData) => {
     await send('POST', '/api/v1/me/delete', { password: values.get('password') });
     end('/');
@@ -42,7 +47,9 @@ function Question({ onClose }: { onClose(): void }) {
           <p>{t('lost')}</p>
           <ul className="list-disc pl-5 space-y-1 font-semibold text-[var(--deep-forest)]">
             <li>{t('items.profile')}</li>
-            <li>{t('items.trips', { count })}</li>
+            {saysOwn && <li>{t('items.trips', { count: own.length })}</li>}
+            {withOthers > 0 && <li>{t('items.group', { count: withOthers })}</li>}
+            {joined > 0 && <li>{t('items.joined', { count: joined })}</li>}
             <li>{t('items.saved')}</li>
             <li>{t('items.links')}</li>
           </ul>

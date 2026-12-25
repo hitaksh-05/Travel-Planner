@@ -37,6 +37,7 @@ export function DeleteTrip({ trip, onClose }: { trip: TripSummary; onClose(): vo
   return (
     <Confirm title={t('title')} action={t('confirm')} busyText={common('deleting')} danger run={remove} onClose={onClose}>
       <p className="break-words">{t('text', { title: trip.title })}</p>
+      {trip.memberCount > 1 && <p className="font-semibold text-[var(--deep-forest)]">{t('members', { count: trip.memberCount - 1 })}</p>}
       {trip.isPublic && <p>{t('shared')}</p>}
     </Confirm>
   );

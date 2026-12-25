@@ -7,6 +7,7 @@ import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
+import { canEdit } from '@/lib/client/access';
 import { formatDate } from '@/lib/client/format';
 import { moveStop, removeStop, setNights } from '@/lib/client/tripEdits';
 import type { Opened } from '@/lib/client/useTripEdit';
@@ -15,6 +16,7 @@ import { AddCity } from './AddCity';
 import { useDragging, useDragRow } from './dragging';
 import { DragHandle } from './DragHandle';
 import { Leg } from './Leg';
+import { LegLine } from './LegLine';
 import { isTravel } from './legText';
 import { StepButtons } from './StepButtons';
 import { StillToPlan } from './StillToPlan';
@@ -22,6 +24,35 @@ import type { TabProps } from './TripPage';
 
 /** The route: which cities, in which order, for how many nights. */
 export function Destinations(props: TabProps) {
+  return canEdit(props.trip) ? <Changeable {...props} /> : <Readable trip={props.trip} />;
+}
+
+/** The same route for viewers. */
+function Readable({ trip }: Pick<TabProps, 'trip'>) {
+  const t = useTranslations('trip.route');
+  const legTexts = useTranslations('trip.leg');
+  const none = useTranslations('trip.overview')('noRoute');
+  return (
+    <Panel title={t('title')}>
+      {trip.stops.length === 0 && <p className="text-sm text-[var(--text-muted)]">{none}</p>}
+      {trip.legs.some((leg) => isTravel(trip, leg)) && <p className="text-sm text-[var(--text-muted)]">{legTexts('note')}</p>}
+      <ol aria-label={t('title')} className="space-y-3">
+        {trip.stops.map((stop, i) => (
+          <li key={stop.id} id={`leg-${stop.id}`} className="scroll-mt-32 space-y-3">
+            {i > 0 && <LegLine trip={trip} toStopId={stop.id} />}
+            <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-[var(--ivory-dim)] border border-[var(--border-subtle)]">
+              <StopSummary stop={stop} number={i + 1} />
+              <span className="max-sm:hidden text-sm">{stop.nights} {t('unit', { count: stop.nights })}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <StillToPlan nights={trip.unplannedNights} />
+    </Panel>
+  );
+}
+
+function Changeable(props: TabProps) {
   const { trip, edit } = props;
   const t = useTranslations('trip.route');
   const { stops, legs } = trip;
@@ -87,7 +118,7 @@ interface StopRowProps {
 
 function StopRow({ stop, number, up, down, version, setNights, remove, children }: StopRowProps) {
   const t = useTranslations('trip.route');
-  const { city, arrival, departure } = stop;
+  const { city } = stop;
   const { row, handle, isDragging } = useDragRow(stop.id);
   return (
     <li {...row} className={`space-y-3 ${isDragging ? 'relative z-10' : ''}`}>
@@ -96,21 +127,7 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
       >
         <div className="flex items-center gap-3 flex-1 basis-60 min-w-0">
           <DragHandle name={city.name} handle={handle} />
-          <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
-            {number}
-          </span>
-          <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
-          <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
-            <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}{' '}
-              {/* Beside the number there is no room for it on a phone. */}
-              <span aria-hidden className="sm:hidden whitespace-nowrap">· {stop.nights} {t('unit', { count: stop.nights })}</span>
-            </p>
-            {/* The picture is not there on phones either. */}
-            <PhotoCredit of={city} className="max-sm:hidden text-[var(--text-muted)]" />
-          </div>
+          <StopSummary stop={stop} number={number} />
         </div>
         {/* On one line also at 360 px, so there the buttons are a little narrower. */}
         <div className="flex items-center justify-between gap-2 max-sm:w-full max-sm:[&_button]:!w-10">
@@ -125,6 +142,30 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
       </div>
       {children}
     </li>
+  );
+}
+
+function StopSummary({ stop, number }: { stop: StopView; number: number }) {
+  const t = useTranslations('trip.route');
+  const { city, arrival, departure } = stop;
+  return (
+    <>
+      <span aria-hidden className="w-8 h-8 shrink-0 rounded-xl font-bold text-sm flex items-center justify-center bg-[var(--deep-forest)] text-[var(--warm-ivory)]">
+        {number}
+      </span>
+      <Picture src={city.imageUrl} alt="" className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl" />
+      <div className="flex-1 min-w-0">
+        <h3 className="font-display text-lg font-bold break-words text-[var(--deep-forest)]">{city.name}</h3>
+        <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {formatDate(arrival, 'day')} – {formatDate(departure, 'day')}{' '}
+          {/* Beside the number there is no room for it on a phone. */}
+          <span aria-hidden className="sm:hidden whitespace-nowrap">· {stop.nights} {t('unit', { count: stop.nights })}</span>
+        </p>
+        {/* The picture is not there on phones either. */}
+        <PhotoCredit of={city} className="max-sm:hidden text-[var(--text-muted)]" />
+      </div>
+    </>
   );
 }
 

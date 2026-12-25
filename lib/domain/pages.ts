@@ -7,8 +7,8 @@ export function isProtectedPage(path: string): boolean {
   return PROTECTED_PAGES.some((page) => path === page || path.startsWith(`${page}/`));
 }
 
-/** Opened from emails. Their address holds a secret at first, so loading them again would lose it. */
-const EMAILED_PAGES = ['/confirm-email', '/reset-password'];
+/** Opened from emails, or from an invitation that someone passed on. Their address holds a secret at first, so loading them again would lose it. */
+const EMAILED_PAGES = ['/confirm-email', '/reset-password', '/join'];
 export const isEmailedPage = (path: string): boolean => EMAILED_PAGES.includes(path);
 
 /** Where people go after logging in when nothing else was asked for. */

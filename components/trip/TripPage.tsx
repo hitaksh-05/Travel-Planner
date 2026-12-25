@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ClipboardCheck, Compass, Map, MapPin, Share2, Sparkles, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Compass, Map, MapPin, Share2, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { lazy, Suspense, type ComponentType } from 'react';
@@ -9,6 +9,7 @@ import { LoadError, Loading } from '@/components/ui/Feedback';
 import { Page } from '@/components/ui/Page';
 import { Tabs } from '@/components/ui/Tabs';
 import { ApiError } from '@/lib/client/api';
+import { canEdit } from '@/lib/client/access';
 import { useMe } from '@/lib/client/queries';
 import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
@@ -30,6 +31,7 @@ export interface TabProps {
 // Only loaded for their tabs, so that a trip opens fast. Leaflet and what does the dragging are the largest.
 const Activities = lazy(() => import('./Activities').then(({ Activities }) => ({ default: Activities })));
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
+const Group = lazy(() => import('./Group').then(({ Group }) => ({ default: Group })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
 const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
@@ -44,6 +46,7 @@ const TABS = {
   budget: { icon: Wallet, Content: Budget },
   map: { icon: Map, Content: MapTab },
   check: { icon: ClipboardCheck, Content: Check },
+  group: { icon: Users, Content: Group },
   share: { icon: Share2, Content: Share },
 } satisfies Record<string, { icon: LucideIcon; Content: ComponentType<TabProps> }>;
 export type TabName = keyof typeof TABS;
@@ -63,7 +66,9 @@ function Loaded(props: TabProps) {
   const t = useTranslations('trip');
   const { trip, edit } = props;
   const asked = useSearchParams().get('tab');
-  const current = TAB_NAMES.find((name) => name === asked) ?? 'overview';
+  // Adding is all that the list of activities is for.
+  const names = canEdit(trip) ? TAB_NAMES : TAB_NAMES.filter((name) => name !== 'activities');
+  const current = names.find((name) => name === asked) ?? 'overview';
   const { Content } = TABS[current];
   return (
     <>
@@ -71,13 +76,14 @@ function Loaded(props: TabProps) {
       <Page>
         <Tabs
           label={t('sections')}
-          tabs={TAB_NAMES.map((name) => ({
+          tabs={names.map((name) => ({
             href: tabPage(trip.id, name),
             label: t(`tabs.${name}`),
             icon: TABS[name].icon,
             current: name === current,
           }))}
         />
+        {!canEdit(trip) && <p className="text-sm text-[var(--text-muted)]">{t('viewing')}</p>}
         <Saving edit={edit} />
         <Suspense key={current} fallback={<Loading />}>
           <Content {...props} />

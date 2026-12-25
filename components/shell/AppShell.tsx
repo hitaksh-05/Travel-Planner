@@ -8,7 +8,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 
 /** Account pages fill the window and have their own way back. */
-const WITHOUT_SHELL = ['/login', '/signup', '/forgot-password', '/reset-password', '/confirm-email'];
+const WITHOUT_SHELL = ['/login', '/signup', '/forgot-password', '/reset-password', '/confirm-email', '/join'];
 
 /** The header, footer and messages around every page. */
 export function AppShell({ children }: { children: ReactNode }) {

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Fragment, useId, type ReactNode } from 'react';
+import { canEdit } from '@/lib/client/access';
 import { ofDay } from '@/lib/client/tripEdits';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
 import { ActivitySummary } from './ActivityRow';
@@ -79,20 +80,22 @@ function CityPlan({ trip, stop, dayOffset, dayName, activities }: CityPlanProps)
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm font-semibold break-words text-[var(--terracotta-dim)]">{city.name}</p>
-        <Link
-          href={tabPage(trip.id, 'activities', { stop: stop.id, day: dayValue(dayOffset) })}
-          aria-label={t('days.addTo', { day: `${city.name}, ${dayName}` })}
-          className="inline-flex shrink-0 items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
-        >
-          <Plus className="w-4 h-4" aria-hidden /> {t('days.add')}
-        </Link>
+        {canEdit(trip) && (
+          <Link
+            href={tabPage(trip.id, 'activities', { stop: stop.id, day: dayValue(dayOffset) })}
+            aria-label={t('days.addTo', { day: `${city.name}, ${dayName}` })}
+            className="inline-flex shrink-0 items-center gap-1 px-3 min-h-11 rounded-xl text-sm font-semibold text-[var(--terracotta-dim)] hover:bg-[var(--sand-light)]"
+          >
+            <Plus className="w-4 h-4" aria-hidden /> {t('days.add')}
+          </Link>
+        )}
       </div>
       {activities.length === 0 ? (
         <p className="text-sm text-[var(--text-muted)]">{t('views.nothing')}</p>
       ) : (
         <ul aria-label={t('days.listOf', { city: city.name, day: dayName })} className="space-y-2">
           {activities.map((activity) => (
-            <li key={activity.id} className="p-3 rounded-xl bg-[var(--ivory-dim)]">
+            <li key={activity.id} id={`activity-${activity.id}`} className="scroll-mt-32 p-3 rounded-xl bg-[var(--ivory-dim)]">
               <ActivitySummary activity={activity} currency={trip.currency} />
             </li>
           ))}

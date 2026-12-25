@@ -4,6 +4,7 @@ import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
+import { canEdit } from '@/lib/client/access';
 import { formatDate } from '@/lib/client/format';
 import { LegLine } from './LegLine';
 import { StillToPlan } from './StillToPlan';
@@ -18,9 +19,11 @@ export function MapTab({ trip }: TabProps) {
   if (trip.stops.length === 0) {
     return (
       <EmptyState title={t('map.none')}>
-        <Link href={tabPage(trip.id, 'destinations')} className={buttonClass('primary')}>
-          {t('pick.addCities')}
-        </Link>
+        {canEdit(trip) && (
+          <Link href={tabPage(trip.id, 'destinations')} className={buttonClass('primary')}>
+            {t('pick.addCities')}
+          </Link>
+        )}
       </EmptyState>
     );
   }

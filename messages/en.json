@@ -420,6 +420,7 @@
       "title": "Delete this trip?",
       "text": "“{title}” will be deleted with its cities, activities, notes and expenses. This cannot be undone.",
       "shared": "Its shared link will stop working. Copies that others made stay theirs.",
+      "members": "{count, plural, one {# other person is} other {# other people are}} on this trip. It will be gone for them too, with their ideas and private budgets.",
       "confirm": "Delete trip",
       "done": "The trip was deleted.",
       "gone": "This trip was deleted already."
@@ -466,6 +467,7 @@
   },
   "trip": {
     "pageTitle": "Your trip",
+    "viewing": "You can view this trip. In “Group” you can suggest ideas and vote, and ask its owner if you want to change the plan.",
     "sections": "Parts of the trip",
     "tabs": {
       "overview": "Overview",
@@ -475,6 +477,7 @@
       "budget": "Budget",
       "map": "Map",
       "check": "Check",
+      "group": "Group",
       "share": "Share"
     },
     "stillToPlan": "{count, plural, one {# night} other {# nights}} still to plan",
@@ -541,6 +544,7 @@
       "over": "{amount} over your target",
       "route": "The route",
       "noCities": "No cities yet. Add the first one to start your route.",
+      "noRoute": "No cities yet.",
       "manage": "Change the cities",
       "details": "About this trip",
       "noNote": "No note yet.",
@@ -708,6 +712,7 @@
         "title": "Expenses",
         "text": "What you paid or expect to pay, for the whole group.",
         "none": "No expenses yet. Add bookings, tickets or anything else you pay for.",
+        "noneYet": "No expenses yet.",
         "add": "Add an expense",
         "name": "What is it for?",
         "nameExample": "For example: train to Rome",
@@ -765,7 +770,8 @@
     },
     "share": {
       "title": "Share this trip",
-      "private": "Only you can see this trip. Create a link to show it to others; they need no account.",
+      "private": "Only the people on this trip can see it. Create a link to show it to others; they need no account.",
+      "ownerOnly": "Only the people on this trip can see it. Its owner can create a link to show it to others.",
       "unconfirmed": "Confirm your email address first. The link is in the email we sent you, and you can have it sent again at the top of this page.",
       "start": "Share this trip",
       "create": "Create the link",
@@ -919,7 +925,7 @@
     "details": {
       "title": "Account settings",
       "name": "Name",
-      "nameHint": "Shown on trips you share.",
+      "nameHint": "Shown on trips you share, and to people who are on a trip with you.",
       "photo": "Photo link (optional)",
       "photoHint": "A link to a picture that starts with https://. Leave it empty for your initials.",
       "currency": "Currency",
@@ -952,6 +958,8 @@
       "items": {
         "profile": "your profile and login",
         "trips": "{count, plural, =0 {all your trips} one {your trip, with its cities, activities, notes and expenses} other {all # of your trips, with their cities, activities, notes and expenses}}",
+        "group": "{count, plural, one {One of these trips has other people on it, who lose it too.} other {# of these trips have other people on them, who lose them too.}}",
+        "joined": "{count, plural, one {your place on one trip of someone else, with your votes and private budget; the trip itself stays} other {your place on # trips of others, with your votes and private budgets; the trips themselves stay}}",
         "saved": "your saved cities and itineraries",
         "links": "the links to trips you shared"
       },
