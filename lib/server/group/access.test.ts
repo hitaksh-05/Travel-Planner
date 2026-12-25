@@ -1,15 +1,26 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TripRole } from '@/lib/domain/types';
+import { startStub, type Stub } from '../assistant/stubProvider';
 import type { Db } from '../db/client';
 import { testDb } from '../testing';
 import { groupTrip, PEOPLE, tripApi, type TripApi } from '../trips/testTrips';
 
 let db: Db;
 let reset: () => Promise<void>;
-beforeAll(async () => ({ db, reset } = await testDb()));
+let stub: Stub;
+beforeAll(async () => {
+  ({ db, reset } = await testDb());
+  stub = await startStub();
+  stub.use();
+  stub.answerWith('{"kind":"answer","answer":"Yes."}');
+});
 beforeEach(() => reset());
+afterAll(() => {
+  stub.forget();
+  stub.stop();
+});
 
 type Group = Awaited<ReturnType<typeof groupTrip>>;
 /** What a trip needs for every route to have something to work on. */
@@ -40,6 +51,7 @@ const ROUTES: Record<string, [TripRole[], Call]> = {
       return api.dismissFinding(trip.id, { version: trip.version, key: json.findings[0].key, dismissed: true });
     },
   ],
+  'POST assistant': [ALL, (api, { trip }) => api.ask(trip.id, 'Is this too much?')],
   'POST currency': [EDIT, (api, { trip }) => api.changeCurrency(trip.id, { version: trip.version, currency: 'EUR' })],
   'PATCH estimates': [EDIT, (api, { trip }) => api.updateEstimates(trip.id, { version: trip.version, food: false })],
   'POST expenses': [

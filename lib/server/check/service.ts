@@ -9,11 +9,17 @@ import { lacksHolidays, publicHolidays } from './holidays';
 import { addDismissed, deleteDismissed, findDismissed, findOpeningHours } from './queries';
 
 /** What may go wrong on a trip, for its members. It asks no other service. */
-export function getTripCheck(userId: string, tripId: string): Promise<TripCheck> {
+export async function getTripCheck(userId: string, tripId: string): Promise<TripCheck> {
+  return (await getTripAndCheck(userId, tripId)).check;
+}
+
+/** Both from the same moment. */
+export function getTripAndCheck(userId: string, tripId: string): Promise<{ trip: TripView; check: TripCheck }> {
   return readTogether(async (tx) => {
-    const { findings, notChecked } = await check(tx, await loadTripView(tx, await requireTrip(tx, userId, tripId)));
+    const trip = await loadTripView(tx, await requireTrip(tx, userId, tripId));
+    const { findings, notChecked } = await check(tx, trip);
     const dismissed = await findDismissed(tx, tripId);
-    return { findings: findings.map((finding) => ({ ...finding, dismissed: dismissed.has(finding.key) })), notChecked };
+    return { trip, check: { findings: findings.map((finding) => ({ ...finding, dismissed: dismissed.has(finding.key) })), notChecked } };
   });
 }
 
