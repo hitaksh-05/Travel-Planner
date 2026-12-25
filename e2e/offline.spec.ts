@@ -105,7 +105,7 @@ test('the site can be installed, in the language of the visitor', async ({ page,
   await page.context().addCookies([{ name: 'locale', value: 'fr', url: 'http://localhost:3100' }]);
   await open(page, '/');
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest?lang=fr');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#10261F');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#2A1F27');
   const manifest = await (await request.get('/manifest.webmanifest?lang=fr')).json();
   expect(manifest).toMatchObject({ lang: 'fr', display: 'standalone' });
   for (const { src } of manifest.icons) expect((await request.get(src)).headers()['content-type']).toBe('image/png');
