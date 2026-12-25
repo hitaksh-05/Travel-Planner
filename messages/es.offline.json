@@ -1,0 +1,14 @@
+{
+  "offline": {
+    "title": "Sin conexión",
+    "text": "Puedes leer los viajes que abriste en este dispositivo. No se puede cambiar nada hasta que vuelvas a tener conexión.",
+    "list": "Viajes guardados",
+    "none": "Todavía no hay viajes guardados en este dispositivo. Abre un viaje mientras tengas conexión y podrás leerlo aquí más tarde.",
+    "notSaved": "Este viaje no está guardado en este dispositivo.",
+    "saved": "Copia sin conexión, guardada: {when}",
+    "all": "Todos los viajes guardados",
+    "retry": "Reintentar",
+    "remove": "Quitar los viajes guardados de este dispositivo",
+    "privacy": "Los viajes guardados solo están en este dispositivo. Al cerrar sesión se eliminan."
+  }
+}

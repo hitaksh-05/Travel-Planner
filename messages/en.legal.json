@@ -88,6 +88,14 @@
           "1": "A trip has links to Booking.com, GetYourGuide, Google Flights, Google Maps and Rome2rio. Nothing is sent to them until you press one. Its address then holds town names and, where the site takes them, dates and the number of travellers, and may say that you came from this site."
         }
       },
+      "offline": {
+        "title": "Reading trips without a connection",
+        "items": {
+          "1": "So that you can read them offline, your browser keeps a copy of each trip that you open: its name, note, dates, towns, activities with their times, costs and notes, travel between towns, expenses and estimated total. It holds no share links, nobody else’s name and not your private budget. It stays on your device and is not encrypted, so anyone who can use your browser can read it.",
+          "2": "A copy is removed when you log out, delete your account or log in with another one, and when this browser learns that the trip is no longer open to you. It can learn that only while online. Copies are not shown after 30 days without opening the trip, and you can remove them on the page that appears without a connection.",
+          "3": "The app also keeps its own files and that page on the device. It never keeps other pages of the site or answers of our server."
+        }
+      },
       "cookies": {
         "title": "Cookies",
         "items": {

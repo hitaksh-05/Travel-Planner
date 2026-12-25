@@ -7,6 +7,7 @@ import { StatusProvider } from '@/components/ui/Status';
 import { createQueryClient } from '@/lib/client/queryClient';
 import { remember } from '@/lib/client/texts';
 import type { Locale } from '@/lib/domain/locale';
+import { ServiceWorker } from './ServiceWorker';
 import { Session } from './Session';
 
 /** What every page can rely on: texts, data, messages at the bottom, and knowing who is logged in. */
@@ -18,6 +19,7 @@ export function Providers({ locale, texts, children }: { locale: Locale; texts: 
       <QueryClientProvider client={client}>
         <StatusProvider>
           <Session>{children}</Session>
+          <ServiceWorker />
         </StatusProvider>
       </QueryClientProvider>
     </NextIntlClientProvider>

@@ -5,6 +5,10 @@ import { securityHeaders } from './lib/server/securityHeaders';
 
 const { SENTRY_DSN, NODE_ENV } = process.env;
 
+// Names this build to the service worker, so that each deploy replaces it. Set once
+// in the environment, which the build's other processes take over.
+process.env.APP_BUILD ||= process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now());
+
 const nextConfig: NextConfig = {
   // Puts titles and `noindex` in the head for every visitor. By default only bots
   // on Next.js's own list get that, and it leaves out some chat apps.
@@ -12,7 +16,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   // Browsers report errors with it. A DSN is no secret: it only allows sending reports.
-  env: { NEXT_PUBLIC_SENTRY_DSN: SENTRY_DSN ?? '' },
+  env: { NEXT_PUBLIC_SENTRY_DSN: SENTRY_DSN ?? '', NEXT_PUBLIC_BUILD: process.env.APP_BUILD },
 
   headers: async () => [
     { source: '/:path*', headers: securityHeaders({ development: NODE_ENV === 'development', sentryDsn: SENTRY_DSN }) },

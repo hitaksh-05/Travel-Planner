@@ -8,6 +8,7 @@ import type check from '@/messages/en.check.json';
 import type explore from '@/messages/en.explore.json';
 import type group from '@/messages/en.group.json';
 import type landing from '@/messages/en.landing.json';
+import type offline from '@/messages/en.offline.json';
 import type profile from '@/messages/en.profile.json';
 import type server from '@/messages/en.server.json';
 import type shared from '@/messages/en.shared.json';
@@ -27,6 +28,7 @@ export interface TextFiles {
   explore: typeof explore;
   group: typeof group;
   landing: typeof landing;
+  offline: typeof offline;
   profile: typeof profile;
   server: typeof server;
   shared: typeof shared;

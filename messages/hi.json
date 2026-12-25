@@ -179,5 +179,9 @@
     "unpublish": "यात्रा साझा करना बंद करें",
     "legMode": "{from} से {to} की यात्रा: {mode}",
     "legDetails": "{from} से {to} की यात्रा का समय और खर्च"
+  },
+  "install": {
+    "button": "ऐप इंस्टॉल करें",
+    "ios": "इस ऐप को होम स्क्रीन पर रखने के लिए Share मेन्यू खोलें और “Add to Home Screen” चुनें।"
   }
 }

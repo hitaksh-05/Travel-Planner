@@ -179,5 +179,9 @@
     "unpublish": "Stop sharing the trip",
     "legMode": "Travel from {from} to {to}: {mode}",
     "legDetails": "Times and cost of travel from {from} to {to}"
+  },
+  "install": {
+    "button": "Install the app",
+    "ios": "To put this app on your home screen, open the Share menu and choose “Add to Home Screen”."
   }
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Copyright } from './Copyright';
+import { InstallHint } from './InstallHint';
 
 export function Footer({ dark }: { dark: boolean }) {
   const t = useTranslations();
@@ -34,6 +35,7 @@ export function Footer({ dark }: { dark: boolean }) {
             </Link>
           ))}
         </nav>
+        <InstallHint />
         <p className="text-xs"><Copyright /></p>
       </div>
     </footer>

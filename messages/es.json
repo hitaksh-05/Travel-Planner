@@ -179,5 +179,9 @@
     "unpublish": "Dejar de compartir el viaje",
     "legMode": "Viaje de {from} a {to}: {mode}",
     "legDetails": "Horarios y coste del viaje de {from} a {to}"
+  },
+  "install": {
+    "button": "Instalar la app",
+    "ios": "Para poner esta app en tu pantalla de inicio, abre el menú Compartir y elige «Añadir a pantalla de inicio»."
   }
 }
