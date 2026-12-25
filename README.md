@@ -12,6 +12,7 @@ GlobeTrotter is a web app for planning a trip through several cities: choose the
 - **Budget:** rough estimates for rooms and food, your own expenses, an optional target and charts. Trips can use other currencies, with exchange rates from the European Central Bank.
 - **Map:** the route and the planned places on an OpenStreetMap map.
 - **Check:** what may go wrong on a trip, worst first: days that are too full, plans that overlap or are outside opening hours, public holidays, travel that does not fit, days without plans, the budget and the 90 days in the Schengen area. Findings can be dismissed. Visas and entry rules are not checked, only linked to.
+- **Planning together:** invite up to 19 others by a link or email that works for 7 days, to change the plan or only view it. Everyone can suggest ideas and vote, and keep a private budget that nobody else on the trip can see. Changes by others appear within half a minute.
 - **Sharing:** publish a trip to get a link. Visitors see the plan without expenses, target budget, activity notes, times and costs of travel or email addresses, and can copy it with a free account.
 - **Accounts:** email confirmation, password reset, profile settings and account deletion.
 - **Admin:** an overview, users, cities and ready-made trips.
@@ -96,7 +97,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |
 | `lib/data/` | Catalogue data |
-| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.server.json` (legal pages and emails) never |
+| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.group.json` with its Group tab and invitations, `en.server.json` (legal pages and emails) never |
 
 ## Deployment
 

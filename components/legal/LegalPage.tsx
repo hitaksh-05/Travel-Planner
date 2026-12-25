@@ -7,7 +7,7 @@ import { env } from '@/lib/server/env';
 import en from '@/messages/en.server.json';
 
 /** When the texts last changed. */
-const UPDATED = '2026-12-24';
+const UPDATED = '2026-12-25';
 
 /** The privacy policy or the terms. The texts are drafts until the owner has reviewed them. */
 export async function LegalPage({ page }: { page: 'privacy' | 'terms' }) {

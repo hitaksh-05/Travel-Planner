@@ -15,7 +15,7 @@
           "items": {
             "1": "Your account: name, email address, whether it is confirmed, preferred currency, and a link to a photo if you add one.",
             "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
-            "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, and the cities and ready-made trips you save.",
+            "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, who is on them, ideas and votes, your private budgets, and the cities and ready-made trips you save.",
             "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
             "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses and account numbers for up to a day or so."
           }
@@ -24,16 +24,25 @@
           "title": "Why we use it",
           "items": {
             "1": "To run your account and show, calculate and share your trips.",
-            "2": "To email you links to confirm your address or reset your password, and warnings about your account. We send no advertising.",
+            "2": "To email you links to confirm your address or reset your password, invitations that people on this site send, and warnings about your account. We send no advertising.",
             "3": "To keep the site safe and find faults."
           }
         },
         "shared": {
           "title": "Trips you share",
           "items": {
-            "1": "Trips are private until you publish them. Then anyone with the link can see the trip’s name, note, picture, dates, cities, activities with their costs, number of travellers, estimated total and your name, and can copy it.",
+            "1": "Only the people on a trip can see it until its owner publishes it. Then anyone with the link can see the trip’s name, note, picture, dates, cities, activities with their costs, number of travellers, estimated total and your name, and can copy it.",
             "2": "Your expenses, target budget, notes on activities and email address are never shown.",
             "3": "The link stops working when you unpublish the trip. Copies that others made stay theirs."
+          }
+        },
+        "group": {
+          "title": "Trips you plan with others",
+          "items": {
+            "1": "People on the same trip see each other’s names and whether each can edit, never email addresses. They see everything in the plan, including expenses, the target budget and notes, and the ideas and how many voted for and against them.",
+            "2": "Your private budget on a trip is shown to nobody else, not even the owner of the trip. It is never part of a shared page or a copy.",
+            "3": "Invitation links work for 7 days or until they are withdrawn. Someone who opens one and logs in sees the trip’s name and dates and the owner’s name. We store links only in a scrambled form. If a link is sent by email, we do not keep the address with it.",
+            "4": "When you leave a trip or are removed, your votes and private budget are deleted. What you added to the plan and your ideas stay, the ideas without your name."
           }
         },
         "others": {
@@ -74,14 +83,14 @@
           "title": "Cookies",
           "items": {
             "1": "We use one cookie, which keeps you logged in. There are no advertising or tracking cookies.",
-            "2": "Your browser may keep a change that was not saved yet. It is removed when you log out."
+            "2": "Your browser may keep a change that was not saved yet, and for a day an invitation that you opened. Both are removed when you log out."
           }
         },
         "rights": {
           "title": "Your choices",
           "items": {
             "1": "You can see and change your details in your profile.",
-            "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days.",
+            "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days. Trips that you own are deleted for everyone on them. Trips of others stay, without your votes and private budgets.",
             "3": "You can ask us for a copy of your data, or for it to be corrected or deleted. You can also complain to your data protection authority."
           }
         }
