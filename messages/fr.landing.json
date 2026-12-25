@@ -127,7 +127,8 @@
       "free": "Gratuit",
       "unknown": "Prix inconnu",
       "plan": "Préparer ce voyage",
-      "others": "Autres villes"
+      "others": "Autres villes",
+      "crumbs": "Où vous êtes"
     },
     "globe": {
       "eyebrow": "À travers le monde",

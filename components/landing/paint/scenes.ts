@@ -45,6 +45,9 @@ interface Brush {
   sunX: number;
   p: Palette;
   chance: () => number;
+  city: string;
+  /** A small picture, which needs no banks around the landmark. */
+  tile: boolean;
   tex: (x: number, y: number, octaves?: number) => number;
 }
 
@@ -410,13 +413,39 @@ function pagoda(b: Brush, x: number, y: number, s: number) {
   }
 }
 
+/** London's clock tower. */
+function clockTower(b: Brush, x: number) {
+  const { c, u, horizon: y, p } = b;
+  box(b, x - 30 * u, y - 330 * u, x + 30 * u, y);
+  box(b, x - 36 * u, y - 400 * u, x + 36 * u, y - 330 * u);
+  solid(b, polygon([x - 36 * u, y - 400 * u, x - 10 * u, y - 465 * u, x, y - 520 * u, x + 10 * u, y - 465 * u, x + 36 * u, y - 400 * u]), x - 36 * u, x + 36 * u, p.shade, p.dark);
+  glow(b, x, y - 365 * u, 70 * u, p.window, 0.8);
+  c.fillStyle = '#FFF0C8';
+  c.beginPath();
+  c.arc(x, y - 365 * u, 24 * u, 0, 7);
+  c.fill();
+  c.strokeStyle = p.dark;
+  c.lineWidth = 3 * u;
+  c.beginPath();
+  c.moveTo(x, y - 383 * u);
+  c.lineTo(x, y - 365 * u);
+  c.lineTo(x + 13 * u, y - 357 * u);
+  c.stroke();
+  for (let wy = y - 310 * u; wy < y - 30 * u; wy += 34 * u) {
+    for (const wx of [-18, -4, 10]) arch(b, x + wx * u, wy, 8 * u, 24 * u, 0.5);
+  }
+}
+
 /** The tall buildings in front, each with its own crown. */
 function blocks(b: Brush) {
   const { c, u, mid, horizon: y, p, chance } = b;
   const shapes: [number, number, number, number][] = [
     [-260, 54, 230, 0], [-190, 66, 330, 1], [-105, 72, 250, 0], [-20, 84, 470, 2], [80, 62, 300, 1], [160, 76, 380, 0], [250, 58, 220, 1],
   ];
-  for (const [at, width, height, crown] of shapes) {
+  // The same buildings in another order for each city.
+  const places = shapes.map(([at]) => at).sort(() => chance() - 0.5);
+  for (const [i, [, width, height, crown]] of shapes.entries()) {
+    const at = places[i];
     const x = mid + at * u;
     const [bw, bh] = [width * u, height * u];
     const points = crown === 2
@@ -526,6 +555,11 @@ function water(b: Brush) {
   c.fillRect(0, horizon, w, depth);
   const row = Math.max(1, 2 * u);
   c.save();
+  // The copy holds the picture as it lies on the canvas, mirrored or not.
+  if (b.city === 'kyoto') {
+    c.translate(w, 0);
+    c.scale(-1, 1);
+  }
   for (let y = 0; y < depth; y += row) {
     const source = horizon - y * 1.25 - row;
     if (source < 0) break;
@@ -544,8 +578,8 @@ function water(b: Brush) {
     c.fillStyle = sunny ? alpha(p.sun, 0.3 + chance() * 0.6) : chance() < 0.5 ? alpha(p.haze, 0.22) : alpha(p.dark, 0.25);
     c.fillRect(x, y, (6 + t * 46) * u * (0.4 + chance()), (1 + t * 2.4) * u);
   }
-  c.fillStyle = alpha(p.sun, 0.5);
-  c.fillRect(0, horizon - u, w, 2 * u);
+  c.fillStyle = alpha(p.sun, 0.18);
+  c.fillRect(0, horizon - u, w, 1.5 * u);
 }
 
 /** A stone bridge over the water with lamps on it. */
@@ -709,6 +743,7 @@ function birds(b: Brush, x: number, y: number) {
 /** Banks in the near corners, so that the eye is led in. */
 function frame(b: Brush, trees: (x: number, base: number, side: number) => void) {
   const { c, w, h, u, p } = b;
+  if (b.tile) return;
   for (const side of [-1, 1]) {
     const edge = side < 0 ? 0 : w;
     const bank = new Path2D();
@@ -802,7 +837,12 @@ const PAINT: Record<SceneName, (b: Brush) => void> = {
     town(b, y - 30 * u, 150 * u, mix(p.ridges[0], p.haze, 0.4), 0.1);
     mist(b, y - 40 * u, 100 * u, 0.7);
     town(b, y - 8 * u, 110 * u, p.ridges[1], 0.2, 260 * u);
-    blocks(b);
+    if (b.city === 'london') {
+      town(b, y - 4 * u, 120 * u, p.ridges[2], 0.3, 90 * u);
+      clockTower(b, mid);
+    } else {
+      blocks(b);
+    }
     town(b, y, 32 * u, p.ridges[2], 0.35);
     water(b);
     bridge(b, mid + 260 * u, w + 20);
@@ -847,7 +887,7 @@ export function paintScene(canvas: HTMLCanvasElement, cityKey: string, width: nu
   const name = sceneOf(cityKey);
   const seed = seedOf(cityKey);
   const tile = framing === 'tile';
-  const u = tile ? Math.min(height / 660, width / 520) : Math.min(height / 880, width / 760);
+  const u = tile ? Math.min(height / 640, width / 500) : Math.min(height / 880, width / 760);
   const [at, sunSide] = PLACE[name];
   const mid = tile || width < height ? width / 2 : width * at;
   const brush: Brush = {
@@ -855,13 +895,20 @@ export function paintScene(canvas: HTMLCanvasElement, cityKey: string, width: nu
     w: width,
     h: height,
     u,
-    horizon: height * (tile ? 0.72 : 0.67),
+    horizon: height * (tile ? 0.66 : 0.67),
     mid,
     sunX: mid + sunSide * Math.min(330 * u, width * 0.3),
     p: PALETTES[name],
     chance: random(seed),
     tex: noise(seed),
+    tile,
+    city: cityKey,
   };
+  // Another view of the same kind of place.
+  if (cityKey === 'kyoto') {
+    c.translate(width, 0);
+    c.scale(-1, 1);
+  }
   sky(brush);
   birds(brush, mid - sunSide * 260 * u, brush.horizon - 400 * u);
   PAINT[name](brush);

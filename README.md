@@ -272,3 +272,12 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 - Pictures: [Unsplash](https://unsplash.com), and [Wikimedia Commons](https://commons.wikimedia.org) with the author and licence beside each.
 - Fonts: Urbanist, Gilda Display, Noto Sans Devanagari and Noto Serif Devanagari, under the [SIL Open Font License](https://openfontlicense.org), served by the site itself from their [Fontsource](https://fontsource.org) packages.
 - The drawings of places and the globe's outlines of the land were made for this site. They decorate and are not maps.
+
+## Your own photos
+
+The site paints its own pictures of cities. To show photographs instead, add files named after the city (`webp`, `avif`, `jpg` or `png`) and build again. Use only pictures you have the right to use.
+
+| File | Shown |
+| --- | --- |
+| `public/hero/rome.webp`, `tokyo.webp`, `paris.webp` | The first screen of the landing page, about 2400×1600 |
+| `public/cities/<city-key>.webp` | City cards and city pages, about 1200×1500 |

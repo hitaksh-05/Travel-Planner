@@ -8,7 +8,7 @@ test('the turning globe, the map and the charts work under the policy', async ({
   await open(page, '/');
   // It is loaded only once it is near the screen.
   await page.locator('.globe-section').scrollIntoViewIfNeeded();
-  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.globe-section canvas')).toBeVisible({ timeout: 30_000 });
 
   await haveAccount(page, db, 'Paula Policy');
   const { id } = await haveTrip(page);

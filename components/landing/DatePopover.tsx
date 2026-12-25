@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addDays, type DateStr } from '@/lib/domain/dates';
 import type { DateRange } from '@/lib/domain/tripLinks';
 
@@ -31,6 +31,12 @@ export function DatePopover({ today, range, onPick, onClose }: CalendarProps) {
   const [focused, setFocused] = useState<DateStr>(range.start || today);
   const box = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(true);
+  // It drops down from the bar, or rises where the window has no room below.
+  useLayoutEffect(() => {
+    const element = box.current!;
+    const room = window.innerHeight - element.parentElement!.getBoundingClientRect().bottom;
+    element.toggleAttribute('data-up', room < element.offsetHeight + 16);
+  }, []);
   const format = (options: Intl.DateTimeFormatOptions, day: DateStr) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(day));
 
