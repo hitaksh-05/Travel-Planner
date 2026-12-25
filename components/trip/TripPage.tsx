@@ -17,6 +17,7 @@ import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
 import type { Partners } from '@/lib/domain/booking';
 import type { Me, TripView } from '@/lib/domain/types';
 import { Header } from './Header';
+import { Offline } from './Offline';
 import { Overview } from './Overview';
 import { Saving } from './Saving';
 import { tabPage } from './tabPage';
@@ -71,10 +72,11 @@ export function TripPage({ id, assistant = false, partners }: { id: string; assi
   }, [gone, id]);
   if (gone) return <NotFoundPage />;
   if (!trip || !me) return <Page>{error ? <LoadError error={error} retry={retry} /> : <Loading />}</Page>;
-  return <Loaded me={me} trip={edit.show(trip)} edit={edit} assistant={assistant} partners={partners} />;
+  return <Loaded server={trip} me={me} trip={edit.show(trip)} edit={edit} assistant={assistant} partners={partners} />;
 }
 
-function Loaded({ assistant, ...props }: TabProps & { assistant: boolean }) {
+/** `server`: the trip without the edits that are still being saved. */
+function Loaded({ assistant, server, ...props }: TabProps & { assistant: boolean; server: TripView }) {
   const t = useTranslations('trip');
   const { trip, edit } = props;
   const asked = useSearchParams().get('tab');
@@ -98,9 +100,11 @@ function Loaded({ assistant, ...props }: TabProps & { assistant: boolean }) {
         />
         {!canEdit(trip) && <p className="text-sm text-[var(--text-muted)]">{t('viewing')}</p>}
         <Saving edit={edit} />
-        <Suspense key={current} fallback={<Loading />}>
-          <Content {...props} />
-        </Suspense>
+        <Offline trip={server} userId={props.me.id}>
+          <Suspense key={current} fallback={<Loading />}>
+            <Content {...props} />
+          </Suspense>
+        </Offline>
       </Page>
       <Suspense>{edit.confirm && <ConfirmEdit details={edit.confirm} trip={trip} edit={edit} />}</Suspense>
     </>

@@ -260,6 +260,16 @@
       "note": "Les liens de réservation et de recherche ouvrent d’autres sites. Seuls les noms de villes, les dates et le nombre de voyageurs y sont transmis. Rien n’est réservé ici.",
       "earns": "Ce site peut toucher une commission si vous réservez après avoir utilisé ces liens. <a>Comment fonctionnent ces liens</a>",
       "title": "Réserver sur d’autres sites"
+    },
+    "offline": {
+      "banner": "Vous êtes hors ligne. Ce voyage ne peut pas être modifié.",
+      "saved": "Enregistré sur cet appareil : {when}.",
+      "travel": "Trajets",
+      "expenses": "Dépenses",
+      "unscheduled": "{city} : jour pas encore choisi",
+      "total": "Total estimé : {amount}",
+      "person": "{amount} par personne",
+      "group": "{amount} pour le groupe"
     }
   }
 }

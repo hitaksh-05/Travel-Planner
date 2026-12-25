@@ -1,10 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from '@/components/trips/Dashboard';
 import * as navigate from '@/lib/client/navigate';
 import { claim, readSaved, saveTrip } from '@/lib/client/offline';
 import { fakeServer, ME, refused, show } from '@/lib/client/testing';
+import { testActivity, testTrip } from '@/lib/client/testTrip';
 import { TripPage } from './TripPage';
 
 const copy = (id: string) => ({ id, title: `Trip ${id}`, summary: [], sections: [] });
@@ -53,5 +54,44 @@ describe('copies of trips on the device', () => {
     show(<Header landing={false} />);
     await userEvent.click((await screen.findAllByRole('button', { name: 'Log out' }))[0]);
     await waitFor(() => expect(readSaved()).toEqual({ user: null, trips: [] }));
+  });
+});
+
+describe('an open trip', () => {
+  const trip = testTrip(
+    [['rome', 'Rome', 3, [
+      testActivity('walk', 'Walk', { startTime: '09:30', costMinor: 1250, note: 'Good shoes' }),
+      testActivity('tour', 'Tour', { costMinor: null }),
+      testActivity('later', 'Later', { dayOffset: null, costMinor: 500 }),
+    ]]],
+    { shareKey: 'secret-share-key', isPublic: true },
+  );
+  const open = async () => {
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {} });
+    window.history.replaceState(null, '', '/trips/t1');
+    fakeServer({ 'GET /api/v1/trips/t1': () => trip }, ME);
+    show(<TripPage id="t1" />);
+    await screen.findByRole('heading', { level: 1, name: 'Spring' });
+  };
+
+  it('is kept on the device with only what is read offline', async () => {
+    await open();
+    await waitFor(() => expect(ids()[0]).toBe('t1'));
+    const kept = JSON.stringify(readSaved().trips[0]);
+    for (const text of ['Spring', 'Rome', '09:30 Walk', '€12.50 per person', 'Good shoes', 'Later']) expect(kept).toContain(text);
+    expect(kept).not.toContain('secret-share-key');
+    expect(kept).not.toContain('€0');
+  });
+
+  it('cannot be changed without a connection, and says when it was saved', async () => {
+    await open();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event('offline')));
+    expect(screen.getByText(/You are offline/)).toHaveTextContent(/Saved on this device/);
+    for (const control of screen.getByRole('group').querySelectorAll('button, input, select, textarea')) expect(control).toBeDisabled();
+    online.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(screen.queryByText(/You are offline/)).toBeNull();
+    expect(screen.getByRole('group')).toBeEnabled();
   });
 });

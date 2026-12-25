@@ -260,6 +260,16 @@
       "note": "Los enlaces de reserva y búsqueda abren otros sitios. Solo se pasan nombres de ciudades, fechas y número de viajeros. Aquí no se reserva nada.",
       "earns": "Este sitio puede ganar una comisión si reservas tras usar estos enlaces. <a>Cómo funcionan estos enlaces</a>",
       "title": "Reservar en otros sitios"
+    },
+    "offline": {
+      "banner": "No tienes conexión. No se puede cambiar este viaje.",
+      "saved": "Guardado en este dispositivo: {when}.",
+      "travel": "Trayectos",
+      "expenses": "Gastos",
+      "unscheduled": "{city}: sin día asignado",
+      "total": "Total estimado: {amount}",
+      "person": "{amount} por persona",
+      "group": "{amount} para el grupo"
     }
   }
 }

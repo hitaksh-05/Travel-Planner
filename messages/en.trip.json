@@ -260,6 +260,16 @@
       "note": "The booking and search links open other sites. Only town names, dates and the number of travellers are passed on in them. Nothing is booked here.",
       "earns": "This site may earn a commission if you book after using these links. <a>How these links work</a>",
       "title": "Book on other sites"
+    },
+    "offline": {
+      "banner": "You are offline. Changes to this trip are switched off.",
+      "saved": "Saved on this device {when}.",
+      "travel": "Travel",
+      "expenses": "Expenses",
+      "unscheduled": "{city}: no day yet",
+      "total": "Estimated total: {amount}",
+      "person": "{amount} per person",
+      "group": "{amount} for the group"
     }
   }
 }
