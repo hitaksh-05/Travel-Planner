@@ -7,7 +7,7 @@ import type { Db } from '../db/client';
 import { activities, cities, dismissedFindings, tripMembers } from '../db/schema';
 import { testDb } from '../testing';
 import { addUsers, parisAndRome, tripApi, type TripApi } from '../trips/testTrips';
-import { publicHolidays } from './holidays';
+import { lacksHolidays, publicHolidays } from './holidays';
 
 describe('public holidays', () => {
   it('knows those of a whole country, in English', () => {
@@ -27,6 +27,11 @@ describe('public holidays', () => {
     expect(publicHolidays('IQ', '2027-01-01', '2027-12-31')).toBeNull();
     expect(publicHolidays('??', '2027-01-01', '2027-12-31')).toBeNull();
   });
+});
+
+it('knows the countries whose list leaves out holidays', () => {
+  expect(['IN', 'TH', 'FJ', 'GY', 'PH'].filter((code) => !lacksHolidays(code))).toEqual([]);
+  expect(['IT', 'FR', 'SG', 'LK'].filter(lacksHolidays)).toEqual([]);
 });
 
 describe('checking a trip', () => {
@@ -61,6 +66,12 @@ describe('checking a trip', () => {
     const { findings, notChecked } = await check();
     expect(findings[0]).toMatchObject({ code: 'closed', level: 'problem', name: place.name, dismissed: false });
     expect(notChecked).toMatchObject({ hours: 0, holidays: [] });
+  });
+
+  it('does not call the holidays of a country checked if its list is incomplete', async () => {
+    expect((await check()).notChecked).toMatchObject({ holidays: [], incompleteHolidays: [] });
+    await db.update(cities).set({ countryCode: 'IN', countryName: 'India' }).where(eq(cities.key, 'rome'));
+    expect((await check()).notChecked).toMatchObject({ holidays: [], incompleteHolidays: ['India'] });
   });
 
   it('dismisses a finding for the trip, and brings it back', async () => {

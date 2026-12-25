@@ -18,7 +18,7 @@ const TRIP = testTrip([
 
 /** As the server would answer. */
 function check(trip: TripView, dismissed: string[] = [], hours = new Map<string, string>()): TripCheck {
-  const { findings, notChecked } = checkTrip(trip, { hours, holidays: new Map([['IT', [{ date: '2027-03-03', name: 'Feast' }]]]) });
+  const { findings, notChecked } = checkTrip(trip, { hours, holidays: new Map([['IT', [{ date: '2027-03-03', name: 'Feast' }]]]), incompleteHolidays: new Set() });
   return { findings: findings.map((finding) => ({ ...finding, dismissed: dismissed.includes(finding.key) })), notChecked };
 }
 
@@ -65,6 +65,23 @@ describe('the check of a trip', () => {
     expect(scope.getByText('Days in the Schengen area')).toBeInTheDocument();
     expect(scope.getByText(/Opening hours of 4 planned activities: unknown/)).toBeInTheDocument();
     expect(scope.getByText('Visas and entry rules')).toBeInTheDocument();
+  });
+
+  it('does not call a trip clean when its problems and warnings are only dismissed', async () => {
+    const all = check(TRIP).findings.filter(({ level }) => level !== 'note').map(({ key }) => key);
+    await open({ [`GET ${BASE}/check`]: () => check(TRIP, all) });
+    expect(screen.queryByText(/nothing that stands in the way/)).toBeNull();
+    expect(screen.getByText(/1 problem and 1 warning were dismissed and are listed at the end/)).toBeInTheDocument();
+  });
+
+  it('says that holidays are only partly checked', async () => {
+    const some = check(TRIP);
+    const notChecked = { ...some.notChecked, incompleteHolidays: ['India', 'Thailand'] };
+    await open({ [`GET ${BASE}/check`]: () => ({ ...some, notChecked }) });
+    const scope = within(screen.getByRole('region', { name: 'What was checked' }));
+    expect(scope.getByText('National public holidays, except in the countries listed as not checked')).toBeInTheDocument();
+    expect(scope.queryByText('National public holidays')).toBeNull();
+    expect(scope.getByText(/Some public holidays in India, Thailand: our list is incomplete/)).toBeInTheDocument();
   });
 
   it('dismisses a finding, and shows it again', async () => {

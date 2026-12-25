@@ -5,7 +5,7 @@ import { badInput } from '../http';
 import { mutateTrip, requireTrip } from '../trips/mutate';
 import type { Dismissal } from '../trips/schemas';
 import { loadTripView, readTogether } from '../trips/view';
-import { publicHolidays } from './holidays';
+import { lacksHolidays, publicHolidays } from './holidays';
 import { addDismissed, deleteDismissed, findDismissed, findOpeningHours } from './queries';
 
 /** What may go wrong on a trip, for its members. It asks no other service. */
@@ -33,5 +33,6 @@ async function check(tx: Tx, trip: TripView) {
     const known = publicHolidays(countryCode, trip.startDate, trip.endDate);
     if (known) holidays.set(countryCode, known);
   }
-  return checkTrip(trip, { hours: await findOpeningHours(tx, trip.id), holidays });
+  const incompleteHolidays = new Set([...holidays.keys()].filter(lacksHolidays));
+  return checkTrip(trip, { hours: await findOpeningHours(tx, trip.id), holidays, incompleteHolidays });
 }

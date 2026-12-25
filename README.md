@@ -239,6 +239,6 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 - Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Towns: [GeoNames](https://www.geonames.org), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, with costs added. `scripts/buildTowns.ts` makes the file.
 - Places to visit: Powered by [Geoapify](https://www.geoapify.com/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
-- Public holidays: [date-holidays](https://github.com/commenthol/date-holidays), data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Update the package now and then, because holidays change. The countries of the Schengen area are listed in `lib/domain/check.ts`.
+- Public holidays: [date-holidays](https://github.com/commenthol/date-holidays), data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Update the package now and then, because holidays change, and look again at the countries that `lib/server/check/holidays.ts` calls incomplete. The countries of the Schengen area are listed in `lib/domain/check.ts`.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
 - Pictures: [Unsplash](https://unsplash.com), and [Wikimedia Commons](https://commons.wikimedia.org) with the author and licence beside each.

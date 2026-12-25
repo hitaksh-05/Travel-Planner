@@ -2,6 +2,7 @@
   "tripCheck": {
     "title": "Will this trip work?",
     "clean": "We found nothing that stands in the way of this trip. See below what was checked and what was not.",
+    "onlyDismissed": "Nothing new to look at, but that does not mean that all is well. {problems} and {warnings} were dismissed and are listed at the end.",
     "problems": "{count, plural, one {# problem} other {# problems}}",
     "warnings": "{count, plural, one {# warning} other {# warnings}}",
     "summary": "{problems} and {warnings}. Start at the top.",
@@ -60,6 +61,7 @@
         "clashes": "Plans that overlap, or are before arriving or after leaving",
         "hours": "Opening hours, where they are known",
         "holidays": "National public holidays",
+        "someHolidays": "National public holidays, except in the countries listed as not checked",
         "travel": "Times and length of travel between cities",
         "unplanned": "Nights, days and cities without plans",
         "budget": "Target budget and missing prices",
@@ -68,6 +70,7 @@
       "hours": "{count, plural, one {Opening hours of # planned activity} other {Opening hours of # planned activities}}: unknown, hard to read, or on a public holiday",
       "durations": "{count, plural, one {# planned activity without a duration, which counts} other {# planned activities without a duration, which count}} as no time",
       "holidays": "Public holidays in {countries}",
+      "incompleteHolidays": "Some public holidays in {countries}: our list is incomplete",
       "always": {
         "regions": "Public holidays of single states or regions. Dates that follow the moon can move by a day.",
         "entry": "Visas and entry rules",

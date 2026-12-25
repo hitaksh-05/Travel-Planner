@@ -63,6 +63,8 @@ export interface NotChecked {
   durations: number;
   /** Countries whose public holidays are unknown. */
   holidays: string[];
+  /** Countries of which only some public holidays are known. */
+  incompleteHolidays: string[];
 }
 
 export interface TripCheck {
@@ -81,6 +83,8 @@ export interface CheckFacts {
   hours: Map<string, string>;
   /** By country code. A country that is missing is unknown. */
   holidays: Map<string, Holiday[]>;
+  /** The codes of countries in `holidays` that are known to have more. */
+  incompleteHolidays: Set<string>;
 }
 
 const DAY_MIN = 24 * 60;
@@ -126,6 +130,9 @@ export function checkTrip(trip: TripView, facts: CheckFacts): { findings: Findin
       hours: hours.unknown,
       durations: onDays(trip).filter(({ activity }) => activity.durationMin === null).length,
       holidays: countriesOf(trip).flatMap(({ countryCode, countryName }) => (known.has(countryCode) ? [] : [countryName])),
+      incompleteHolidays: countriesOf(trip).flatMap(({ countryCode, countryName }) =>
+        known.has(countryCode) && facts.incompleteHolidays.has(countryCode) ? [countryName] : [],
+      ),
     },
   };
 }

@@ -66,16 +66,21 @@ function Result({ check: { findings, notChecked }, ...props }: TabProps & { chec
   const dismissed = findings.filter((finding) => finding.dismissed);
   const entry = open.filter(({ code }) => code === 'entry');
   const listed = open.filter(({ code }) => code !== 'entry');
-  const count = (wanted: FindingLevel) => listed.filter(({ level }) => level === wanted).length;
-  const [problems, warnings] = [count('problem'), count('warning')];
+  const numbers = (of: Finding[]) => {
+    const count = (wanted: FindingLevel) => of.filter(({ level }) => level === wanted).length;
+    const [problems, warnings] = [count('problem'), count('warning')];
+    return {
+      total: problems + warnings,
+      texts: { problems: t('problems', { count: problems }), warnings: t('warnings', { count: warnings }) },
+    };
+  };
+  const [now, before] = [numbers(listed), numbers(dismissed)];
   const showsPlaces = findings.some(({ place }) => place?.kind === 'activity');
   return (
     <div className="space-y-8">
       <Panel title={t('title')}>
         <p className="text-sm text-[var(--text-secondary)]">
-          {problems + warnings === 0
-            ? t('clean')
-            : t('summary', { problems: t('problems', { count: problems }), warnings: t('warnings', { count: warnings }) })}
+          {now.total > 0 ? t('summary', now.texts) : before.total > 0 ? t('onlyDismissed', before.texts) : t('clean')}
         </p>
         {FINDING_LEVELS.map((level) => (
           <Findings key={level} {...props} title={t(`levels.${level}`)} findings={listed.filter((each) => each.level === level)} />
@@ -239,18 +244,20 @@ const CHECKED = ['days', 'clashes', 'hours', 'holidays', 'travel', 'unplanned', 
 const NEVER_CHECKED = ['regions', 'entry', 'events', 'routes'] as const;
 
 /** So that nobody takes an empty list for a promise. */
-function Scope({ notChecked: { hours, durations, holidays } }: { notChecked: NotChecked }) {
+function Scope({ notChecked: { hours, durations, holidays, incompleteHolidays } }: { notChecked: NotChecked }) {
   const t = useTranslations('tripCheck.scope');
   const credit = useTranslations('tripCheck');
   const missing = [
     hours > 0 && t('hours', { count: hours }),
     durations > 0 && t('durations', { count: durations }),
     holidays.length > 0 && t('holidays', { countries: holidays.join(', ') }),
+    incompleteHolidays.length > 0 && t('incompleteHolidays', { countries: incompleteHolidays.join(', ') }),
   ].filter((text) => text !== false);
+  const knowsHolidays = holidays.length + incompleteHolidays.length === 0;
   return (
     <Panel title={t('title')}>
       <div className="grid sm:grid-cols-2 gap-6 text-sm text-[var(--text-secondary)]">
-        <Texts title={t('yes')} texts={CHECKED.map((name) => t(`checked.${name}`))} />
+        <Texts title={t('yes')} texts={CHECKED.map((name) => t(`checked.${name === 'holidays' && !knowsHolidays ? 'someHolidays' : name}`))} />
         <Texts title={t('no')} texts={[...missing, ...NEVER_CHECKED.map((name) => t(`always.${name}`))]} />
       </div>
       <p className="text-xs text-[var(--text-muted)]">{credit.rich('holidayCredit', HOLIDAY_LINKS)}</p>

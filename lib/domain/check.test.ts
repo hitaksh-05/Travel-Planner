@@ -4,7 +4,7 @@ import { checkTrip, type CheckFacts, type FindingCode } from './check';
 import type { LegView } from './travel';
 import type { PlannedActivity, TripView } from './types';
 
-const facts = (more: Partial<CheckFacts> = {}): CheckFacts => ({ hours: new Map(), holidays: new Map([['IT', []]]), ...more });
+const facts = (more: Partial<CheckFacts> = {}): CheckFacts => ({ hours: new Map(), holidays: new Map([['IT', []]]), incompleteHolidays: new Set(), ...more });
 const find = (trip: TripView, code: FindingCode, more?: Partial<CheckFacts>) =>
   checkTrip(trip, facts(more)).findings.filter((finding) => finding.code === code);
 
@@ -162,10 +162,10 @@ describe('opening hours', () => {
 
   it('says what it could not check instead of guessing', () => {
     const hours = new Map([['a', 'Tu-Su 09:00-17:00'], ['b', 'when the bell rings']]);
-    const { findings, notChecked } = checkTrip(trip, { hours, holidays: new Map([['IT', [{ date: '2027-03-01', name: 'Feast' }]]]) });
+    const { findings, notChecked } = checkTrip(trip, facts({ hours, holidays: new Map([['IT', [{ date: '2027-03-01', name: 'Feast' }]]]) }));
     expect(findings.filter(({ code }) => code === 'closed')).toEqual([]);
-    expect(notChecked).toEqual({ hours: 2, durations: 1, holidays: [] });
-    expect(checkTrip(trip, { hours, holidays: new Map() }).notChecked.holidays).toEqual(['Italy']);
+    expect(notChecked).toEqual({ hours: 2, durations: 1, holidays: [], incompleteHolidays: [] });
+    expect(checkTrip(trip, facts({ hours, holidays: new Map() })).notChecked.holidays).toEqual(['Italy']);
   });
 });
 
@@ -232,8 +232,10 @@ describe('Schengen', () => {
     const trip = testTrip([['uk', 'London', 5], ['rome', 'Rome', 45], ['milan', 'Milan', 45], ['cairo', 'Cairo', 5]], { endDate: '2027-06-09' });
     trip.stops[0].city.countryCode = 'GB';
     trip.stops[3].city.countryCode = 'EG';
-    const days = (...changes: Partial<LegView>[]) =>
-      find({ ...trip, legs: trip.legs.map((leg, i) => ({ ...leg, ...changes[i] })) }, 'schengen')[0]?.days;
+    const days = (...changes: Partial<LegView>[]) => {
+      const [found] = find({ ...trip, legs: trip.legs.map((leg, i) => ({ ...leg, ...changes[i] })) }, 'schengen');
+      return found?.code === 'schengen' ? found.days : undefined;
+    };
     expect(days()).toBe(91);
     // Overnight into the area, inside it, and out of it a day later than planned.
     expect(days({ arrive: on('2027-03-07', '07:00') })).toBeUndefined();
@@ -246,6 +248,12 @@ it('gives each public holiday once, and a reminder of the entry rules for each c
   const holidays = new Map([['IT', [{ date: '2027-03-05', name: 'Feast' }, { date: '2027-03-11', name: 'Later' }]]]);
   expect(find(twoCities(), 'holiday', { holidays })).toMatchObject([{ name: 'Feast', key: 'holiday:IT:2027-03-05', place: { day: 4 } }]);
   expect(find(twoCities(), 'entry')).toMatchObject([{ key: 'entry:IT', country: 'Italy', level: 'note' }]);
+});
+
+it('still gives the holidays that are known if the list is incomplete, and says so', () => {
+  const more = { holidays: new Map([['IT', [{ date: '2027-03-05', name: 'Feast' }]]]), incompleteHolidays: new Set(['IT', 'FR']) };
+  expect(find(twoCities(), 'holiday', more)).toHaveLength(1);
+  expect(checkTrip(twoCities(), facts(more)).notChecked).toMatchObject({ holidays: [], incompleteHolidays: ['Italy'] });
 });
 
 it('puts the worst first, then goes by date', () => {

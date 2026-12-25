@@ -25,6 +25,21 @@ export function publicHolidays(countryCode: string, from: DateStr, to: DateStr):
 }
 
 /**
+ * Countries for which the list leaves out nationwide holidays, seen in December 2026. Look
+ * again when the package is updated. The names are examples of what is missing.
+ */
+const INCOMPLETE = new Set([
+  'IN', // Holi, Diwali, Eid
+  'TH', // Makha Bucha, Visakha Bucha, Asanha Bucha
+  'FJ', // Diwali
+  'GY', // Phagwah, Diwali
+  'PH', // All Saints' Day and other special days, which it does not count as public
+]);
+
+/** Whether `publicHolidays` is known to miss some in a country. */
+export const lacksHolidays = (countryCode: string): boolean => INCOMPLETE.has(countryCode);
+
+/**
  * How many days it touches. `date` is such as `2027-05-16 00:00:00 -0600`, where the
  * end says that it starts six hours before: on the evening before, which is not counted.
  */
