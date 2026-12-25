@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { endQueues } from './editQueues';
+import { forgetSaved } from './offline';
 
 /** `changed`: logged in, or details such as the confirmed address are different. */
 export type SessionNews = 'changed' | 'logged-out';
@@ -26,6 +27,8 @@ export function forgetPerson(client: QueryClient): void {
   // First, so that no edit is kept again after the storage is empty.
   endQueues(client);
   client.clear();
+  // Also stops later saves of this page.
+  forgetSaved();
   for (const storage of ['localStorage', 'sessionStorage'] as const) {
     try {
       window[storage].clear();

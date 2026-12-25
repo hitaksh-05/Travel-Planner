@@ -6,6 +6,7 @@ import { accountPage } from '@/lib/domain/pages';
 import type { Activity, City, CityPlaces, CostLevel, ItineraryDetail, ItinerarySummary, Me, PlacesStatus, TripSummary } from '@/lib/domain/types';
 import { api, ApiError } from './api';
 import { errorText } from './errorText';
+import { claim, forgetSaved, keepOnly } from './offline';
 import { currentPage, goTo } from './navigate';
 import { queryKeys } from './queryClient';
 import { tellOtherTabs } from './session';
@@ -72,10 +73,13 @@ export function useMe(): { me: Me | null | undefined; error: Error | null; retry
     queryKey: queryKeys.me,
     queryFn: async ({ signal }) => {
       try {
-        return await api<Me>('GET', '/api/v1/me', undefined, signal);
+        const me = await api<Me>('GET', '/api/v1/me', undefined, signal);
+        claim(me.id);
+        return me;
       } catch (failure) {
-        if (failure instanceof ApiError && failure.code === 'LOGIN_REQUIRED') return null;
-        throw failure;
+        if (!(failure instanceof ApiError && failure.code === 'LOGIN_REQUIRED')) throw failure;
+        forgetSaved();
+        return null;
       }
     },
   });
@@ -131,7 +135,16 @@ export function useSettled(text: string): string {
 }
 
 /** The person's own trips, soonest first. */
-export const useTrips = (q?: string): LoadedList<TripSummary[]> => useList(queryKeys.trips, '/api/v1/trips', { q });
+export function useTrips(q?: string): LoadedList<TripSummary[]> {
+  const list = useList<TripSummary>(queryKeys.trips, '/api/v1/trips', { q });
+  const { me } = useMe();
+  // The full list says which trips are still the person's, so copies of others go.
+  const all = !q?.trim() && !list.updating ? list.data : undefined;
+  useEffect(() => {
+    if (me && all) keepOnly(me.id, all.map(({ id }) => id));
+  }, [me, all]);
+  return list;
+}
 
 export const useCities = (filters: { q?: string; region?: string; costLevel?: CostLevel } = {}): LoadedList<City[]> =>
   useList(queryKeys.cities, '/api/v1/cities', filters);

@@ -3,13 +3,14 @@
 import { CalendarDays, ClipboardCheck, Compass, Map, MapPin, MessageCircle, Share2, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { NotFoundPage } from '@/components/shell/NotFoundPage';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { Page } from '@/components/ui/Page';
 import { Tabs } from '@/components/ui/Tabs';
 import { ApiError } from '@/lib/client/api';
 import { canEdit } from '@/lib/client/access';
+import { removeSaved } from '@/lib/client/offline';
 import { useMe } from '@/lib/client/queries';
 import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
@@ -64,7 +65,11 @@ export function TripPage({ id, assistant = false, partners }: { id: string; assi
   const { trip, error, retry } = useTrip(id);
   const { me } = useMe();
   const edit = useTripEdit(id);
-  if (error instanceof ApiError && error.code === 'NOT_FOUND') return <NotFoundPage />;
+  const gone = error instanceof ApiError && error.code === 'NOT_FOUND';
+  useEffect(() => {
+    if (gone) removeSaved(id);
+  }, [gone, id]);
+  if (gone) return <NotFoundPage />;
   if (!trip || !me) return <Page>{error ? <LoadError error={error} retry={retry} /> : <Loading />}</Page>;
   return <Loaded me={me} trip={edit.show(trip)} edit={edit} assistant={assistant} partners={partners} />;
 }

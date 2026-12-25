@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api';
+import { forgetSaved } from './offline';
 
 /** Where query results are kept. To load all trips again: `invalidateQueries({ queryKey: queryKeys.trips })`. */
 export const queryKeys = {
@@ -23,7 +24,9 @@ function mayRetry(failures: number, error: Error): boolean {
 export function createQueryClient(): QueryClient {
   // The session ended, whichever request finds out first.
   const onError = (error: Error) => {
-    if (error instanceof ApiError && error.code === 'LOGIN_REQUIRED') client.setQueryData(queryKeys.me, null);
+    if (!(error instanceof ApiError && error.code === 'LOGIN_REQUIRED')) return;
+    forgetSaved();
+    client.setQueryData(queryKeys.me, null);
   };
   const client = new QueryClient({
     queryCache: new QueryCache({ onError }),
