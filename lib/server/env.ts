@@ -8,6 +8,11 @@ const productionOnly = {
   SMTP_PASS: text,
   CRON_SECRET: text,
 };
+/** Its key is sent there, so only over HTTPS, or to this computer. */
+const providerAddress = z.url({ protocol: /^https?$/ }).refine((address) => {
+  const { protocol, hostname } = new URL(address);
+  return protocol === 'https:' || ['localhost', '127.0.0.1'].includes(hostname);
+});
 const common = z.object({
   DATABASE_URL: text,
   /** The certificate of the database's own authority, for hosts such as Supabase that use one. */
@@ -21,12 +26,32 @@ const common = z.object({
   SENTRY_DSN: text.optional(),
   /** For places to visit. Without it, cities only have the activities that are saved already. */
   GEOAPIFY_API_KEY: text.optional(),
+  /** For the trip assistant, which is not shown without a key. Any service with the usual chat completions address. */
+  ASSISTANT_BASE_URL: providerAddress.optional(),
+  ASSISTANT_API_KEY: text.optional(),
+  ASSISTANT_MODEL: text.optional(),
+  /** Asked when the first one fails. */
+  ASSISTANT_FALLBACK_BASE_URL: providerAddress.optional(),
+  ASSISTANT_FALLBACK_API_KEY: text.optional(),
+  ASSISTANT_FALLBACK_MODEL: text.optional(),
+  /** Messages of all people together. */
+  ASSISTANT_DAILY_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
   /** Set by Vercel: the addresses of this deployment, without `https://`. */
   VERCEL_URL: text.optional(),
   VERCEL_BRANCH_URL: text.optional(),
 });
-const developmentSchema = common.extend(z.object(productionOnly).partial().shape);
-const productionSchema = common.extend(productionOnly);
+
+/** A key is no use without its address and model. */
+function checkAssistant(values: z.infer<typeof common>, ctx: z.RefinementCtx): void {
+  for (const each of ['ASSISTANT', 'ASSISTANT_FALLBACK'] as const) {
+    if (!values[`${each}_API_KEY`]) continue;
+    for (const name of [`${each}_BASE_URL`, `${each}_MODEL`] as const) {
+      if (!values[name]) ctx.addIssue({ code: 'custom', path: [name] });
+    }
+  }
+}
+const developmentSchema = common.extend(z.object(productionOnly).partial().shape).superRefine(checkAssistant);
+const productionSchema = common.extend(productionOnly).superRefine(checkAssistant);
 
 export type Env = z.infer<typeof developmentSchema>;
 

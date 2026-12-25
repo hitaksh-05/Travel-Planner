@@ -39,6 +39,23 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...production, GEOAPIFY_API_KEY: '' }).GEOAPIFY_API_KEY).toBeUndefined();
   });
 
+  it('does without the trip assistant, but not with half of its settings', () => {
+    const all = { ASSISTANT_BASE_URL: 'https://chat.example.test/v1', ASSISTANT_API_KEY: 'not-a-key', ASSISTANT_MODEL: 'some-model' };
+    expect(loadEnv({ ...production, ASSISTANT_API_KEY: '', ASSISTANT_MODEL: 'some-model' }).ASSISTANT_API_KEY).toBeUndefined();
+    expect(loadEnv({ ...production, ...all })).toMatchObject(all);
+    expect(failure({ ...base, ...all, ASSISTANT_MODEL: '' })).toContain('Missing environment variables: ASSISTANT_MODEL.');
+    expect(failure({ ...base, ASSISTANT_FALLBACK_API_KEY: 'x' })).toContain('ASSISTANT_FALLBACK_BASE_URL, ASSISTANT_FALLBACK_MODEL');
+    expect(loadEnv({ ...base, ASSISTANT_DAILY_LIMIT: '50' }).ASSISTANT_DAILY_LIMIT).toBe(50);
+    expect(failure({ ...base, ASSISTANT_DAILY_LIMIT: 'many' })).toContain('ASSISTANT_DAILY_LIMIT');
+  });
+
+  it('sends the key of the assistant only over a safe connection', () => {
+    const set = (ASSISTANT_BASE_URL: string) => ({ ...base, ASSISTANT_BASE_URL });
+    expect(failure(set('http://chat.example.test/v1'))).toContain('ASSISTANT_BASE_URL');
+    expect(failure(set('http://localhost.example.test/v1'))).toContain('ASSISTANT_BASE_URL');
+    expect(loadEnv(set('http://localhost:11434/v1')).ASSISTANT_BASE_URL).toBeDefined();
+  });
+
   it('counts an empty value as missing', () => {
     expect(failure({ ...base, AUTH_SECRET: '' })).toContain('AUTH_SECRET');
   });
