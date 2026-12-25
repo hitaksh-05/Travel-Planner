@@ -24,12 +24,14 @@ export function Painting({ cityKey, framing = 'tile', className = '' }: { cityKe
       clearTimeout(timer);
       // A change of size waits until it has settled.
       timer = window.setTimeout(async () => {
-        const { paintScene } = await import('./paint/scenes');
+        // Without a connection the painter may not be there; the plain sky stays.
+        const painter = await import('./paint/scenes').catch(() => null);
+        if (!painter) return;
         const { offsetWidth: width, offsetHeight: height } = element;
         const size = `${width}x${height}`;
         if (gone || !width || !height || size === painted) return;
         painted = size;
-        paintScene(element, cityKey, width, height, framing);
+        painter.paintScene(element, cityKey, width, height, framing);
       }, painted ? 250 : 0);
     };
     const seen = new IntersectionObserver(
@@ -60,8 +62,8 @@ export function CloudBank({ seed, className }: { seed: number; className: string
     if (!canPaint()) return;
     let gone = false;
     const timer = setTimeout(async () => {
-      const { paintCloudBank } = await import('./paint/clouds');
-      if (!gone) paintCloudBank(canvas.current!, seed);
+      const painter = await import('./paint/clouds').catch(() => null);
+      if (!gone) painter?.paintCloudBank(canvas.current!, seed);
     }, 30);
     return () => {
       gone = true;
