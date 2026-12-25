@@ -138,5 +138,5 @@ async function findTown({ town, countryCode }: { town: string; countryCode: stri
   // Without a word to search for, it would be the most popular city.
   if ([...q.replace(/[\s.,]/g, '')].length < 2) return null;
   const city = (await findCities({ q })).find((each) => each.countryCode === countryCode);
-  return city ? { key: city.key, name: city.name, admin: city.admin, countryName: city.countryName } : null;
+  return city ? { key: city.key, name: city.name, admin: city.admin, countryName: city.countryName, countryCode: city.countryCode } : null;
 }

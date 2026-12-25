@@ -1,10 +1,10 @@
-import { createTranslator, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Field, SelectField, TextField } from '@/components/ui/Field';
 import { moneyInput, parseMoneyInput } from '@/lib/client/format';
 import { FieldProblem } from '@/lib/client/useForm';
 import type { InCurrency } from '@/lib/client/useTripForm';
 import { ACTIVITY_CATEGORIES, type PlannedActivity } from '@/lib/domain/types';
-import trips from '@/messages/en.trips.json';
+import { translator } from '@/lib/client/texts';
 
 /** An activity's details, as typed. */
 export interface ActivityValues {
@@ -34,13 +34,12 @@ export function activityValues(activity: PlannedActivity, currency: string): Act
   };
 }
 
-const text = createTranslator({ locale: 'en', messages: trips, namespace: 'newTrip.fields' });
 
 /** The details as the server takes them. Throws a `FieldProblem` for a cost that is no amount. */
 export function readActivityValues({ duration, cost, startTime, currency, ...rest }: ActivityValues & InCurrency) {
   const isKnown = cost.trim() !== '';
   const costMinor = isKnown ? parseMoneyInput(cost, currency) : null;
-  if (isKnown && costMinor === null) throw new FieldProblem({ costMinor: text('targetWrong') });
+  if (isKnown && costMinor === null) throw new FieldProblem({ costMinor: translator('newTrip.fields')('targetWrong') });
   return { ...rest, startTime: startTime || null, durationMin: duration === '' ? null : Number(duration), costMinor };
 }
 

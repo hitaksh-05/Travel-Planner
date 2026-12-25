@@ -1,11 +1,10 @@
-import { createTranslator } from 'next-intl';
-import en from '@/messages/en.json';
+import type en from '@/messages/en.json';
 import { ApiError } from './api';
-
-const t = createTranslator({ locale: 'en', messages: en, namespace: 'errors' });
+import { translator } from './texts';
 
 /** What went wrong, for the person using the site. Never shows the text of an unexpected error. */
 export function errorText(error: unknown): string {
+  const t = translator('errors');
   if (!(error instanceof ApiError)) return t('codes.INTERNAL');
   const { code, ref } = error;
   const { retryAfterSec, max } = (error.details ?? {}) as { retryAfterSec?: number; max?: number };
@@ -61,6 +60,7 @@ export const problemText = (error: unknown): string => Object.values(fieldErrors
 function issueText(path: string, code: string): string {
   // In a list, such as `days.0.title`, the last part is the field.
   const own = FIELD_ISSUES[path.slice(path.lastIndexOf('.') + 1)];
-  const issue = own?.[code] ?? own?.['*'] ?? (Object.hasOwn(en.errors.issues, code) ? (code as Issue) : 'other');
+  const t = translator('errors');
+  const issue = own?.[code] ?? own?.['*'] ?? (t.has(`issues.${code as Issue}`) ? (code as Issue) : 'other');
   return t(`issues.${issue}`);
 }

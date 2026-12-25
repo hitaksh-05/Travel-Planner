@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { AddTexts } from '@/components/texts/AddTexts';
 import { Link2, LogOut, UserMinus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -10,13 +9,12 @@ import { SelectField, TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { useStatus } from '@/components/ui/Status';
 import { problemText } from '@/lib/client/errorText';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { goTo } from '@/lib/client/navigate';
 import { tripKey } from '@/lib/client/queryClient';
 import { useForm } from '@/lib/client/useForm';
 import { useTripPart, type TripPart } from '@/lib/client/useTripPart';
 import type { GuestRole, TripGroup } from '@/lib/domain/types';
-import group from '@/messages/en.group.json';
 import { CopyLink } from './CopyLink';
 import { Ideas } from './Ideas';
 import { MyBudget } from './MyBudget';
@@ -40,7 +38,7 @@ export function Group(props: TabProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count]);
   return (
-    <AddTexts texts={group}>
+    <>
       <div className="space-y-8">
         <WhenLoaded of={part.loaded}>
           {(group) => (
@@ -53,7 +51,7 @@ export function Group(props: TabProps) {
         <Ideas {...props} />
         <MyBudget trip={trip} />
       </div>
-    </AddTexts>
+    </>
   );
 }
 
@@ -149,6 +147,7 @@ function Members({ me, trip, group, part }: PartProps) {
 }
 
 function Invite({ me, group, part }: PartProps) {
+  const { formatDate } = useFormats();
   const t = useTranslations('group.invite');
   const showStatus = useStatus();
   const [role, setRole] = useState<GuestRole>('editor');

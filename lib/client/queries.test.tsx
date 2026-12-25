@@ -2,12 +2,11 @@ import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Providers } from '@/components/shell/Providers';
 import * as navigate from './navigate';
 import { useCities, useGet, useItineraries, useMe, useSend, useToggleSaved, useTrips } from './queries';
-import { fakeServer, ME, refused, sentTo, show } from './testing';
+import { fakeServer, ME, refused, sentTo, show, TestProviders } from './testing';
 
-const wrapper = ({ children }: { children: ReactNode }) => <Providers>{children}</Providers>;
+const wrapper = ({ children }: { children: ReactNode }) => <TestProviders>{children}</TestProviders>;
 const use = <T,>(hook: () => T) => renderHook(hook, { wrapper }).result;
 
 describe('useMe', () => {

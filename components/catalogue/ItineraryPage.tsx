@@ -8,7 +8,7 @@ import { NotFoundPage } from '@/components/shell/NotFoundPage';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { MORE_LINK, Page, PageTitle } from '@/components/ui/Page';
 import { ApiError } from '@/lib/client/api';
-import { formatRupees } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useItinerary } from '@/lib/client/queries';
 import type { ItineraryDay, ItineraryDetail } from '@/lib/domain/types';
 import { Cover } from './Cover';
@@ -71,6 +71,7 @@ function Detail({ itinerary }: { itinerary: ItineraryDetail }) {
 }
 
 function Hero({ itinerary }: { itinerary: ItineraryDetail }) {
+  const { formatRupees } = useFormats();
   const t = useTranslations('itineraries');
   const common = useTranslations('common');
   const { key, title, dayCount } = itinerary;
@@ -102,6 +103,7 @@ function Hero({ itinerary }: { itinerary: ItineraryDetail }) {
 }
 
 function Day({ day }: { day: ItineraryDay }) {
+  const { formatRupees } = useFormats();
   const t = useTranslations('itineraries.detail');
   return (
     <li className="group relative pl-10 pb-8 last:pb-0">
@@ -140,6 +142,7 @@ function Day({ day }: { day: ItineraryDay }) {
 const COSTS = ['accommodation', 'food', 'localTransport', 'intercityTransport', 'activities', 'miscellaneous'] as const;
 
 function Costs({ itinerary: { costBreakdown, guidePriceInr } }: { itinerary: ItineraryDetail }) {
+  const { formatRupees } = useFormats();
   const t = useTranslations('itineraries.detail');
   return (
     <section aria-labelledby="guide-price" className="panel space-y-3">

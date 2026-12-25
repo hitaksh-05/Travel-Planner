@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { LOCALES } from './lib/domain/locale';
 import { securityHeaders } from './lib/server/securityHeaders';
 
 const { SENTRY_DSN, NODE_ENV } = process.env;
@@ -27,7 +28,7 @@ const withTexts = createNextIntlPlugin({
   experimental: {
     // Parses the texts while building, so that the parser is not sent to browsers. After
     // that, only texts without `{…}` and tags are still plain strings in the files.
-    messages: { path: './messages', format: 'json', locales: ['en'], precompile: true },
+    messages: { path: './messages', format: 'json', locales: [...LOCALES], precompile: true },
   },
 });
 

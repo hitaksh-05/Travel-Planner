@@ -9,7 +9,7 @@ import { useId, useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError, Loading } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useMe, useSend } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { useClientToken } from '@/lib/client/useClientToken';
@@ -64,6 +64,7 @@ export function MakeYours(props: MakeYoursProps) {
 }
 
 function Form({ texts, path, nights, today }: MakeYoursProps & { today: DateStr }) {
+  const { formatDate } = useFormats();
   const t = useTranslations(texts);
   const router = useRouter();
   const client = useQueryClient();

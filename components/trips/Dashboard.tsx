@@ -7,7 +7,7 @@ import { CityTile } from '@/components/catalogue/CityTile';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState, Loading, WhenLoaded } from '@/components/ui/Feedback';
 import { MORE_LINK, Page, PageTitle, SectionTitle } from '@/components/ui/Page';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useCities, useMe, useToggleSaved, useTrips } from '@/lib/client/queries';
 import { useToday } from '@/lib/client/useToday';
 import type { DateStr } from '@/lib/domain/dates';
@@ -73,6 +73,7 @@ function Trips({ trips, today }: { trips: TripSummary[]; today: DateStr }) {
 }
 
 function Stats({ trips }: { trips: TripSummary[] }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('dashboard.stats');
   const { keys } = useToggleSaved('city');
   const cities = new Set(trips.flatMap((trip) => trip.cities.map(({ key }) => key)));
@@ -112,6 +113,7 @@ function Stats({ trips }: { trips: TripSummary[] }) {
 }
 
 function Next({ trip }: { trip: TripSummary | undefined }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('dashboard');
   const dates = trip && [trip.startDate, trip.endDate].map((date) => formatDate(date, 'date')).join(' – ');
   return (
@@ -137,6 +139,7 @@ function Next({ trip }: { trip: TripSummary | undefined }) {
 }
 
 function Budget({ trip }: { trip: TripSummary | undefined }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('dashboard');
   const money = (minor: number) => formatMoney(minor, trip!.currency);
   return (

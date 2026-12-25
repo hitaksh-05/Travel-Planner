@@ -14,7 +14,7 @@ import { FormError } from '@/components/ui/Feedback';
 import { SelectField } from '@/components/ui/Field';
 import { ApiError } from '@/lib/client/api';
 import { dropDraft, keepDraft, readDraft } from '@/lib/client/draft';
-import { CURRENCY_OPTIONS } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useSend } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { useClientToken } from '@/lib/client/useClientToken';
@@ -42,6 +42,7 @@ interface Values extends TripValues {
 const DRAFT = 'new-trip';
 
 export function NewTripForm({ me, today, city }: FormStart) {
+  const { currencyOptions: CURRENCY_OPTIONS } = useFormats();
   const t = useTranslations('newTrip');
   const common = useTranslations('common');
   const router = useRouter();

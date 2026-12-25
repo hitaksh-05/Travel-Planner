@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { ofDay } from '@/lib/client/tripEdits';
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import { tripDays } from '@/lib/domain/itinerary';
@@ -35,6 +35,7 @@ export function useDayName(trip: TripView): (stop: StopView, dayOffset: number |
 
 /** The same for a date. */
 export function useDateName({ startDate }: TripView): (date: DateStr) => string {
+  const { formatDate } = useFormats();
   const t = useTranslations('trip.days');
   return (date) => t('day', { number: nightsBetween(startDate, date) + 1, date: formatDate(date, 'day') });
 }

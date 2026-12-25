@@ -7,7 +7,7 @@ import { Confirm } from '@/components/ui/Confirm';
 import { Panel } from '@/components/ui/Panel';
 import { useStatus } from '@/components/ui/Status';
 import { ApiError } from '@/lib/client/api';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useMe } from '@/lib/client/queries';
 import { todayLocal } from '@/lib/domain/dates';
 import type { AdminUser } from '@/lib/domain/types';
@@ -15,6 +15,7 @@ import { AdminList, Row } from './AdminList';
 import { useAdminList, useAdminSend } from './useAdmin';
 
 export function Users() {
+  const { formatDate } = useFormats();
   const t = useTranslations('admin.users');
   const { me } = useMe();
   const list = useAdminList<AdminUser>('users');

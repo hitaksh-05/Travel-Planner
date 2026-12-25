@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CURRENCY_OPTIONS, formatDate, formatMoney, formatRupees, parseMoneyInput, moneyInput, formatDuration } from './format';
+import { formatsFor, parseMoneyInput, moneyInput } from './format';
+
+const { currencyOptions: CURRENCY_OPTIONS, formatDate, formatMoney, formatRupees, formatDuration } = formatsFor('en');
 
 const zone = process.env.TZ;
 afterEach(() => {

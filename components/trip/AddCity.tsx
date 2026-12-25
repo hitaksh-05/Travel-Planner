@@ -2,13 +2,13 @@ import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { useStatus } from '@/components/ui/Status';
-import { formatRupees } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useCities } from '@/lib/client/queries';
 import { addStop } from '@/lib/client/tripEdits';
 import type { City } from '@/lib/domain/types';
@@ -16,6 +16,8 @@ import type { TabProps } from './TripPage';
 
 /** Puts more cities at the end of the route. The same city can be added again, for a trip that comes back to it. */
 export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
+  const whereIs = useWhereIs();
+  const { formatRupees, countryName } = useFormats();
   const t = useTranslations('trip.addCity');
   const card = useTranslations('cityCard');
   const picker = useTranslations('newTrip.cities');
@@ -69,7 +71,7 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                     <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
                     <p className="text-xs text-[var(--text-muted)]">
                       {card('daily', { amount: formatRupees(city.dailyCostInr) })}.{' '}
-                      {city.costFromCountry ? card('noteCountry', { country: city.countryName }) : card('note')}
+                      {city.costFromCountry ? card('noteCountry', { country: countryName(city.countryCode, city.countryName) }) : card('note')}
                     </p>
                     <PhotoCredit of={city} />
                     {trip.stops.some((stop) => stop.city.key === city.key) && (

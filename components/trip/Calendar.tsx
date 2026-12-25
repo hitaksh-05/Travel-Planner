@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useToday } from '@/lib/client/useToday';
 import { addDays, type DateStr } from '@/lib/domain/dates';
 import type { TripView } from '@/lib/domain/types';
@@ -9,7 +9,6 @@ import { datesOf, type TripDay } from './days';
 
 /** Any Sunday. Weeks start on one, as dates are written the American way. */
 const SUNDAY = '2027-02-28';
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => formatDate(addDays(SUNDAY, i), 'weekday'));
 const weekdayOf = (date: DateStr) => new Date(`${date}T00:00Z`).getUTCDay();
 
 /** Weeks from Sunday to Saturday. Null for dates before and after the trip. */
@@ -22,6 +21,7 @@ function weeksOf(days: TripDay[]): (TripDay | null)[][] {
 
 /** The trip in weeks, with all details of the chosen day below. */
 export function Calendar({ trip }: { trip: TripView }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('trip.views');
   const today = useToday();
   const [chosen, setChosen] = useState<DateStr | null>(null);
@@ -34,7 +34,7 @@ export function Calendar({ trip }: { trip: TripView }) {
         <table className="w-full table-fixed border-separate border-spacing-0.5 sm:border-spacing-1">
           <thead>
             <tr>
-              {WEEKDAYS.map((name) => (
+              {Array.from({ length: 7 }, (_, i) => formatDate(addDays(SUNDAY, i), 'weekday')).map((name) => (
                 <th key={name} scope="col" className="py-1 text-xs font-semibold text-[var(--text-muted)]">
                   {name}
                 </th>
@@ -62,6 +62,7 @@ export function Calendar({ trip }: { trip: TripView }) {
 }
 
 function DayCell({ day: { date, places }, isFirst, isShown, onChoose }: { day: TripDay; isFirst: boolean; isShown: boolean; onChoose(): void }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('common');
   const activities = places.flatMap((place) => place.activities);
   const number = Number(date.slice(-2));

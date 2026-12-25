@@ -1,7 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { useStatus } from '@/components/ui/Status';
-import { formatDate, formatMoney, moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { addExpense, changeExpense, type ExpenseBody } from '@/lib/client/moneyEdits';
 import { FieldProblem, useForm } from '@/lib/client/useForm';
 import { useTripForm, type InCurrency } from '@/lib/client/useTripForm';
@@ -109,6 +110,7 @@ export function ExpenseForm({ expense, onClose, ...props }: TabProps & { expense
 }
 
 function DayField({ trip, value, error, onChange }: { trip: TripView; value: string; error?: string; onChange(date: string): void }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('trip.budget.expenses');
   const dateName = useDateName(trip);
   const days = datesOf(trip).map(({ date }) => ({ value: date, label: dateName(date) }));
@@ -138,6 +140,7 @@ interface ReplaceQuestionProps {
 
 /** Only the traveller knows whether a first hotel is all of them. */
 function ReplaceQuestion({ trip, category, yes, onAnswer }: ReplaceQuestionProps) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget.expenses');
   const { estimateMinor } = trip.budget.categories[category];
   const name = t(`replaceNames.${category}`);

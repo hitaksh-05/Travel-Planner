@@ -641,3 +641,20 @@ input[type="range"]::-webkit-slider-thumb:active {
   border-color: var(--terracotta);
   color: var(--warm-ivory);
 }
+
+/* The choice of language, also on the dark first screen. */
+.language-select {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--link);
+  font-size: 0.875rem;
+}
+
+.language-select option {
+  background: white;
+  color: var(--deep-forest);
+}

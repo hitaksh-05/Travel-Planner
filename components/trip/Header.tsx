@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Cover } from '@/components/catalogue/Cover';
 import { coverOf } from '@/components/catalogue/coverOf';
 import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useToday } from '@/lib/client/useToday';
 import { nightsBetween } from '@/lib/domain/dates';
 import { timingOf } from '@/lib/domain/timing';
@@ -11,6 +11,7 @@ import type { TripView } from '@/lib/domain/types';
 
 /** The top of the page, the same on every tab. */
 export function Header({ trip }: { trip: TripView }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('trips.card');
   const common = useTranslations('common');
   const today = useToday();

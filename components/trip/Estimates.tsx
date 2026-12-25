@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { setEstimate } from '@/lib/client/moneyEdits';
 import type { TabProps } from './TripPage';
 
@@ -10,6 +10,7 @@ export const ESTIMATES_ID = 'estimates';
 
 /** Nothing but these switches and the answer to "does it replace the estimate?" turns one on or off. */
 export function Estimates({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget.estimates');
   const estimates = [
     { category: 'accommodation', on: trip.estimateAccommodation },

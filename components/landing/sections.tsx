@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
-import { formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { CITIES } from '@/lib/data/cities';
 import { DEMO_SHARE_KEY, DEMO_TRIP } from '@/lib/data/demoTrip';
 import { GlobeStage } from './GlobeStage';
@@ -66,6 +66,7 @@ export function Hero() {
 }
 
 export function Journey() {
+  const { countryName } = useFormats();
   const t = useTranslations('landing.journey');
   return (
     <section id="journey" className="scroll-mt-16 py-24 bg-[var(--warm-ivory)]">
@@ -85,7 +86,7 @@ export function Journey() {
                   {i + 1}
                 </span>
                 <h3 className="font-display text-2xl font-bold text-[var(--deep-forest)]">{city.name}</h3>
-                <p className="text-xs mb-3 text-[var(--terracotta)]">{city.countryName}</p>
+                <p className="text-xs mb-3 text-[var(--terracotta)]">{countryName(city.countryCode, city.countryName)}</p>
                 <p className="text-xs text-[var(--text-muted)]">{t('nights', { count: nights })}</p>
                 <p className="text-xs text-[var(--text-muted)]">{t('activities', { count: activities })}</p>
               </div>
@@ -114,9 +115,9 @@ const COSTS = [
   ['miscellaneous', 5_740],
 ] as const;
 const TOTAL = COSTS.reduce((sum, [, cost]) => sum + cost, 0);
-const rupees = (amount: number) => formatMoney(amount * 100, 'INR');
-
 export function Budget() {
+  const { formatMoney } = useFormats();
+  const rupees = (amount: number) => formatMoney(amount * 100, 'INR');
   const t = useTranslations('landing.budget');
   const facts = [
     [t('total'), rupees(TOTAL)],

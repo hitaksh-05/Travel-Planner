@@ -16,8 +16,8 @@ import type admin from './messages/en.admin.json';
 // Makes a missing or misspelt message a type error.
 declare module 'next-intl' {
   interface AppConfig {
-    Locale: 'en';
-    // Texts in `en.server.json` are left out, because browsers do not get them.
+    Locale: import('./lib/domain/locale').Locale;
+    // Texts in `en.server.json` and `en.legal.json` are left out, because browsers do not get them.
     Messages: typeof en &
       typeof admin &
       typeof assistant &

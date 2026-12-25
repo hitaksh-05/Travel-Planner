@@ -5,10 +5,10 @@ import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Loading } from '@/components/ui/Feedback';
 import { MORE_LINK } from '@/components/ui/Page';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { TripView } from '@/lib/domain/types';
 import { TravelCostNote } from './Breakdown';
@@ -22,6 +22,8 @@ import type { TabProps } from './TripPage';
 const DetailsForm = lazy(() => import('./DetailsForm'));
 
 export function Overview({ me, trip, edit }: TabProps) {
+  const whereIs = useWhereIs();
+  const { formatDate } = useFormats();
   const t = useTranslations('trip.overview');
   const [editing, setEditing] = useState(() => hasTyped(me.id, detailsDraft(trip.id)));
   return (
@@ -79,6 +81,7 @@ export function Nights({ count }: { count: number }) {
 }
 
 function Numbers({ trip }: { trip: TripView }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.overview');
   const { targetMinor, currency } = trip;
   const { totalMinor } = trip.budget;

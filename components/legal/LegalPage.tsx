@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { createTranslator } from 'next-intl';
 import { getLocale } from 'next-intl/server';
-import { formatDate } from '@/lib/client/format';
+import { formatsFor } from '@/lib/client/format';
 import type { Locale } from '@/lib/domain/locale';
 import { env } from '@/lib/server/env';
 import { partners } from '@/lib/server/partners';
@@ -34,7 +34,7 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclos
       <article className="panel sm:p-12 space-y-6 text-[var(--text-secondary)]">
         <header className="space-y-2">
           <h1 lang="en" className="font-display text-3xl sm:text-4xl font-bold text-[var(--deep-forest)]">{title}</h1>
-          <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatDate(locale, UPDATED, 'date') })}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('updated', { date: formatsFor(locale).formatDate(UPDATED, 'date') })}</p>
           <p className="text-sm font-semibold rounded-xl px-4 py-3 bg-[var(--sand-light)] text-[var(--deep-forest)]">
             {t('draft')}
           </p>

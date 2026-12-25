@@ -5,7 +5,7 @@ import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { LegLine } from './LegLine';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
@@ -15,6 +15,7 @@ import type { TabProps } from './TripPage';
 
 /** The route on a map, and as a list for those who cannot see or load it. */
 export function MapTab({ trip }: TabProps) {
+  const { formatDate } = useFormats();
   const t = useTranslations('trip');
   if (trip.stops.length === 0) {
     return (

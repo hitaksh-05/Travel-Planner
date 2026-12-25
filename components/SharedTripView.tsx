@@ -1,22 +1,14 @@
-import { createTranslator } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { needCredit, PLACES_LINKS } from '@/components/catalogue/placesLinks';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
-import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
-import catalogue from '@/messages/en.catalogue.json';
-import sharedTexts from '@/messages/en.shared.json';
-import tripTexts from '@/messages/en.trip.json';
 
-const text = sharedTexts.sharedTrip;
-// Texts with something to fill in are not plain text in the built app.
-const shared = createTranslator({ locale: 'en', messages: sharedTexts, namespace: 'sharedTrip' });
-const places = createTranslator({ locale: 'en', messages: catalogue, namespace: 'places' });
-const leg = createTranslator({ locale: 'en', messages: tripTexts, namespace: 'trip.leg' });
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
 
@@ -25,6 +17,16 @@ const COPY_ID = 'copy';
 /** A shared trip, for reading and copying. */
 export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey: string }) {
   const { startDate, endDate, currency } = trip;
+  const t = useTranslations('sharedTrip');
+  const places = useTranslations('places');
+  const leg = useTranslations('trip.leg');
+  const { formatDate, formatDuration, formatMoney } = useFormats();
+  /** Such as `Paris → Rome: Train, about 5 hr (rough estimate)`. The first leg is 0. */
+  const legText = (i: number): string => {
+    const { mode, estimatedMinutes } = trip.legs[i];
+    const time = estimatedMinutes === null ? leg('noEstimate') : leg('estimate', { duration: formatDuration(estimatedMinutes) });
+    return `${trip.stops[i].city.name} → ${trip.stops[i + 1].city.name}: ${leg(`modes.${mode}`)}, ${time}`;
+  };
   return (
     <div style={{ background: 'var(--warm-ivory)' }}>
       <header className="on-dark relative overflow-hidden" style={{ background: 'var(--deep-forest)' }}>
@@ -36,42 +38,42 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
         <div className="relative max-w-5xl mx-auto px-6 sm:px-8 pt-24 pb-10 space-y-6 text-[var(--warm-ivory)]">
           <div className="space-y-4">
             <p className="text-xs tracking-widest uppercase" style={{ color: 'var(--soft-sand)' }}>
-              {text.badge}
+              {t('badge')}
             </p>
             <h1 dir="auto" className="font-display text-4xl sm:text-6xl font-bold leading-tight break-words">
               {trip.title}
             </h1>
             <p className="text-sm break-words">
-              {text.by} <bdi>{trip.ownerName}</bdi>
+              {t('by')} <bdi>{trip.ownerName}</bdi>
             </p>
           </div>
           <dl className="grid sm:grid-cols-3 gap-4 text-sm">
-            <Fact label={text.dates}>
+            <Fact label={t('dates')}>
               {formatDate(startDate, 'date')} – {formatDate(endDate, 'date')}
             </Fact>
-            <Fact label={text.travellers}>{trip.travellers}</Fact>
-            <Fact label={text.total}>{formatMoney(trip.totalMinor, currency)}</Fact>
+            <Fact label={t('travellers')}>{trip.travellers}</Fact>
+            <Fact label={t('total')}>{formatMoney(trip.totalMinor, currency)}</Fact>
           </dl>
           <p className="text-xs" style={{ color: 'var(--soft-sand)' }}>
-            {text.totalNote}
-            {trip.unpricedActivities > 0 && ` ${shared('unpriced', { count: trip.unpricedActivities })}`}
+            {t('totalNote')}
+            {trip.unpricedActivities > 0 && ` ${t('unpriced', { count: trip.unpricedActivities })}`}
           </p>
           <a href={`#${COPY_ID}`} className={buttonClass('primary')}>
-            {text.copyLink}
+            {t('copyLink')}
           </a>
         </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-6 sm:px-8 py-12 space-y-12">
         {trip.note !== '' && (
-          <Section title={text.about}>
+          <Section title={t('about')}>
             <p dir="auto" className="whitespace-pre-wrap break-words">
               {trip.note}
             </p>
           </Section>
         )}
-        <Section title={text.route}>
-          {trip.stops.length === 0 && <p style={MUTED}>{text.noCities}</p>}
+        <Section title={t('route')}>
+          {trip.stops.length === 0 && <p style={MUTED}>{t('noCities')}</p>}
           <ol className="flex flex-wrap gap-2">
             {trip.stops.map(({ city }, i) => (
               <li
@@ -85,7 +87,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
           </ol>
         </Section>
         {trip.stops.length > 0 && (
-          <Section title={text.plan}>
+          <Section title={t('plan')}>
             {trip.legs.length > 0 && (
               <p className="text-sm" style={MUTED}>
                 {leg('note')}
@@ -95,7 +97,7 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
               <Fragment key={i}>
                 {i > 0 && trip.stops[i - 1].city.key !== stop.city.key && (
                   <p className="px-6 text-sm" style={MUTED}>
-                    {legText(trip, i - 1)}
+                    {legText(i - 1)}
                   </p>
                 )}
                 <Stop stop={stop} currency={currency} />
@@ -118,19 +120,6 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
       </div>
     </div>
   );
-}
-
-/** Such as `Paris → Rome: Train, about 5 hr (rough estimate)`. The first leg is 0. */
-function legText({ stops, legs }: SharedTrip, i: number): string {
-  const { mode, estimatedMinutes } = legs[i];
-  const time = estimatedMinutes === null ? leg('noEstimate') : leg('estimate', { duration: formatDuration(estimatedMinutes) });
-  return `${stops[i].city.name} → ${stops[i + 1].city.name}: ${leg(`modes.${mode}`)}, ${time}`;
-}
-
-function priceText({ costMinor, costBasis }: SharedStop['activities'][number], currency: string): string {
-  if (costMinor === null) return text.priceUnknown;
-  if (costMinor === 0) return text.free;
-  return `${formatMoney(costMinor, currency)} ${costBasis === 'person' ? text.perPerson : text.perGroup}`;
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -157,6 +146,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
   const { city, arrival, departure, activities } = stop;
+  const t = useTranslations('sharedTrip');
+  const whereIs = useWhereIs();
+  const { formatDate, formatMoney } = useFormats();
+  const priceText = ({ costMinor, costBasis }: SharedStop['activities'][number]): string => {
+    if (costMinor === null) return t('priceUnknown');
+    if (costMinor === 0) return t('free');
+    return `${formatMoney(costMinor, currency)} ${costBasis === 'person' ? t('perPerson') : t('perGroup')}`;
+  };
   const dayOf = (offset: number | null): DateStr | null => (offset === null ? null : addDays(arrival, offset));
   const days = Map.groupBy(activities, ({ dayOffset }) => dayOf(dayOffset));
   return (
@@ -171,13 +168,13 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
       </div>
       {days.size === 0 && (
         <p className="text-sm" style={MUTED}>
-          {text.noActivities}
+          {t('noActivities')}
         </p>
       )}
       {[...days].map(([date, planned]) => (
         <div key={date} className="space-y-2">
           <h4 className="text-sm font-semibold" style={{ color: 'var(--terracotta-dim)' }}>
-            {date === null ? text.notScheduled : formatDate(date, 'day')}
+            {date === null ? t('notScheduled') : formatDate(date, 'day')}
           </h4>
           <ul className="space-y-2">
             {planned.map((activity, i) => (
@@ -190,7 +187,7 @@ function Stop({ stop, currency }: { stop: SharedStop; currency: string }) {
                   {activity.startTime && <span className="font-semibold">{activity.startTime} </span>}
                   <bdi>{activity.name}</bdi>
                 </span>
-                <span style={FOREST}>{priceText(activity, currency)}</span>
+                <span style={FOREST}>{priceText(activity)}</span>
               </li>
             ))}
           </ul>

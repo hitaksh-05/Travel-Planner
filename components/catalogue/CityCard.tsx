@@ -7,11 +7,11 @@ import { useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { CARD } from '@/components/ui/Page';
-import { formatRupees } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useCityPlaces, useFoundCity } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
-import { whereIs } from './options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { PhotoCredit } from './PhotoCredit';
 import { PlacesCredit, PlacesNote } from './PlacesNote';
 import { SaveButton } from './SaveButton';
@@ -21,6 +21,8 @@ import { usePriceText } from './usePriceText';
 const SHOWN = 8;
 
 export function CityCard({ city: given, heading: Heading }: { city: City; heading: 'h2' | 'h3' }) {
+  const whereIs = useWhereIs();
+  const { formatRupees, countryName } = useFormats();
   const city = useFoundCity(given);
   const t = useTranslations('cityCard');
   const [open, setOpen] = useState(false);
@@ -46,7 +48,7 @@ export function CityCard({ city: given, heading: Heading }: { city: City; headin
           <span className="block text-sm font-semibold text-[var(--deep-forest)]">
             {t('daily', { amount: formatRupees(city.dailyCostInr) })}
           </span>
-          {city.costFromCountry ? t('noteCountry', { country: city.countryName }) : t('note')}
+          {city.costFromCountry ? t('noteCountry', { country: countryName(city.countryCode, city.countryName) }) : t('note')}
         </p>
         <div className="flex flex-wrap gap-2">
           <Link

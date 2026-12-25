@@ -4,18 +4,22 @@ import { LoginAside } from '@/components/account/asides';
 import { LoginForm } from '@/components/account/LoginForm';
 import { LAKE } from '@/components/account/pictures';
 import { safeReturnTo } from '@/lib/domain/returnTo';
-import account from '@/messages/en.account.json';
-import { AccountTexts } from '@/components/texts/AccountTexts';
+import { getLocale } from 'next-intl/server';
+import { loadTexts } from '@/lib/server/texts';
+import { Texts } from '@/components/texts/Texts';
 
-export const metadata: Metadata = { title: account.account.login.pageTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  const account = await loadTexts(await getLocale(), 'account');
+  return { title: account.account.login.pageTitle };
+}
 
 export default async function Page({ searchParams }: PageProps<'/login'>) {
   const { returnTo } = await searchParams;
   return (
-    <AccountTexts>
-    <AccountPage picture={LAKE} aside={<LoginAside />}>
+    <Texts of={['account']}>
+      <AccountPage picture={LAKE} aside={<LoginAside />}>
       <LoginForm returnTo={safeReturnTo([returnTo].flat()[0])} />
     </AccountPage>
-    </AccountTexts>
+    </Texts>
   );
 }

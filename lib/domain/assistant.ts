@@ -14,7 +14,7 @@ export const MESSAGES_ON_FIRST_DAY = 5;
 /** Something the trip assistant suggests. It is only ever done by the person, as any other change to the trip. */
 export type AssistantChange =
   /** At the end of the route. */
-  | { do: 'addStop'; city: Pick<CitySummary, 'key' | 'name' | 'admin' | 'countryName'>; nights: number }
+  | { do: 'addStop'; city: Pick<CitySummary, 'key' | 'name' | 'admin' | 'countryName' | 'countryCode'>; nights: number }
   | { do: 'removeStop'; stopId: string }
   | { do: 'setNights'; stopId: string; nights: number }
   | { do: 'addActivity'; stopId: string; name: string; dayOffset: number | null }

@@ -4,7 +4,7 @@ import { LoginAside } from '@/components/account/asides';
 import { ConfirmEmailForm } from '@/components/account/ConfirmEmailForm';
 import { LAKE } from '@/components/account/pictures';
 import account from '@/messages/en.account.json';
-import { AccountTexts } from '@/components/texts/AccountTexts';
+import { Texts } from '@/components/texts/Texts';
 
 export const metadata: Metadata = {
   title: account.account.confirm.pageTitle,
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <AccountTexts>
-    <AccountPage picture={LAKE} aside={<LoginAside />}>
+    <Texts of={['account']}>
+      <AccountPage picture={LAKE} aside={<LoginAside />}>
       <ConfirmEmailForm />
     </AccountPage>
-    </AccountTexts>
+    </Texts>
   );
 }

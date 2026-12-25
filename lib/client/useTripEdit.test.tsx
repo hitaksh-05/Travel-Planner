@@ -2,13 +2,12 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Providers } from '@/components/shell/Providers';
 import { useLogOut } from '@/components/shell/Session';
 import type { TripView } from '@/lib/domain/types';
 import * as navigate from './navigate';
 import { queryKeys } from './queryClient';
 import { endQueues } from './editQueues';
-import { fakeServer, ME, refused, sentTo, type Sent } from './testing';
+import { fakeServer, ME, refused, sentTo, type Sent, TestProviders } from './testing';
 import { testTrip } from './testTrip';
 import { useTrip } from './useTrip';
 import { useTripEdit, type TripEdit, type TripEditor } from './useTripEdit';
@@ -40,7 +39,7 @@ async function open() {
       client = useQueryClient();
       return { ...useTrip('t1'), edit: useTripEdit('t1'), logOut: useLogOut().logOut };
     },
-    { wrapper: Providers },
+    { wrapper: TestProviders },
   );
   await waitFor(() => expect(hook.result.current?.trip).toBeDefined());
   await waitFor(() => expect(client.getQueryData(queryKeys.me)).toBeDefined());
@@ -373,7 +372,7 @@ describe('leaving the page with a change that could not be saved', () => {
       const { trip } = useTrip('t1');
       return trip && <p>{editor.show(trip).title}</p>;
     }
-    const at = (page: ReactNode) => <Providers>{page}</Providers>;
+    const at = (page: ReactNode) => <TestProviders>{page}</TestProviders>;
     const view = render(at(<Editor />));
     return {
       view,
@@ -569,10 +568,10 @@ it('says so when an edit fails after its page was left', async () => {
     const { trip } = useTrip('t1');
     return trip && <button onClick={() => void run(rename('A'))}>{trip.title}</button>;
   }
-  const view = render(<Providers><Editor /></Providers>);
+  const view = render(<TestProviders><Editor /></TestProviders>);
   fireEvent.click(await screen.findByText('Spring'));
   await waitFor(() => expect(finish).toBeDefined());
-  view.rerender(<Providers><p>Another page</p></Providers>);
+  view.rerender(<TestProviders><p>Another page</p></TestProviders>);
   await act(async () => finish!());
   expect(await screen.findByText(/Name: A.*could not be saved/)).toBeInTheDocument();
 });

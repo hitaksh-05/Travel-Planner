@@ -8,12 +8,13 @@ import { SelectField, TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { useStatus } from '@/components/ui/Status';
 import { changedFields } from '@/lib/client/changedFields';
-import { CURRENCY_OPTIONS } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useSend, useSetMe } from '@/lib/client/queries';
 import { useForm } from '@/lib/client/useForm';
 import type { Me } from '@/lib/domain/types';
 
 export function DetailsForm({ me }: { me: Me }) {
+  const { currencyOptions: CURRENCY_OPTIONS } = useFormats();
   const t = useTranslations('profile.details');
   const common = useTranslations('common');
   const send = useSend();

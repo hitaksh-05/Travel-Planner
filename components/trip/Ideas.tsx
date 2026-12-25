@@ -1,7 +1,7 @@
 import { Plus, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Button } from '@/components/ui/Button';
 import { FormError, WhenLoaded } from '@/components/ui/Feedback';
 import { SelectField, TextField } from '@/components/ui/Field';
@@ -97,6 +97,7 @@ interface RowProps {
 }
 
 function Row({ trip, idea, vote, remove, add, adding }: RowProps) {
+  const whereIs = useWhereIs();
   const t = useTranslations('group.ideas');
   const { city, note, suggestedBy, removable, yes, no } = idea;
   const name = nameOf(idea);
@@ -215,6 +216,7 @@ function SuggestActivity({ towns, suggest }: { towns: TripView['stops'][number][
 const SHOWN_TOWNS = 6;
 
 function SuggestTown({ suggest }: { suggest: Suggest }) {
+  const whereIs = useWhereIs();
   const t = useTranslations('group.ideas');
   const showStatus = useStatus();
   const [q, setQ] = useState('');

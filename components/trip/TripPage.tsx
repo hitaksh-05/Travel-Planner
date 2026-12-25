@@ -36,7 +36,7 @@ const Assistant = lazy(() => import('./Assistant').then(({ Assistant }) => ({ de
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
 const Group = lazy(() => import('./Group').then(({ Group }) => ({ default: Group })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
-const Budget = lazy(() => import('./BudgetTab'));
+const Budget = lazy(() => import('./Budget').then(({ Budget }) => ({ default: Budget })));
 // Asked for rarely.
 const ConfirmEdit = lazy(() => import('./ConfirmEdit'));
 const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));

@@ -76,7 +76,7 @@ describe('the trip assistant', () => {
   });
 
   it('changes nothing until a suggestion is applied, and then only that', async () => {
-    const add: AssistantChange = { do: 'addStop', city: { key: 'springfield', name: 'Springfield', admin: 'Illinois', countryName: 'United States' }, nights: 2 };
+    const add: AssistantChange = { do: 'addStop', city: { key: 'springfield', name: 'Springfield', admin: 'Illinois', countryName: 'United States', countryCode: 'US' }, nights: 2 };
     const sent = await open({
       ...suggesting(add, WALK, REMOVE),
       [`POST ${BASE}/stops/s-rome/activities`]: () => ({ ...TRIP, version: 2 }),

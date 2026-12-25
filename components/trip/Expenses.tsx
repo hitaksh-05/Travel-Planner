@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { removeExpense } from '@/lib/client/moneyEdits';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { ExpenseView } from '@/lib/domain/types';
@@ -43,6 +43,7 @@ export function Expenses(props: TabProps) {
 }
 
 function ExpenseRow({ expense, remove, ...props }: TabProps & { expense: ExpenseView; remove(): void }) {
+  const { formatDate, formatMoney } = useFormats();
   const { me, trip } = props;
   const t = useTranslations('trip.budget');
   const [editing, setEditing] = useState(() => hasTyped(me.id, expenseDraft(trip, expense)));

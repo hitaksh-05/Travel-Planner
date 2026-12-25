@@ -10,7 +10,7 @@ import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
 import { UnpricedNote } from '@/components/trip/UnpricedNote';
 import { buttonClass } from '@/components/ui/Button';
 import { CARD } from '@/components/ui/Page';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { DateStr } from '@/lib/domain/dates';
 import { timingOf } from '@/lib/domain/timing';
 import type { TripSummary } from '@/lib/domain/types';
@@ -19,6 +19,7 @@ import { DeleteTrip } from './DeleteTrip';
 const SHOWN_CITIES = 4;
 
 export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary; today: DateStr; heading: 'h2' | 'h3' }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('trips.card');
   const [deleting, setDeleting] = useState(false);
   const { title, cities } = trip;
@@ -84,6 +85,7 @@ export function TripCard({ trip, today, heading: Heading }: { trip: TripSummary;
 
 /** What the trip may cost, with the target beside it if there is one. */
 function Total({ trip: { totalMinor, targetMinor, currency, unpricedActivities } }: { trip: TripSummary }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trips.card');
   const total = formatMoney(totalMinor, currency);
   const over = targetMinor === null ? 0 : totalMinor - targetMinor;

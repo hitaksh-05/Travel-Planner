@@ -2,17 +2,21 @@
 
 import { NextIntlClientProvider } from 'next-intl';
 import type { ComponentProps } from 'react';
-import en from '@/messages/en.json';
+import { crashTexts } from '@/lib/client/texts';
 import ErrorPage from './error';
 import './globals.css';
 
-/** For errors in the layout itself. It replaces everything, so it brings its own texts and styles. */
+/**
+ * For errors in the layout itself. It replaces everything, so it brings its own
+ * styles. Its texts are those that the page had, or English if it had none yet.
+ */
 export default function GlobalError(props: ComponentProps<typeof ErrorPage>) {
+  const { locale, crash } = crashTexts();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>
-        <title>{en.crash.title}</title>
-        <NextIntlClientProvider locale="en" messages={{ crash: en.crash }} timeZone="UTC">
+        <title>{crash.title}</title>
+        <NextIntlClientProvider locale={locale} messages={{ crash }} timeZone="UTC">
           <main>
             <ErrorPage {...props} />
           </main>

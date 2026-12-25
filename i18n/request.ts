@@ -1,28 +1,15 @@
+import { cookies, headers } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import account from '@/messages/en.account.json';
-import budget from '@/messages/en.budget.json';
-import catalogue from '@/messages/en.catalogue.json';
-import explore from '@/messages/en.explore.json';
-import landing from '@/messages/en.landing.json';
-import profile from '@/messages/en.profile.json';
-import shared from '@/messages/en.shared.json';
-import trip from '@/messages/en.trip.json';
-import trips from '@/messages/en.trips.json';
-import en from '@/messages/en.json';
+import { LOCALE_COOKIE, localeOf } from '@/lib/domain/locale';
+import { loadTexts } from '@/lib/server/texts';
+import { merged } from '@/lib/client/texts';
 
-// Server components have all of them; browsers only get what a page adds, see `components/texts`.
-const messages = {
-  ...en,
-  ...catalogue,
-  ...explore,
-  ...landing,
-  ...profile,
-  ...shared,
-  ...trip,
-  ...trips,
-  account: { ...en.account, ...account.account },
-  trip: { ...trip.trip, ...budget.trip },
-};
+const FILES = ['common', 'account', 'budget', 'catalogue', 'explore', 'landing', 'profile', 'shared', 'trip', 'trips'] as const;
 
-/** One language for now, so no address names it. */
-export default getRequestConfig(async () => ({ locale: 'en', messages, timeZone: 'UTC' }));
+/** No address names the language: it is the chosen one, or the browser's. */
+export default getRequestConfig(async () => {
+  const locale = localeOf((await cookies()).get(LOCALE_COOKIE)?.value, (await headers()).get('accept-language'));
+  // Server components have all of them; browsers only get what a page adds, see `components/texts`.
+  const files = await Promise.all(FILES.map((file) => loadTexts(locale, file)));
+  return { locale, messages: files.reduce<Record<string, unknown>>((all, texts) => merged(all, texts), {}), timeZone: 'UTC' };
+});

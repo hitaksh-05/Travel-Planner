@@ -22,7 +22,7 @@ export default defineConfig({
   test: {
     // Tests of components are `.test.tsx` and get a pretend browser.
     projects: [
-      { extends: true, test: { name: 'server', include: ['**/*.test.ts'], exclude } },
+      { extends: true, test: { name: 'server', include: ['**/*.test.ts'], exclude, setupFiles: ['lib/client/testTexts.ts'] } },
       {
         extends: true,
         test: {
@@ -31,7 +31,7 @@ export default defineConfig({
           exclude,
           environment: 'jsdom',
           environmentOptions: { jsdom: { url: 'http://localhost:3000/' } },
-          setupFiles: ['lib/client/testSetup.ts'],
+          setupFiles: ['lib/client/testSetup.ts', 'lib/client/testTexts.ts'],
         },
       },
     ],

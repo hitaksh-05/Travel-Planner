@@ -1,13 +1,10 @@
-import { createTranslator } from 'next-intl';
 import type { ExpenseView } from '@/lib/domain/types';
-import budget from '@/messages/en.budget.json';
-import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
-import { formatMoney } from './format';
+import { formats, translator } from './texts';
 
 // Changes to a trip's money. The budget itself follows with the server's answer.
 
-const t = createTranslator({ locale: 'en', messages: en, namespace: 'tripEdit' });
+const t = () => translator('tripEdit');
 
 export interface ExpenseBody extends Omit<ExpenseView, 'id'> {
   /** Whether it takes the place of the rough estimate of its category. */
@@ -16,7 +13,7 @@ export interface ExpenseBody extends Omit<ExpenseView, 'id'> {
 
 /** `currency` is the one that the amount was typed in. */
 export function addExpense(body: ExpenseBody, currency: string): TripEdit {
-  const text = t('addExpense', { name: body.title, amount: formatMoney(body.amountMinor, currency) });
+  const text = t()('addExpense', { name: body.title, amount: formats().formatMoney(body.amountMinor, currency) });
   return { method: 'POST', path: '/expenses', body: { ...body }, text, currency };
 }
 
@@ -25,10 +22,10 @@ export function changeExpense({ id, title }: ExpenseView, changes: Partial<Expen
     method: 'PATCH',
     path: `/expenses/${id}`,
     body: { ...changes },
-    text: t('changeExpense', { name: title }),
+    text: t()('changeExpense', { name: title }),
     typed: [
       ...(changes.title === undefined ? [] : [changes.title]),
-      ...(changes.amountMinor === undefined ? [] : [formatMoney(changes.amountMinor, currency)]),
+      ...(changes.amountMinor === undefined ? [] : [formats().formatMoney(changes.amountMinor, currency)]),
     ],
     currency,
   };
@@ -39,7 +36,7 @@ export function removeExpense({ id, title }: ExpenseView): TripEdit {
     method: 'DELETE',
     path: `/expenses/${id}`,
     body: {},
-    text: t('removeExpense', { name: title }),
+    text: t()('removeExpense', { name: title }),
     preview: (trip) => ({ ...trip, expenses: trip.expenses.filter((each) => each.id !== id) }),
   };
 }
@@ -50,11 +47,11 @@ export function setEstimate(category: 'accommodation' | 'food', on: boolean): Tr
     method: 'PATCH',
     path: '/estimates',
     body: { [category]: on },
-    text: t(on ? 'estimateOn' : 'estimateOff', { category: budget.trip.budget.categories[category] }),
+    text: t()(on ? 'estimateOn' : 'estimateOff', { category: translator('trip.budget')(`categories.${category}`) }),
     preview: (trip) => ({ ...trip, [flag]: on }),
   };
 }
 
 export function changeCurrency(currency: string): TripEdit {
-  return { method: 'POST', path: '/currency', body: { currency }, text: t('currency', { currency }) };
+  return { method: 'POST', path: '/currency', body: { currency }, text: t()('currency', { currency }) };
 }

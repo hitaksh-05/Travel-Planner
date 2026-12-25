@@ -4,11 +4,11 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode } from 'react';
 import { PhotoCredit } from '@/components/catalogue/PhotoCredit';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { canEdit } from '@/lib/client/access';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { moveStop, removeStop, setNights } from '@/lib/client/tripEdits';
 import type { Opened } from '@/lib/client/useTripEdit';
 import type { StopView } from '@/lib/domain/types';
@@ -152,6 +152,8 @@ function StopRow({ stop, number, up, down, version, setNights, remove, children 
 }
 
 function StopSummary({ stop, number }: { stop: StopView; number: number }) {
+  const whereIs = useWhereIs();
+  const { formatDate } = useFormats();
   const t = useTranslations('trip.route');
   const { city, arrival, departure } = stop;
   return (

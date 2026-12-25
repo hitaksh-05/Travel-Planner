@@ -1,11 +1,12 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
-import { formatAxisMoney, formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { Budget } from '@/lib/domain/budget';
 
 const TEXT = { fontSize: 12, fill: 'var(--text-muted)' };
 
 /** The cost of each day. The page has the same amounts in a table. */
 export function BudgetChart({ days, currency }: { days: Budget['days']; currency: string }) {
+  const { formatAxisMoney, formatDate } = useFormats();
   const most = Math.max(...days.map(({ totalMinor }) => totalMinor));
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -39,6 +40,7 @@ export function BudgetChart({ days, currency }: { days: Budget['days']; currency
 }
 
 function DayCost({ active, payload, currency }: Pick<TooltipContentProps, 'active' | 'payload'> & { currency: string }) {
+  const { formatDate, formatMoney } = useFormats();
   const day = payload?.[0]?.payload as Budget['days'][number] | undefined;
   if (!active || !day) return null;
   return (

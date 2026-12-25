@@ -2,7 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Confirm } from '@/components/ui/Confirm';
-import { formatDuration, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { changeActivity, moveStep, moveToDay, removeActivity } from '@/lib/client/tripEdits';
 import { useForm } from '@/lib/client/useForm';
 import { useTripForm } from '@/lib/client/useTripForm';
@@ -110,6 +110,7 @@ export function ActivityRow(props: ActivityProps) {
 
 /** What there is to know about an activity, for reading only. */
 export function ActivitySummary({ activity, currency }: { activity: PlannedActivity; currency: string }) {
+  const { formatDuration, formatMoney } = useFormats();
   const t = useTranslations('trip.activity');
   const { name, category, startTime, durationMin, costMinor, costBasis, note } = activity;
   const price = () => {

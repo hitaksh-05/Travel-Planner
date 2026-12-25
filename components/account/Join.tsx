@@ -1,20 +1,18 @@
 'use client';
 
-import { AddTexts } from '@/components/texts/AddTexts';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError, LoadError, Loading } from '@/components/ui/Feedback';
 import { api, ApiError } from '@/lib/client/api';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { dropInvitation, keepInvitation, readInvitation } from '@/lib/client/invitation';
 import { goTo } from '@/lib/client/navigate';
 import { useMe, useSend } from '@/lib/client/queries';
 import { useForm } from '@/lib/client/useForm';
 import { accountPage, HOME_PAGE } from '@/lib/domain/pages';
 import type { InvitePreview, Me } from '@/lib/domain/types';
-import group from '@/messages/en.group.json';
 import { Heading } from './AccountPage';
 import { useEmailedLink } from './useEmailedLink';
 
@@ -22,9 +20,9 @@ import { useEmailedLink } from './useEmailedLink';
 /** Where an invitation leads. The trip is only named to someone who is logged in. */
 export function Join() {
   return (
-    <AddTexts texts={group}>
+    <>
       <Invitation />
-    </AddTexts>
+    </>
   );
 }
 
@@ -74,6 +72,7 @@ function Closed({ title, text }: { title: string; text: string }) {
 const isInvalid = (error: unknown) => error instanceof ApiError && error.code === 'LINK_INVALID';
 
 function Offer({ me, token }: { me: Me; token: string }) {
+  const { formatDate } = useFormats();
   const t = useTranslations('join');
   const send = useSend();
   const { data: offer, error, refetch } = useQuery({

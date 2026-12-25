@@ -3,7 +3,7 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Button } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
 import { TextField } from '@/components/ui/Field';
@@ -16,6 +16,7 @@ import { CityForm } from './CityForm';
 import { editButtonId, useAdminList, useAdminSend, useEditing } from './useAdmin';
 
 export function Cities() {
+  const whereIs = useWhereIs();
   const t = useTranslations('admin.cities');
   const [q, setQ] = useState('');
   const list = useAdminList<AdminCity>('cities', q);

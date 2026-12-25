@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as publishRoute } from '@/app/api/v1/trips/[id]/publish/route';
@@ -11,6 +11,10 @@ import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
 import { activities, cities, exchangeRates, expenses, plannedActivities, stops, tripLegs, tripMembers, trips, users } from '../db/schema';
 import { Providers } from '@/components/shell/Providers';
+import catalogue from '@/messages/en.catalogue.json';
+import common from '@/messages/en.json';
+import shared from '@/messages/en.shared.json';
+import trip from '@/messages/en.trip.json';
 import { callRoute, testDb } from '../testing';
 import { addUsers, fullTrip, parisAndRome, tripApi, type TripApi } from '../trips/testTrips';
 import { getSharedTrip } from './service';
@@ -18,6 +22,9 @@ import { getSharedTrip } from './service';
 // Pages run inside a request, which a test does not have.
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection: async () => {} }));
 let visitor = '192.0.2.1';
+// The language of the request, and the texts that Next.js would give the server components.
+vi.mock('next-intl/server', () => ({ getLocale: async () => 'en' }));
+vi.mock('@/components/texts/Texts', () => ({ Texts: ({ children }: { children: ReactNode }) => children }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-forwarded-for': visitor }) }));
 
 let db: Db;
@@ -50,7 +57,7 @@ const copy = (key: string, body: object = {}, user: string | undefined = ben) =>
 const errorOf = ({ status, json }: { status: number; json: { error: { code: string } } }) => [status, json.error.code];
 
 const props = (key: string) => ({ params: Promise.resolve({ key }) });
-const page = async (key: string) => renderToStaticMarkup(createElement(Providers, null, await SharedTripPage(props(key))));
+const page = async (key: string) => renderToStaticMarkup(createElement(Providers, { locale: 'en', texts: { ...common, ...catalogue, ...shared, ...trip } } as never, await SharedTripPage(props(key))));
 /** What Next.js answers with a 404. */
 const isMissing = async (key: string) => {
   for (const part of [SharedTripPage, generateMetadata]) {

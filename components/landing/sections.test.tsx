@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 import LandingPage from '@/app/page';
 import { fakeServer, show } from '@/lib/client/testing';
@@ -9,6 +9,9 @@ vi.mock('next/link', () => ({
     <a data-prefetch={prefetch} {...props} />
   ),
 }));
+
+// A server component, which a test cannot render; `show` gives all texts anyway.
+vi.mock('@/components/texts/Texts', () => ({ Texts: ({ children }: { children: ReactNode }) => children }));
 
 it('looking at the landing page does not count as visits to the example trip', () => {
   fakeServer();

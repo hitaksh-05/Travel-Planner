@@ -2,16 +2,17 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { SharedTripView } from '@/components/SharedTripView';
-import { formatDate } from '@/lib/client/format';
+import { formatsFor } from '@/lib/client/format';
 import type { SharedTrip } from '@/lib/domain/types';
 import { AppError } from '@/lib/server/errors';
 import { clientNetwork } from '@/lib/server/http';
 import { rateLimit } from '@/lib/server/rateLimit';
 import { getSharedTrip } from '@/lib/server/sharing/service';
-import en from '@/messages/en.json';
-import { SharedTexts } from '@/components/texts/SharedTexts';
+import { loadTexts } from '@/lib/server/texts';
+import { Texts } from '@/components/texts/Texts';
 
 interface Props {
   params: Promise<{ key: string }>;
@@ -45,7 +46,10 @@ const loadTrip = cache(async (key: string): Promise<SharedTrip | null> => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const trip = await loadTrip((await params).key);
   const robots = { index: false, follow: false };
-  if (!trip) return { title: en.sharedLimit.title, robots };
+  const locale = await getLocale();
+  const common = await loadTexts(locale, 'common');
+  if (!trip) return { title: common.sharedLimit.title, robots };
+  const { formatDate } = formatsFor(locale);
   const { title } = trip;
   const route = trip.stops.map(({ city }) => city.name).join(' → ');
   const dates = `${formatDate(trip.startDate, 'date')} – ${formatDate(trip.endDate, 'date')}`;
@@ -57,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     robots,
-    openGraph: { title, description, images, siteName: en.site.name, type: 'website' },
+    openGraph: { title, description, images, siteName: common.site.name, type: 'website' },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }
@@ -66,14 +70,15 @@ export default async function SharedTripPage({ params }: Props) {
   const { key } = await params;
   const trip = await loadTrip(key);
   if (trip) return (
-      <SharedTexts>
-        <SharedTripView trip={trip} shareKey={key} />
-      </SharedTexts>
+      <Texts of={['shared']}>
+      <SharedTripView trip={trip} shareKey={key} />
+      </Texts>
     );
+  const { sharedLimit } = await loadTexts(await getLocale(), 'common');
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{en.sharedLimit.title}</h1>
-      <p className="max-w-md text-[var(--text-secondary)]">{en.sharedLimit.text}</p>
+      <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{sharedLimit.title}</h1>
+      <p className="max-w-md text-[var(--text-secondary)]">{sharedLimit.text}</p>
     </div>
   );
 }

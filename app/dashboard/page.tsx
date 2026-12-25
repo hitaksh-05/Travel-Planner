@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { Dashboard } from '@/components/trips/Dashboard';
-import trips from '@/messages/en.trips.json';
-import { TripsTexts } from '@/components/texts/TripsTexts';
-import { CatalogueTexts } from '@/components/texts/CatalogueTexts';
+import { getLocale } from 'next-intl/server';
+import { loadTexts } from '@/lib/server/texts';
+import { Texts } from '@/components/texts/Texts';
 
-export const metadata: Metadata = { title: trips.dashboard.pageTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  const trips = await loadTexts(await getLocale(), 'trips');
+  return { title: trips.dashboard.pageTitle };
+}
 
 export default function Page() {
-  return <TripsTexts><CatalogueTexts><Dashboard /></CatalogueTexts></TripsTexts>;
+  return <Texts of={['trips', 'catalogue']}><Dashboard /></Texts>;
 }

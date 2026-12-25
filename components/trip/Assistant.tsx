@@ -1,23 +1,21 @@
 import { Check } from 'lucide-react';
-import { AddTexts } from '@/components/texts/AddTexts';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
 import { ApiError } from '@/lib/client/api';
 import { problemText } from '@/lib/client/errorText';
-import { formatDate } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { addActivity, addStop, moveToDay, removeStop, setLegMode, setNights } from '@/lib/client/tripEdits';
 import { useAssistant, type Chat, type Turn } from '@/lib/client/useAssistant';
 import type { TripEdit } from '@/lib/client/useTripEdit';
 import { MAX_QUESTION, MESSAGES_A_DAY, MESSAGES_ON_FIRST_DAY, type AssistantChange, type AssistantReply } from '@/lib/domain/assistant';
 import { addDays } from '@/lib/domain/dates';
 import type { TripView } from '@/lib/domain/types';
-import assistant from '@/messages/en.assistant.json';
 import type { TabProps } from './TripPage';
 
 // Only loaded with this tab.
@@ -25,9 +23,9 @@ import type { TabProps } from './TripPage';
 /** Answers questions about the trip and suggests changes, which only the person can apply. */
 export function Assistant(props: TabProps) {
   return (
-    <AddTexts texts={assistant}>
+    <>
       <Content {...props} />
-    </AddTexts>
+    </>
   );
 }
 
@@ -202,6 +200,8 @@ function editOf(trip: TripView, change: AssistantChange): TripEdit | null {
 
 /** Written by the page itself from what would be sent, never by the assistant. */
 function useChangeText(trip: TripView): (change: AssistantChange) => string | null {
+  const whereIs = useWhereIs();
+  const { formatDate } = useFormats();
   const t = useTranslations('assistant');
   return (change) => {
     if (change.do === 'addStop') return t('newStop', { city: change.city.name, where: whereIs(change.city), count: change.nights });

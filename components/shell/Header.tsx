@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { useMe } from '@/lib/client/queries';
 import type { Me } from '@/lib/domain/types';
+import { LanguageSelect } from './LanguageSelect';
 import { useLogOut } from './Session';
 
 interface NavLink {
@@ -51,6 +52,7 @@ export function Header({ landing }: { landing: boolean }) {
           <Links links={links} pathname={pathname} />
         </nav>
         <div className="hidden xl:flex items-center gap-3 min-h-11">
+          <LanguageSelect />
           <Account {...account} />
         </div>
         <button
@@ -70,6 +72,7 @@ export function Header({ landing }: { landing: boolean }) {
         <nav id="site-menu" aria-label={t('main')} className="site-menu xl:hidden">
           <Links links={links} pathname={pathname} onFollow={close} />
           <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col gap-3">
+            <LanguageSelect />
             <Account {...account} onFollow={close} />
           </div>
         </nav>

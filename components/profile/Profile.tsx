@@ -7,6 +7,8 @@ import { lazy, Suspense } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { Page, PageTitle } from '@/components/ui/Page';
+import { Panel } from '@/components/ui/Panel';
+import { LanguageSelect } from '@/components/shell/LanguageSelect';
 import { Tabs } from '@/components/ui/Tabs';
 import { useMe, useToggleSaved } from '@/lib/client/queries';
 import type { Me } from '@/lib/domain/types';
@@ -16,7 +18,7 @@ import { EmailForm } from './EmailForm';
 import { PasswordForm } from './PasswordForm';
 
 // Only loaded for its tab, with the texts of cities and journeys.
-const SavedPlaces = lazy(() => import('./SavedTab'));
+const SavedPlaces = lazy(() => import('./SavedPlaces').then(({ SavedPlaces }) => ({ default: SavedPlaces })));
 
 /** `?tab=saved` shows what the person saved. */
 export function Profile() {
@@ -33,6 +35,7 @@ export function Profile() {
 
 function Loaded({ me }: { me: Me }) {
   const t = useTranslations('profile');
+  const nav = useTranslations('nav');
   const saved = useSearchParams().get('tab') === 'saved';
   const count = useToggleSaved('city').keys.length + useToggleSaved('itinerary').keys.length;
   return (
@@ -60,6 +63,10 @@ function Loaded({ me }: { me: Me }) {
       ) : (
         <div className="space-y-6">
           <DetailsForm me={me} />
+          <Panel title={nav('language')}>
+            <p className="text-sm text-[var(--text-muted)]">{t('languageHint')}</p>
+            <LanguageSelect />
+          </Panel>
           <EmailForm me={me} />
           <PasswordForm />
           <DeleteAccount />

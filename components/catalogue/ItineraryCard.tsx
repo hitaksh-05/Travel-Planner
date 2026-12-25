@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { buttonClass } from '@/components/ui/Button';
 import { CARD } from '@/components/ui/Page';
-import { formatRupees } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { ItinerarySummary } from '@/lib/domain/types';
 import { Cover } from './Cover';
 import { placeOf } from './options';
 import { SaveButton } from './SaveButton';
 
 export function ItineraryCard({ itinerary, heading: Heading }: { itinerary: ItinerarySummary; heading: 'h2' | 'h3' }) {
+  const { formatRupees } = useFormats();
   const t = useTranslations('itineraries');
   const common = useTranslations('common');
   const { key, title, dayCount } = itinerary;

@@ -4,6 +4,7 @@ import type { Partners } from '@/lib/domain/booking';
 import { LegalPage } from './LegalPage';
 
 let accounts: Partners = {};
+vi.mock('next-intl/server', () => ({ getLocale: async () => 'en' }));
 vi.mock('next/server', () => ({ connection: async () => {} }));
 vi.mock('@/lib/server/env', () => ({ env: () => ({ CONTACT_EMAIL: 'contact@example.test' }) }));
 vi.mock('@/lib/server/partners', () => ({ partners: () => accounts }));

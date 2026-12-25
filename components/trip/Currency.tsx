@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/Button';
 import { Confirm } from '@/components/ui/Confirm';
 import { SelectField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
-import { CURRENCY_OPTIONS } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { changeCurrency } from '@/lib/client/moneyEdits';
 import type { TabProps } from './TripPage';
 
 /** Changing it converts every amount, so it asks first. */
 export function Currency({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
+  const { currencyOptions: CURRENCY_OPTIONS } = useFormats();
   const t = useTranslations('trip.budget.currency');
   const [chosen, setChosen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);

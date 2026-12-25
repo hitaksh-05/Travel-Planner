@@ -1,19 +1,16 @@
-import { createTranslator } from 'next-intl';
 import { addDays } from '@/lib/domain/dates';
 import { estimateMinutes, legsBetween, type LegView, type LocalMoment, type TravelMode } from '@/lib/domain/travel';
 import { layoutStops, sortDay, unplannedNights } from '@/lib/domain/itinerary';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
-import tripTexts from '@/messages/en.trip.json';
-import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
-import { formatDate, formatMoney } from './format';
+import { formats, translator } from './texts';
 
 // Every change that a traveller can make to the route, its activities and who sees them: what
 // to send, how to say it, and what the trip looks like until the server answers.
 // Amounts are the exception. They follow with the answer.
 
-const t = createTranslator({ locale: 'en', messages: en, namespace: 'tripEdit' });
-const modeName = createTranslator({ locale: 'en', messages: tripTexts, namespace: 'trip.leg' });
+const t = () => translator('tripEdit');
+const modeName = () => translator('trip.leg');
 
 type Fields = Record<string, unknown>;
 
@@ -21,11 +18,11 @@ type Fields = Record<string, unknown>;
 export function changeDetails(changes: Fields, currency?: string): TripEdit {
   const { title, note, coverUrl, targetMinor } = changes;
   const typed = texts(title, amount(targetMinor, currency), note, coverUrl);
-  return { method: 'PATCH', path: '', body: changes, text: t('details'), typed, currency };
+  return { method: 'PATCH', path: '', body: changes, text: t()('details'), typed, currency };
 }
 
 export function addStop(city: { key: string; name: string }, nights: number): TripEdit {
-  return { method: 'POST', path: '/stops', body: { cityKey: city.key, nights }, text: t('addStop', { city: city.name }) };
+  return { method: 'POST', path: '/stops', body: { cityKey: city.key, nights }, text: t()('addStop', { city: city.name }) };
 }
 
 export function setNights({ id, city }: StopView, nights: number): TripEdit {
@@ -33,7 +30,7 @@ export function setNights({ id, city }: StopView, nights: number): TripEdit {
     method: 'PATCH',
     path: `/stops/${id}`,
     body: { nights },
-    text: t('nights', { city: city.name, count: nights }),
+    text: t()('nights', { city: city.name, count: nights }),
     preview: (trip) => withStops(trip, trip.stops.map((stop) => (stop.id === id ? withNights(stop, nights) : stop))),
   };
 }
@@ -46,7 +43,7 @@ export function moveStop({ stops }: TripView, id: string, to: number): TripEdit 
     method: 'PUT',
     path: '/stops/order',
     body: { stopIds },
-    text: t('moveStop', { city: moved.city.name, number: to + 1 }),
+    text: t()('moveStop', { city: moved.city.name, number: to + 1 }),
     preview: (trip) => withStops(trip, inOrder(trip.stops, stopIds)),
   };
 }
@@ -56,7 +53,7 @@ export function removeStop({ id, city }: StopView): TripEdit {
     method: 'DELETE',
     path: `/stops/${id}`,
     body: {},
-    text: t('removeStop', { city: city.name }),
+    text: t()('removeStop', { city: city.name }),
     preview: (trip) => withStops(trip, trip.stops.filter((stop) => stop.id !== id)),
   };
 }
@@ -78,7 +75,7 @@ export function setLegMode(trip: TripView, leg: LegView, mode: TravelMode): Trip
   const isIt = (each: LegView) => each.fromStopId === leg.fromStopId && each.toStopId === leg.toStopId;
   return {
     ...legEdit(leg, { mode }),
-    text: t('legMode', { ...legNames(trip, leg), mode: modeName(`modes.${mode}`) }),
+    text: t()('legMode', { ...legNames(trip, leg), mode: modeName()(`modes.${mode}`) }),
     preview: (now) => ({
       ...now,
       legs: now.legs.map((each) => (isIt(each) ? { ...each, mode, estimatedMinutes: estimateMinutes(each.km, mode) } : each)),
@@ -91,10 +88,10 @@ export type LegDetails = Partial<Pick<LegView, 'depart' | 'arrive' | 'costMinor'
 
 export function changeLeg(trip: TripView, leg: LegView, changes: LegDetails, currency: string): TripEdit {
   const { depart, arrive, costMinor } = changes;
-  const inWords = (moment?: LocalMoment | null) => moment && `${formatDate(moment.date, 'date')}, ${moment.time}`;
+  const inWords = (moment?: LocalMoment | null) => moment && `${formats().formatDate(moment.date, 'date')}, ${moment.time}`;
   return {
     ...legEdit(leg, changes),
-    text: t('legDetails', legNames(trip, leg)),
+    text: t()('legDetails', legNames(trip, leg)),
     typed: texts(inWords(depart), inWords(arrive), amount(costMinor, currency)),
     currency,
   };
@@ -106,7 +103,7 @@ export function addActivity({ id, city }: StopView, name: string, body: Fields, 
     method: 'POST',
     path: `/stops/${id}/activities`,
     body,
-    text: t('addActivity', { name, city: city.name }),
+    text: t()('addActivity', { name, city: city.name }),
     typed: texts(amount(body.costMinor, currency), body.note),
     currency,
   };
@@ -118,7 +115,7 @@ export function changeActivity({ id, name }: PlannedActivity, changes: Fields, c
     method: 'PATCH',
     path: `/activities/${id}`,
     body: changes,
-    text: t('changeActivity', { name }),
+    text: t()('changeActivity', { name }),
     typed: texts(changes.name, amount(changes.costMinor, currency), changes.note),
     currency,
   };
@@ -130,7 +127,7 @@ export function moveToDay(stop: StopView, { id, name }: PlannedActivity, dayOffs
     method: 'PATCH',
     path: `/activities/${id}`,
     body: { dayOffset },
-    text: dayOffset === null ? t('unschedule', { name }) : t('moveActivity', { name, date: formatDate(addDays(stop.arrival, dayOffset), 'day') }),
+    text: dayOffset === null ? t()('unschedule', { name }) : t()('moveActivity', { name, date: formats().formatDate(addDays(stop.arrival, dayOffset), 'day') }),
     preview: (trip) =>
       withActivities(trip, stop.id, (activities) =>
         activities.map((each) => (each.id === id && each.dayOffset !== dayOffset ? atEnd({ ...each, dayOffset }) : each)),
@@ -143,7 +140,7 @@ export function removeActivity({ id, name }: PlannedActivity): TripEdit {
     method: 'DELETE',
     path: `/activities/${id}`,
     body: {},
-    text: t('removeActivity', { name }),
+    text: t()('removeActivity', { name }),
     preview: (trip) =>
       trip.stops.reduce((shown, stop) => withActivities(shown, stop.id, (all) => all.filter((each) => each.id !== id)), trip),
   };
@@ -191,7 +188,7 @@ function order(stop: StopView, dayOffset: number | null, activityIds: string[]):
     path: `/stops/${stop.id}/activity-order`,
     target: dayPlace(dayOffset),
     body: { dayOffset, activityIds },
-    text: t('orderActivities', { city: stop.city.name }),
+    text: t()('orderActivities', { city: stop.city.name }),
     preview: (trip) =>
       withActivities(trip, stop.id, (activities) =>
         activities.map((each) => (activityIds.includes(each.id) ? { ...each, position: activityIds.indexOf(each.id) } : each)),
@@ -208,8 +205,8 @@ const movable = (activities: PlannedActivity[]) =>
   activities.filter(({ dayOffset, startTime }) => dayOffset === null || startTime === null);
 
 /** No preview for these two: the page must never say that a link works, or stopped working, before it does. */
-export const publish = (): TripEdit => ({ method: 'POST', path: '/publish', body: {}, text: t('publish') });
-export const unpublish = (): TripEdit => ({ method: 'POST', path: '/unpublish', body: {}, text: t('unpublish') });
+export const publish = (): TripEdit => ({ method: 'POST', path: '/publish', body: {}, text: t()('publish') });
+export const unpublish = (): TripEdit => ({ method: 'POST', path: '/unpublish', body: {}, text: t()('unpublish') });
 
 function withStops(trip: TripView, stops: StopView[]): TripView {
   const dates = layoutStops(trip.startDate, stops);
@@ -247,6 +244,6 @@ function sorted(activities: PlannedActivity[]): PlannedActivity[] {
 
 const inOrder = (stops: StopView[], ids: string[]) => stops.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 
-const amount = (minor: unknown, currency?: string) => (typeof minor === 'number' && minor > 0 && currency ? formatMoney(minor, currency) : '');
+const amount = (minor: unknown, currency?: string) => (typeof minor === 'number' && minor > 0 && currency ? formats().formatMoney(minor, currency) : '');
 
 const texts = (...values: unknown[]) => values.filter((value): value is string => typeof value === 'string' && value.trim() !== '');

@@ -59,9 +59,17 @@ describe('details', () => {
     );
   });
 
-  it('offers no language and no demo data', async () => {
+  it('offers no demo data', async () => {
     await open();
-    expect(document.body).not.toHaveTextContent(/language|demo/i);
+    expect(document.body).not.toHaveTextContent(/demo/i);
+  });
+
+  it('offers the languages, each in its own words, and keeps a choice', async () => {
+    const sent = await open({ 'POST /api/v1/language': () => null });
+    const choice = within(screen.getByRole('region', { name: 'Language' })).getByRole('combobox', { name: 'Language' });
+    expect(within(choice).getAllByRole('option').map(({ textContent }) => textContent)).toEqual(['English', 'Español', 'Français', 'हिन्दी']);
+    await userEvent.selectOptions(choice, 'fr');
+    await waitFor(() => expect(sentTo(sent, 'POST /api/v1/language')[0]?.body).toEqual({ locale: 'fr' }));
   });
 });
 

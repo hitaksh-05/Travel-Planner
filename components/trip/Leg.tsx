@@ -2,7 +2,8 @@ import { Bus, Car, Pencil, Plane, Plus, Route, Ship, TrainFront } from 'lucide-r
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { TextField } from '@/components/ui/Field';
-import { formatMoney, moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { changeLeg, legNames, setLegMode, type LegDetails } from '@/lib/client/tripEdits';
 import { FieldProblem, useForm } from '@/lib/client/useForm';
 import { useTripForm, type InCurrency } from '@/lib/client/useTripForm';
@@ -23,6 +24,7 @@ const legDraft = ({ fromStopId, toStopId }: LegView) => `leg:${fromStopId}:${toS
 
 /** The way from a city to the next: how, how long, and what the traveller knows about it. */
 export function Leg(props: LegProps) {
+  const { formatMoney } = useFormats();
   const { me, trip, edit, leg } = props;
   const t = useTranslations('trip.leg');
   const time = useLegTime();

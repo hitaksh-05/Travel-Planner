@@ -3,13 +3,13 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { TextField } from '@/components/ui/Field';
 import { useCities } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
 
-export type ChosenCity = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'imageUrl' | 'imageCredit'>;
+export type ChosenCity = Pick<City, 'key' | 'name' | 'admin' | 'countryName' | 'countryCode' | 'imageUrl' | 'imageCredit'>;
 
 interface CityPickerProps {
   /** In the order of the route. */
@@ -21,6 +21,7 @@ interface CityPickerProps {
 
 /** Chooses the cities of a new trip. */
 export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
+  const whereIs = useWhereIs();
   const t = useTranslations('newTrip.cities');
   const common = useTranslations('common');
   const [q, setQ] = useState('');
@@ -28,8 +29,8 @@ export function CityPicker({ chosen, nights, onChange }: CityPickerProps) {
   const hintId = useId();
   const isChosen = (key: string) => chosen.some((city) => city.key === key);
   const remove = (key: string) => onChange(chosen.filter((city) => city.key !== key));
-  const add = ({ key, name, admin, countryName, imageUrl, imageCredit }: City) =>
-    onChange([...chosen, { key, name, admin, countryName, imageUrl, imageCredit }]);
+  const add = ({ key, name, admin, countryName, countryCode, imageUrl, imageCredit }: City) =>
+    onChange([...chosen, { key, name, admin, countryName, countryCode, imageUrl, imageCredit }]);
 
   return (
     <fieldset className="space-y-4 min-w-0" aria-describedby={hintId}>

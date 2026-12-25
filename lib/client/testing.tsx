@@ -4,6 +4,11 @@ import { useEffect, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
 import { AddTexts } from '@/components/texts/AddTexts';
+import common from '@/messages/en.json';
+import admin from '@/messages/en.admin.json';
+import assistant from '@/messages/en.assistant.json';
+import check from '@/messages/en.check.json';
+import group from '@/messages/en.group.json';
 import type { ErrorCode, Me } from '@/lib/domain/types';
 import account from '@/messages/en.account.json';
 import budget from '@/messages/en.budget.json';
@@ -29,14 +34,21 @@ export const ME: Me = {
 };
 
 // Every page's texts at once. Which page loads which, the browser tests see.
-const PAGE_TEXTS = [account, catalogue, explore, landing, profile, shared, trip, trips, budget];
+const PAGE_TEXTS = [account, admin, assistant, catalogue, check, explore, group, landing, profile, shared, trip, trips, budget];
+
+/** What the layout puts around every page, in English. */
+export const TestProviders = ({ children }: { children: ReactNode }) => (
+  <Providers locale="en" texts={common}>
+    {children}
+  </Providers>
+);
 
 /** Shows a component inside everything that the real app puts around a page. */
 export const show = (page: ReactNode) => render(
-    <Providers>
+    <TestProviders>
       <Reach />
       {PAGE_TEXTS.reduceRight((inside, texts) => <AddTexts texts={texts}>{inside}</AddTexts>, page)}
-    </Providers>,
+    </TestProviders>,
   );
 
 let shown: QueryClient;

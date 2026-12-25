@@ -1,5 +1,4 @@
 import { ArrowRight, CircleAlert, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { AddTexts } from '@/components/texts/AddTexts';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
@@ -9,14 +8,13 @@ import { WhenLoaded } from '@/components/ui/Feedback';
 import { MORE_LINK } from '@/components/ui/Page';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { useGet, useKept } from '@/lib/client/queries';
 import { queryKeys } from '@/lib/client/queryClient';
 import { tripPath } from '@/lib/client/useTrip';
 import { FINDING_LEVELS, type Finding, type FindingLevel, type FindingPlace, type NotChecked, type TripCheck } from '@/lib/domain/check';
 import type { LocalMoment } from '@/lib/domain/travel';
 import type { TripView } from '@/lib/domain/types';
-import check from '@/messages/en.check.json';
 import { useDateName } from './days';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
@@ -52,9 +50,9 @@ export function Check(props: TabProps) {
   const { trip } = props;
   const loaded = useKept(useGet<TripCheck>([...queryKeys.trips, 'check', trip.id, trip.version], `${tripPath(trip.id)}/check`));
   return (
-    <AddTexts texts={check}>
+    <>
       <WhenLoaded of={loaded}>{(check) => <Result {...props} check={check} />}</WhenLoaded>
-    </AddTexts>
+    </>
   );
 }
 
@@ -98,7 +96,7 @@ function Result({ check: { findings, notChecked }, ...props }: TabProps & { chec
           <Findings {...props} findings={entry} />
         </Panel>
       )}
-      <Scope notChecked={notChecked} />
+      <Scope trip={props.trip} notChecked={notChecked} />
       {dismissed.length > 0 && (
         <details className="panel">
           <summary className="cursor-pointer font-semibold text-[var(--deep-forest)]">{t('dismissed', { count: dismissed.length })}</summary>
@@ -126,7 +124,7 @@ function Findings({ title, findings, ...props }: Omit<TabProps, 'me'> & { title?
 function Row({ trip, edit, finding }: Omit<TabProps, 'me'> & { finding: TripCheck['findings'][number] }) {
   const t = useTranslations('tripCheck');
   const dateName = useDateName(trip);
-  const text = useFindingText()(finding);
+  const text = useFindingText(trip)(finding);
   const textId = useId();
   const { key, level, code, date, place, dismissed } = finding;
   const Icon = ICONS[level];
@@ -187,7 +185,15 @@ function hrefOf(trip: TripView, place: FindingPlace): string {
   }
 }
 
-function useFindingText(): (finding: Finding) => string {
+/** Findings name countries in English; this names one of the trip's in the page's language. */
+function useCountryNames({ stops }: TripView): (stored: string) => string {
+  const { countryName } = useFormats();
+  return (stored) => countryName(stops.find(({ city }) => city.countryName === stored)?.city.countryCode, stored);
+}
+
+function useFindingText(trip: TripView): (finding: Finding) => string {
+  const countryName = useCountryNames(trip);
+  const { formatDate, formatDuration, formatMoney } = useFormats();
   const t = useTranslations('tripCheck.findings');
   const entry = useTranslations('tripCheck.entry');
   const inWords = ({ date, time }: LocalMoment) => `${formatDate(date, 'day')}, ${time}`;
@@ -232,9 +238,9 @@ function useFindingText(): (finding: Finding) => string {
       case 'schengen':
         return t('schengen', { days: finding.days });
       case 'holiday':
-        return t('holiday', { name: finding.name, country: finding.country });
+        return t('holiday', { name: finding.name, country: countryName(finding.country) });
       case 'entry':
-        return entry('country', { country: finding.country });
+        return entry('country', { country: countryName(finding.country) });
     }
   };
 }
@@ -243,7 +249,11 @@ const CHECKED = ['days', 'clashes', 'hours', 'holidays', 'travel', 'unplanned', 
 const NEVER_CHECKED = ['regions', 'entry', 'events', 'routes'] as const;
 
 /** So that nobody takes an empty list for a promise. */
-function Scope({ notChecked: { hours, durations, holidays, incompleteHolidays } }: { notChecked: NotChecked }) {
+function Scope({ trip, notChecked }: { trip: TripView; notChecked: NotChecked }) {
+  const countryName = useCountryNames(trip);
+  const { hours, durations } = notChecked;
+  const holidays = notChecked.holidays.map(countryName);
+  const incompleteHolidays = notChecked.incompleteHolidays.map(countryName);
   const t = useTranslations('tripCheck.scope');
   const credit = useTranslations('tripCheck');
   const missing = [

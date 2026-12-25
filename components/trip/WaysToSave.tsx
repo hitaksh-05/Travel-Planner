@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { Panel } from '@/components/ui/Panel';
-import { formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { legNames } from '@/lib/client/tripEdits';
 import type { PlannedActivity, TripView } from '@/lib/domain/types';
 import { ESTIMATES_ID } from './Estimates';
@@ -25,6 +25,7 @@ interface Cost {
 
 /** The largest costs, with the way to each. It changes nothing and promises nothing. */
 export function WaysToSave({ trip }: { trip: TripView }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget');
   const legs = useTranslations('trip.leg');
   const { currency, travellers } = trip;

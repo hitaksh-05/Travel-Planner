@@ -167,7 +167,7 @@ describe('suggestions', () => {
       { do: 'setMode', stop: 's1', mode: 'bus' },
     );
     expect(changes).toEqual([
-      { do: 'addStop', city: { key: 'tokyo', name: 'Tokyo', admin: expect.any(String), countryName: 'Japan' }, nights: 2 },
+      { do: 'addStop', city: { key: 'tokyo', name: 'Tokyo', admin: expect.any(String), countryName: 'Japan', countryCode: 'JP' }, nights: 2 },
       { do: 'removeStop', stopId: rome.id },
       { do: 'setNights', stopId: paris.id, nights: 5 },
       { do: 'addActivity', stopId: rome.id, name: 'River walk', dayOffset: 4 },

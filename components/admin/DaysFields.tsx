@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { whereIs } from '@/components/catalogue/options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { Button } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { SelectField, TextField } from '@/components/ui/Field';
@@ -131,6 +131,7 @@ interface DayProps {
 }
 
 function Day({ index, count, start, cities, fields, onMove, onRemove }: DayProps) {
+  const whereIs = useWhereIs();
   const t = useTranslations('admin.itineraries.days');
   const number = index + 1;
   const field = (name: keyof AdminItineraryDay) => ({ name: `days.${index}.${name}`, error: fields[`days.${index}.${name}`] });

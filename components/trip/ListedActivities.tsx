@@ -11,7 +11,7 @@ import { CARD } from '@/components/ui/Page';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { useStatus } from '@/components/ui/Status';
-import { formatDuration } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { addActivity } from '@/lib/client/tripEdits';
 import { ACTIVITY_CATEGORIES, type Activity } from '@/lib/domain/types';
 import type { PickerProps } from './Activities';
@@ -22,6 +22,7 @@ const SHOWN = 24;
 
 /** The activities that the catalogue has for a city. */
 export function ListedActivities({ trip, edit, stop, day, activities }: PickerProps & { activities: Activity[] }) {
+  const { formatDuration } = useFormats();
   const t = useTranslations('trip.pick');
   const common = useTranslations('common');
   const activity = useTranslations('trip.activity');

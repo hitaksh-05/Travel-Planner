@@ -1,12 +1,12 @@
 'use client';
 
-import { createTranslator, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Field, TextField } from '@/components/ui/Field';
 import { parseMoneyInput } from '@/lib/client/format';
 import { FieldProblem } from '@/lib/client/useForm';
 import { addDays, isDateStr, nightsBetween } from '@/lib/domain/dates';
-import trips from '@/messages/en.trips.json';
+import { translator } from '@/lib/client/texts';
 
 /** A trip's details, as typed. */
 export interface TripValues {
@@ -19,12 +19,11 @@ export interface TripValues {
   coverUrl: string;
 }
 
-const text = createTranslator({ locale: 'en', messages: trips, namespace: 'newTrip.fields' });
 
 /** The details as the server takes them. Throws a `FieldProblem` for a target that is no amount. */
 export function readTripValues({ title, startDate, endDate, travellers, target, note, coverUrl }: TripValues, currency: string) {
   const targetMinor = target.trim() === '' ? null : parseMoneyInput(target, currency);
-  if (target.trim() !== '' && targetMinor === null) throw new FieldProblem({ targetMinor: text('targetWrong') });
+  if (target.trim() !== '' && targetMinor === null) throw new FieldProblem({ targetMinor: translator('newTrip.fields')('targetWrong') });
   return { title, startDate, endDate, note, travellers: Number(travellers), targetMinor, coverUrl: coverUrl.trim() || null };
 }
 

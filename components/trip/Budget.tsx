@@ -4,7 +4,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Loading } from '@/components/ui/Feedback';
 import { Panel } from '@/components/ui/Panel';
 import { canEdit } from '@/lib/client/access';
-import { formatDate, formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { TripView } from '@/lib/domain/types';
 import { Breakdown, TravelCostNote } from './Breakdown';
 import { UnpricedNote } from './UnpricedNote';
@@ -38,6 +38,7 @@ export function Budget(props: TabProps) {
 }
 
 function Summary({ trip }: { trip: TripView }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget');
   const { currency, targetMinor } = trip;
   const { totalMinor, averageDailyMinor } = trip.budget;
@@ -81,6 +82,7 @@ function Fact({ label, value, children }: { label: string; value: string; childr
 }
 
 function Days({ trip }: { trip: TripView }) {
+  const { formatDate, formatMoney } = useFormats();
   const t = useTranslations('trip.budget.days');
   const { currency } = trip;
   const { days, unscheduledMinor } = trip.budget;

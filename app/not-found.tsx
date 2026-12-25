@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { NotFoundPage } from '@/components/shell/NotFoundPage';
-import en from '@/messages/en.json';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata: Metadata = { title: en.notFound.pageTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('notFound'))('pageTitle') };
+}
 
 export default function NotFound() {
   return <NotFoundPage />;

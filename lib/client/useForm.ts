@@ -1,7 +1,6 @@
-import { createTranslator } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import en from '@/messages/en.json';
 import { errorText, fieldErrors } from './errorText';
+import { translator } from './texts';
 
 /** Throw from `send` for a problem that the browser can see by itself. The names are those of the inputs. */
 export class FieldProblem extends Error {
@@ -16,7 +15,6 @@ interface Problems {
   /** Text by input name. */
   fields: Record<string, string>;
 }
-const t = createTranslator({ locale: 'en', messages: en, namespace: 'errors' });
 const NONE: Problems = { error: null, fields: {} };
 
 /**
@@ -79,7 +77,7 @@ function besideInputs(texts: Record<string, string>, hasInput: (name: string) =>
   for (const [path, text] of Object.entries(texts)) {
     const list = /^(.+)\.(\d+)$/.exec(path);
     if (hasInput(path)) placed[path] ??= text;
-    else if (list && hasInput(list[1])) placed[list[1]] ??= t('listItem', { number: Number(list[2]) + 1, text });
+    else if (list && hasInput(list[1])) placed[list[1]] ??= translator('errors')('listItem', { number: Number(list[2]) + 1, text });
   }
   return placed;
 }

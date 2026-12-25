@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { formatRupees } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { City } from '@/lib/domain/types';
 import { Cover } from './Cover';
-import { whereIs } from './options';
+import { useWhereIs } from '@/components/catalogue/useWhereIs';
 import { PhotoCredit } from './PhotoCredit';
 import { SaveButton } from './SaveButton';
 
 /** A small picture of a city that leads to a new trip there. */
 export function CityTile({ city }: { city: City }) {
+  const whereIs = useWhereIs();
+  const { formatRupees } = useFormats();
   const t = useTranslations('cityCard');
   return (
     <article className="relative rounded-2xl overflow-hidden">

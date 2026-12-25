@@ -8,7 +8,8 @@ import { Panel } from '@/components/ui/Panel';
 import { useStatus } from '@/components/ui/Status';
 import { ApiError } from '@/lib/client/api';
 import { fieldErrors, problemText } from '@/lib/client/errorText';
-import { formatMoney, moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { moneyInput, parseMoneyInput } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import { FieldProblem, useForm } from '@/lib/client/useForm';
 import { useTripPart, type TripPart } from '@/lib/client/useTripPart';
 import type { PrivateBudget, TripView } from '@/lib/domain/types';
@@ -93,6 +94,7 @@ function Target(props: BudgetProps) {
 }
 
 function Expenses(props: BudgetProps) {
+  const { formatMoney } = useFormats();
   const { budget, part } = props;
   const t = useTranslations('group.budget');
   const showStatus = useStatus();

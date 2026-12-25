@@ -2,10 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeServer, ME, refused, sentTo, show } from '@/lib/client/testing';
+import { fakeServer, ME, refused, sentTo, show, TestProviders } from '@/lib/client/testing';
 import { AppShell } from './AppShell';
 import { Copyright } from './Copyright';
-import { Providers } from './Providers';
 
 const open = (path: string) => {
   window.history.replaceState(null, '', path);
@@ -92,7 +91,7 @@ it('the year in the footer is the current one, and the server leaves it to the b
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2031-06-01') });
   try {
     fakeServer();
-    expect(renderToString(<Providers><Copyright /></Providers>)).toMatch(/^©\s+GlobeTrotter</);
+    expect(renderToString(<TestProviders><Copyright /></TestProviders>)).toMatch(/^©\s+GlobeTrotter</);
     open('/explore');
     expect(screen.getByText('© 2031 GlobeTrotter')).toBeInTheDocument();
   } finally {

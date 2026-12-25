@@ -1,12 +1,13 @@
 import { useTranslations } from 'next-intl';
 import { Panel } from '@/components/ui/Panel';
-import { formatMoney } from '@/lib/client/format';
+import { useFormats } from '@/lib/client/useFormats';
 import type { TripView } from '@/lib/domain/types';
 import { isTravel } from './legText';
 import { CATEGORIES, CATEGORY_COLOURS } from './categories';
 
 /** The total by category, as one bar and as a list that has all the figures. */
 export function Breakdown({ trip }: { trip: TripView }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget');
   const { currency } = trip;
   const { categories, totalMinor: total } = trip.budget;
@@ -44,6 +45,7 @@ export function Breakdown({ trip }: { trip: TripView }) {
 }
 
 function Estimated({ total, estimate, currency }: { total: number; estimate: number; currency: string }) {
+  const { formatMoney } = useFormats();
   const t = useTranslations('trip.budget');
   if (estimate === 0) return null;
   return estimate === total ? t('allEstimate') : t('partEstimate', { amount: formatMoney(estimate, currency) });
