@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { ItineraryPage } from '@/components/catalogue/ItineraryPage';
-import en from '@/messages/en.json';
+import explore from '@/messages/en.explore.json';
+import { ExploreTexts } from '@/components/texts/ExploreTexts';
+import { CatalogueTexts } from '@/components/texts/CatalogueTexts';
 
-export const metadata: Metadata = { title: en.itineraries.pageTitle };
+export const metadata: Metadata = { title: explore.itineraries.pageTitle };
 
 export default async function Page({ params }: PageProps<'/itineraries/[id]'>) {
   const { id } = await params;
-  return <ItineraryPage key={id} itineraryKey={id} />;
+  return <ExploreTexts><CatalogueTexts><ItineraryPage key={id} itineraryKey={id} /></CatalogueTexts></ExploreTexts>;
 }

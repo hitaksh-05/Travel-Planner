@@ -1,0 +1,117 @@
+{
+  "dashboard": {
+    "pageTitle": "Dashboard",
+    "welcome": "Welcome back",
+    "title": "Dashboard",
+    "newTrip": "Plan a new trip",
+    "stats": {
+      "trips": "Trips planned",
+      "cities": "Cities on your routes",
+      "total": "Estimated total",
+      "saved": "Saved cities"
+    },
+    "trips": "My trips",
+    "allTrips": "View all",
+    "noTrips": "No trips yet",
+    "noTripsText": "Start planning your next adventure.",
+    "recommended": "Recommended destinations",
+    "explore": "Explore more",
+    "next": "Upcoming trip",
+    "nextNone": "Your next chapter starts here",
+    "nextNoneText": "Build a route, set a budget, and make it yours.",
+    "open": "Open trip",
+    "start": "Start planning",
+    "budget": "Budget of this trip",
+    "budgetNone": "No upcoming trip yet",
+    "ofTarget": "Estimated total. Your target is {target}.",
+    "noTarget": "Estimated total. You have not set a target.",
+    "travel": "Travel between cities is included only if you added it."
+  },
+  "trips": {
+    "pageTitle": "My trips",
+    "eyebrow": "Your itineraries",
+    "title": "My trips",
+    "create": "Create a trip",
+    "createFirst": "Create your first trip",
+    "search": "Search",
+    "searchExample": "Name, note, city or country",
+    "show": "Show",
+    "tabs": {
+      "all": "All",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "found": "{count, plural, =0 {No trips} one {# trip} other {# trips}}",
+    "none": "No trips yet",
+    "noneText": "Build your first trip through several cities.",
+    "noMatch": "No trips match “{q}”",
+    "noMatchText": "Try another name, city or country.",
+    "noneUpcoming": "No upcoming trips",
+    "nonePast": "No past trips",
+    "card": {
+      "timing": {
+        "upcoming": "Upcoming",
+        "ongoing": "On now",
+        "past": "Past"
+      },
+      "dates": "{start} – {end}",
+      "more": "+{count} more",
+      "noCities": "No cities added yet",
+      "total": "Estimated total",
+      "ofTarget": "{total} of {target}",
+      "over": "{amount} over your target",
+      "shared": "Shared",
+      "open": "Open",
+      "openTrip": "Open {title}",
+      "delete": "Delete {title}"
+    },
+    "delete": {
+      "title": "Delete this trip?",
+      "text": "“{title}” will be deleted with its cities, activities, notes and expenses. This cannot be undone.",
+      "shared": "Its shared link will stop working. Copies that others made stay theirs.",
+      "members": "Others on this trip: {count}. It will be gone for them too, with their ideas and private budgets.",
+      "confirm": "Delete trip",
+      "done": "The trip was deleted.",
+      "gone": "This trip was deleted already."
+    }
+  },
+  "newTrip": {
+    "pageTitle": "Create a trip",
+    "eyebrow": "Start planning",
+    "title": "Create a trip",
+    "preview": "New trip",
+    "untitled": "Untitled trip",
+    "restored": "You were logged out before this trip was saved. Here is what you had filled in.",
+    "cityMissing": "The city you chose could not be loaded. Choose your cities below.",
+    "fields": {
+      "title": "Name of the trip",
+      "titleExample": "For example: Rome with friends",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "travellers": "Travellers",
+      "currency": "Currency",
+      "target": "Target budget (optional)",
+      "targetHint": "For the whole trip and everyone on it.",
+      "targetHintIn": "In {currency}, for the whole trip and everyone on it.",
+      "targetWrong": "Enter an amount, such as 1200 or 1,200.50.",
+      "note": "Note (optional)",
+      "noteExample": "Ideas, bookings, who comes along…",
+      "cover": "Picture (optional)",
+      "coverHint": "A link that starts with https://. Without one, the first city’s picture is used."
+    },
+    "cities": {
+      "title": "Cities (optional)",
+      "hint": "Choose them in the order you want to visit them. You can change everything later.",
+      "search": "Find a city",
+      "searchExample": "Any town, or a country",
+      "choices": "Cities to choose from",
+      "none": "No town found. Try another name or spelling, or the country.",
+      "chosen": "Your route",
+      "split": "The nights are shared out evenly for now.",
+      "dayVisit": "day visit",
+      "remove": "Remove {name}"
+    },
+    "submit": "Create trip",
+    "busy": "Creating…"
+  }
+}

@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ItineraryList } from '@/components/catalogue/ItineraryList';
 import { Loading } from '@/components/ui/Feedback';
-import en from '@/messages/en.json';
+import explore from '@/messages/en.explore.json';
+import { ExploreTexts } from '@/components/texts/ExploreTexts';
+import { CatalogueTexts } from '@/components/texts/CatalogueTexts';
 
-export const metadata: Metadata = { title: en.itineraries.pageTitle };
+export const metadata: Metadata = { title: explore.itineraries.pageTitle };
 
 export default function Page() {
   return (
     <Suspense fallback={<Loading />}>
-      <ItineraryList />
+      <ExploreTexts><CatalogueTexts><ItineraryList /></CatalogueTexts></ExploreTexts>
     </Suspense>
   );
 }

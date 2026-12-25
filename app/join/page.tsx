@@ -3,6 +3,7 @@ import { AccountPage } from '@/components/account/AccountPage';
 import { LoginAside } from '@/components/account/asides';
 import { Join } from '@/components/account/Join';
 import { LAKE } from '@/components/account/pictures';
+import { AccountTexts } from '@/components/texts/AccountTexts';
 
 export const metadata: Metadata = {
   title: 'Join a trip',
@@ -13,8 +14,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
+    <AccountTexts>
     <AccountPage picture={LAKE} aside={<LoginAside />}>
       <Join />
     </AccountPage>
+    </AccountTexts>
   );
 }

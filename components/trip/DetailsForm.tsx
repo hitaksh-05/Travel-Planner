@@ -5,13 +5,12 @@ import { useForm } from '@/lib/client/useForm';
 import { useTripForm } from '@/lib/client/useTripForm';
 import type { TripView } from '@/lib/domain/types';
 import { FormEnd } from './FormEnd';
+import { detailsDraft } from './detailsDraft';
 import { FormNotes } from './FormNotes';
 import type { TabProps } from './TripPage';
 
-export const detailsDraft = (tripId: string) => `trip-details:${tripId}`;
-
 /** Everything about a trip that is not in its route. The currency changes amounts, so it has a place of its own. */
-export function DetailsForm({ onClose, ...props }: TabProps & { onClose(): void }) {
+export default function DetailsForm({ onClose, ...props }: TabProps & { onClose(): void }) {
   const { trip } = props;
   const form = useTripForm(props, detailsDraft(trip.id), valuesOf(trip), 'target');
   const { onSubmit, busy, error, fields } = useForm(async () => {

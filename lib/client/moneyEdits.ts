@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import type { ExpenseView } from '@/lib/domain/types';
+import budget from '@/messages/en.budget.json';
 import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
 import { formatMoney } from './format';
@@ -49,7 +50,7 @@ export function setEstimate(category: 'accommodation' | 'food', on: boolean): Tr
     method: 'PATCH',
     path: '/estimates',
     body: { [category]: on },
-    text: t(on ? 'estimateOn' : 'estimateOff', { category: en.trip.budget.categories[category] }),
+    text: t(on ? 'estimateOn' : 'estimateOff', { category: budget.trip.budget.categories[category] }),
     preview: (trip) => ({ ...trip, [flag]: on }),
   };
 }

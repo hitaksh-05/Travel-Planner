@@ -1,0 +1,75 @@
+{
+  "account": {
+    "aside": {
+      "loginTitle": "Every great trip <em>starts somewhere.</em>",
+      "loginText": "Log in to continue with your trips.",
+      "signupTitle": "Your journey <em>begins today.</em>",
+      "signupText": "Create a free account and plan a trip through several cities.",
+      "points": {
+        "route": "Several cities in one trip",
+        "days": "A plan for every day",
+        "budget": "Estimated and actual costs",
+        "share": "A link to share your plan"
+      }
+    },
+    "login": {
+      "pageTitle": "Log in",
+      "title": "Welcome back.",
+      "text": "Log in to your account to continue.",
+      "submit": "Log in",
+      "busy": "Logging in…",
+      "forgot": "Forgot password?",
+      "noAccount": "No account?",
+      "signUp": "Create one for free"
+    },
+    "signup": {
+      "pageTitle": "Create an account",
+      "title": "Create account.",
+      "text": "It is free.",
+      "submit": "Create account",
+      "busy": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in",
+      "agree": "By creating an account you agree to the <terms>terms</terms>. The <privacy>privacy policy</privacy> says what we store.",
+      "unsentTitle": "Your account is ready.",
+      "unsent": "The email to confirm your address could not be sent. You can plan already, and ask for the email again at the top of your dashboard.",
+      "continue": "Continue"
+    },
+    "forgot": {
+      "pageTitle": "Forgot password",
+      "title": "Reset password.",
+      "text": "We will email you a link to choose a new one.",
+      "submit": "Send link",
+      "busy": "Sending…",
+      "back": "Back to log in",
+      "sentTitle": "Check your email.",
+      "sent": "If there is an account for {email}, a link is on its way. It works once, for 1 hour. Look in your spam folder too."
+    },
+    "reset": {
+      "pageTitle": "Choose a new password",
+      "title": "New password.",
+      "text": "This logs out every device.",
+      "submit": "Save new password",
+      "busy": "Saving…",
+      "doneTitle": "Password changed.",
+      "done": "Log in with your new password.",
+      "logIn": "Log in",
+      "again": "Ask for a new link"
+    },
+    "confirm": {
+      "pageTitle": "Confirm your email address",
+      "title": "Confirm email.",
+      "text": "Press the button to confirm that this email address is yours.",
+      "submit": "Confirm email address",
+      "busy": "Confirming…",
+      "doneTitle": "Email confirmed.",
+      "done": "Your email address is confirmed. Use it to log in.",
+      "continue": "Continue",
+      "again": "Log in to ask for a new link"
+    },
+    "link": {
+      "missingTitle": "Link incomplete.",
+      "missing": "Open the link in your email again. If that does not help, ask for a new one."
+    }
+  }
+}

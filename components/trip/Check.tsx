@@ -1,6 +1,7 @@
 import { ArrowRight, CircleAlert, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { AddTexts } from '@/components/texts/AddTexts';
 import Link from 'next/link';
-import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { PlacesCredit } from '@/components/catalogue/PlacesNote';
 import { Button } from '@/components/ui/Button';
@@ -16,7 +17,6 @@ import { FINDING_LEVELS, type Finding, type FindingLevel, type FindingPlace, typ
 import type { LocalMoment } from '@/lib/domain/travel';
 import type { TripView } from '@/lib/domain/types';
 import check from '@/messages/en.check.json';
-import en from '@/messages/en.json';
 import { useDateName } from './days';
 import { tabPage } from './tabPage';
 import type { TabProps } from './TripPage';
@@ -46,16 +46,15 @@ const HOLIDAY_LINKS = {
 };
 
 // Only loaded with this tab.
-const texts = { ...en, ...check };
 
 /** What may go wrong on the trip. The server looks for it again after every change. */
 export function Check(props: TabProps) {
   const { trip } = props;
   const loaded = useKept(useGet<TripCheck>([...queryKeys.trips, 'check', trip.id, trip.version], `${tripPath(trip.id)}/check`));
   return (
-    <NextIntlClientProvider locale="en" messages={texts} timeZone="UTC">
+    <AddTexts texts={check}>
       <WhenLoaded of={loaded}>{(check) => <Result {...props} check={check} />}</WhenLoaded>
-    </NextIntlClientProvider>
+    </AddTexts>
   );
 }
 

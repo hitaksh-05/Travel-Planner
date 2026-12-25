@@ -14,10 +14,9 @@ import { useMe } from '@/lib/client/queries';
 import { useTrip } from '@/lib/client/useTrip';
 import { useTripEdit, type TripEditor } from '@/lib/client/useTripEdit';
 import type { Me, TripView } from '@/lib/domain/types';
-import { Budget } from './Budget';
 import { Header } from './Header';
 import { Overview } from './Overview';
-import { ConfirmEdit, Saving } from './Saving';
+import { Saving } from './Saving';
 import { tabPage } from './tabPage';
 
 /** What every tab gets. */
@@ -34,6 +33,9 @@ const Assistant = lazy(() => import('./Assistant').then(({ Assistant }) => ({ de
 const Destinations = lazy(() => import('./Destinations').then(({ Destinations }) => ({ default: Destinations })));
 const Group = lazy(() => import('./Group').then(({ Group }) => ({ default: Group })));
 const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ default: Itinerary })));
+const Budget = lazy(() => import('./BudgetTab'));
+// Asked for rarely.
+const ConfirmEdit = lazy(() => import('./ConfirmEdit'));
 const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
 const Share = lazy(() => import('./Share').then(({ Share }) => ({ default: Share })));
@@ -92,7 +94,7 @@ function Loaded({ assistant, ...props }: TabProps & { assistant: boolean }) {
           <Content {...props} />
         </Suspense>
       </Page>
-      {edit.confirm && <ConfirmEdit details={edit.confirm} trip={trip} edit={edit} />}
+      <Suspense>{edit.confirm && <ConfirmEdit details={edit.confirm} trip={trip} edit={edit} />}</Suspense>
     </>
   );
 }

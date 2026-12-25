@@ -98,7 +98,7 @@ GitHub Actions runs the type check, lint, tests, build, `npm audit` and browser 
 | `lib/server/` | Database, permissions and server rules |
 | `lib/client/` | Loading and saving in the browser |
 | `lib/data/` | Catalogue data |
-| `messages/` | Interface text. `en.admin.json` is only sent to admin pages, `en.check.json` with the Check tab of a trip, `en.assistant.json` with its Assistant tab, `en.group.json` with its Group tab and invitations, `en.server.json` (legal pages and emails) never |
+| `messages/` | Interface text. `en.json` goes to every page; each other file only to the pages or tabs that show it, which add it with `components/texts`. `en.server.json` (legal pages and emails) is never sent |
 
 ## Deployment
 

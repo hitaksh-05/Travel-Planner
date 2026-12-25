@@ -8,13 +8,15 @@ import { Picture } from '@/components/ui/Picture';
 import { formatDate, formatDuration, formatMoney } from '@/lib/client/format';
 import { addDays, nightsBetween, type DateStr } from '@/lib/domain/dates';
 import type { SharedStop, SharedTrip } from '@/lib/domain/types';
-import en from '@/messages/en.json';
+import catalogue from '@/messages/en.catalogue.json';
+import sharedTexts from '@/messages/en.shared.json';
+import tripTexts from '@/messages/en.trip.json';
 
-const text = en.sharedTrip;
+const text = sharedTexts.sharedTrip;
 // Texts with something to fill in are not plain text in the built app.
-const shared = createTranslator({ locale: 'en', messages: en, namespace: 'sharedTrip' });
-const places = createTranslator({ locale: 'en', messages: en, namespace: 'places' });
-const leg = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
+const shared = createTranslator({ locale: 'en', messages: sharedTexts, namespace: 'sharedTrip' });
+const places = createTranslator({ locale: 'en', messages: catalogue, namespace: 'places' });
+const leg = createTranslator({ locale: 'en', messages: tripTexts, namespace: 'trip.leg' });
 const FOREST = { color: 'var(--deep-forest)' };
 const MUTED = { color: 'var(--text-muted)' };
 

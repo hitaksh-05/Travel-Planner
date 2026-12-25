@@ -3,6 +3,7 @@ import { addDays } from '@/lib/domain/dates';
 import { estimateMinutes, legsBetween, type LegView, type LocalMoment, type TravelMode } from '@/lib/domain/travel';
 import { layoutStops, sortDay, unplannedNights } from '@/lib/domain/itinerary';
 import type { PlannedActivity, StopView, TripView } from '@/lib/domain/types';
+import tripTexts from '@/messages/en.trip.json';
 import en from '@/messages/en.json';
 import type { TripEdit } from './editQueue';
 import { formatDate, formatMoney } from './format';
@@ -12,7 +13,7 @@ import { formatDate, formatMoney } from './format';
 // Amounts are the exception. They follow with the answer.
 
 const t = createTranslator({ locale: 'en', messages: en, namespace: 'tripEdit' });
-const modeName = createTranslator({ locale: 'en', messages: en, namespace: 'trip.leg' });
+const modeName = createTranslator({ locale: 'en', messages: tripTexts, namespace: 'trip.leg' });
 
 type Fields = Record<string, unknown>;
 

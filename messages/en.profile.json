@@ -1,0 +1,67 @@
+{
+  "profile": {
+    "pageTitle": "Profile",
+    "title": "Profile",
+    "sections": "Profile sections",
+    "tabs": {
+      "account": "Account",
+      "saved": "Saved ({count})"
+    },
+    "details": {
+      "title": "Account settings",
+      "name": "Name",
+      "nameHint": "Shown on trips you share, and to people who are on a trip with you.",
+      "photo": "Photo link (optional)",
+      "photoHint": "A link to a picture that starts with https://. Leave it empty for your initials.",
+      "currency": "Currency",
+      "currencyHint": "For new trips. Trips you already have keep theirs."
+    },
+    "email": {
+      "title": "Email address",
+      "current": "Your address is <b>{email}</b>.",
+      "unconfirmed": "It is not confirmed yet.",
+      "email": "New email address",
+      "password": "Current password",
+      "submit": "Change email address",
+      "busy": "Sending…",
+      "sent": "We sent a link to {email}. Your address changes once you open it and confirm. Until then, the old one stays in use."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "Repeat new password",
+      "submit": "Change password",
+      "done": "Your password was changed. All your other devices were logged out."
+    },
+    "delete": {
+      "title": "Delete account",
+      "text": "Removes your profile and all your trips for good.",
+      "open": "Delete my account…",
+      "question": "Delete your account?",
+      "lost": "This is deleted at once and cannot be brought back:",
+      "items": {
+        "profile": "your profile and login",
+        "trips": "{count, plural, =0 {all your trips, also for others who are on them} one {your trip, with its cities, activities, notes and expenses} other {all # of your trips, with their cities, activities, notes and expenses}}",
+        "group": "trips of yours that others are on: {count}. They lose them too",
+        "joined": "your place on trips of others: {count}, with your votes and private budgets. The trips stay",
+        "saved": "your saved cities and itineraries",
+        "links": "the links to trips you shared"
+      },
+      "copies": "Copies that others made of your shared trips stay theirs.",
+      "password": "Your password, to confirm",
+      "confirm": "Delete everything",
+      "keep": "Keep my account"
+    },
+    "saved": {
+      "cities": "Saved cities",
+      "noCities": "No saved cities yet",
+      "noCitiesText": "Press the bookmark on a city to keep it here.",
+      "explore": "Explore destinations",
+      "itineraries": "Saved itineraries",
+      "noItineraries": "No saved itineraries yet",
+      "noItinerariesText": "Press the bookmark on a ready-made trip to keep it here.",
+      "browse": "Browse itineraries"
+    }
+  }
+}

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { Dashboard } from '@/components/trips/Dashboard';
-import en from '@/messages/en.json';
+import trips from '@/messages/en.trips.json';
+import { TripsTexts } from '@/components/texts/TripsTexts';
+import { CatalogueTexts } from '@/components/texts/CatalogueTexts';
 
-export const metadata: Metadata = { title: en.dashboard.pageTitle };
+export const metadata: Metadata = { title: trips.dashboard.pageTitle };
 
 export default function Page() {
-  return <Dashboard />;
+  return <TripsTexts><CatalogueTexts><Dashboard /></CatalogueTexts></TripsTexts>;
 }

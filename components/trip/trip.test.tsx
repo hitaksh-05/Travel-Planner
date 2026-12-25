@@ -110,7 +110,7 @@ describe('overview', () => {
   it('sends only the details that were changed', async () => {
     const { sent } = await open('overview', { [`PATCH ${BASE}`]: () => ({ ...TRIP, title: 'Summer', version: 2 }) });
     await userEvent.click(button('Edit details'));
-    const title = screen.getByLabelText('Name of the trip');
+    const title = await screen.findByLabelText('Name of the trip');
     await userEvent.clear(title);
     await userEvent.type(title, 'Summer');
     await userEvent.click(button('Save changes'));

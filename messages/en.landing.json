@@ -1,0 +1,98 @@
+{
+  "landing": {
+    "hero": {
+      "eyebrow": "A travel planning experience",
+      "title": "Plan less. <em>Travel more.</em>",
+      "text": "Build a trip through several cities, find things to do, keep an eye on the cost, and share the finished plan.",
+      "start": "Start planning",
+      "demo": "See an example trip",
+      "scroll": "Scroll"
+    },
+    "destinations": {
+      "eyebrow": "Featured destinations",
+      "plan": "Plan a trip",
+      "choose": "Choose a destination",
+      "coordinates": "{lat} · {lng}",
+      "taglines": {
+        "rome": "History, food, and streets worth getting lost in.",
+        "tokyo": "Bustling neighbourhoods, quiet temples, incredible food.",
+        "paris": "Art, cafés, architecture, and long evenings."
+      }
+    },
+    "journey": {
+      "eyebrow": "The route",
+      "title": "Build a journey, <em>stop by stop.</em>",
+      "text": "Choose the cities and how long to stay. Change the order or the nights, and all the dates follow.",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "activities": "{count, plural, one {# activity} other {# activities}}",
+      "note": "This is our example trip.",
+      "open": "Open the example trip"
+    },
+    "budget": {
+      "eyebrow": "The budget",
+      "title": "Know your <em>numbers.</em>",
+      "text": "Rooms and food start as rough estimates. Add your own costs, and compare the total with your target.",
+      "example": "Example figures",
+      "target": "Target budget",
+      "total": "Total",
+      "left": "Left",
+      "perDay": "Per day",
+      "accommodation": "Accommodation",
+      "transport": "Transport",
+      "activities": "Activities",
+      "food": "Food",
+      "miscellaneous": "Miscellaneous",
+      "share": "{percent}%"
+    },
+    "day": {
+      "eyebrow": "Day by day",
+      "title": "Every day, <em>in one place.</em>",
+      "text": "Put activities on a day, with a time or without one. Move them when plans change. Empty days stay visible.",
+      "example": "An example day in Rome",
+      "items": {
+        "breakfast": {
+          "time": "08:00",
+          "title": "Breakfast at Campo de’ Fiori",
+          "type": "Food",
+          "duration": "1 hr"
+        },
+        "forum": {
+          "time": "10:00",
+          "title": "Colosseum and Roman Forum",
+          "type": "Sightseeing",
+          "duration": "3 hrs"
+        },
+        "lunch": {
+          "time": "13:30",
+          "title": "Lunch in Trastevere",
+          "type": "Food",
+          "duration": "1.5 hrs"
+        },
+        "vatican": {
+          "time": "16:00",
+          "title": "Vatican Museums",
+          "type": "Culture",
+          "duration": "2.5 hrs"
+        },
+        "dinner": {
+          "time": "20:00",
+          "title": "Dinner in Prati",
+          "type": "Food",
+          "duration": "2 hrs"
+        }
+      }
+    },
+    "share": {
+      "eyebrow": "Share your journey",
+      "title": "One link. <em>Simply shared.</em>",
+      "text": "Publish a trip to get a link. Anyone who has it can see the plan, and copy it with a free account. Your own costs and notes on activities stay private.",
+      "open": "Open the example trip"
+    },
+    "cta": {
+      "title": "Your next adventure <em>starts here.</em>",
+      "text": "Sign up and plan your first trip through several cities.",
+      "start": "Start planning",
+      "note": "Free to use. No credit card needed."
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { moneyInput, parseMoneyInput } from '@/lib/client/format';
 import { FieldProblem } from '@/lib/client/useForm';
 import type { InCurrency } from '@/lib/client/useTripForm';
 import { ACTIVITY_CATEGORIES, type PlannedActivity } from '@/lib/domain/types';
-import en from '@/messages/en.json';
+import trips from '@/messages/en.trips.json';
 
 /** An activity's details, as typed. */
 export interface ActivityValues {
@@ -34,7 +34,7 @@ export function activityValues(activity: PlannedActivity, currency: string): Act
   };
 }
 
-const text = createTranslator({ locale: 'en', messages: en, namespace: 'newTrip.fields' });
+const text = createTranslator({ locale: 'en', messages: trips, namespace: 'newTrip.fields' });
 
 /** The details as the server takes them. Throws a `FieldProblem` for a cost that is no amount. */
 export function readActivityValues({ duration, cost, startTime, currency, ...rest }: ActivityValues & InCurrency) {

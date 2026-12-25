@@ -1,6 +1,7 @@
 import { Destinations, type Destination } from '@/components/landing/Destinations';
 import { Budget, DayPlan, Hero, Journey, Share, StartNow } from '@/components/landing/sections';
 import { CITIES } from '@/lib/data/cities';
+import { LandingTexts } from '@/components/texts/LandingTexts';
 
 const degrees = (value: number, [positive, negative]: string) =>
   `${Math.abs(value).toFixed(1)}°${value < 0 ? negative : positive}`;
@@ -12,7 +13,7 @@ const FEATURED = (['rome', 'tokyo', 'paris'] as const).map((key): Destination =>
 
 export default function LandingPage() {
   return (
-    <>
+    <LandingTexts>
       <Hero />
       <Destinations destinations={FEATURED} />
       <Journey />
@@ -20,6 +21,6 @@ export default function LandingPage() {
       <DayPlan />
       <Share />
       <StartNow />
-    </>
+    </LandingTexts>
   );
 }

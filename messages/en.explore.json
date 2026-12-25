@@ -1,0 +1,89 @@
+{
+  "explore": {
+    "pageTitle": "Explore destinations",
+    "eyebrow": "The world, catalogued",
+    "title": "Explore destinations",
+    "text": "Search any town in the world, save the ones that call to you, and start a trip.",
+    "plan": "Plan a trip",
+    "search": "Search",
+    "searchExample": "Town or country, such as Rome or Japan",
+    "region": "Region",
+    "cost": "Cost level",
+    "found": "{count, plural, one {# destination} other {# destinations}}",
+    "foundFirst": "The first {count} destinations. There may be more: search by town, state or country.",
+    "saved": "View saved",
+    "none": "No matching destinations",
+    "noneText": "Try a different city, country or region.",
+    "reset": "Clear filters",
+    "credit": "Towns from <site>GeoNames</site>, licence <licence>CC BY 4.0</licence>, with changes."
+  },
+  "itineraries": {
+    "pageTitle": "Ready-made trips",
+    "eyebrow": "Curated journeys",
+    "title": "Ready-made itineraries",
+    "text": "Skip the planning. Pick a trip, make it yours.",
+    "refine": "Refine your journey",
+    "search": "Search",
+    "searchExample": "Japan, beach, culture…",
+    "region": "Region",
+    "style": "Travel style",
+    "duration": "Duration",
+    "durations": {
+      "1-5": "Up to 5 days",
+      "6-8": "6–8 days",
+      "9-14": "9–14 days",
+      "15-999": "15 days or more"
+    },
+    "budget": "Budget",
+    "budgets": {
+      "budget": "Low",
+      "moderate": "Medium",
+      "premium": "High"
+    },
+    "sort": "Sort by",
+    "sorts": {
+      "recommended": "Recommended",
+      "shortest": "Shortest",
+      "longest": "Longest",
+      "cheapest": "Lowest guide price",
+      "priciest": "Highest guide price"
+    },
+    "found": "{count, plural, one {# itinerary} other {# itineraries}}",
+    "saved": "Saved journeys",
+    "none": "No itineraries match your filters",
+    "noneText": "Try a broader region, style or duration.",
+    "reset": "Clear filters",
+    "guidePrice": "Guide price {amount} per person",
+    "view": "View itinerary",
+    "viewOf": "View itinerary: {title}",
+    "detail": {
+      "back": "All itineraries",
+      "route": "Your route",
+      "day": "Day {number} · {city}",
+      "dayCosts": "Per person, as a guide: {total} for the day, of it {food} for food and {transport} for transport",
+      "bestTime": "Best time",
+      "costs": "Guide price per person",
+      "costNote": "Typed in by hand as a rough guide. These are not booking prices.",
+      "total": "Guide price",
+      "breakdown": {
+        "accommodation": "Accommodation",
+        "food": "Food",
+        "localTransport": "Local transport",
+        "intercityTransport": "Travel between cities",
+        "activities": "Activities",
+        "miscellaneous": "Miscellaneous"
+      }
+    },
+    "use": {
+      "title": "Make it yours",
+      "text": "Creates your own copy in My trips. Change what you like; this page stays as it is.",
+      "startDate": "Start date",
+      "ends": "Ends on {date}",
+      "submit": "Use this itinerary",
+      "busy": "Creating your trip…",
+      "logIn": "Log in to use it",
+      "logInText": "You need a free account to make it yours.",
+      "signUp": "Sign up"
+    }
+  }
+}

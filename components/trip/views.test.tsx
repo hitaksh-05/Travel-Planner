@@ -154,7 +154,7 @@ describe('a conflict', () => {
       [`PATCH ${BASE}`]: () => refused('STALE_VERSION', 409, { trip: { ...TRIP, version: 5 } }),
     });
     await userEvent.click(screen.getByRole('button', { name: 'Edit details' }));
-    await userEvent.type(screen.getByLabelText('Name of the trip'), '!{Enter}');
+    await userEvent.type(await screen.findByLabelText('Name of the trip'), '!{Enter}');
     expect(await screen.findByText('This trip was changed somewhere else')).toBeInTheDocument();
     await vi.waitFor(() => expect(scrollBy).toHaveBeenCalled());
     // The field starts at 200 and the message ends at 380.

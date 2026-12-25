@@ -1,8 +1,9 @@
 import { ArrowRight, MapPin, Pencil, Sparkles, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Loading } from '@/components/ui/Feedback';
 import { MORE_LINK } from '@/components/ui/Page';
 import { whereIs } from '@/components/catalogue/options';
 import { Panel } from '@/components/ui/Panel';
@@ -11,11 +12,14 @@ import { formatDate, formatMoney } from '@/lib/client/format';
 import { hasTyped } from '@/lib/client/useTyped';
 import type { TripView } from '@/lib/domain/types';
 import { TravelCostNote } from './Breakdown';
-import { DetailsForm, detailsDraft } from './DetailsForm';
+import { detailsDraft } from './detailsDraft';
 import { StillToPlan } from './StillToPlan';
 import { tabPage } from './tabPage';
 import { UnpricedNote } from './UnpricedNote';
 import type { TabProps } from './TripPage';
+
+// Opened rarely, and its fields are many.
+const DetailsForm = lazy(() => import('./DetailsForm'));
 
 export function Overview({ me, trip, edit }: TabProps) {
   const t = useTranslations('trip.overview');
@@ -49,7 +53,9 @@ export function Overview({ me, trip, edit }: TabProps) {
       </Panel>
       <Panel title={t('details')}>
         {editing && canEdit(trip) ? (
-          <DetailsForm me={me} trip={trip} edit={edit} onClose={() => setEditing(false)} />
+          <Suspense fallback={<Loading />}>
+            <DetailsForm me={me} trip={trip} edit={edit} onClose={() => setEditing(false)} />
+          </Suspense>
         ) : (
           <>
             <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">

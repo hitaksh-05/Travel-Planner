@@ -3,7 +3,17 @@ import { act, render } from '@testing-library/react';
 import { useEffect, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { Providers } from '@/components/shell/Providers';
+import { AddTexts } from '@/components/texts/AddTexts';
 import type { ErrorCode, Me } from '@/lib/domain/types';
+import account from '@/messages/en.account.json';
+import budget from '@/messages/en.budget.json';
+import catalogue from '@/messages/en.catalogue.json';
+import explore from '@/messages/en.explore.json';
+import landing from '@/messages/en.landing.json';
+import profile from '@/messages/en.profile.json';
+import shared from '@/messages/en.shared.json';
+import trip from '@/messages/en.trip.json';
+import trips from '@/messages/en.trips.json';
 import { queryKeys } from './queryClient';
 
 export const ME: Me = {
@@ -18,8 +28,16 @@ export const ME: Me = {
   savedItineraryKeys: [],
 };
 
+// Every page's texts at once. Which page loads which, the browser tests see.
+const PAGE_TEXTS = [account, catalogue, explore, landing, profile, shared, trip, trips, budget];
+
 /** Shows a component inside everything that the real app puts around a page. */
-export const show = (page: ReactNode) => render(<Providers><Reach />{page}</Providers>);
+export const show = (page: ReactNode) => render(
+    <Providers>
+      <Reach />
+      {PAGE_TEXTS.reduceRight((inside, texts) => <AddTexts texts={texts}>{inside}</AddTexts>, page)}
+    </Providers>,
+  );
 
 let shown: QueryClient;
 function Reach() {

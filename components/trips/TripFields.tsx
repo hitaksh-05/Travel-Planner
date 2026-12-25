@@ -6,7 +6,7 @@ import { Field, TextField } from '@/components/ui/Field';
 import { parseMoneyInput } from '@/lib/client/format';
 import { FieldProblem } from '@/lib/client/useForm';
 import { addDays, isDateStr, nightsBetween } from '@/lib/domain/dates';
-import en from '@/messages/en.json';
+import trips from '@/messages/en.trips.json';
 
 /** A trip's details, as typed. */
 export interface TripValues {
@@ -19,7 +19,7 @@ export interface TripValues {
   coverUrl: string;
 }
 
-const text = createTranslator({ locale: 'en', messages: en, namespace: 'newTrip.fields' });
+const text = createTranslator({ locale: 'en', messages: trips, namespace: 'newTrip.fields' });
 
 /** The details as the server takes them. Throws a `FieldProblem` for a target that is no amount. */
 export function readTripValues({ title, startDate, endDate, travellers, target, note, coverUrl }: TripValues, currency: string) {

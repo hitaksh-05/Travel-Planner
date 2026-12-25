@@ -1,7 +1,8 @@
 'use client';
 
+import { AddTexts } from '@/components/texts/AddTexts';
 import { useQuery } from '@tanstack/react-query';
-import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormError, LoadError, Loading } from '@/components/ui/Feedback';
@@ -13,19 +14,17 @@ import { useMe, useSend } from '@/lib/client/queries';
 import { useForm } from '@/lib/client/useForm';
 import { accountPage, HOME_PAGE } from '@/lib/domain/pages';
 import type { InvitePreview, Me } from '@/lib/domain/types';
-import en from '@/messages/en.json';
 import group from '@/messages/en.group.json';
 import { Heading } from './AccountPage';
 import { useEmailedLink } from './useEmailedLink';
 
-const texts = { ...en, ...group };
 
 /** Where an invitation leads. The trip is only named to someone who is logged in. */
 export function Join() {
   return (
-    <NextIntlClientProvider locale="en" messages={texts} timeZone="UTC">
+    <AddTexts texts={group}>
       <Invitation />
-    </NextIntlClientProvider>
+    </AddTexts>
   );
 }
 

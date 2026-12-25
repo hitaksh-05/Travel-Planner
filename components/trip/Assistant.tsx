@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
+import { AddTexts } from '@/components/texts/AddTexts';
 import Link from 'next/link';
-import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { whereIs } from '@/components/catalogue/options';
 import { Button } from '@/components/ui/Button';
@@ -17,18 +18,16 @@ import { MAX_QUESTION, MESSAGES_A_DAY, type AssistantChange, type AssistantReply
 import { addDays } from '@/lib/domain/dates';
 import type { TripView } from '@/lib/domain/types';
 import assistant from '@/messages/en.assistant.json';
-import en from '@/messages/en.json';
 import type { TabProps } from './TripPage';
 
 // Only loaded with this tab.
-const texts = { ...en, ...assistant };
 
 /** Answers questions about the trip and suggests changes, which only the person can apply. */
 export function Assistant(props: TabProps) {
   return (
-    <NextIntlClientProvider locale="en" messages={texts} timeZone="UTC">
+    <AddTexts texts={assistant}>
       <Content {...props} />
-    </NextIntlClientProvider>
+    </AddTexts>
   );
 }
 

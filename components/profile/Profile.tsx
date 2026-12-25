@@ -3,6 +3,7 @@
 import { Bookmark, User } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { lazy, Suspense } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { LoadError, Loading } from '@/components/ui/Feedback';
 import { Page, PageTitle } from '@/components/ui/Page';
@@ -13,7 +14,9 @@ import { DeleteAccount } from './DeleteAccount';
 import { DetailsForm } from './DetailsForm';
 import { EmailForm } from './EmailForm';
 import { PasswordForm } from './PasswordForm';
-import { SavedPlaces } from './SavedPlaces';
+
+// Only loaded for its tab, with the texts of cities and journeys.
+const SavedPlaces = lazy(() => import('./SavedTab'));
 
 /** `?tab=saved` shows what the person saved. */
 export function Profile() {
@@ -51,7 +54,9 @@ function Loaded({ me }: { me: Me }) {
         ]}
       />
       {saved ? (
-        <SavedPlaces />
+        <Suspense fallback={<Loading />}>
+          <SavedPlaces />
+        </Suspense>
       ) : (
         <div className="space-y-6">
           <DetailsForm me={me} />

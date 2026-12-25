@@ -11,6 +11,7 @@ import { clientNetwork } from '@/lib/server/http';
 import { rateLimit } from '@/lib/server/rateLimit';
 import { getSharedTrip } from '@/lib/server/sharing/service';
 import en from '@/messages/en.json';
+import { SharedTexts } from '@/components/texts/SharedTexts';
 
 interface Props {
   params: Promise<{ key: string }>;
@@ -64,7 +65,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedTripPage({ params }: Props) {
   const { key } = await params;
   const trip = await loadTrip(key);
-  if (trip) return <SharedTripView trip={trip} shareKey={key} />;
+  if (trip) return (
+      <SharedTexts>
+        <SharedTripView trip={trip} shareKey={key} />
+      </SharedTexts>
+    );
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="font-display text-3xl font-bold text-[var(--deep-forest)]">{en.sharedLimit.title}</h1>
