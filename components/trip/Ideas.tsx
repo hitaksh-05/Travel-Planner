@@ -154,7 +154,8 @@ function SuggestForm({ trip, suggest, onClose }: { trip: TripView; suggest: Sugg
   const common = useTranslations('common');
   const towns = [...new Map(trip.stops.map(({ city }) => [city.key, city])).values()];
   // An activity needs a town of the route.
-  const [kind, setKind] = useState<'activity' | 'city'>(towns.length > 0 ? 'activity' : 'city');
+  const [chosen, setKind] = useState<'activity' | 'city'>('activity');
+  const kind = towns.length > 0 ? chosen : 'city';
   return (
     <div className="p-4 rounded-2xl space-y-4 bg-[var(--ivory-dim)]">
       {towns.length > 0 && (
@@ -162,7 +163,7 @@ function SuggestForm({ trip, suggest, onClose }: { trip: TripView; suggest: Sugg
           label={t('kind')}
           options={(['activity', 'city'] as const).map((value) => ({ value, label: t(`kinds.${value}`) }))}
           value={kind}
-          onChange={(event) => setKind(event.target.value as typeof kind)}
+          onChange={(event) => setKind(event.target.value as typeof chosen)}
         />
       )}
       {kind === 'activity' ? <SuggestActivity towns={towns} suggest={suggest} /> : <SuggestTown suggest={suggest} />}
