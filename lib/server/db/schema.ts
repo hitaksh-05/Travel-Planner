@@ -21,6 +21,7 @@ import type { Category } from '../../domain/budget';
 import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
 import { LOCALES } from '../../domain/locale';
 import { TRAVEL_MODES } from '../../domain/travel';
+import type { StoredRound } from '../fair/round';
 
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
 export const app = pgSchema('app');
@@ -179,6 +180,7 @@ export const cities = app.table(
   (t) => [
     // For `POPULAR_FIRST`. PostgreSQL uses it only if the nulls, of which there are none, are where that has them.
     index('cities_by_popularity').on(t.popularity.desc().nullsFirst(), t.population.desc().nullsFirst(), t.name, t.key),
+    index('cities_position').on(t.lat, t.lng),
     index('cities_search').using('gin', sql`${t.search} app.gin_trgm_ops`),
     check('cities_population', sql`${t.population} >= 0`),
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
@@ -500,6 +502,67 @@ export const privateExpenses = app.table(
     check('private_expenses_amount', sql`${t.amountMinor} >= 0`),
   ],
 );
+
+/**
+ * What a member can spend and wishes for, when the group looks for a place. As
+ * private as the tables above: only `fair/service.ts` reads it, and only its own
+ * row is ever sent. Of the others only what the whole group allows is worked out.
+ */
+export const groupWishes = app.table(
+  'group_wishes',
+  {
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    /** The most per person, travel included, as typed. */
+    budgetMinor: money().notNull(),
+    currency: text().notNull(),
+    /** The same in rupees at the rate of that day, so that later rates move nothing. */
+    budgetInr: money().notNull(),
+    wishes: text().array().notNull().default([]),
+    /** Part of the latest round of suggestions. */
+    counted: boolean().notNull().default(false),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tripId, t.userId] }),
+    memberOf(t, 'group_wishes_member'),
+    check('group_wishes_currency', currencyCode(t.currency)),
+    check('group_wishes_budget', sql`${t.budgetMinor} > 0 and ${t.budgetInr} >= 0`),
+  ],
+);
+
+/**
+ * What a group's search for a place is about, and its latest round. It names no
+ * member. The ceiling and wishes of a round are kept so that someone leaving
+ * cannot be read from the next one; neither is ever sent.
+ */
+export const groupPlans = app.table('group_plans', {
+  tripId: uuid()
+    .primaryKey()
+    .references(() => trips.id, { onDelete: 'cascade' }),
+  startCityId: uuid().references(() => cities.id, { onDelete: 'set null' }),
+  days: integer(),
+  /** How many answers the latest round counted. */
+  counted: integer().notNull().default(0),
+  /** Of the latest round. */
+  ceilingInr: money(),
+  wishes: text().array().notNull().default([]),
+  /** Set once someone left after being counted: later rounds stay at or below it. */
+  capInr: money(),
+  keptWishes: text().array().notNull().default([]),
+  round: jsonb().$type<StoredRound>(),
+}, (t) => [index().on(t.startCityId)]);
+
+/** What is known about a town for the wishes, from the places service. */
+export const townTraits = app.table('town_traits', {
+  cityId: uuid()
+    .primaryKey()
+    .references(() => cities.id, { onDelete: 'cascade' }),
+  /** Which lists were asked for. */
+  checked: text().array().notNull().default([]),
+  /** Which wishes the town answers. */
+  traits: text().array().notNull().default([]),
+  checkedAt: moment().notNull().defaultNow(),
+});
 
 export const expenses = app.table(
   'expenses',

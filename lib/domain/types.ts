@@ -1,5 +1,6 @@
 import type { Budget, Category } from './budget';
 import type { DateStr } from './dates';
+import type { Wish } from './fair';
 import type { LegView } from './travel';
 
 export const COST_LEVELS = ['budget', 'moderate', 'luxury'] as const;
@@ -453,4 +454,43 @@ export interface SplitView {
   payments: RecordedPayment[];
   /** The newest first; only the latest ones. */
   log: SplitEvent[];
+}
+
+/**
+ * The search for a place that suits a group, as one member may see it: their own
+ * answer, and of everyone else's only how many there are.
+ */
+export interface FairView {
+  start: CitySummary | null;
+  days: number | null;
+  mine: { budgetMinor: number; currency: string; wishes: Wish[] } | null;
+  /** How many members have answered. */
+  answered: number;
+  /** This member's answer is not in the latest suggestions. */
+  waiting: boolean;
+  round: FairRound | null;
+}
+
+export interface FairRound {
+  startName: string;
+  days: number;
+  currency: string;
+  places: FairPlace[];
+}
+
+export interface FairPlace {
+  key: string;
+  name: string;
+  countryCode: string;
+  countryName: string;
+  admin: string;
+  km: number;
+  /** Estimated per person, travel included. */
+  lowMinor: number;
+  highMinor: number;
+  /** It may cost more than the member who asks entered. */
+  aboveMine: boolean;
+  /** How many of the group's wishes it answers, or null if that was not checked. */
+  matched: number | null;
+  abroad: boolean;
 }
