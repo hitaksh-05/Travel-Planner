@@ -29,7 +29,7 @@
       "role": "Podrá",
       "roles": {
         "editor": "Cambiar el plan",
-        "viewer": "Solo verlo, proponer ideas y votar"
+        "viewer": "Solo ver el plan, proponer ideas, votar y compartir gastos"
       },
       "email": "Dirección de correo (opcional)",
       "emailHint": "Enviamos el enlace allí y no guardamos la dirección. Déjalo vacío para obtener un enlace que compartas tú.",
@@ -112,7 +112,7 @@
     "dates": "{start} – {end}",
     "roles": {
       "editor": "Podéis cambiar el plan juntos.",
-      "viewer": "Puedes ver el plan, proponer ideas y votar."
+      "viewer": "Puedes ver el plan, proponer ideas, votar y compartir gastos."
     },
     "names": "Los demás del viaje verán tu nombre, no tu dirección de correo.",
     "join": "Unirme a este viaje",
@@ -126,5 +126,80 @@
     "invalidTitle": "Invitación cerrada.",
     "invalid": "Esta invitación ya no funciona. Ha caducado o se retiró. Pide una nueva.",
     "mine": "A mis viajes"
+  },
+  "split": {
+    "owing": {
+      "title": "Quién debe a quién",
+      "text": "Calculado a partir de los gastos compartidos. Cada moneda se lleva y se salda por separado, sin conversiones.",
+      "none": "Nadie debe nada.",
+      "currency": "En {currency}",
+      "pays": "{from} paga {amount} a {to}",
+      "owes": "{name} debe {amount}",
+      "owed": "A {name} le deben {amount}",
+      "balances": "Saldos",
+      "settle": "Marcar como saldado",
+      "settleOne": "Marcar como saldado: {payment}",
+      "settleTitle": "¿Marcar como saldado?",
+      "settleText": "«{payment}» queda anotado como hecho. La aplicación no mueve dinero, así que pagad primero.",
+      "settling": "Guardando…",
+      "settled": "Anotado como saldado."
+    },
+    "costs": {
+      "title": "Gastos compartidos",
+      "text": "Todos los de este viaje los ven. No forman parte del presupuesto del viaje, y tus gastos privados nunca se comparten.",
+      "none": "Aún no hay gastos compartidos.",
+      "add": "Añadir un gasto compartido",
+      "paidBy": "Pagado por {name}",
+      "equally": "a partes iguales: {names}",
+      "exactly": "repartido así: {names}",
+      "share": "{name} {amount}",
+      "addedBy": "Añadido por {name}, {date}",
+      "edit": "Editar {name}",
+      "remove": "Eliminar {name}",
+      "removeTitle": "¿Eliminar este gasto?",
+      "removeText": "«{name}» ({amount}) se eliminará y los saldos se calcularán de nuevo. Queda constancia en el historial.",
+      "removeAction": "Eliminar",
+      "removed": "Se ha eliminado el gasto."
+    },
+    "form": {
+      "name": "¿Para qué es?",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "paidBy": "¿Quién pagó?",
+      "how": "¿Cómo se reparte?",
+      "equal": "A partes iguales",
+      "exact": "Por importes exactos",
+      "people": "¿Entre quiénes?",
+      "shareOf": "Parte de {name}",
+      "left": "Queda por repartir: {amount}",
+      "over": "Sobran {amount}",
+      "mustAdd": "Los importes deben sumar {amount}.",
+      "nobody": "Elige al menos a una persona.",
+      "add": "Añadir gasto",
+      "save": "Guardar",
+      "added": "Se ha añadido «{name}».",
+      "saved": "Guardado."
+    },
+    "payments": {
+      "title": "Pagos saldados",
+      "none": "Aún no se ha marcado nada como saldado.",
+      "line": "{from} pagó {amount} a {to}",
+      "undo": "Deshacer",
+      "undoOne": "Deshacer: {payment}",
+      "undoTitle": "¿Deshacer este pago?",
+      "undoText": "«{payment}» volverá a contar como no pagado. Queda constancia en el historial.",
+      "undone": "Deshecho."
+    },
+    "history": {
+      "title": "Historial",
+      "added": "{who} añadió «{title}» ({amount})",
+      "changed": "{who} cambió «{title}» de {old} a {amount}",
+      "removed": "{who} eliminó «{title}» ({amount})",
+      "paid": "{who} anotó que {from} pagó {amount} a {to}",
+      "unpaid": "{who} deshizo que {from} pagó {amount} a {to}"
+    },
+    "you": "{name} (tú)",
+    "former": "Antiguo miembro",
+    "formerNumbered": "Antiguo miembro {number}"
   }
 }

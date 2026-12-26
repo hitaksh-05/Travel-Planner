@@ -51,8 +51,8 @@ async function setUp() {
   };
 }
 type Made = Group & { ideaId: string; inviteId: string; costId: string; paymentId: string };
-const shared = (paidBy: string, personIds: string[]) => ({
-  clientToken: randomUUID(),
+const shared = (paidBy: string, personIds: string[]) => ({ clientToken: randomUUID(), ...taxi(paidBy, personIds) });
+const taxi = (paidBy: string, personIds: string[]) => ({
   title: 'Taxi',
   amountMinor: 5,
   currency: 'INR',
@@ -165,10 +165,7 @@ const ROUTES: Record<string, [TripRole[], Call]> = {
   // The owner added it: others may change it only if they can edit the trip.
   'PATCH split/expenses/[expenseId]': [
     EDIT,
-    (api, { trip, ids, costId }) => {
-      const { clientToken: _, ...body } = shared(ids.owner, [ids.viewer]);
-      return api.changeCost(trip.id, costId, { ...body, version: 1 });
-    },
+    (api, { trip, ids, costId }) => api.changeCost(trip.id, costId, { ...taxi(ids.owner, [ids.viewer]), version: 1 }),
   ],
   'DELETE split/expenses/[expenseId]': [EDIT, (api, { trip, costId }) => api.removeCost(trip.id, costId, { version: 1 })],
   // Everyone can record what they paid themselves, and here the viewer owes the owner.

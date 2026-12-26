@@ -221,7 +221,7 @@ describe('inviting', () => {
   it('gives a link with the secret after the #, and says that it is shown once', async () => {
     const sent = await open('group', 'owner', { [`POST ${BASE}/invites`]: () => ({ token: 'abc-123', group: OWNED }) });
     const form = region('Invite people');
-    await userEvent.selectOptions(form.getByLabelText('They'), 'Can only view it, suggest ideas and vote');
+    await userEvent.selectOptions(form.getByLabelText('They'), 'Can only view the plan, suggest ideas, vote and share expenses');
     await userEvent.click(form.getByRole('button', { name: 'Create a link' }));
     expect(await form.findByLabelText('Invitation link')).toHaveValue(`${window.location.origin}/join#token=abc-123`);
     expect(sentTo(sent, `POST ${BASE}/invites`)[0].body).toEqual({ role: 'viewer' });

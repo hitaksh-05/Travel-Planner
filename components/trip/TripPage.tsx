@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ClipboardCheck, Compass, Map, MapPin, MessageCircle, Share2, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Compass, HandCoins, Map, MapPin, MessageCircle, Share2, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
@@ -41,6 +41,7 @@ const Itinerary = lazy(() => import('./Itinerary').then(({ Itinerary }) => ({ de
 const Budget = lazy(() => import('./Budget').then(({ Budget }) => ({ default: Budget })));
 // Asked for rarely.
 const ConfirmEdit = lazy(() => import('./ConfirmEdit'));
+const Split = lazy(() => import('./Split').then(({ Split }) => ({ default: Split })));
 const Check = lazy(() => import('./Check').then(({ Check }) => ({ default: Check })));
 const MapTab = lazy(() => import('./MapTab').then(({ MapTab }) => ({ default: MapTab })));
 const Share = lazy(() => import('./Share').then(({ Share }) => ({ default: Share })));
@@ -52,6 +53,7 @@ const TABS = {
   activities: { icon: Sparkles, Content: Activities },
   itinerary: { icon: CalendarDays, Content: Itinerary },
   budget: { icon: Wallet, Content: Budget },
+  split: { icon: HandCoins, Content: Split },
   map: { icon: Map, Content: MapTab },
   check: { icon: ClipboardCheck, Content: Check },
   group: { icon: Users, Content: Group },

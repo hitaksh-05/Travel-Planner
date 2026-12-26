@@ -27,8 +27,9 @@ const exact = (shares: Partial<Record<Who, number>>) => ({
   kind: 'exact',
   shares: Object.entries(shares).map(([who, shareMinor]) => ({ personId: g.ids[who as Who], shareMinor })),
 });
-const dinner = (more: object = {}) => ({
-  clientToken: randomUUID(),
+const dinner = (more: object = {}) => ({ clientToken: randomUUID(), ...fields(more) });
+/** What a cost says, also in a change to it. */
+const fields = (more: object = {}) => ({
   title: 'Dinner',
   amountMinor: 1_000,
   currency: 'INR',
@@ -133,8 +134,7 @@ describe('adding a shared cost', () => {
 describe('changing and removing one', () => {
   const change = (who: Who, split: SplitView, more: object = {}) => {
     const [{ id: expenseId, version }] = split.expenses;
-    const { clientToken: _, ...body } = dinner({ amountMinor: 3_000, ...more });
-    return g.as[who].changeCost(id, expenseId, { version, ...body });
+    return g.as[who].changeCost(id, expenseId, { version, ...fields({ amountMinor: 3_000, ...more }) });
   };
 
   it('works out the shares and balances anew, and says who changed it and when', async () => {
@@ -252,7 +252,7 @@ describe('people who are gone', () => {
     // Nothing new can be shared with them, but what names them can still be corrected.
     expect(errorOf(await g.as.owner.addCost(id, dinner()))).toEqual([400, 'BAD_INPUT']);
     const [{ id: expenseId, version }] = split.expenses;
-    const { clientToken: _, ...body } = dinner({ split: equal('owner', 'viewer'), title: 'Supper' });
+    const body = fields({ split: equal('owner', 'viewer'), title: 'Supper' });
     expect((await g.as.owner.changeCost(id, expenseId, { version, ...body })).status).toBe(200);
     expect((await pay(split, 'owner', 'viewer', 'owner')).status).toBe(200);
     expect(errorOf(await g.as.viewer.split(id))).toEqual([404, 'NOT_FOUND']);

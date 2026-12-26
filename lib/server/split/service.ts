@@ -176,7 +176,7 @@ async function loadSplit(tx: Tx, userId: string, trip: Trip): Promise<SplitView>
       createdAt: createdAt.toISOString(),
       removable: createdBy === userId || isBetween(userId, trip, fromId, toId),
     })),
-    log: events.map(({ tripId: _, createdAt, ...event }) => ({ ...event, createdAt: createdAt.toISOString() })),
+    log: events.map((event) => ({ ...event, createdAt: event.createdAt.toISOString() })),
   };
 }
 

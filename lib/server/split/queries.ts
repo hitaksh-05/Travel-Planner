@@ -44,8 +44,9 @@ export function findPayments(tx: Tx, tripId: string) {
 }
 
 export function findEvents(tx: Tx, tripId: string) {
+  const { id, kind, actorId, title, amountMinor, currency, oldAmountMinor, oldCurrency, fromId, toId, createdAt } = splitEvents;
   return tx
-    .select()
+    .select({ id, kind, actorId, title, amountMinor, currency, oldAmountMinor, oldCurrency, fromId, toId, createdAt })
     .from(splitEvents)
     .where(eq(splitEvents.tripId, tripId))
     .orderBy(desc(splitEvents.createdAt), desc(splitEvents.id))
