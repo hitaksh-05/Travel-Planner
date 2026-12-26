@@ -158,6 +158,17 @@
       "removed": "Quitado.",
       "wrongAmount": "Escribe un importe, como 1200 o 1200,50.",
       "currencyChanged": "La moneda del viaje ha cambiado. Escribe de nuevo el importe en la nueva."
+    },
+    "addFriends": {
+      "title": "Añadir amigos",
+      "text": "Entran en el viaje al momento y pueden salir.",
+      "role": "Ellos",
+      "add": "Añadir a {name}",
+      "addShort": "Añadir",
+      "added": "{name} ya está en este viaje.",
+      "left": "{name} salió de este viaje. Envía un enlace de invitación.",
+      "none": "No hay amigos que añadir. Primero haz amigos en tu perfil.",
+      "mine": "Mis amigos"
     }
   },
   "join": {

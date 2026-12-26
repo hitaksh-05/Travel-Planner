@@ -71,7 +71,7 @@ describe('the service worker', () => {
   it('leaves requests with anything personal to the browser', async () => {
     const { run, get } = worker();
     await run('install');
-    for (const path of ['/api/v1/trips/t1', '/api/v1/me', '/api/auth/get-session', '/trips/t1?_rsc=1', '/shared/abc', '/join']) {
+    for (const path of ['/api/v1/trips/t1', '/api/v1/me', '/api/auth/get-session', '/trips/t1?_rsc=1', '/shared/abc', '/join', '/friend']) {
       expect(get(path), path).toBeUndefined();
     }
     expect(get('/trips', { method: 'POST', mode: 'navigate' })).toBeUndefined();

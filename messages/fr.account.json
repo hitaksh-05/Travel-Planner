@@ -71,5 +71,24 @@
       "missingTitle": "Lien incomplet.",
       "missing": "Rouvrez le lien dans votre e-mail. Si cela ne marche pas, demandez-en un nouveau."
     }
+  },
+  "friend": {
+    "title": "Devenez amis.",
+    "loggedOut": "Quelqu’un veut préparer des voyages avec vous. Connectez-vous ou créez un compte gratuit pour voir qui.",
+    "logIn": "Se connecter",
+    "signUp": "Créer un compte gratuit",
+    "asks": "{name} veut devenir votre ami.",
+    "means": "Les amis voient le nom l’un de l’autre, jamais l’adresse e-mail. Chacun peut ajouter l’autre à ses propres voyages. Vous pouvez quitter un tel voyage et retirer un ami à tout moment.",
+    "accept": "Devenir amis",
+    "accepting": "Ajout…",
+    "already": "Vous et {name} êtes déjà amis.",
+    "own": "C’est votre propre lien. Envoyez-le à la personne à ajouter.",
+    "unconfirmed": "Avant d’accepter, confirmez votre adresse e-mail avec le lien envoyé, puis revenez sur cette page.",
+    "resend": "Renvoyer cet e-mail depuis vos voyages",
+    "missingTitle": "Lien d’ami incomplet.",
+    "missing": "Rouvrez le lien ou demandez-en un nouveau.",
+    "invalidTitle": "Lien d’ami fermé.",
+    "invalid": "Ce lien ne fonctionne plus. Il a été utilisé, a expiré ou a été retiré. Demandez-en un nouveau.",
+    "mine": "Vers mes amis"
   }
 }

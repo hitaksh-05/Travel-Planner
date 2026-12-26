@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: securityHeaders({ development: NODE_ENV === 'development', sentryDsn: SENTRY_DSN }) },
     // These addresses hold a secret from an email, so no other site may be told about them.
-    ...['/confirm-email', '/reset-password', '/join'].map((source) => ({
+    ...['/confirm-email', '/reset-password', '/join', '/friend'].map((source) => ({
       source,
       headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
     })),

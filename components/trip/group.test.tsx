@@ -20,11 +20,13 @@ const GROUP: TripGroup = {
     { id: 'u2', name: 'Vic', role: 'viewer' },
   ],
   invites: [],
+  friends: [],
 };
 /** As if the person on the page were the owner. */
 const OWNED: TripGroup = {
   members: [{ id: 'u1', name: 'Ana Lima', role: 'owner' }, { id: 'u2', name: 'Vic', role: 'viewer' }, { id: 'u3', name: 'Ed', role: 'editor' }],
   invites: [{ id: 'i1', role: 'viewer', expiresAt: '2027-01-08T10:00:00.000Z' }],
+  friends: [],
 };
 const idea = (id: string, more: Partial<TripIdea> = {}): TripIdea => ({
   id, city: TRIP.stops[1].city, name: 'Gelato', note: '', suggestedBy: 'Vic', removable: false, yes: 2, no: 1, vote: null, ...more,
@@ -213,7 +215,7 @@ describe('how often members are loaded again', () => {
         expect(count()).toBe(2);
       },
       1,
-      () => ({ members: OWNED.members.slice(0, 1), invites: OWNED.invites }),
+      () => ({ members: OWNED.members.slice(0, 1), invites: OWNED.invites, friends: [] }),
     ));
 });
 
@@ -378,5 +380,37 @@ describe('the private budget', () => {
     await userEvent.type(mine.getByLabelText('What I want to spend at most'), '5');
     await userEvent.click(mine.getByRole('button', { name: 'Save my target' }));
     await waitFor(() => expect(mine.getByLabelText('What I want to spend at most')).toHaveAccessibleDescription(/currency of the trip has changed/));
+  });
+});
+
+describe('adding friends', () => {
+  const FRIENDS = { ...OWNED, friends: [{ id: 'f1', name: 'Ben', left: false }, { id: 'f2', name: 'Cat', left: true }] };
+
+  it('is one press, with what they may do', async () => {
+    const sent = await open('group', 'owner', {
+      [`GET ${BASE}/members`]: () => FRIENDS,
+      [`POST ${BASE}/members`]: () => ({ ...OWNED, friends: [] }),
+    });
+    const panel = region('Add friends');
+    await userEvent.selectOptions(panel.getByLabelText('They'), 'viewer');
+    await userEvent.click(panel.getByRole('button', { name: 'Add Ben' }));
+    await waitFor(() => expect(sentTo(sent, `POST ${BASE}/members`)[0]?.body).toEqual({ userId: 'f1', role: 'viewer' }));
+    expect(await screen.findByText('Ben is on this trip now.')).toBeInTheDocument();
+  });
+
+  it('is not offered for someone who left', async () => {
+    await open('group', 'owner', { [`GET ${BASE}/members`]: () => FRIENDS });
+    expect(screen.queryByRole('button', { name: 'Add Cat' })).toBeNull();
+    expect(region('Add friends').getByText(/Cat left this trip/)).toBeInTheDocument();
+  });
+
+  it('leads to the friends page when there are none, and is for the owner only', async () => {
+    await open('group', 'owner');
+    expect(region('Add friends').getByRole('link', { name: 'My friends' })).toHaveAttribute('href', '/profile?tab=friends');
+  });
+
+  it('is not shown to others', async () => {
+    await open('group', 'editor');
+    expect(screen.queryByRole('region', { name: 'Add friends' })).toBeNull();
   });
 });

@@ -71,5 +71,24 @@
       "missingTitle": "Enlace incompleto.",
       "missing": "Abre otra vez el enlace de tu correo. Si no sirve, pide uno nuevo."
     }
+  },
+  "friend": {
+    "title": "Hazte amigo.",
+    "loggedOut": "Alguien quiere planear viajes contigo. Inicia sesión o crea una cuenta gratuita para ver quién.",
+    "logIn": "Iniciar sesión",
+    "signUp": "Crear una cuenta gratuita",
+    "asks": "{name} quiere ser tu amigo.",
+    "means": "Los amigos ven el nombre del otro, nunca la dirección de correo. Cada uno puede añadir al otro a sus propios viajes. Puedes salir de esos viajes y quitar a un amigo cuando quieras.",
+    "accept": "Aceptar la amistad",
+    "accepting": "Añadiendo…",
+    "already": "Tú y {name} ya sois amigos.",
+    "own": "Este es tu propio enlace. Envíaselo a quien quieras añadir.",
+    "unconfirmed": "Antes de aceptar, confirma tu dirección de correo con el enlace que te enviamos. Luego vuelve a esta página.",
+    "resend": "Vuelve a enviar ese correo desde tus viajes",
+    "missingTitle": "Enlace de amistad incompleto.",
+    "missing": "Abre de nuevo el enlace o pide uno nuevo.",
+    "invalidTitle": "Enlace de amistad cerrado.",
+    "invalid": "Este enlace ya no funciona. Se usó, ha caducado o se retiró. Pide uno nuevo.",
+    "mine": "A mis amigos"
   }
 }
