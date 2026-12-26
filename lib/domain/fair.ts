@@ -46,8 +46,10 @@ export interface Range {
 export function estimate({ km, days, dailyInr, level, abroad }: Journey): Range {
   const travel = (end: 'low' | 'high') => {
     if (abroad) return FLIGHT.base[end] + 2 * km * FLIGHT.perKm[end];
-    const rate = GROUND_PER_KM.find((band) => km <= band.upToKm)![end];
-    return (2 * km * rate + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
+    const at = GROUND_PER_KM.findIndex((band) => km <= band.upToKm);
+    // Never less than at the end of a nearer band, whose rate may be higher.
+    const oneWay = Math.max(km * GROUND_PER_KM[at][end], ...GROUND_PER_KM.slice(0, at).map((band) => band.upToKm * band[end]));
+    return (2 * oneWay + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
   };
   const total = (end: 'low' | 'high') => travel(end) + days * dailyInr * DAILY_PART[end];
   return { lowInr: Math.floor(total('low') / 100) * 100, highInr: Math.ceil(total('high') / 100) * 100 };

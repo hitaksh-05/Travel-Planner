@@ -96,3 +96,17 @@ describe('ranking', () => {
     ]);
   });
 });
+
+describe('the estimate over distance', () => {
+  it('never makes a farther town cheaper', () => {
+    for (const level of ['budget', 'moderate', 'luxury'] as const) {
+      let before = { lowInr: 0, highInr: 0 };
+      for (let km = 30; km <= 3_000; km++) {
+        const range = estimate({ km, days: 3, dailyInr: 3_000, level, abroad: false });
+        expect(range.lowInr, `${level} ${km}`).toBeGreaterThanOrEqual(before.lowInr);
+        expect(range.highInr, `${level} ${km}`).toBeGreaterThanOrEqual(before.highInr);
+        before = range;
+      }
+    }
+  });
+});
