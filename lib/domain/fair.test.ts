@@ -5,8 +5,8 @@ const near = { km: 185, days: 3, dailyInr: 3000, level: 'budget' as const, abroa
 
 describe('estimating what a place costs one person', () => {
   it('adds the return journey to the days there, as a range in whole hundreds', () => {
-    // 2 x 185 x 1.2 + 100 + 3 x 3000 x 0.5 and 2 x 185 x 2.2 + 300 + 3 x 3000 x 0.8
-    expect(estimate(near)).toEqual({ lowInr: 5000, highInr: 8400 });
+    // 2 x 185 x 1.2 + 100 + 3 x 3000 x 0.35 and 2 x 185 x 2.2 + 300 + 3 x 3000 x 0.6
+    expect(estimate(near)).toEqual({ lowInr: 3600, highInr: 6600 });
   });
   it('grows with the distance, the days and the daily cost', () => {
     for (const more of [{ km: 600 }, { days: 4 }, { dailyInr: 5000 }]) {

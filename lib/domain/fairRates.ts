@@ -19,7 +19,7 @@ export const LOCAL_TRANSFER = { low: 100, high: 300 };
 /** A return flight to another country: a base fare, and then per kilometre of straight line each way. */
 export const FLIGHT = { base: { low: 10_000, high: 18_000 }, perKm: { low: 2.5, high: 6 } };
 /** Parts of a town's daily cost: friends share rooms, so most spend less than someone alone. */
-export const DAILY_PART = { low: 0.5, high: 0.8 };
+export const DAILY_PART = { low: 0.35, high: 0.6 };
 /** The farthest worth going, in km, by days: more would be mostly travel. Longer trips go anywhere. */
 export const REACH_KM_BY_DAYS: Record<number, number> = { 1: 200, 2: 450, 3: 800, 4: 1_200, 5: 1_800 };
 /** Nearer than this is the starting town itself. */
