@@ -5,22 +5,30 @@
  * the server, so nothing of one account can be shown to another, and nobody is
  * left with old code: pages always come from the server.
  *
- * It is registered as `/sw.js?v=<build>&lang=<language>`, so a new version of
- * the site or another language makes a new one, with a new cache.
+ * It is registered as `/sw.js?v=<build>`, so a new version of the site makes a
+ * new one, with a new cache. The new one waits until the site's pages are closed:
+ * taking over from a worker in use (skipWaiting) makes Chromium now and then
+ * lose a page's files or never load the next page. For the same reason the
+ * language is not in the address: pages say it in a message.
  */
 const params = new URL(self.location.href).searchParams;
-const CACHE = `app-${params.get('v')}-${params.get('lang')}`;
+const CACHE = `app-${params.get('v')}`;
 const OFFLINE = '/offline';
 
+/** Keeps the offline page, in the named language or else the visitor's. */
+async function keepOffline(lang) {
+  const response = await fetch(lang ? `${OFFLINE}?lang=${encodeURIComponent(lang)}` : OFFLINE, { cache: 'reload' });
+  if (!response.ok) throw new Error('No offline page.');
+  await (await caches.open(CACHE)).put(OFFLINE, response);
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const response = await fetch(`${OFFLINE}?lang=${encodeURIComponent(params.get('lang') ?? '')}`, { cache: 'reload' });
-      if (!response.ok) throw new Error('No offline page.');
-      await (await caches.open(CACHE)).put(OFFLINE, response);
-      await self.skipWaiting();
-    })(),
-  );
+  event.waitUntil(keepOffline());
+});
+
+self.addEventListener('message', (event) => {
+  // Without a connection, the page that is there stays.
+  if (event.data?.lang) event.waitUntil(keepOffline(event.data.lang).catch(() => {}));
 });
 
 self.addEventListener('activate', (event) => {

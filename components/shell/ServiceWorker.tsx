@@ -9,9 +9,14 @@ export function ServiceWorker() {
   useEffect(() => {
     // While developing, files change under the same name.
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
-    const query = new URLSearchParams({ v: process.env.NEXT_PUBLIC_BUILD ?? '', lang: locale });
+    const { serviceWorker } = navigator;
     // Refused in some private windows. Nothing depends on it.
-    navigator.serviceWorker.register(`/sw.js?${query}`).catch(() => {});
+    serviceWorker
+      .register(`/sw.js?v=${encodeURIComponent(process.env.NEXT_PUBLIC_BUILD ?? '')}`)
+      .then(() => serviceWorker.ready)
+      // One that is still waiting will need the language too.
+      .then(({ active, waiting }) => [active, waiting].forEach((worker) => worker?.postMessage({ lang: locale })))
+      .catch(() => {});
   }, [locale]);
   return null;
 }

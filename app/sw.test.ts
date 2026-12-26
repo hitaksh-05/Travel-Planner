@@ -6,10 +6,10 @@ const SITE = 'https://site.example';
 const CODE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 /** Runs the worker with a pretend browser. `online` can be switched off. */
-function worker(query = 'v=1&lang=fr') {
+function worker(query = 'v=1') {
   const listeners: Record<string, (event: object) => void> = {};
   const stores = new Map<string, Map<string, Response>>();
-  const state = { online: true, full: false, asked: [] as string[] };
+  const state = { online: true, full: false, asked: [] as string[], skipped: false };
   const nameOf = (request: string | { url: string }) => (typeof request === 'string' ? request : request.url);
   const open = async (name: string) => {
     const store = stores.get(name) ?? new Map<string, Response>();
@@ -28,7 +28,7 @@ function worker(query = 'v=1&lang=fr') {
     self: {
       location: { href: `${SITE}/sw.js?${query}`, origin: SITE },
       addEventListener: (type: string, listener: (event: object) => void) => void (listeners[type] = listener),
-      skipWaiting: async () => {},
+      skipWaiting: async () => void (state.skipped = true),
       clients: { claim: async () => {} },
     },
     caches: {
@@ -57,8 +57,14 @@ function worker(query = 'v=1&lang=fr') {
     });
     return answer;
   };
+  /** What a page of the site tells the worker. */
+  const tell = async (data: unknown) => {
+    let done: Promise<unknown> | undefined;
+    listeners.message({ data, waitUntil: (work: Promise<unknown>) => (done = work) });
+    await done;
+  };
   const kept = () => [...stores.values()].flatMap((store) => [...store.keys()]).sort();
-  return { state, stores, run, get, kept };
+  return { state, stores, run, get, kept, tell };
 }
 
 describe('the service worker', () => {
@@ -75,12 +81,12 @@ describe('the service worker', () => {
   it('keeps no page: without a connection every one is the offline page', async () => {
     const { run, get, kept, state } = worker();
     await run('install');
-    expect(state.asked).toEqual(['/offline?lang=fr']);
+    expect(state.asked).toEqual(['/offline']);
     for (const path of ['/trips/t1', '/shared/abc', '/admin']) await get(path, { mode: 'navigate' });
     expect(kept()).toEqual(['/offline']);
     state.online = false;
     const page = await get('/trips/t1', { mode: 'navigate' });
-    expect(await page!.text()).toBe('from server: /offline?lang=fr');
+    expect(await page!.text()).toBe('from server: /offline');
   });
 
   it('keeps the app’s files', async () => {
@@ -97,10 +103,27 @@ describe('the service worker', () => {
   });
 
   it('removes what a former version kept', async () => {
-    const { run, stores } = worker('v=2&lang=en');
-    stores.set('app-1-en', new Map());
+    const { run, stores } = worker('v=2');
+    stores.set('app-1', new Map());
     await run('install');
     await run('activate');
-    expect([...stores.keys()]).toEqual(['app-2-en']);
+    expect([...stores.keys()]).toEqual(['app-2']);
+  });
+
+  // Taking over from a worker that open pages use loses some of their requests in Chromium.
+  it('waits for the pages of a former version to be closed', async () => {
+    const { run, state } = worker();
+    await run('install');
+    expect(state.skipped).toBe(false);
+  });
+
+  it('keeps the offline page in the language of the last page', async () => {
+    const { run, get, tell, state } = worker();
+    await run('install');
+    await tell({ lang: 'es' });
+    state.online = false;
+    // Without a connection the page that is there stays.
+    await tell({ lang: 'hi' });
+    expect(await (await get('/trips', { mode: 'navigate' }))!.text()).toBe('from server: /offline?lang=es');
   });
 });
