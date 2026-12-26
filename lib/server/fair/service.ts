@@ -1,19 +1,29 @@
-import { and, eq } from 'drizzle-orm';
-import type { Wish } from '@/lib/domain/fair';
-import { ANSWERS_NEEDED } from '@/lib/domain/fair';
+import { and, eq, inArray } from 'drizzle-orm';
+import {
+  ANSWERS_NEEDED,
+  ceilingFor,
+  choosePlaces,
+  PLACES_SUGGESTED,
+  rankPlaces,
+  ROUNDS_A_DAY,
+  type Wish,
+} from '@/lib/domain/fair';
 import { convertMinor, inrToMinor, minorDigits } from '@/lib/domain/money';
 import type { FairRound, FairView } from '@/lib/domain/types';
 import { findCityIds } from '../catalogue/cityIds';
 import type { Tx } from '../db/client';
 import { groupPlans, groupWishes } from '../db/schema';
 import { badInput } from '../http';
+import type { Visitor } from '../places/service';
+import { rateLimit } from '../rateLimit';
 import { latestRateBetween } from '../rates/service';
 import { asMember, requireTrip } from '../trips/mutate';
 import type { TripRow } from '../trips/queries';
 import { readTogether } from '../trips/view';
-import { findPlan } from './queries';
+import { findPlan, findTowns } from './queries';
 import type { StoredRound } from './round';
 import type { Answer, Basics } from './schemas';
+import { matchWishes, PLACES_LOOKED_AT } from './traits';
 
 // The only file that reads `group_wishes`. Of another member it sends nothing:
 // only how many answered, and places that the group as a whole can afford.
@@ -54,6 +64,76 @@ export function removeAnswer(userId: string, tripId: string): Promise<FairView> 
   });
 }
 
+/**
+ * Works out a new round. Only the ceiling and the wishes of the whole group
+ * leave the first step, and places are looked for without holding the trip.
+ */
+export async function suggestPlaces(userId: string, tripId: string, visitor: Visitor): Promise<FairView> {
+  // Refused before it counts against the limit.
+  await readTogether(async (tx) => {
+    await requireTrip(tx, userId, tripId);
+    await gather(tx, tripId);
+  });
+  await rateLimit('group-rounds', tripId, { max: ROUNDS_A_DAY, windowSec: 24 * 60 * 60 });
+  const search = await asMember(userId, tripId, 'read', (tx) => startRound(tx, tripId));
+  const towns = await findTowns(search);
+  const chosen = choosePlaces(towns, PLACES_LOOKED_AT);
+  const matched = await matchWishes(chosen, search.wishes, visitor);
+  const places = rankPlaces(chosen, matched, PLACES_SUGGESTED).map(
+    ({ key, name, countryCode, countryName, admin, km, lowInr, highInr, matched, abroad }) => ({
+      ...{ key, name, countryCode, countryName, admin, km: Math.round(km), lowInr, highInr, matched, abroad },
+    }),
+  );
+  const round: StoredRound = { startName: search.startName, days: search.days, places };
+  return asMember(userId, tripId, 'read', async (tx, trip) => {
+    await tx.update(groupPlans).set({ round }).where(eq(groupPlans.tripId, tripId));
+    return loadFair(tx, userId, trip);
+  });
+}
+
+/** The answers that may be used, or BAD_INPUT. */
+async function gather(tx: Tx, tripId: string) {
+  const found = await findPlan(tx, tripId);
+  const { plan, start, costLevel } = found ?? {};
+  if (!plan || !start || !costLevel || plan.days === null) return badInput([{ path: 'startKey', code: 'missing' }]);
+  const rows = await tx.select().from(groupWishes).where(eq(groupWishes.tripId, tripId));
+  const before = rows.filter(({ counted }) => counted);
+  const fresh = rows.filter(({ counted }) => !counted);
+  // Someone who answers after a round would be the only one who could have
+  // changed the next one. So they count together with another, or not yet.
+  const used = plan.counted === 0 || fresh.length > 1 ? rows : before;
+  if (used.length < ANSWERS_NEEDED) return badInput([{ path: 'answers', code: 'too_few' }]);
+  return { plan, start, level: costLevel, days: plan.days, used, someoneLeft: before.length < plan.counted };
+}
+
+/**
+ * Settles what the round may use and saves it. Once someone who was counted is
+ * gone, the ceiling never rises above that of the last round, and its wishes
+ * stay: what changes cannot then show what was theirs.
+ */
+async function startRound(tx: Tx, tripId: string) {
+  const { plan, start, level, days, used, someoneLeft } = await gather(tx, tripId);
+  const previous = someoneLeft && plan.ceilingInr !== null ? plan.ceilingInr : null;
+  const caps = [plan.capInr, previous].filter((cap) => cap !== null);
+  const capInr = caps.length > 0 ? Math.min(...caps) : null;
+  const keptWishes = someoneLeft ? union(plan.keptWishes, plan.wishes) : plan.keptWishes;
+  const ceiling = ceilingFor(Math.min(...used.map(({ budgetInr }) => budgetInr)));
+  const ceilingInr = capInr === null ? ceiling : Math.min(ceiling, capInr);
+  const wishes = union(keptWishes, used.flatMap((row) => row.wishes));
+  const userIds = used.map(({ userId }) => userId);
+  await tx
+    .update(groupWishes)
+    .set({ counted: true })
+    .where(and(eq(groupWishes.tripId, tripId), inArray(groupWishes.userId, userIds)));
+  await tx
+    .update(groupPlans)
+    .set({ counted: used.length, ceilingInr, capInr, wishes, keptWishes })
+    .where(eq(groupPlans.tripId, tripId));
+  return { start, level, days, ceilingInr, startName: start.name, wishes: wishes as Wish[] };
+}
+
+const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
+
 async function loadFair(tx: Tx, userId: string, trip: TripRow): Promise<FairView> {
   const found = await findPlan(tx, trip.id);
   const [mine] = await tx
@@ -88,8 +168,4 @@ function shownRound({ startName, days, places }: StoredRound, trip: TripRow, myI
       aboveMine: myInr !== undefined && highInr > myInr,
     })),
   };
-}
-
-export function suggestPlaces(userId: string, tripId: string): Promise<FairView> {
-  return getFair(userId, tripId);
 }
