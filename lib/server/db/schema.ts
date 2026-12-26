@@ -520,6 +520,95 @@ export const expenses = app.table(
   ],
 );
 
+// Costs that members share. The people in these tables are user ids without a
+// foreign key: what someone paid or owes has to stay when they leave the trip or
+// delete their account. An id without an account is shown as a former member.
+
+export const splitExpenses = app.table(
+  'split_expenses',
+  {
+    id: id(),
+    tripId: tripId(),
+    /** Chosen by the browser, so that sending the same expense twice adds it once. */
+    clientToken: uuid().notNull(),
+    title: text().notNull(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    paidBy: uuid().notNull(),
+    /** Shared equally, rather than by amounts that were typed. */
+    isEqual: boolean().notNull(),
+    createdBy: uuid().notNull(),
+    createdAt: createdAt(),
+    /** Goes up with every change, so that nobody overwrites what they have not seen. */
+    version: integer().notNull().default(1),
+  },
+  (t) => [
+    uniqueIndex('split_expenses_client_token').on(t.tripId, t.clientToken),
+    check('split_expenses_amount', sql`${t.amountMinor} > 0`),
+    check('split_expenses_currency', currencyCode(t.currency)),
+  ],
+);
+
+/** What each person owes of an expense. The shares of one add up to its amount. */
+export const splitShares = app.table(
+  'split_shares',
+  {
+    expenseId: uuid()
+      .notNull()
+      .references(() => splitExpenses.id, { onDelete: 'cascade' }),
+    userId: uuid().notNull(),
+    shareMinor: money().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.expenseId, t.userId] }), check('split_shares_amount', sql`${t.shareMinor} >= 0`)],
+);
+
+/** That someone paid someone back, outside the app. */
+export const splitPayments = app.table(
+  'split_payments',
+  {
+    id: id(),
+    tripId: tripId(),
+    clientToken: uuid().notNull(),
+    fromId: uuid().notNull(),
+    toId: uuid().notNull(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    createdBy: uuid().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('split_payments_client_token').on(t.tripId, t.clientToken),
+    check('split_payments_amount', sql`${t.amountMinor} > 0`),
+    check('split_payments_people', sql`${t.fromId} <> ${t.toId}`),
+    check('split_payments_currency', currencyCode(t.currency)),
+  ],
+);
+
+export const SPLIT_EVENTS = ['added', 'changed', 'removed', 'paid', 'unpaid'] as const;
+
+/** Who did what to the shared costs, and when. */
+export const splitEvents = app.table(
+  'split_events',
+  {
+    id: id(),
+    tripId: tripId(),
+    kind: text({ enum: SPLIT_EVENTS }).notNull(),
+    actorId: uuid().notNull(),
+    /** Of the expense. Empty for payments. */
+    title: text(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    /** What the amount was before a change. */
+    oldAmountMinor: money(),
+    oldCurrency: text(),
+    /** Who paid whom back. */
+    fromId: uuid(),
+    toId: uuid(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.tripId, t.createdAt), check('split_events_kind', oneOf(t.kind, SPLIT_EVENTS))],
+);
+
 /**
  * `(trip_id, position)` is unique, checked when the transaction commits so that
  * stops can swap places. Drizzle cannot express that, so the constraint is
