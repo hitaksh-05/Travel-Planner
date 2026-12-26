@@ -72,7 +72,8 @@ export function CityDetail({ city, from, others, onChoose, onClose }: DetailProp
       ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
       : hero('add');
 
-  useEffect(() => {
+  // Before the flight below, which opens the window and so moves the focus into it.
+  useLayoutEffect(() => {
     const element = dialog.current!;
     const before = document.activeElement;
     if (!element.open) element.showModal();
@@ -85,7 +86,6 @@ export function CityDetail({ city, from, others, onChoose, onClose }: DetailProp
   useLayoutEffect(() => {
     if (!from || prefersLessMotion()) return;
     const element = dialog.current!;
-    if (!element.open) element.showModal?.();
     return fly(from, main.current!, element);
   }, [from]);
   const heading = useRef<HTMLHeadingElement>(null);

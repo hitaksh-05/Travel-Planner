@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeServer, ME, sentTo, show } from '@/lib/client/testing';
 import { LanguageSelect } from '@/components/shell/LanguageSelect';
+import { chosen } from './chosen';
 import { CityDetail } from './CityDetail';
 import { POPULAR } from './data';
 import { SearchBar } from './SearchBar';
@@ -36,7 +37,34 @@ describe('the budget of a search', () => {
   });
 });
 
+describe('the dates of a search', () => {
+  it('are forgotten with the search that showed them', () => {
+    const { unmount } = show(<SearchBar destinations={[]} />);
+    chosen.dates = { start: '2031-05-01', end: '2031-05-07' };
+    unmount();
+    expect(chosen.dates).toEqual({ start: '', end: '' });
+  });
+});
+
 describe('the window about a city', () => {
+  it('gives the focus back to what opened it, after a photo flew in', () => {
+    // As browsers do, opening moves the focus inside.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+      this.querySelector('button')?.focus();
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    const card = document.body.appendChild(document.createElement('button'));
+    card.focus();
+    const { unmount } = show(<CityDetail city={POPULAR[0]} from={card} others={[]} onChoose={() => {}} onClose={() => {}} />);
+    expect(card).not.toHaveFocus();
+    unmount();
+    expect(card).toHaveFocus();
+    card.remove();
+  });
+
   it('moves to the heading when another city is chosen', () => {
     HTMLDialogElement.prototype.showModal ??= () => {};
     HTMLDialogElement.prototype.close ??= () => {};

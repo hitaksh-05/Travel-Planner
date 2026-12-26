@@ -3,7 +3,7 @@
 import { CalendarCheck, CalendarDays, MapPin, Send, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useToday } from '@/lib/client/useToday';
 import { isBudget, pickDate, tripLink, type DateRange } from '@/lib/domain/tripLinks';
 import { chosen } from './chosen';
@@ -23,6 +23,14 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
   const [isBudgetWrong, setBudgetWrong] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const budgetInput = useRef<HTMLInputElement>(null);
+
+  // Another page, and back: the bar starts empty, and so does what it told the city window.
+  useEffect(
+    () => () => {
+      chosen.dates = { start: '', end: '' };
+    },
+    [],
+  );
 
   const shown = (day: string) =>
     day

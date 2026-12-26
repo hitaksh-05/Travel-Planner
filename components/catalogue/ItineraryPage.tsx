@@ -78,7 +78,7 @@ function Hero({ itinerary }: { itinerary: ItineraryDetail }) {
   return (
     <header className="relative rounded-3xl overflow-hidden">
       <Cover src={itinerary.coverUrl} city={itinerary.cities[0]?.key} className="min-h-[420px] flex items-end">
-        <div className="relative p-6 sm:p-12 pt-20 max-w-3xl min-w-0 text-[var(--paper)]">
+        <div className="relative p-6 sm:p-12 pt-20 max-w-3xl min-w-0 text-[var(--paper)] max-sm:bg-[linear-gradient(transparent,rgba(36,24,34,0.45)_4rem)]">
           <p className="text-sm text-[var(--blush)]">
             {placeOf(itinerary)}
           </p>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Framing } from './paint/names';
+import { inTurn } from './paint/turns';
 
 /** Browsers without a canvas, such as the one tests run in, keep the plain sky behind. */
 const canPaint = () => typeof window !== 'undefined' && 'CanvasRenderingContext2D' in window;
@@ -27,11 +28,13 @@ export function Painting({ cityKey, framing = 'tile', className = '' }: { cityKe
         // Without a connection the painter may not be there; the plain sky stays.
         const painter = await import('./paint/scenes').catch(() => null);
         if (!painter) return;
-        const { offsetWidth: width, offsetHeight: height } = element;
-        const size = `${width}x${height}`;
-        if (gone || !width || !height || size === painted) return;
-        painted = size;
-        painter.paintScene(element, cityKey, width, height, framing);
+        await inTurn(() => {
+          const { offsetWidth: width, offsetHeight: height } = element;
+          const size = `${width}x${height}`;
+          if (gone || !width || !height || size === painted) return;
+          painted = size;
+          painter.paintScene(element, cityKey, width, height, framing);
+        });
       }, painted ? 250 : 0);
     };
     const seen = new IntersectionObserver(
@@ -63,7 +66,9 @@ export function CloudBank({ seed, className }: { seed: number; className: string
     let gone = false;
     const timer = setTimeout(async () => {
       const painter = await import('./paint/clouds').catch(() => null);
-      if (!gone) painter?.paintCloudBank(canvas.current!, seed);
+      await inTurn(() => {
+        if (!gone) painter?.paintCloudBank(canvas.current!, seed);
+      });
     }, 30);
     return () => {
       gone = true;

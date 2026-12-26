@@ -1125,6 +1125,12 @@ a + .sky-head:first-child {
   inset: 0;
   background: linear-gradient(90deg, rgba(36, 18, 34, 0.72), rgba(36, 18, 34, 0.4) 55%, rgba(36, 18, 34, 0.12)), linear-gradient(rgba(36, 18, 34, 0.25), transparent 50%);
 }
+/* On a phone the words reach across the whole sky. */
+@media (max-width: 640px) {
+  .sky-shade {
+    background: linear-gradient(rgba(36, 18, 34, 0.62), rgba(36, 18, 34, 0.5));
+  }
+}
 .sky-clouds {
   position: absolute;
   left: -5%;
