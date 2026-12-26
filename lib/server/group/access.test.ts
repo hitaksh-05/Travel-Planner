@@ -160,6 +160,20 @@ const ROUTES: Record<string, [TripRole[], Call]> = {
       return api.removeMyExpense(trip.id, added.json.expenses?.[0].id ?? trip.id);
     },
   ],
+  'GET fair': [ALL, (api, { trip }) => api.fair.view(trip.id)],
+  'PUT fair/basics': [EDIT, (api, { trip }) => api.fair.basics(trip.id, { startKey: 'jaipur', days: 3 })],
+  'PUT fair/mine': [ALL, (api, { trip }) => api.fair.answer(trip.id, { budgetMinor: 5, currency: 'INR', wishes: [] })],
+  'DELETE fair/mine': [ALL, (api, { trip }) => api.fair.forget(trip.id)],
+  'POST fair/rounds': [
+    ALL,
+    async (api, { trip, as }) => {
+      await as.owner.fair.basics(trip.id, { startKey: 'jaipur', days: 3 });
+      for (const person of [as.owner, as.editor, as.viewer]) {
+        await person.fair.answer(trip.id, { budgetMinor: 1_000_000, currency: 'INR', wishes: [] });
+      }
+      return api.fair.suggest(trip.id);
+    },
+  ],
   'GET split': [ALL, (api, { trip }) => api.split(trip.id)],
   'POST split/expenses': [ALL, (api, { trip, ids }) => api.addCost(trip.id, shared(ids.owner, [ids.viewer]))],
   // The owner added it: others may change it only if they can edit the trip.

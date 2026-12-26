@@ -39,12 +39,14 @@ import { DELETE as deleteTrip, GET as getTrip, PATCH as updateTrip } from '@/app
 import { GET as listTrips, POST as createTrip } from '@/app/api/v1/trips/route';
 import type { TripView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
+import { fairApi } from '../fair/testApi';
 import { expenses, plannedActivities, tripMembers, trips, users } from '../db/schema';
 import { callRoute } from '../testing';
 
 /** Only for tests. Every trip route, called as one person. */
 export function tripApi(user?: string) {
   return {
+    fair: fairApi(user),
     list: (query?: Record<string, string>) => callRoute(listTrips, { user, query }),
     create: (body: object) =>
       callRoute(createTrip, {
