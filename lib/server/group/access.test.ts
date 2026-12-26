@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -29,9 +30,35 @@ async function setUp() {
   const { trip, as } = group;
   const suggestion = await as.owner.suggest(trip.id, { cityKey: 'tokyo' });
   const invited = await as.owner.invite(trip.id, { role: 'viewer' });
-  return { ...group, ideaId: suggestion.json[0].id as string, inviteId: invited.json.group.invites[0].id as string };
+  // The viewer and the editor each owe the owner 5, and the editor has paid 1 of it back.
+  const people = [group.ids.owner, group.ids.editor, group.ids.viewer];
+  await as.owner.addCost(trip.id, { ...shared(group.ids.owner, people), amountMinor: 15 });
+  const paid = await as.owner.pay(trip.id, {
+    clientToken: randomUUID(),
+    fromId: group.ids.editor,
+    toId: group.ids.owner,
+    amountMinor: 1,
+    currency: 'INR',
+    fromMinor: -5,
+    toMinor: 10,
+  });
+  return {
+    ...group,
+    ideaId: suggestion.json[0].id as string,
+    inviteId: invited.json.group.invites[0].id as string,
+    costId: paid.json.expenses[0].id as string,
+    paymentId: paid.json.payments[0].id as string,
+  };
 }
-type Made = Group & { ideaId: string; inviteId: string };
+type Made = Group & { ideaId: string; inviteId: string; costId: string; paymentId: string };
+const shared = (paidBy: string, personIds: string[]) => ({ clientToken: randomUUID(), ...taxi(paidBy, personIds) });
+const taxi = (paidBy: string, personIds: string[]) => ({
+  title: 'Taxi',
+  amountMinor: 5,
+  currency: 'INR',
+  paidBy,
+  split: { kind: 'equal', personIds },
+});
 
 type Call = (api: TripApi, made: Made) => ReturnType<TripApi['get']>;
 const ALL: TripRole[] = ['owner', 'editor', 'viewer'];
@@ -133,6 +160,35 @@ const ROUTES: Record<string, [TripRole[], Call]> = {
       return api.removeMyExpense(trip.id, added.json.expenses?.[0].id ?? trip.id);
     },
   ],
+  'GET fair': [ALL, (api, { trip }) => api.fair.view(trip.id)],
+  'PUT fair/basics': [EDIT, (api, { trip }) => api.fair.basics(trip.id, { startKey: 'jaipur', days: 3 })],
+  'PUT fair/mine': [ALL, (api, { trip }) => api.fair.answer(trip.id, { budgetMinor: 5, currency: 'INR', wishes: [] })],
+  'DELETE fair/mine': [ALL, (api, { trip }) => api.fair.forget(trip.id)],
+  'POST fair/rounds': [
+    ALL,
+    async (api, { trip, as }) => {
+      await as.owner.fair.basics(trip.id, { startKey: 'jaipur', days: 3 });
+      for (const person of [as.owner, as.editor, as.viewer]) {
+        await person.fair.answer(trip.id, { budgetMinor: 1_000_000, currency: 'INR', wishes: [] });
+      }
+      return api.fair.suggest(trip.id);
+    },
+  ],
+  'GET split': [ALL, (api, { trip }) => api.split(trip.id)],
+  'POST split/expenses': [ALL, (api, { trip, ids }) => api.addCost(trip.id, shared(ids.owner, [ids.viewer]))],
+  // The owner added it: others may change it only if they can edit the trip.
+  'PATCH split/expenses/[expenseId]': [
+    EDIT,
+    (api, { trip, ids, costId }) => api.changeCost(trip.id, costId, { ...taxi(ids.owner, [ids.viewer]), version: 1 }),
+  ],
+  'DELETE split/expenses/[expenseId]': [EDIT, (api, { trip, costId }) => api.removeCost(trip.id, costId, { version: 1 })],
+  // Everyone can record what they paid themselves, and here the viewer owes the owner.
+  'POST split/payments': [
+    ALL,
+    (api, { trip, ids }) =>
+      api.pay(trip.id, { clientToken: randomUUID(), fromId: ids.viewer, toId: ids.owner, amountMinor: 5, currency: 'INR', fromMinor: -5, toMinor: 9 }),
+  ],
+  'DELETE split/payments/[paymentId]': [EDIT, (api, { trip, paymentId }) => api.unpay(trip.id, paymentId)],
 };
 
 it('covers every route of a trip that there is', () => {
@@ -156,6 +212,7 @@ describe.each(Object.entries(ROUTES))('%s', (_, [allowed, call]) => {
         (await as.owner.get(trip.id)).json,
         (await as.owner.members(trip.id)).json,
         (await as.owner.ideas(trip.id)).json,
+        (await as.owner.split(trip.id)).json,
       ]);
     const before = await everything();
     const answers: Record<string, number> = { nobody: (await call(tripApi(), made)).status };

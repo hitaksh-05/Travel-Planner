@@ -29,7 +29,7 @@
       "role": "Podrá",
       "roles": {
         "editor": "Cambiar el plan",
-        "viewer": "Solo verlo, proponer ideas y votar"
+        "viewer": "Solo ver el plan, proponer ideas, votar y compartir gastos"
       },
       "email": "Dirección de correo (opcional)",
       "emailHint": "Enviamos el enlace allí y no guardamos la dirección. Déjalo vacío para obtener un enlace que compartas tú.",
@@ -43,6 +43,63 @@
       "withdraw": "Retirar",
       "withdrawOne": "Retirar el enlace: {link}",
       "withdrawn": "El enlace ya no funciona."
+    },
+    "fair": {
+      "title": "Encontrar un lugar para todos",
+      "text": "Cada persona dice en privado cuánto puede gastar y qué le gustaría. La app propone lugares que sirven a todo el grupo. Nadie ve tu respuesta: los demás solo ven cuántos han respondido y los lugares. Los lugares aún pueden dar una idea del presupuesto más bajo, y dos miembros que comparen lo que ven pueden saber más.",
+      "basics": {
+        "start": "Ciudad de salida: {name}",
+        "search": "Busca la ciudad de salida",
+        "startFrom": "Salir desde {name}",
+        "days": "Días",
+        "save": "Guardar salida y días",
+        "saved": "Guardado",
+        "none": "Quienes pueden editar el viaje eligen la ciudad de salida y el número de días.",
+        "shown": "Desde {town}, {days, plural, one {# día} other {# días}}"
+      },
+      "mine": {
+        "budget": "Lo máximo que puedes gastar ({currency})",
+        "hint": "Por persona, viaje incluido. Solo lo ves tú.",
+        "wishes": "Tus deseos",
+        "wishesHint": "Hasta tres.",
+        "save": "Guardar mi respuesta",
+        "saved": "Guardado",
+        "remove": "Quitar mi respuesta",
+        "removed": "Se ha quitado tu respuesta",
+        "wrong": "Escribe un importe mayor que cero.",
+        "tooMany": "Elige como máximo tres deseos.",
+        "waiting": "Tu respuesta aún no está en estas propuestas. Contará cuando responda otra persona más, para que nadie sepa qué cambio es tuyo."
+      },
+      "round": {
+        "answered": "{count, plural, one {# miembro ha respondido} other {# miembros han respondido}}. Hacen falta al menos 3 para las propuestas.",
+        "suggest": "Proponer lugares",
+        "limit": "Hasta tres veces al día por viaje.",
+        "dayLimit": "Este viaje ya ha tenido sus tres rondas de propuestas de hoy. Inténtalo mañana.",
+        "list": "Lugares propuestos",
+        "nothing": "Nada sirve a todos. Probad con menos días o una ciudad de salida más cercana.",
+        "distance": "A unos {km, number} km",
+        "cost": "Unos {low}–{high} por persona, viaje incluido",
+        "matched": "{count, plural, one {Cumple # deseo del grupo} other {Cumple # deseos del grupo}}",
+        "unchecked": "Deseos sin comprobar",
+        "abroad": "En el extranjero: requisitos de entrada sin comprobar",
+        "above": "Puede costar más de lo que has indicado.",
+        "check": "Ver precios reales en {site}",
+        "vote": "Someter a votación",
+        "voteOne": "Someter {name} a votación",
+        "voted": "Añadido a las ideas de abajo",
+        "estimate": "Los costes son cálculos aproximados de la app, no precios ofrecidos.",
+        "forDays": "Desde {town}, para {days, plural, one {# día} other {# días}}"
+      },
+      "wishes": {
+        "nature": "Naturaleza",
+        "hills": "Montaña",
+        "beach": "Playa",
+        "heritage": "Patrimonio",
+        "spiritual": "Lugares espirituales",
+        "food": "Comida",
+        "adventure": "Aventura",
+        "city": "Vida urbana"
+      }
     },
     "ideas": {
       "title": "Ideas",
@@ -112,7 +169,7 @@
     "dates": "{start} – {end}",
     "roles": {
       "editor": "Podéis cambiar el plan juntos.",
-      "viewer": "Puedes ver el plan, proponer ideas y votar."
+      "viewer": "Puedes ver el plan, proponer ideas, votar y compartir gastos."
     },
     "names": "Los demás del viaje verán tu nombre, no tu dirección de correo.",
     "join": "Unirme a este viaje",
@@ -126,5 +183,80 @@
     "invalidTitle": "Invitación cerrada.",
     "invalid": "Esta invitación ya no funciona. Ha caducado o se retiró. Pide una nueva.",
     "mine": "A mis viajes"
+  },
+  "split": {
+    "owing": {
+      "title": "Quién debe a quién",
+      "text": "Calculado a partir de los gastos compartidos. Cada moneda se lleva y se salda por separado, sin conversiones.",
+      "none": "Nadie debe nada.",
+      "currency": "En {currency}",
+      "pays": "{from} paga {amount} a {to}",
+      "owes": "{name} debe {amount}",
+      "owed": "A {name} le deben {amount}",
+      "balances": "Saldos",
+      "settle": "Marcar como saldado",
+      "settleOne": "Marcar como saldado: {payment}",
+      "settleTitle": "¿Marcar como saldado?",
+      "settleText": "«{payment}» queda anotado como hecho. La aplicación no mueve dinero, así que pagad primero.",
+      "settling": "Guardando…",
+      "settled": "Anotado como saldado."
+    },
+    "costs": {
+      "title": "Gastos compartidos",
+      "text": "Todos los de este viaje los ven. No forman parte del presupuesto del viaje, y tus gastos privados nunca se comparten.",
+      "none": "Aún no hay gastos compartidos.",
+      "add": "Añadir un gasto compartido",
+      "paidBy": "Pagado por {name}",
+      "equally": "a partes iguales: {names}",
+      "exactly": "repartido así: {names}",
+      "share": "{name} {amount}",
+      "addedBy": "Añadido por {name}, {date}",
+      "edit": "Editar {name}",
+      "remove": "Eliminar {name}",
+      "removeTitle": "¿Eliminar este gasto?",
+      "removeText": "«{name}» ({amount}) se eliminará y los saldos se calcularán de nuevo. Queda constancia en el historial.",
+      "removeAction": "Eliminar",
+      "removed": "Se ha eliminado el gasto."
+    },
+    "form": {
+      "name": "¿Para qué es?",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "paidBy": "¿Quién pagó?",
+      "how": "¿Cómo se reparte?",
+      "equal": "A partes iguales",
+      "exact": "Por importes exactos",
+      "people": "¿Entre quiénes?",
+      "shareOf": "Parte de {name}",
+      "left": "Queda por repartir: {amount}",
+      "over": "Sobran {amount}",
+      "mustAdd": "Los importes deben sumar {amount}.",
+      "nobody": "Elige al menos a una persona.",
+      "add": "Añadir gasto",
+      "save": "Guardar",
+      "added": "Se ha añadido «{name}».",
+      "saved": "Guardado."
+    },
+    "payments": {
+      "title": "Pagos saldados",
+      "none": "Aún no se ha marcado nada como saldado.",
+      "line": "{from} pagó {amount} a {to}",
+      "undo": "Deshacer",
+      "undoOne": "Deshacer: {payment}",
+      "undoTitle": "¿Deshacer este pago?",
+      "undoText": "«{payment}» volverá a contar como no pagado. Queda constancia en el historial.",
+      "undone": "Deshecho."
+    },
+    "history": {
+      "title": "Historial",
+      "added": "{who} añadió «{title}» ({amount})",
+      "changed": "{who} cambió «{title}» de {old} a {amount}",
+      "removed": "{who} eliminó «{title}» ({amount})",
+      "paid": "{who} anotó que {from} pagó {amount} a {to}",
+      "unpaid": "{who} deshizo que {from} pagó {amount} a {to}"
+    },
+    "you": "{name} (tú)",
+    "former": "Antiguo miembro",
+    "formerNumbered": "Antiguo miembro {number}"
   }
 }

@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import type { TripView } from '@/lib/domain/types';
+import type { SplitView, TripView } from '@/lib/domain/types';
 import { SEEDED } from './support/settings';
 import { expectNoSidewaysScroll, haveAccount, haveTrip, isReady, logIn, open, openTab, saving, send } from './support/steps';
 import { expect, test } from './support/test';
@@ -150,6 +150,24 @@ test('every part of a trip', async ({ page, context, newBrowser, db }) => {
   await page.getByLabel('Category').selectOption('food');
   await page.getByText('Show as a table').click();
   await check(page, 'Budget');
+
+  await openTab(page, 'Split');
+  const split = `/api/v1/trips/${trip.id}/split`;
+  const { people } = await send<SplitView>(page, 'GET', split);
+  const me = people[0].id;
+  await send(page, 'POST', `${split}/expenses`, {
+    clientToken: crypto.randomUUID(),
+    title: 'S'.repeat(120),
+    amountMinor: 1_234_567_89,
+    currency: 'EUR',
+    paidBy: me,
+    split: { kind: 'equal', personIds: [me] },
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Add a shared expense' }).click();
+  await page.getByRole('radio', { name: 'By exact amounts' }).check();
+  await page.getByLabel('Amount', { exact: true }).fill('10');
+  await check(page, 'Split');
 
   await openTab(page, 'Map');
   await expect(page.getByRole('region', { name: 'Map of the route' }).getByRole('button', { name: '1. Rome' })).toBeVisible();

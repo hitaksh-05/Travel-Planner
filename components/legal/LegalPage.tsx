@@ -12,7 +12,7 @@ import { serverTexts } from '@/lib/server/texts';
 import legal from '@/messages/en.legal.json';
 
 /** When the texts last changed. */
-const UPDATED = '2026-12-25';
+const UPDATED = '2026-12-26';
 
 /** The privacy policy, the terms, or what the booking links do. The texts are drafts until the owner has reviewed them. */
 export async function LegalPage({ page }: { page: 'privacy' | 'terms' | 'disclosure' }) {

@@ -55,7 +55,7 @@ for (const { language, zoomIn, pages } of [
       await expect(page.getByRole('heading', { level: 1, name: path === '/dashboard' ? /./ : name })).toBeVisible();
       await expectNoSidewaysScroll(page);
     }
-    const tabs = ['overview', 'destinations', 'activities', 'itinerary', 'budget', 'map', 'check', 'group', 'assistant', 'share'];
+    const tabs = ['overview', 'destinations', 'activities', 'itinerary', 'budget', 'split', 'map', 'check', 'group', 'assistant', 'share'];
     for (const path of ['/', '/profile', '/admin', '/signup', '/shared/demo', ...tabs.map((tab) => `/trips/${id}?tab=${tab}`)]) {
       await open(page, path);
       await expect(page.locator('html')).toHaveAttribute('lang', language);

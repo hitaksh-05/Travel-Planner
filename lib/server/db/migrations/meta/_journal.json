@@ -85,6 +85,27 @@
       "when": 1798226389508,
       "tag": "0011_account_language",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798315009355,
+      "tag": "0012_split_costs",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798316910007,
+      "tag": "0013_group_wishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798317732015,
+      "tag": "0014_group_counted",
+      "breakpoints": true
     }
   ]
 }

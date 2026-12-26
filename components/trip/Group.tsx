@@ -16,6 +16,7 @@ import { useForm } from '@/lib/client/useForm';
 import { useTripPart, type TripPart } from '@/lib/client/useTripPart';
 import type { GuestRole, TripGroup } from '@/lib/domain/types';
 import { CopyLink } from './CopyLink';
+import { Fair } from './Fair';
 import { Ideas } from './Ideas';
 import { MyBudget } from './MyBudget';
 import type { TabProps } from './TripPage';
@@ -24,7 +25,7 @@ import type { TabProps } from './TripPage';
 const MAX_MEMBERS = 20;
 const GUEST_ROLES = ['editor', 'viewer'] as const satisfies GuestRole[];
 
-/** Who is on the trip, what they suggest, and each one's private budget. */
+/** Who is on the trip, where they could all go, what they suggest, and each one's private budget. */
 export function Group(props: TabProps) {
   const { trip } = props;
   const client = useQueryClient();
@@ -48,6 +49,7 @@ export function Group(props: TabProps) {
             </>
           )}
         </WhenLoaded>
+        <Fair trip={trip} />
         <Ideas {...props} />
         <MyBudget trip={trip} />
       </div>

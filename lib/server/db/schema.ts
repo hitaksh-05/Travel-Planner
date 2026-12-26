@@ -21,6 +21,7 @@ import type { Category } from '../../domain/budget';
 import { ACTIVITY_CATEGORIES, BUDGET_CATEGORIES, COST_LEVELS, type CostBreakdown } from '../../domain/types';
 import { LOCALES } from '../../domain/locale';
 import { TRAVEL_MODES } from '../../domain/travel';
+import type { StoredRound } from '../fair/round';
 
 // Never `public`: Supabase can expose that schema to anyone with the site's public key.
 export const app = pgSchema('app');
@@ -179,6 +180,7 @@ export const cities = app.table(
   (t) => [
     // For `POPULAR_FIRST`. PostgreSQL uses it only if the nulls, of which there are none, are where that has them.
     index('cities_by_popularity').on(t.popularity.desc().nullsFirst(), t.population.desc().nullsFirst(), t.name, t.key),
+    index('cities_position').on(t.lat, t.lng),
     index('cities_search').using('gin', sql`${t.search} app.gin_trgm_ops`),
     check('cities_population', sql`${t.population} >= 0`),
     check('cities_country_code', sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
@@ -501,6 +503,77 @@ export const privateExpenses = app.table(
   ],
 );
 
+/**
+ * What a member can spend and wishes for, when the group looks for a place. As
+ * private as the tables above: only `fair/service.ts` reads it, and only its own
+ * row is ever sent. Of the others only what the whole group allows is worked out.
+ */
+export const groupWishes = app.table(
+  'group_wishes',
+  {
+    tripId: uuid().notNull(),
+    userId: uuid().notNull(),
+    /** The most per person, travel included, as typed. */
+    budgetMinor: money().notNull(),
+    currency: text().notNull(),
+    /** The same in rupees at the rate of that day, so that later rates move nothing. */
+    budgetInr: money().notNull(),
+    wishes: text().array().notNull().default([]),
+    /** Part of the latest round of suggestions. */
+    counted: boolean().notNull().default(false),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tripId, t.userId] }),
+    memberOf(t, 'group_wishes_member'),
+    check('group_wishes_currency', currencyCode(t.currency)),
+    check('group_wishes_budget', sql`${t.budgetMinor} > 0 and ${t.budgetInr} >= 0`),
+  ],
+);
+
+/**
+ * What a group's search for a place is about, and its latest round. It names no
+ * member. The ceiling and wishes of a round are kept so that someone leaving
+ * cannot be read from the next one; neither is ever sent.
+ */
+export const groupPlans = app.table('group_plans', {
+  tripId: uuid()
+    .primaryKey()
+    .references(() => trips.id, { onDelete: 'cascade' }),
+  startCityId: uuid().references(() => cities.id, { onDelete: 'set null' }),
+  days: integer(),
+  /** How many answers the latest round counted. */
+  counted: integer().notNull().default(0),
+  /** Of the latest round. */
+  ceilingInr: money(),
+  wishes: text().array().notNull().default([]),
+  /** Set once someone left after being counted: later rounds stay at or below it. */
+  capInr: money(),
+  keptWishes: text().array().notNull().default([]),
+  round: jsonb().$type<StoredRound>(),
+}, (t) => [index().on(t.startCityId)]);
+
+/**
+ * Who was ever part of a round (also after leaving), so that taking an answer back, or leaving and
+ * coming back, does not make someone new. It says nothing about their answer.
+ */
+export const groupCounted = app.table(
+  'group_counted',
+  { tripId: tripId(), userId: userId() },
+  (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index().on(t.userId)],
+);
+
+/** What is known about a town for the wishes, from the places service. */
+export const townTraits = app.table('town_traits', {
+  cityId: uuid()
+    .primaryKey()
+    .references(() => cities.id, { onDelete: 'cascade' }),
+  /** Which lists were asked for. */
+  checked: text().array().notNull().default([]),
+  /** Which wishes the town answers. */
+  traits: text().array().notNull().default([]),
+  checkedAt: moment().notNull().defaultNow(),
+});
+
 export const expenses = app.table(
   'expenses',
   {
@@ -518,6 +591,95 @@ export const expenses = app.table(
     check('expenses_category', oneOf(t.category, EXPENSE_CATEGORIES)),
     check('expenses_amount', sql`${t.amountMinor} >= 0`),
   ],
+);
+
+// Costs that members share. The people in these tables are user ids without a
+// foreign key: what someone paid or owes has to stay when they leave the trip or
+// delete their account. An id without an account is shown as a former member.
+
+export const splitExpenses = app.table(
+  'split_expenses',
+  {
+    id: id(),
+    tripId: tripId(),
+    /** Chosen by the browser, so that sending the same expense twice adds it once. */
+    clientToken: uuid().notNull(),
+    title: text().notNull(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    paidBy: uuid().notNull(),
+    /** Shared equally, rather than by amounts that were typed. */
+    isEqual: boolean().notNull(),
+    createdBy: uuid().notNull(),
+    createdAt: createdAt(),
+    /** Goes up with every change, so that nobody overwrites what they have not seen. */
+    version: integer().notNull().default(1),
+  },
+  (t) => [
+    uniqueIndex('split_expenses_client_token').on(t.tripId, t.clientToken),
+    check('split_expenses_amount', sql`${t.amountMinor} > 0`),
+    check('split_expenses_currency', currencyCode(t.currency)),
+  ],
+);
+
+/** What each person owes of an expense. The shares of one add up to its amount. */
+export const splitShares = app.table(
+  'split_shares',
+  {
+    expenseId: uuid()
+      .notNull()
+      .references(() => splitExpenses.id, { onDelete: 'cascade' }),
+    userId: uuid().notNull(),
+    shareMinor: money().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.expenseId, t.userId] }), check('split_shares_amount', sql`${t.shareMinor} >= 0`)],
+);
+
+/** That someone paid someone back, outside the app. */
+export const splitPayments = app.table(
+  'split_payments',
+  {
+    id: id(),
+    tripId: tripId(),
+    clientToken: uuid().notNull(),
+    fromId: uuid().notNull(),
+    toId: uuid().notNull(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    createdBy: uuid().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('split_payments_client_token').on(t.tripId, t.clientToken),
+    check('split_payments_amount', sql`${t.amountMinor} > 0`),
+    check('split_payments_people', sql`${t.fromId} <> ${t.toId}`),
+    check('split_payments_currency', currencyCode(t.currency)),
+  ],
+);
+
+export const SPLIT_EVENTS = ['added', 'changed', 'removed', 'paid', 'unpaid'] as const;
+
+/** Who did what to the shared costs, and when. */
+export const splitEvents = app.table(
+  'split_events',
+  {
+    id: id(),
+    tripId: tripId(),
+    kind: text({ enum: SPLIT_EVENTS }).notNull(),
+    actorId: uuid().notNull(),
+    /** Of the expense. Empty for payments. */
+    title: text(),
+    amountMinor: money().notNull(),
+    currency: text().notNull(),
+    /** What the amount was before a change. */
+    oldAmountMinor: money(),
+    oldCurrency: text(),
+    /** Who paid whom back. */
+    fromId: uuid(),
+    toId: uuid(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.tripId, t.createdAt), check('split_events_kind', oneOf(t.kind, SPLIT_EVENTS))],
 );
 
 /**

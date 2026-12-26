@@ -23,7 +23,7 @@
       "text": "Anyone who has the link can join with a free account. It works for 7 days, for several people, or until you withdraw it. There is room for {max} people on a trip.",
       "unconfirmed": "Confirm your email address first. The link is in the email we sent you, and you can have it sent again at the top of this page.",
       "role": "They",
-      "roles": { "editor": "Can change the plan", "viewer": "Can only view it, suggest ideas and vote" },
+      "roles": { "editor": "Can change the plan", "viewer": "Can only view the plan, suggest ideas, vote and share expenses" },
       "email": "Email address (optional)",
       "emailHint": "We send the link there and do not keep the address. Leave it empty to get a link that you pass on yourself.",
       "create": "Create a link",
@@ -36,6 +36,63 @@
       "withdraw": "Withdraw",
       "withdrawOne": "Withdraw the link: {link}",
       "withdrawn": "The link no longer works."
+    },
+    "fair": {
+      "title": "Find a place for everyone",
+      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes can learn more.",
+      "basics": {
+        "start": "Starting town: {name}",
+        "search": "Search for the starting town",
+        "startFrom": "Start from {name}",
+        "days": "Days",
+        "save": "Save start and days",
+        "saved": "Saved",
+        "none": "Those who can edit the trip choose the starting town and the number of days.",
+        "shown": "From {town}, {days, plural, one {# day} other {# days}}"
+      },
+      "mine": {
+        "budget": "The most you can spend ({currency})",
+        "hint": "Per person, travel included. Only you see it.",
+        "wishes": "Your wishes",
+        "wishesHint": "Up to three.",
+        "save": "Save my answer",
+        "saved": "Saved",
+        "remove": "Remove my answer",
+        "removed": "Your answer was removed",
+        "wrong": "Enter an amount above zero.",
+        "tooMany": "Choose up to three wishes.",
+        "waiting": "Your answer is not in these suggestions yet. It counts once one more person answers, so that nobody can tell which change is yours."
+      },
+      "round": {
+        "answered": "{count, plural, one {# member has answered} other {# members have answered}}. Suggestions need at least 3.",
+        "suggest": "Suggest places",
+        "limit": "Up to three times a day for a trip.",
+        "dayLimit": "This trip has had its three rounds of suggestions for the day. Try again tomorrow.",
+        "list": "Suggested places",
+        "nothing": "Nothing fits everyone. Try fewer days or a nearer starting town.",
+        "distance": "About {km, number} km away",
+        "cost": "About {low}–{high} per person, travel included",
+        "matched": "{count, plural, one {Matches # of the group’s wishes} other {Matches # of the group’s wishes}}",
+        "unchecked": "Wishes not checked",
+        "abroad": "Abroad: entry rules not checked",
+        "above": "This may cost more than you entered.",
+        "check": "Check real fares on {site}",
+        "vote": "Put to the vote",
+        "voteOne": "Put {name} to the vote",
+        "voted": "Added to the ideas below",
+        "estimate": "Costs are rough estimates from the app’s own rules, not quotes.",
+        "forDays": "From {town}, for {days, plural, one {# day} other {# days}}"
+      },
+      "wishes": {
+        "nature": "Nature",
+        "hills": "Hills",
+        "beach": "Beach",
+        "heritage": "Heritage",
+        "spiritual": "Spiritual places",
+        "food": "Food",
+        "adventure": "Adventure",
+        "city": "City life"
+      }
     },
     "ideas": {
       "title": "Ideas",
@@ -60,7 +117,10 @@
       "edit": "Add the idea “{name}” to the plan",
       "suggest": "Suggest something",
       "kind": "What is it?",
-      "kinds": { "activity": "An activity", "city": "A town" },
+      "kinds": {
+        "activity": "An activity",
+        "city": "A town"
+      },
       "city": "Where?",
       "name": "What would you like to do?",
       "note": "Why? (optional)",
@@ -102,7 +162,7 @@
     "dates": "{start} – {end}",
     "roles": {
       "editor": "You can change the plan together.",
-      "viewer": "You can see the plan, suggest ideas and vote."
+      "viewer": "You can see the plan, suggest ideas, vote and share expenses."
     },
     "names": "The others on the trip will see your name, not your email address.",
     "join": "Join this trip",
@@ -116,5 +176,80 @@
     "invalidTitle": "Invitation closed.",
     "invalid": "This invitation no longer works. It has expired or was withdrawn. Ask for a new one.",
     "mine": "To my trips"
+  },
+  "split": {
+    "owing": {
+      "title": "Who owes whom",
+      "text": "Worked out from the shared expenses. Each currency is kept and settled on its own, never converted.",
+      "none": "Nobody owes anything.",
+      "currency": "In {currency}",
+      "pays": "{from} pays {to} {amount}",
+      "owes": "{name} owes {amount}",
+      "owed": "{name} is owed {amount}",
+      "balances": "Balances",
+      "settle": "Mark as settled",
+      "settleOne": "Mark as settled: {payment}",
+      "settleTitle": "Mark as settled?",
+      "settleText": "“{payment}” is recorded as done. The app does not move any money, so pay each other first.",
+      "settling": "Saving…",
+      "settled": "Recorded as settled."
+    },
+    "costs": {
+      "title": "Shared expenses",
+      "text": "Everyone on this trip sees these. They are not part of the trip’s budget, and your private expenses are never shared.",
+      "none": "No shared expenses yet.",
+      "add": "Add a shared expense",
+      "paidBy": "Paid by {name}",
+      "equally": "shared equally: {names}",
+      "exactly": "shared as: {names}",
+      "share": "{name} {amount}",
+      "addedBy": "Added by {name}, {date}",
+      "edit": "Edit {name}",
+      "remove": "Remove {name}",
+      "removeTitle": "Remove this expense?",
+      "removeText": "“{name}” ({amount}) will be removed and the balances worked out again. The history keeps a note of it.",
+      "removeAction": "Remove",
+      "removed": "The expense was removed."
+    },
+    "form": {
+      "name": "What is it for?",
+      "amount": "Amount",
+      "currency": "Currency",
+      "paidBy": "Who paid?",
+      "how": "How is it shared?",
+      "equal": "Equally",
+      "exact": "By exact amounts",
+      "people": "Between whom?",
+      "shareOf": "Share of {name}",
+      "left": "Left to share: {amount}",
+      "over": "{amount} too much",
+      "mustAdd": "The amounts must add up to {amount}.",
+      "nobody": "Choose at least one person.",
+      "add": "Add expense",
+      "save": "Save",
+      "added": "“{name}” was added.",
+      "saved": "Saved."
+    },
+    "payments": {
+      "title": "Settled payments",
+      "none": "Nothing has been marked as settled yet.",
+      "line": "{from} paid {to} {amount}",
+      "undo": "Undo",
+      "undoOne": "Undo: {payment}",
+      "undoTitle": "Undo this payment?",
+      "undoText": "“{payment}” will count as not paid again. The history keeps a note of it.",
+      "undone": "Undone."
+    },
+    "history": {
+      "title": "History",
+      "added": "{who} added “{title}” ({amount})",
+      "changed": "{who} changed “{title}” from {old} to {amount}",
+      "removed": "{who} removed “{title}” ({amount})",
+      "paid": "{who} recorded that {from} paid {to} {amount}",
+      "unpaid": "{who} undid that {from} paid {to} {amount}"
+    },
+    "you": "{name} (you)",
+    "former": "Former member",
+    "formerNumbered": "Former member {number}"
   }
 }
