@@ -130,6 +130,7 @@ export function SearchBar({ destinations }: { destinations: { key: string; name:
               }
             }}
             onClose={close}
+            onLeave={() => setOpen(false)}
           />
         )}
       </form>

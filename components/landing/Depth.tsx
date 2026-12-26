@@ -27,7 +27,10 @@ export function Depth() {
       if (stage) {
         const scrolled = Math.min(window.scrollY, stage.offsetHeight);
         stage.style.setProperty('--scroll', String(scrolled));
-        stage.style.setProperty('--sv', (scrolled / window.innerHeight).toFixed(4));
+        const height = scrolled / window.innerHeight;
+        stage.style.setProperty('--sv', height.toFixed(4));
+        // The column of places fades out by half a window (landing.css); what cannot be seen is not to be used.
+        stage.querySelectorAll('[data-fades]').forEach((part) => part.toggleAttribute('inert', height >= 0.45));
       }
       if (!pointer) return;
       stage?.style.setProperty('--px', (pointer.clientX / window.innerWidth - 0.5).toFixed(3));

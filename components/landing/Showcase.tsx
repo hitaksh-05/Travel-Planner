@@ -82,7 +82,7 @@ export function Showcase({ cities, demo, children }: { cities: (LandingCity & { 
           <div className="hero-words">
             <p>{t(`taglines.${key}`)}</p>
           </div>
-          <div className="hero-actions">
+          <div className="hero-actions" data-fades>
             <Link href="/signup" className="hero-action">
               {t('start')}
               <ArrowRight className="w-4 h-4" aria-hidden />
@@ -92,7 +92,7 @@ export function Showcase({ cities, demo, children }: { cities: (LandingCity & { 
             </Link>
           </div>
         </div>
-        <div role="group" aria-label={t('choose')}>
+        <div role="group" aria-label={t('choose')} data-fades>
           {cities.map((city, i) => (
             <button
               key={city.key}
@@ -111,7 +111,7 @@ export function Showcase({ cities, demo, children }: { cities: (LandingCity & { 
             </button>
           ))}
         </div>
-        <button type="button" className="hero-pause" aria-label={playing ? t('pause') : t('play')} onClick={() => setPlaying(!playing)}>
+        <button type="button" data-fades className="hero-pause" aria-label={playing ? t('pause') : t('play')} onClick={() => setPlaying(!playing)}>
           {playing ? <Pause className="w-4 h-4" aria-hidden /> : <Play className="w-4 h-4" aria-hidden />}
         </button>
       </div>

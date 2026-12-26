@@ -63,11 +63,13 @@ export function CloudBank({ seed, className }: { seed: number; className: string
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!canPaint()) return;
+    // Held here: React empties the ref of a canvas it takes away before this is cleaned up.
+    const element = canvas.current!;
     let gone = false;
     const timer = setTimeout(async () => {
       const painter = await import('./paint/clouds').catch(() => null);
       await inTurn(() => {
-        if (!gone) painter?.paintCloudBank(canvas.current!, seed);
+        if (!gone) painter?.paintCloudBank(element, seed);
       });
     }, 30);
     return () => {

@@ -37,6 +37,30 @@ describe('the budget of a search', () => {
   });
 });
 
+describe('the calendar of a search', () => {
+  // A card opens a window with a press or a key; only the first of these points at it.
+  it.each([
+    ['pressed', (other: HTMLElement) => userEvent.click(other)],
+    ['chosen with a key', async (other: HTMLElement) => {
+      other.focus();
+      await userEvent.keyboard('{Enter}');
+    }],
+  ])('closes when something else that opens a window is %s, which keeps the focus', async (_, use) => {
+    show(
+      <>
+        <SearchBar destinations={[]} />
+        <button aria-haspopup="dialog">Rome</button>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /^Start date/ }));
+    await screen.findByRole('dialog', { name: 'Choose dates' });
+    const other = screen.getByRole('button', { name: 'Rome' });
+    await use(other);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(other).toHaveFocus();
+  });
+});
+
 describe('the dates of a search', () => {
   it('are forgotten with the search that showed them', () => {
     const { unmount } = show(<SearchBar destinations={[]} />);
