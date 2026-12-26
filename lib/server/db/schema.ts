@@ -552,6 +552,16 @@ export const groupPlans = app.table('group_plans', {
   round: jsonb().$type<StoredRound>(),
 }, (t) => [index().on(t.startCityId)]);
 
+/**
+ * Who was ever part of a round (also after leaving), so that taking an answer back, or leaving and
+ * coming back, does not make someone new. It says nothing about their answer.
+ */
+export const groupCounted = app.table(
+  'group_counted',
+  { tripId: tripId(), userId: userId() },
+  (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index().on(t.userId)],
+);
+
 /** What is known about a town for the wishes, from the places service. */
 export const townTraits = app.table('town_traits', {
   cityId: uuid()

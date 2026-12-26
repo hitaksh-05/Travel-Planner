@@ -12,7 +12,7 @@ import { convertMinor, inrToMinor, minorDigits } from '@/lib/domain/money';
 import type { FairRound, FairView } from '@/lib/domain/types';
 import { findCityIds } from '../catalogue/cityIds';
 import type { Tx } from '../db/client';
-import { groupPlans, groupWishes } from '../db/schema';
+import { groupCounted, groupPlans, groupWishes } from '../db/schema';
 import { badInput } from '../http';
 import type { Visitor } from '../places/service';
 import { rateLimit } from '../rateLimit';
@@ -101,7 +101,16 @@ async function gather(tx: Tx, tripId: string) {
   const fresh = rows.filter(({ counted }) => !counted);
   // Someone who answers after a round would be the only one who could have
   // changed the next one. So they count together with another, or not yet.
-  const used = plan.counted === 0 || fresh.length > 1 ? rows : before;
+  // Those who were counted once are a group of their own: otherwise one of
+  // them could answer afresh to be the other, and see what a newcomer changes.
+  const known = new Set(
+    (await tx.select().from(groupCounted).where(eq(groupCounted.tripId, tripId))).map(({ userId }) => userId),
+  );
+  const joining = [true, false].flatMap((isKnown) => {
+    const alike = fresh.filter(({ userId }) => known.has(userId) === isKnown);
+    return alike.length > 1 ? alike : [];
+  });
+  const used = plan.counted === 0 ? rows : [...before, ...joining];
   if (used.length < ANSWERS_NEEDED) return badInput([{ path: 'answers', code: 'too_few' }]);
   return { plan, start, level: costLevel, days: plan.days, used, someoneLeft: before.length < plan.counted };
 }
@@ -125,6 +134,7 @@ async function startRound(tx: Tx, tripId: string) {
     .update(groupWishes)
     .set({ counted: true })
     .where(and(eq(groupWishes.tripId, tripId), inArray(groupWishes.userId, userIds)));
+  await tx.insert(groupCounted).values(userIds.map((userId) => ({ tripId, userId }))).onConflictDoNothing();
   await tx
     .update(groupPlans)
     .set({ counted: used.length, ceilingInr, capInr, wishes, keptWishes })

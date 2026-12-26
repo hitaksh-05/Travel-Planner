@@ -255,4 +255,29 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
     expect(await ceiling()).toBe(2850);
     expect((await newcomer.view(id)).json.waiting).toBe(false);
   });
+
+  it('does not let a member bring in a single newcomer by answering afresh', async () => {
+    await group(10_000);
+    await say('other', 35_000);
+    await (await newMember()).answer(id, answer(45_000));
+    await suggest();
+    const newcomer = await newMember();
+    await newcomer.answer(id, answer(3_000, ['beach']));
+    await as('owner').forget(id);
+    await say('owner', 80_000);
+    await suggest();
+    expect(await ceiling()).toBe(9500);
+    expect((await plan()).wishes).not.toContain('beach');
+    expect((await view('owner')).waiting).toBe(true);
+    // Nor by leaving and coming back.
+    await tripApi(g.ids.viewer).removeMember(id, g.ids.viewer);
+    await db.insert(tripMembers).values({ tripId: id, userId: g.ids.viewer, role: 'viewer' });
+    await say('viewer', 50_000);
+    await as('owner').forget(id);
+    await nextDay();
+    await say('editor', 30_000);
+    await suggest('other');
+    expect(await ceiling()).toBe(9500);
+    expect((await plan()).wishes).not.toContain('beach');
+  });
 });
