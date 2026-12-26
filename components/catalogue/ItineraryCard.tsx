@@ -16,8 +16,8 @@ export function ItineraryCard({ itinerary, heading: Heading }: { itinerary: Itin
   const common = useTranslations('common');
   const { key, title, dayCount } = itinerary;
   return (
-    <article className={`${CARD} relative flex flex-col`}>
-      <Cover src={itinerary.coverUrl}>
+    <article className={`${CARD} relative flex flex-col`} data-tilt>
+      <Cover src={itinerary.coverUrl} city={itinerary.cities[0]?.key}>
         <div className="absolute bottom-4 inset-x-4">
           <p className="text-xs text-[var(--blush)]">
             {placeOf(itinerary)}

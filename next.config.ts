@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { LOCALES } from './lib/domain/locale';
@@ -9,6 +10,13 @@ const { SENTRY_DSN, NODE_ENV } = process.env;
 // in the environment, which the build's other processes take over.
 process.env.APP_BUILD ||= process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now());
 
+// The owner's photos, used on the landing page in place of its paintings.
+const photos = ['hero', 'cities'].flatMap((folder) =>
+  existsSync(`public/${folder}`)
+    ? readdirSync(`public/${folder}`).filter((file) => /\.(avif|webp|jpe?g|png)$/i.test(file)).map((file) => `${folder}/${file}`)
+    : [],
+);
+
 const nextConfig: NextConfig = {
   // Puts titles and `noindex` in the head for every visitor. By default only bots
   // on Next.js's own list get that, and it leaves out some chat apps.
@@ -16,7 +24,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   // Browsers report errors with it. A DSN is no secret: it only allows sending reports.
-  env: { NEXT_PUBLIC_SENTRY_DSN: SENTRY_DSN ?? '', NEXT_PUBLIC_BUILD: process.env.APP_BUILD },
+  env: { NEXT_PUBLIC_SENTRY_DSN: SENTRY_DSN ?? '', NEXT_PUBLIC_BUILD: process.env.APP_BUILD, NEXT_PUBLIC_PHOTOS: photos.join(',') },
 
   headers: async () => [
     { source: '/:path*', headers: securityHeaders({ development: NODE_ENV === 'development', sentryDsn: SENTRY_DSN }) },

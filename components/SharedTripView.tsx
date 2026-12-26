@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { needCredit, PLACES_LINKS } from '@/components/catalogue/placesLinks';
 import { useWhereIs } from '@/components/catalogue/useWhereIs';
+import { CloudBank, Painting } from '@/components/landing/Painting';
 import { MakeYours } from '@/components/trips/MakeYours';
 import { buttonClass } from '@/components/ui/Button';
 import { Picture } from '@/components/ui/Picture';
@@ -29,18 +30,20 @@ export function SharedTripView({ trip, shareKey }: { trip: SharedTrip; shareKey:
   };
   return (
     <div style={{ background: 'var(--paper)' }}>
-      <header className="on-dark relative overflow-hidden" style={{ background: 'var(--night)' }}>
+      <header className="shared-head cover on-dark relative overflow-hidden" style={{ background: 'var(--night)' }}>
+        <Painting cityKey={trip.stops[0]?.city.key ?? 'goa'} framing="banner" />
         {trip.coverUrl && <Picture src={trip.coverUrl} alt="" eager className="absolute inset-0 w-full h-full [&_svg]:hidden" />}
         <div
           className="absolute inset-0"
           style={{ background: 'linear-gradient(to bottom, rgba(36,24,34,0.55), rgba(36,24,34,0.92))' }}
         />
-        <div className="relative max-w-5xl mx-auto px-6 sm:px-8 pt-24 pb-10 space-y-6 text-[var(--paper)]">
+        <CloudBank seed={3} className="sky-clouds" />
+        <div className="relative max-w-5xl mx-auto px-6 sm:px-8 pt-24 pb-24 space-y-6 text-[var(--paper)]">
           <div className="space-y-4">
             <p className="text-xs tracking-widest uppercase" style={{ color: 'var(--blush)' }}>
               {t('badge')}
             </p>
-            <h1 dir="auto" className="font-display text-4xl sm:text-6xl font-bold leading-tight break-words">
+            <h1 dir="auto" className="sky-title sky-name">
               {trip.title}
             </h1>
             <p className="text-sm break-words">

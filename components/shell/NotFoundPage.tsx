@@ -7,7 +7,7 @@ import { buttonClass } from '@/components/ui/Button';
 export function NotFoundPage() {
   const t = useTranslations('notFound');
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-6 py-16">
+    <div className="lost min-h-[75vh] flex items-center justify-center px-6 py-16">
       <div className="text-center space-y-10 max-w-lg">
         <div className="w-32 h-32 mx-auto rounded-full flex items-center justify-center bg-[var(--peach-dim)] border-2 border-[var(--border-subtle)]">
           <Compass className="w-16 h-16 animate-spin-slow opacity-60 text-[var(--night)]" aria-hidden />

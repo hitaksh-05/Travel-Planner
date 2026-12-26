@@ -13,8 +13,8 @@ export function CityTile({ city }: { city: City }) {
   const { formatRupees } = useFormats();
   const t = useTranslations('cityCard');
   return (
-    <article className="relative rounded-2xl overflow-hidden">
-      <Cover src={city.imageUrl} className="h-60">
+    <article className="photo-card relative rounded-2xl overflow-hidden" data-tilt>
+      <Cover src={city.imageUrl} city={city.key} className="h-60">
         <div className="absolute bottom-4 inset-x-4 text-xs text-[var(--blush)]">
           <h3 className="font-display text-xl font-bold text-[var(--paper)]">
             {/* The link covers the whole tile, the button lies on top of it. */}

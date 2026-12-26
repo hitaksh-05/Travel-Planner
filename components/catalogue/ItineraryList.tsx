@@ -55,7 +55,7 @@ export function ItineraryList() {
 
   return (
     <Page>
-      <PageTitle eyebrow={t('eyebrow')} title={t('title')} text={t('text')} />
+      <PageTitle city="jaipur" eyebrow={t('eyebrow')} title={t('title')} text={t('text')} />
       <section aria-label={t('refine')} className="panel space-y-4">
         <TextField type="search" maxLength={100} placeholder={t('searchExample')} {...select('q', q)} />
         <p aria-hidden className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)]">

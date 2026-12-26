@@ -6,8 +6,8 @@ import { buttonClass } from '@/components/ui/Button';
 import { useFormats } from '@/lib/client/useFormats';
 import { CITIES } from '@/lib/data/cities';
 import { DEMO_SHARE_KEY, DEMO_TRIP } from '@/lib/data/demoTrip';
-import { ArtLayer } from './CityArt';
 import { GlobeStage } from './GlobeStage';
+import { CloudBank, Painting } from './Painting';
 import { Photo } from './Photo';
 
 /** Link to it with `prefetch={false}`: each load counts towards the visitor's limit. */
@@ -233,10 +233,9 @@ export function StartNow() {
   const t = useTranslations('landing.cta');
   return (
     <section className="cta">
-      <div className="cta-art art-paris" aria-hidden>
-        <ArtLayer scene="paris" layer="far" />
-        <ArtLayer scene="paris" layer="middle" />
-        <ArtLayer scene="paris" layer="near" />
+      <div className="cta-art sky-coast" aria-hidden>
+        <Painting cityKey="goa" framing="wide" />
+        <CloudBank seed={5} className="cta-cloud" />
       </div>
       <div className="relative max-w-3xl mx-auto px-6 text-center space-y-8 reveal">
         <h2 className={`${H2} text-[var(--night)]`}>{t.rich('title', onLight)}</h2>

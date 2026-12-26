@@ -3,7 +3,8 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Copyright } from '@/components/shell/Copyright';
 import { LanguageSelect } from '@/components/shell/LanguageSelect';
-import { Picture } from '@/components/ui/Picture';
+import { Cover } from '@/components/catalogue/Cover';
+import { CloudBank } from '@/components/landing/Painting';
 
 /**
  * The dark page around the forms for accounts. `aside` stands beside the form on wide screens.
@@ -16,14 +17,17 @@ export function AccountPage({ picture, aside, languages = false, children }: { p
   return (
     <div className="on-dark min-h-screen flex bg-[var(--night)] text-[var(--night-text)]">
       <div className="hidden lg:flex flex-col justify-between p-16 w-1/2 relative overflow-hidden bg-[var(--night-mid)]">
-        <Picture src={picture} alt="" className="absolute inset-0 w-full h-full opacity-20 [&_svg]:hidden" />
+        <div className="absolute inset-0">
+          <Cover src={picture} city="paris" className="account-art h-full" />
+          <CloudBank seed={8} className="sky-clouds" />
+        </div>
         <Link href="/" className={`relative ${logo}`}>
           {t('name')}
         </Link>
         <div className="relative space-y-4">{aside}</div>
         <p className="relative text-xs"><Copyright /></p>
       </div>
-      <div className="flex-1 min-w-0 flex items-center justify-center px-5 py-10 sm:p-8">
+      <div className="account-side flex-1 min-w-0 flex items-center justify-center px-5 py-10 sm:p-8">
         <div className="w-full max-w-md space-y-8">
           <div className={`flex items-center justify-between gap-4 ${languages ? '' : 'lg:hidden'}`}>
             <Link href="/" className={`lg:invisible ${logo}`}>

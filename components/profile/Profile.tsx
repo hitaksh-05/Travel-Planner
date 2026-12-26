@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { lazy, Suspense } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { LoadError, Loading } from '@/components/ui/Feedback';
+import { Sky } from '@/components/ui/Sky';
 import { Page, PageTitle } from '@/components/ui/Page';
 import { Panel } from '@/components/ui/Panel';
 import { LanguageSelect } from '@/components/shell/LanguageSelect';
@@ -40,15 +41,17 @@ function Loaded({ me }: { me: Me }) {
   const count = useToggleSaved('city').keys.length + useToggleSaved('itinerary').keys.length;
   return (
     <Page narrow={!saved}>
-      <div className="flex items-center gap-5 min-w-0">
+      <Sky city="manali">
+        <div className="flex items-center gap-5 min-w-0">
         <Avatar name={me.name} photoUrl={me.photoUrl} className="w-20 h-20 text-2xl font-display !rounded-2xl" />
         <div className="min-w-0">
-          <h1 dir="auto" className="font-display text-3xl sm:text-4xl font-bold tracking-tight break-words text-[var(--night)]">
+          <h1 dir="auto" className="sky-title sky-name">
             {me.name}
           </h1>
-          <p className="text-sm break-words text-[var(--text-muted)]">{me.email}</p>
+          <p className="text-sm break-words">{me.email}</p>
         </div>
-      </div>
+        </div>
+      </Sky>
       <Tabs
         label={t('sections')}
         tabs={[

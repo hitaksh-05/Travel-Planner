@@ -4,9 +4,10 @@ import { useEffect } from 'react';
 import { prefersLessMotion } from './motion';
 
 /**
- * Makes the page answer to the pointer and to scrolling. Layers inside
- * `[data-parallax]` shift with `--px`, `--py` and `--scroll`, and cards with
- * `[data-tilt]` lean towards the pointer. CSS does the drawing.
+ * Makes the page answer to the pointer and to scrolling. The first screen is told
+ * how far it has been scrolled (`--scroll` in pixels, `--sv` in window heights) and
+ * where the pointer is (`--px`, `--py`), and cards with `[data-tilt]` lean towards
+ * the pointer. CSS does the drawing.
  */
 export function Depth() {
   useEffect(() => {
@@ -23,7 +24,14 @@ export function Depth() {
     const draw = () => {
       frame = 0;
       const stage = document.querySelector<HTMLElement>('[data-parallax]');
-      if (stage) stage.style.setProperty('--scroll', String(Math.min(window.scrollY, stage.offsetHeight)));
+      if (stage) {
+        const scrolled = Math.min(window.scrollY, stage.offsetHeight);
+        stage.style.setProperty('--scroll', String(scrolled));
+        const height = scrolled / window.innerHeight;
+        stage.style.setProperty('--sv', height.toFixed(4));
+        // The column of places fades out by half a window (landing.css); what cannot be seen is not to be used.
+        stage.querySelectorAll('[data-fades]').forEach((part) => part.toggleAttribute('inert', height >= 0.45));
+      }
       if (!pointer) return;
       stage?.style.setProperty('--px', (pointer.clientX / window.innerWidth - 0.5).toFixed(3));
       stage?.style.setProperty('--py', (pointer.clientY / window.innerHeight - 0.5).toFixed(3));
@@ -44,6 +52,7 @@ export function Depth() {
       pointer = event;
       ask();
     };
+    ask();
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('scroll', ask, { passive: true });
     document.documentElement.addEventListener('pointerleave', settle);

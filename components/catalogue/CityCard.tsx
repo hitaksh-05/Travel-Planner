@@ -29,7 +29,7 @@ export function CityCard({ city: given, heading: Heading }: { city: City; headin
   const { key, name } = city;
   return (
     <article className={`${CARD} relative`}>
-      <Cover src={city.imageUrl}>
+      <Cover src={city.imageUrl} city={key}>
         <p className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--night)] text-[var(--blush)]">
           {t(`costLevel.${city.costLevel}`)}
         </p>

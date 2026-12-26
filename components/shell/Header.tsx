@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, Menu, Plus, X } from 'lucide-react';
+import { LogOut, Menu, Plus, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -23,7 +23,8 @@ export function Header({ landing }: { landing: boolean }) {
   const pathname = usePathname();
   const account = useMe();
   const { me } = account;
-  const scrolled = useScrolled();
+  // Over the first screen it stays clear until a good part of that has gone by.
+  const scrolled = useScrolled(landing ? 0.3 : 0);
   const links = useLinks(landing, me);
   // The menu belongs to the page it was opened on, so going to another one closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -46,13 +47,19 @@ export function Header({ landing }: { landing: boolean }) {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Logo />
+      <div className="site-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <Logo plain={landing} />
+        {landing && (
+          <div className="site-language site-bar hidden xl:flex">
+            <span aria-hidden />
+            <LanguageSelect />
+          </div>
+        )}
         <nav aria-label={t('main')} className="site-bar hidden xl:flex items-center gap-1 whitespace-nowrap">
           <Links links={links} pathname={pathname} />
         </nav>
         <div className="site-bar hidden xl:flex items-center gap-3 min-h-11 whitespace-nowrap">
-          <LanguageSelect />
+          {!landing && <LanguageSelect />}
           <Account {...account} landing={landing} />
         </div>
         <button
@@ -66,6 +73,11 @@ export function Header({ landing }: { landing: boolean }) {
           onClick={() => setOpenOn(open ? null : pathname)}
         >
           {open ? <X className="w-5 h-5" aria-hidden /> : <Menu className="w-5 h-5" aria-hidden />}
+          {landing && (
+            <span aria-hidden className="site-face">
+              <UserRound className="w-3.5 h-3.5" />
+            </span>
+          )}
         </button>
       </div>
       {open && (
@@ -81,17 +93,19 @@ export function Header({ landing }: { landing: boolean }) {
   );
 }
 
-function Logo() {
+function Logo({ plain }: { plain: boolean }) {
   const t = useTranslations('site');
   return (
     <Link href="/" className="flex items-center gap-2">
+      {!plain && (
       <span
         aria-hidden
         className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-extrabold bg-[var(--night)] text-[var(--paper)]"
       >
         {t('initials')}
       </span>
-      <span className="font-display text-xl sm:text-2xl text-[var(--night)]">{t('name')}</span>
+      )}
+      <span className={plain ? 'site-wordmark' : 'font-display text-xl sm:text-2xl text-[var(--night)]'}>{t('name')}</span>
     </Link>
   );
 }
@@ -181,13 +195,14 @@ function Account({ me, error, retry, landing, onFollow }: ReturnType<typeof useM
   );
 }
 
-function useScrolled(): boolean {
+/** Whether the page is scrolled by more than `screens` window heights, or by a little. */
+function useScrolled(screens: number): boolean {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > Math.max(12, window.innerHeight * screens));
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [screens]);
   return scrolled;
 }

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addDays, type DateStr } from '@/lib/domain/dates';
 import type { DateRange } from '@/lib/domain/tripLinks';
 
@@ -11,6 +11,8 @@ export interface CalendarProps {
   range: DateRange;
   onPick(day: DateStr): void;
   onClose(): void;
+  /** Something else was turned to, which keeps the focus. */
+  onLeave(): void;
 }
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -23,7 +25,7 @@ function shift(day: DateStr, by: number): DateStr {
 }
 
 /** One month to choose from, with the arrow keys or by pressing. Days gone by cannot be chosen. */
-export function DatePopover({ today, range, onPick, onClose }: CalendarProps) {
+export function DatePopover({ today, range, onPick, onClose, onLeave }: CalendarProps) {
   const t = useTranslations('landing.search');
   const ui = useTranslations('ui');
   const language = useLocale();
@@ -31,6 +33,12 @@ export function DatePopover({ today, range, onPick, onClose }: CalendarProps) {
   const [focused, setFocused] = useState<DateStr>(range.start || today);
   const box = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(true);
+  // It drops down from the bar, or rises where the window has no room below.
+  useLayoutEffect(() => {
+    const element = box.current!;
+    const room = window.innerHeight - element.parentElement!.getBoundingClientRect().bottom;
+    element.toggleAttribute('data-up', room < element.offsetHeight + 16);
+  }, []);
   const format = (options: Intl.DateTimeFormatOptions, day: DateStr) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(day));
 
@@ -42,11 +50,17 @@ export function DatePopover({ today, range, onPick, onClose }: CalendarProps) {
   useEffect(() => {
     const outside = (event: Event) => {
       const target = event.target as Element;
-      if (!box.current?.contains(target) && !target.closest('[aria-haspopup="dialog"]')) onClose();
+      // The fields of the search open and close it themselves.
+      if (!box.current?.contains(target) && !target.closest('.search-field[aria-haspopup="dialog"]')) onLeave();
     };
+    // A key on a button makes a click without a press. Heard before the page changes what was clicked.
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [onClose]);
+    document.addEventListener('click', outside, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('click', outside, true);
+    };
+  }, [onLeave]);
 
   const first = shift(focused, 0);
   const length = Number(addDays(shift(focused, 1), -1).slice(8));
