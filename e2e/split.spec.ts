@@ -16,14 +16,14 @@ test('two friends share costs in two currencies and settle up', async ({ page, n
   const costs = guest.getByRole('region', { name: 'Shared expenses' });
   await costs.getByRole('button', { name: 'Add a shared expense' }).click();
   await costs.getByLabel('What is it for?').fill('Dinner by the river with a rather long name');
-  await costs.getByLabel('Amount').fill('30.01');
+  await costs.getByLabel('Amount', { exact: true }).fill('30.01');
   await saving(guest, () => costs.getByRole('button', { name: 'Add expense' }).click());
 
   await open(page, `/trips/${trip.id}?tab=split`);
   const mine = page.getByRole('region', { name: 'Shared expenses' });
   await mine.getByRole('button', { name: 'Add a shared expense' }).click();
   await mine.getByLabel('What is it for?').fill('Train');
-  await mine.getByLabel('Amount').fill('1000');
+  await mine.getByLabel('Amount', { exact: true }).fill('1000');
   await mine.getByLabel('Currency').selectOption('JPY');
   await mine.getByRole('radio', { name: 'By exact amounts' }).check();
   await mine.getByLabel('Share of Olga Owner (you)').fill('300');

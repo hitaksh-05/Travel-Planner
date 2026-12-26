@@ -166,7 +166,7 @@ test('every part of a trip', async ({ page, context, newBrowser, db }) => {
   await page.reload();
   await page.getByRole('button', { name: 'Add a shared expense' }).click();
   await page.getByRole('radio', { name: 'By exact amounts' }).check();
-  await page.getByLabel('Amount').fill('10');
+  await page.getByLabel('Amount', { exact: true }).fill('10');
   await check(page, 'Split');
 
   await openTab(page, 'Map');
