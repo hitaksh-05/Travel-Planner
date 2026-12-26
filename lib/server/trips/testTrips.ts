@@ -26,6 +26,11 @@ import { GET as getMembers } from '@/app/api/v1/trips/[id]/members/route';
 import { DELETE as removeMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/[expenseId]/route';
 import { POST as addMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/route';
 import { GET as getMyBudget, PUT as setMyTarget } from '@/app/api/v1/trips/[id]/my-budget/route';
+import { DELETE as removeCost, PATCH as changeCost } from '@/app/api/v1/trips/[id]/split/expenses/[expenseId]/route';
+import { POST as addCost } from '@/app/api/v1/trips/[id]/split/expenses/route';
+import { DELETE as unpay } from '@/app/api/v1/trips/[id]/split/payments/[paymentId]/route';
+import { POST as pay } from '@/app/api/v1/trips/[id]/split/payments/route';
+import { GET as getSplit } from '@/app/api/v1/trips/[id]/split/route';
 import { POST as publish } from '@/app/api/v1/trips/[id]/publish/route';
 import { POST as unpublish } from '@/app/api/v1/trips/[id]/unpublish/route';
 import { POST as join } from '@/app/api/v1/invites/join/route';
@@ -104,6 +109,14 @@ export function tripApi(user?: string) {
       callRoute(addMyExpense, { user, params: { id }, body: { currency: 'INR', ...body } }),
     removeMyExpense: (id: string, expenseId: string) =>
       callRoute(removeMyExpense, { user, method: 'DELETE', params: { id, expenseId } }),
+    split: (id: string) => callRoute(getSplit, { user, params: { id } }),
+    addCost: (id: string, body: object) => callRoute(addCost, { user, params: { id }, body }),
+    changeCost: (id: string, expenseId: string, body: object) =>
+      callRoute(changeCost, { user, method: 'PATCH', params: { id, expenseId }, body }),
+    removeCost: (id: string, expenseId: string, body: object) =>
+      callRoute(removeCost, { user, method: 'DELETE', params: { id, expenseId }, body }),
+    pay: (id: string, body: object) => callRoute(pay, { user, params: { id }, body }),
+    unpay: (id: string, paymentId: string) => callRoute(unpay, { user, method: 'DELETE', params: { id, paymentId } }),
   };
 }
 export type TripApi = ReturnType<typeof tripApi>;

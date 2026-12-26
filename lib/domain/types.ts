@@ -382,3 +382,75 @@ export type ErrorCode =
   | 'RATES_UNAVAILABLE'
   | 'EMAIL_QUOTA'
   | 'INTERNAL';
+
+/** A cost that members of a trip share. Amounts are minor units of its own currency. */
+export interface SharedCost {
+  id: string;
+  title: string;
+  amountMinor: number;
+  currency: string;
+  /** An id of `SplitView.people`, as are all others here that name a person. */
+  paidBy: string;
+  /** Shared equally, rather than by amounts that were typed. */
+  equal: boolean;
+  /** Who owes what of it. They add up to the amount. */
+  shares: { personId: string; shareMinor: number }[];
+  addedBy: string;
+  /** ISO 8601. */
+  createdAt: string;
+  /** Send it with a change or removal. */
+  version: number;
+  /** Whether the person asking may change or remove it. */
+  editable: boolean;
+}
+
+/** That someone paid someone back. */
+export interface RecordedPayment {
+  id: string;
+  fromId: string;
+  toId: string;
+  amountMinor: number;
+  currency: string;
+  /** ISO 8601. */
+  createdAt: string;
+  /** Whether the person asking may undo it. */
+  removable: boolean;
+}
+
+export interface SplitEvent {
+  id: string;
+  kind: 'added' | 'changed' | 'removed' | 'paid' | 'unpaid';
+  actorId: string;
+  /** Of the cost. Null for payments. */
+  title: string | null;
+  amountMinor: number;
+  currency: string;
+  /** Before a change. Null otherwise. */
+  oldAmountMinor: number | null;
+  oldCurrency: string | null;
+  /** Who paid whom back. Null for costs. */
+  fromId: string | null;
+  toId: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+/** What the members of a trip share. Every member gets all of it. */
+export interface SplitView {
+  /** Everyone on the trip, and everyone else who is named here. A name is null once the account is deleted. */
+  people: { id: string; name: string | null; member: boolean }[];
+  /** The newest first. */
+  expenses: SharedCost[];
+  /** One for each currency in which someone owes something. Currencies are never converted into each other. */
+  balances: {
+    currency: string;
+    /** Above zero for those who are owed. They add up to zero. */
+    balances: { personId: string; minor: number }[];
+    /** What would settle them, in as few payments as can be. `recordable`: by the person asking. */
+    payments: { fromId: string; toId: string; amountMinor: number; recordable: boolean }[];
+  }[];
+  /** The newest first. */
+  payments: RecordedPayment[];
+  /** The newest first; only the latest ones. */
+  log: SplitEvent[];
+}
