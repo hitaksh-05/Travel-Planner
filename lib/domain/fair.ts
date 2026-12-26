@@ -1,0 +1,126 @@
+/** Places that everyone of a group can afford. Pure; the numbers are in `fairRates.ts`. */
+import {
+  APART_KM,
+  CEILING_LOWERED,
+  CEILING_STEPS,
+  DAILY_PART,
+  FLIGHT,
+  GROUND_LEVEL,
+  GROUND_PER_KM,
+  LOCAL_TRANSFER,
+  REACH_KM_BY_DAYS,
+} from './fairRates';
+import { distanceKm } from './travel';
+import type { CostLevel } from './types';
+
+export const WISHES = ['nature', 'hills', 'beach', 'heritage', 'spiritual', 'food', 'adventure', 'city'] as const;
+export type Wish = (typeof WISHES)[number];
+export const MAX_WISHES = 3;
+/** Fewer answers would show too much about each. */
+export const ANSWERS_NEEDED = 3;
+export const PLACES_SUGGESTED = 6;
+export const MAX_DAYS = 30;
+/** New rounds of suggestions for a trip, in any 24 hours. */
+export const ROUNDS_A_DAY = 3;
+
+/** Halfway round the Earth. */
+const ANYWHERE_KM = 20_038;
+
+export interface Journey {
+  /** In a straight line. */
+  km: number;
+  days: number;
+  /** Of the town, per person. */
+  dailyInr: number;
+  /** Of the country the trip starts in. */
+  level: CostLevel;
+  abroad: boolean;
+}
+
+export interface Range {
+  lowInr: number;
+  highInr: number;
+}
+
+/** Per person: there and back, and the days there. */
+export function estimate({ km, days, dailyInr, level, abroad }: Journey): Range {
+  const travel = (end: 'low' | 'high') => {
+    if (abroad) return FLIGHT.base[end] + 2 * km * FLIGHT.perKm[end];
+    const rate = GROUND_PER_KM.find((band) => km <= band.upToKm)![end];
+    return (2 * km * rate + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
+  };
+  const total = (end: 'low' | 'high') => travel(end) + days * dailyInr * DAILY_PART[end];
+  return { lowInr: Math.floor(total('low') / 100) * 100, highInr: Math.ceil(total('high') / 100) * 100 };
+}
+
+/** Beyond this nothing can fit the ceiling, or is worth it for so few days. */
+export function reachKm(ceilingInr: number, days: number, level: CostLevel): number {
+  const fits = (km: number) => estimate({ km, days, level, dailyInr: 0, abroad: false }).highInr <= ceilingInr;
+  let [low, high] = [0, REACH_KM_BY_DAYS[days] ?? ANYWHERE_KM];
+  if (fits(high)) return high;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+/** The largest step below the lowest budget: never equal to it. 0 if it is below them all. */
+export function ceilingFor(lowestInr: number): number {
+  let ceiling = 0;
+  for (let power = 1_000; power < lowestInr * 2; power *= 10) {
+    for (const step of CEILING_STEPS) {
+      const value = Math.round(step * power * CEILING_LOWERED);
+      if (value < lowestInr) ceiling = Math.max(ceiling, value);
+    }
+  }
+  return ceiling;
+}
+
+/** A town that fits. `ring` is how far out it is, in a few steps. */
+export interface Candidate extends Range {
+  key: string;
+  lat: number;
+  lng: number;
+  km: number;
+  ring: number;
+  popularity: number;
+  population: number;
+}
+
+const better = (a: Candidate, b: Candidate) =>
+  b.popularity - a.popularity || b.population - a.population || a.km - b.km || a.key.localeCompare(b.key);
+
+/** From each ring in turn its best known town, skipping those next to one that was taken. */
+export function choosePlaces<T extends Candidate>(candidates: T[], most: number): T[] {
+  const rings = [...Map.groupBy(candidates, ({ ring }) => ring)]
+    .sort(([a], [b]) => a - b)
+    .map(([, places]) => places.sort(better));
+  const chosen: T[] = [];
+  while (chosen.length < most && rings.some((places) => places.length > 0)) {
+    for (const places of rings) {
+      if (chosen.length === most) break;
+      let next = places.shift();
+      while (next && chosen.some((each) => distanceKm(each, next!) < APART_KM)) next = places.shift();
+      if (next) chosen.push(next);
+    }
+  }
+  return chosen;
+}
+
+/**
+ * Those that match most wishes, then the cheaper. `matched` has only the towns
+ * whose wishes could be checked; without any, the first chosen stay, cheapest first.
+ */
+export function rankPlaces<T extends Candidate>(
+  chosen: T[],
+  matched: Map<string, number>,
+  most: number,
+): (T & { matched: number | null })[] {
+  const all = chosen.map((place) => ({ ...place, matched: matched.get(place.key) ?? null }));
+  const order = (a: (typeof all)[number], b: (typeof all)[number]) =>
+    (b.matched ?? 0) - (a.matched ?? 0) || a.highInr - b.highInr || a.km - b.km;
+  if (matched.size > 0) all.sort(order);
+  return all.slice(0, most).sort(order);
+}

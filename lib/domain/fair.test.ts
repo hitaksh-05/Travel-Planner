@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { ceilingFor, choosePlaces, estimate, rankPlaces, reachKm, type Candidate } from './fair';
+
+const near = { km: 185, days: 3, dailyInr: 3000, level: 'budget' as const, abroad: false };
+
+describe('estimating what a place costs one person', () => {
+  it('adds the return journey to the days there, as a range in whole hundreds', () => {
+    // 2 x 185 x 1.2 + 100 + 3 x 3000 x 0.5 and 2 x 185 x 2.2 + 300 + 3 x 3000 x 0.8
+    expect(estimate(near)).toEqual({ lowInr: 5000, highInr: 8400 });
+  });
+  it('grows with the distance, the days and the daily cost', () => {
+    for (const more of [{ km: 600 }, { days: 4 }, { dailyInr: 5000 }]) {
+      expect(estimate({ ...near, ...more }).highInr).toBeGreaterThan(estimate(near).highInr);
+    }
+  });
+  it('makes ground travel dearer where the trip starts in a dearer country', () => {
+    expect(estimate({ ...near, level: 'luxury' }).highInr).toBeGreaterThan(estimate(near).highInr);
+  });
+  it('prices another country as a flight', () => {
+    expect(estimate({ ...near, abroad: true }).lowInr).toBeGreaterThan(10_000);
+  });
+});
+
+describe('how far a ceiling reaches', () => {
+  it('is the farthest a town costing nothing by day would still fit', () => {
+    const km = reachKm(9500, 3, 'budget');
+    expect(estimate({ ...near, km, dailyInr: 0 }).highInr).toBeLessThanOrEqual(9500);
+    expect(km).toBe(800);
+    expect(reachKm(1000, 3, 'budget')).toBeLessThan(300);
+    expect(reachKm(100, 3, 'budget')).toBe(0);
+  });
+  it('is limited by the days', () => {
+    expect(reachKm(10_000_000, 1, 'budget')).toBe(200);
+    expect(reachKm(10_000_000, 9, 'budget')).toBe(20_038);
+  });
+});
+
+describe('the ceiling taken from the lowest budget', () => {
+  it('is always below it, and on a coarse step', () => {
+    expect(ceilingFor(10_000)).toBe(9500);
+    expect(ceilingFor(10_001)).toBe(9500);
+    expect(ceilingFor(12_000)).toBe(11_875);
+    expect(ceilingFor(9500)).toBe(7600);
+    expect(ceilingFor(25_000)).toBe(23_750);
+    for (const budget of [1000, 4750, 9999, 77_000, 3_333_333, 9_500_000]) expect(ceilingFor(budget)).toBeLessThan(budget);
+  });
+  it('is nothing for a budget below the first step', () => {
+    expect(ceilingFor(900)).toBe(0);
+    expect(ceilingFor(0)).toBe(0);
+  });
+});
+
+const place = (key: string, km: number, more: Partial<Candidate> = {}): Candidate => ({
+  key,
+  km,
+  lat: 20 + km / 111,
+  lng: 72,
+  ring: Math.min(3, Math.floor(km / 100)),
+  popularity: 0,
+  population: 10_000,
+  lowInr: km * 2,
+  highInr: km * 4,
+  ...more,
+});
+
+describe('choosing which places to look at', () => {
+  it('takes them from each distance in turn, the best known first, and not next to each other', () => {
+    const places = [
+      place('big', 50, { population: 900_000 }),
+      place('neighbour', 60, { population: 800_000 }),
+      place('small', 150),
+      place('famous', 250, { popularity: 80 }),
+      place('other', 260, { population: 500_000 }),
+      place('far', 350),
+    ];
+    expect(choosePlaces(places, 4).map(({ key }) => key)).toEqual(['big', 'small', 'famous', 'far']);
+    expect(choosePlaces(places, 10).map(({ key }) => key)).not.toContain('neighbour');
+  });
+});
+
+describe('ranking', () => {
+  const places = [place('a', 100), place('b', 200), place('c', 300), place('d', 90)];
+  it('puts more matched wishes first, then the cheaper', () => {
+    const matched = new Map([['c', 2], ['b', 1], ['a', 1]]);
+    expect(rankPlaces(places, matched, 3).map(({ key, matched }) => [key, matched])).toEqual([
+      ['c', 2],
+      ['a', 1],
+      ['b', 1],
+    ]);
+  });
+  it('without wishes keeps the ones first chosen, cheapest first, and says nothing of wishes', () => {
+    expect(rankPlaces(places, new Map(), 3).map(({ key, matched }) => [key, matched])).toEqual([
+      ['a', null],
+      ['b', null],
+      ['c', null],
+    ]);
+  });
+});
