@@ -253,6 +253,20 @@ export interface TripGroup {
   invites: { id: string; role: GuestRole; /** ISO 8601. */ expiresAt: string }[];
 }
 
+/** One's own friends and the links made for new ones. Never an email address. */
+export interface FriendList {
+  /** By name. */
+  friends: { id: string; name: string }[];
+  /** Links that still work. */
+  links: { id: string; /** ISO 8601. */ expiresAt: string }[];
+}
+
+/** What someone with a friend link sees before they accept it. `own` is their own link. */
+export interface FriendPreview {
+  name: string;
+  state: 'open' | 'own' | 'friends';
+}
+
 /** What someone with an invitation sees before they join. */
 export interface InvitePreview extends Pick<TripView, 'title' | 'startDate' | 'endDate'> {
   ownerName: string;

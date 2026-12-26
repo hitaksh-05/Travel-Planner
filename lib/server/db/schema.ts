@@ -417,6 +417,47 @@ export const tripInvites = app.table(
   (t) => [index().on(t.tripId), check('trip_invites_role', oneOf(t.role, GUEST_ROLES))],
 );
 
+/**
+ * Who has left a trip by themselves. The owner cannot add them back from their
+ * friends, only send an invitation, which they can turn down.
+ */
+export const tripLeavers = app.table(
+  'trip_leavers',
+  { tripId: tripId(), userId: userId() },
+  (t) => [primaryKey({ columns: [t.tripId, t.userId] }), index().on(t.userId)],
+);
+
+// Friends
+
+/** One row for each of the two, so that each one's list is read by one column. */
+export const friendships = app.table(
+  'friendships',
+  {
+    userId: userId(),
+    friendId: userId(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.friendId] }),
+    index().on(t.friendId),
+    check('friendships_two', sql`${t.userId} <> ${t.friendId}`),
+  ],
+);
+
+/** A link that makes its maker a friend of the first person who accepts it. */
+export const friendLinks = app.table(
+  'friend_links',
+  {
+    id: id(),
+    userId: userId(),
+    /** Of the secret in the link, which itself is stored nowhere. */
+    tokenHash: text().notNull().unique('friend_links_token'),
+    expiresAt: moment().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
 /** A town or, with a name, an activity in that town that someone suggests for the trip. */
 export const tripIdeas = app.table(
   'trip_ideas',
