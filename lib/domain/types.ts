@@ -251,6 +251,8 @@ export interface TripGroup {
   members: { id: string; name: string; role: TripRole }[];
   /** Links that still work. Only the owner gets them; for others this is empty. */
   invites: { id: string; role: GuestRole; /** ISO 8601. */ expiresAt: string }[];
+  /** The owner's friends who are not on the trip, again only for the owner. `left` if they left it by themselves. */
+  friends: { id: string; name: string; left: boolean }[];
 }
 
 /** One's own friends and the links made for new ones. Never an email address. */

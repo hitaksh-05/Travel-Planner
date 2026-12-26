@@ -2,7 +2,7 @@ import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import type { Locale } from '@/lib/domain/locale';
 import type { InvitePreview, TripGroup } from '@/lib/domain/types';
 import { getDb, type Tx } from '../db/client';
-import { tripInvites, tripMembers, trips, users } from '../db/schema';
+import { tripInvites, tripLeavers, tripMembers, trips, users } from '../db/schema';
 import { AppError } from '../errors';
 import { isId } from '../inputs';
 import { reserveInviteEmail, sendLink } from '../mail/service';
@@ -104,6 +104,8 @@ export function joinTrip(user: { id: string; emailConfirmed: boolean }, token: s
       throw new AppError('LIMIT_REACHED', { max: MAX_MEMBERS });
     }
     await tx.insert(tripMembers).values({ tripId, userId: user.id, role: invite.role });
+    // Back by their own choice.
+    await tx.delete(tripLeavers).where(and(eq(tripLeavers.tripId, tripId), eq(tripLeavers.userId, user.id)));
     return { tripId };
   });
 }
