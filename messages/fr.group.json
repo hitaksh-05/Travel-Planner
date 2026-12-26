@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Trouver un lieu pour tout le monde",
-      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent peuvent en apprendre davantage.",
+      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent, ou une personne avec deux comptes, peuvent en apprendre davantage.",
       "basics": {
         "start": "Ville de départ : {name}",
         "search": "Chercher la ville de départ",

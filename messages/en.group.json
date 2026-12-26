@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Find a place for everyone",
-      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes can learn more.",
+      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes, or one person with two accounts, can learn more.",
       "basics": {
         "start": "Starting town: {name}",
         "search": "Search for the starting town",

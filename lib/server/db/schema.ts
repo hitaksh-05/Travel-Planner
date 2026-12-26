@@ -594,8 +594,9 @@ export const groupPlans = app.table('group_plans', {
 }, (t) => [index().on(t.startCityId)]);
 
 /**
- * Who was ever part of a round (also after leaving), so that taking an answer back, or leaving and
- * coming back, does not make someone new. It says nothing about their answer.
+ * Who was on the trip at the first round or part of a later one (also after leaving), so that
+ * answering late, taking an answer back, or leaving and coming back, does not make someone new.
+ * It says nothing about their answer.
  */
 export const groupCounted = app.table(
   'group_counted',

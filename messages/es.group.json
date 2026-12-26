@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Encontrar un lugar para todos",
-      "text": "Cada persona dice en privado cuánto puede gastar y qué le gustaría. La app propone lugares que sirven a todo el grupo. Nadie ve tu respuesta: los demás solo ven cuántos han respondido y los lugares. Los lugares aún pueden dar una idea del presupuesto más bajo, y dos miembros que comparen lo que ven pueden saber más.",
+      "text": "Cada persona dice en privado cuánto puede gastar y qué le gustaría. La app propone lugares que sirven a todo el grupo. Nadie ve tu respuesta: los demás solo ven cuántos han respondido y los lugares. Los lugares aún pueden dar una idea del presupuesto más bajo, y dos miembros que comparen lo que ven, o una persona con dos cuentas, pueden saber más.",
       "basics": {
         "start": "Ciudad de salida: {name}",
         "search": "Busca la ciudad de salida",
