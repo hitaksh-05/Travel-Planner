@@ -79,6 +79,25 @@ export async function fetchPlaces(
   return { places: [...places.values()], missing };
 }
 
+/** A list of kinds of places near a position. */
+export interface KindList {
+  categories: string;
+  limit: number;
+  radiusM: number;
+}
+
+/** The kinds that each place of one list has. Sends the position and the kinds asked for, nothing else. */
+export async function fetchKindsNear(
+  { categories, limit, radiusM }: KindList,
+  { lat, lng }: { lat: number; lng: number },
+  signal: AbortSignal,
+): Promise<string[][]> {
+  const answer = await ask({ categories, filter: `circle:${lng},${lat},${radiusM}`, bias: `proximity:${lng},${lat}`, limit: String(limit) }, signal);
+  const read = z.object({ features: z.array(z.object({ properties: z.object({ categories: z.array(z.string()) }) })) }).safeParse(answer);
+  if (!read.success) throw new PlacesError('Geoapify answered with something else than places.');
+  return read.data.features.map(({ properties }) => properties.categories);
+}
+
 /** Tries again after a pause if it was refused for being too fast. */
 async function fetchPatiently(...question: Parameters<typeof fetchKind>): Promise<FoundPlace[]> {
   const [, , signal] = question;
@@ -97,28 +116,30 @@ async function fetchPatiently(...question: Parameters<typeof fetchKind>): Promis
 }
 
 async function fetchKind(kind: (typeof KINDS)[number], { lat, lng }: { lat: number; lng: number }, signal: AbortSignal) {
-  const url = new URL(ADDRESS);
-  url.search = new URLSearchParams({
+  const query = {
     categories: kind.type,
     // Those without a name are no use here, and would cost credits.
     conditions: 'named',
     filter: `circle:${lng},${lat},${RADIUS_M}`,
     bias: `proximity:${lng},${lat}`,
     limit: String(kind.limit),
-    apiKey: env().GEOAPIFY_API_KEY ?? '',
-  }).toString();
-  let answer: unknown;
+  };
+  return parsePlaces(await ask(query, signal), kind);
+}
+
+async function ask(query: Record<string, string>, signal: AbortSignal): Promise<unknown> {
+  const url = new URL(ADDRESS);
+  url.search = new URLSearchParams({ ...query, apiKey: env().GEOAPIFY_API_KEY ?? '' }).toString();
   try {
     // To follow a redirect would send the key elsewhere.
     const response = await fetch(url, { cache: 'no-store', redirect: 'error', signal });
     if (!response.ok) throw new PlacesError(`Geoapify answered ${response.status}.`, response.status);
-    answer = await response.json();
+    return await response.json();
   } catch (error) {
     if (error instanceof PlacesError) throw error;
     // The error itself may repeat the address.
     throw new PlacesError(`Geoapify gave no answer (${error instanceof Error ? error.name : 'unknown'}).`);
   }
-  return parsePlaces(answer, kind);
 }
 
 const text = z.string().transform((value) => value.replaceAll('\0', '').toWellFormed().trim());
