@@ -156,15 +156,17 @@ async function loadFair(tx: Tx, userId: string, trip: TripRow): Promise<FairView
 
 /** In the trip's currency, and with what only the person who asks may be told. */
 function shownRound({ startName, days, places }: StoredRound, trip: TripRow, myInr?: number): FairRound {
-  const money = (inr: number) => inrToMinor(inr, trip.currency, trip.inrRate);
+  // Whole units: cents would suggest an exactness that an estimate does not have.
+  const unit = 10 ** minorDigits(trip.currency);
+  const money = (inr: number, round: (value: number) => number) => round(inrToMinor(inr, trip.currency, trip.inrRate) / unit) * unit;
   return {
     startName,
     days,
     currency: trip.currency,
     places: places.map(({ lowInr, highInr, ...place }) => ({
       ...place,
-      lowMinor: money(lowInr),
-      highMinor: money(highInr),
+      lowMinor: money(lowInr, Math.floor),
+      highMinor: money(highInr, Math.ceil),
       aboveMine: myInr !== undefined && highInr > myInr,
     })),
   };

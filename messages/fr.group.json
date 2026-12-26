@@ -44,6 +44,63 @@
       "withdrawOne": "Retirer le lien : {link}",
       "withdrawn": "Le lien ne fonctionne plus."
     },
+    "fair": {
+      "title": "Trouver un lieu pour tout le monde",
+      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent peuvent en apprendre davantage.",
+      "basics": {
+        "start": "Ville de départ : {name}",
+        "search": "Chercher la ville de départ",
+        "startFrom": "Partir de {name}",
+        "days": "Jours",
+        "save": "Enregistrer le départ et les jours",
+        "saved": "Enregistré",
+        "none": "Les personnes qui peuvent modifier le voyage choisissent la ville de départ et le nombre de jours.",
+        "shown": "Au départ de {town}, {days, plural, one {# jour} other {# jours}}"
+      },
+      "mine": {
+        "budget": "Le maximum que vous pouvez dépenser ({currency})",
+        "hint": "Par personne, trajet compris. Vous êtes la seule personne à le voir.",
+        "wishes": "Vos envies",
+        "wishesHint": "Trois au plus.",
+        "save": "Enregistrer ma réponse",
+        "saved": "Enregistré",
+        "remove": "Retirer ma réponse",
+        "removed": "Votre réponse a été retirée",
+        "wrong": "Saisissez un montant supérieur à zéro.",
+        "tooMany": "Choisissez trois envies au plus.",
+        "waiting": "Votre réponse n’est pas encore prise en compte. Elle le sera quand une personne de plus aura répondu, pour que personne ne sache quel changement vient de vous."
+      },
+      "round": {
+        "answered": "{count, plural, one {# membre a répondu} other {# membres ont répondu}}. Il en faut au moins 3 pour des propositions.",
+        "suggest": "Proposer des lieux",
+        "limit": "Trois fois par jour au plus pour un voyage.",
+        "dayLimit": "Ce voyage a déjà eu ses trois séries de propositions du jour. Réessayez demain.",
+        "list": "Lieux proposés",
+        "nothing": "Rien ne convient à tout le monde. Essayez moins de jours ou une ville de départ plus proche.",
+        "distance": "À environ {km, number} km",
+        "cost": "Environ {low}–{high} par personne, trajet compris",
+        "matched": "{count, plural, one {Répond à # envie du groupe} other {Répond à # envies du groupe}}",
+        "unchecked": "Envies non vérifiées",
+        "abroad": "À l’étranger : conditions d’entrée non vérifiées",
+        "above": "Cela peut coûter plus que ce que vous avez saisi.",
+        "check": "Voir les vrais tarifs sur {site}",
+        "vote": "Soumettre au vote",
+        "voteOne": "Soumettre {name} au vote",
+        "voted": "Ajouté aux idées ci-dessous",
+        "estimate": "Les coûts sont des estimations approximatives de l’application, pas des devis.",
+        "forDays": "Au départ de {town}, pour {days, plural, one {# jour} other {# jours}}"
+      },
+      "wishes": {
+        "nature": "Nature",
+        "hills": "Montagne",
+        "beach": "Plage",
+        "heritage": "Patrimoine",
+        "spiritual": "Lieux spirituels",
+        "food": "Cuisine",
+        "adventure": "Aventure",
+        "city": "Vie citadine"
+      }
+    },
     "ideas": {
       "title": "Idées",
       "text": "Proposez une ville ou une activité, puis votez. Une personne pouvant modifier le voyage ajoute les gagnantes au programme.",

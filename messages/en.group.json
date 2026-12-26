@@ -37,6 +37,63 @@
       "withdrawOne": "Withdraw the link: {link}",
       "withdrawn": "The link no longer works."
     },
+    "fair": {
+      "title": "Find a place for everyone",
+      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes can learn more.",
+      "basics": {
+        "start": "Starting town: {name}",
+        "search": "Search for the starting town",
+        "startFrom": "Start from {name}",
+        "days": "Days",
+        "save": "Save start and days",
+        "saved": "Saved",
+        "none": "Those who can edit the trip choose the starting town and the number of days.",
+        "shown": "From {town}, {days, plural, one {# day} other {# days}}"
+      },
+      "mine": {
+        "budget": "The most you can spend ({currency})",
+        "hint": "Per person, travel included. Only you see it.",
+        "wishes": "Your wishes",
+        "wishesHint": "Up to three.",
+        "save": "Save my answer",
+        "saved": "Saved",
+        "remove": "Remove my answer",
+        "removed": "Your answer was removed",
+        "wrong": "Enter an amount above zero.",
+        "tooMany": "Choose up to three wishes.",
+        "waiting": "Your answer is not in these suggestions yet. It counts once one more person answers, so that nobody can tell which change is yours."
+      },
+      "round": {
+        "answered": "{count, plural, one {# member has answered} other {# members have answered}}. Suggestions need at least 3.",
+        "suggest": "Suggest places",
+        "limit": "Up to three times a day for a trip.",
+        "dayLimit": "This trip has had its three rounds of suggestions for the day. Try again tomorrow.",
+        "list": "Suggested places",
+        "nothing": "Nothing fits everyone. Try fewer days or a nearer starting town.",
+        "distance": "About {km, number} km away",
+        "cost": "About {low}–{high} per person, travel included",
+        "matched": "{count, plural, one {Matches # of the group’s wishes} other {Matches # of the group’s wishes}}",
+        "unchecked": "Wishes not checked",
+        "abroad": "Abroad: entry rules not checked",
+        "above": "This may cost more than you entered.",
+        "check": "Check real fares on {site}",
+        "vote": "Put to the vote",
+        "voteOne": "Put {name} to the vote",
+        "voted": "Added to the ideas below",
+        "estimate": "Costs are rough estimates from the app’s own rules, not quotes.",
+        "forDays": "From {town}, for {days, plural, one {# day} other {# days}}"
+      },
+      "wishes": {
+        "nature": "Nature",
+        "hills": "Hills",
+        "beach": "Beach",
+        "heritage": "Heritage",
+        "spiritual": "Spiritual places",
+        "food": "Food",
+        "adventure": "Adventure",
+        "city": "City life"
+      }
+    },
     "ideas": {
       "title": "Ideas",
       "text": "Suggest a town or an activity, and vote. Someone who can edit the trip adds the winners to the plan.",
@@ -60,7 +117,10 @@
       "edit": "Add the idea “{name}” to the plan",
       "suggest": "Suggest something",
       "kind": "What is it?",
-      "kinds": { "activity": "An activity", "city": "A town" },
+      "kinds": {
+        "activity": "An activity",
+        "city": "A town"
+      },
       "city": "Where?",
       "name": "What would you like to do?",
       "note": "Why? (optional)",
