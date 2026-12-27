@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ceilingFor, choosePlaces, estimate, rankPlaces, reachKm, type Candidate } from './fair';
+import { ceilingFor, choosePlaces, estimate, rankPlaces, reachKm, terrain, type Candidate } from './fair';
 
 const near = { km: 185, days: 3, dailyInr: 3000, level: 'budget' as const, abroad: false };
 
@@ -18,6 +18,35 @@ describe('estimating what a place costs one person', () => {
   });
   it('prices another country as a flight', () => {
     expect(estimate({ ...near, abroad: true }).lowInr).toBeGreaterThan(10_000);
+  });
+});
+
+describe('places that the straight line makes look too cheap', () => {
+  const india = (admin: string) => ({ countryCode: 'IN', admin });
+  const between = (from: string, to: string) => terrain(india(from), india(to));
+  it('prices an island, or a place far from any railway, as a flight', () => {
+    for (const [from, to] of [['Gujarat', 'Andaman and Nicobar'], ['Gujarat', 'Lakshadweep'], ['Gujarat', 'Ladakh'], ['Andaman and Nicobar', 'Gujarat']]) {
+      expect(between(from, to).byAir).toBe(true);
+    }
+    expect(terrain({ countryCode: 'US', admin: 'California' }, { countryCode: 'US', admin: 'Hawaii' }).byAir).toBe(true);
+    expect(terrain({ countryCode: 'ID', admin: 'Central Java' }, { countryCode: 'ID', admin: 'Bali' }).byAir).toBe(true);
+  });
+  it('keeps to the road within one island or one such region', () => {
+    expect(between('Ladakh', 'Ladakh').byAir).toBe(false);
+    expect(between('Gujarat', 'Rajasthan').byAir).toBe(false);
+    expect(terrain({ countryCode: 'ID', admin: 'West Java' }, { countryCode: 'ID', admin: 'East Java' }).byAir).toBe(false);
+    expect(terrain({ countryCode: 'MY', admin: 'Sabah' }, { countryCode: 'MY', admin: 'Sarawak' }).byAir).toBe(false);
+  });
+  it('knows where the roads go through mountains', () => {
+    expect(between('Gujarat', 'Himachal Pradesh').mountain).toBe(true);
+    expect(between('Gujarat', 'Rajasthan').mountain).toBe(false);
+  });
+  it('raises the estimate of both, and never below the road', () => {
+    const far = { ...near, km: 2400, days: 5 };
+    expect(estimate({ ...far, byAir: true }).lowInr).toBeGreaterThan(estimate(far).lowInr + 4000);
+    expect(estimate({ ...far, byAir: true }).highInr).toBeGreaterThan(estimate(far).highInr);
+    expect(estimate({ ...near, mountain: true }).highInr).toBeGreaterThan(estimate(near).highInr);
+    expect(estimate({ ...near, km: 20_000, byAir: true }).lowInr).toBeGreaterThanOrEqual(estimate({ ...near, km: 20_000 }).lowInr);
   });
 });
 

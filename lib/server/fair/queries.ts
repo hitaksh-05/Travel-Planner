@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { reachKm, type Candidate, type Journey, estimate } from '@/lib/domain/fair';
+import { reachKm, type Candidate, type Journey, estimate, terrain } from '@/lib/domain/fair';
 import { DAILY_PART, MIN_KM } from '@/lib/domain/fairRates';
 import { citySummaryFields } from '../catalogue/queries';
 import { getDb, type Tx } from '../db/client';
@@ -22,7 +22,7 @@ const KEPT_PER_RING = 40;
 const KM_PER_DEGREE = 111;
 
 interface Search {
-  start: { lat: number; lng: number; countryCode: string };
+  start: { lat: number; lng: number; countryCode: string; admin: string };
   level: Journey['level'];
   days: number;
   ceilingInr: number;
@@ -78,7 +78,7 @@ export async function findTowns({ start, level, days, ceilingInr }: Search): Pro
     from placed where place <= ${KEPT_PER_RING}::int`);
   return (rows as unknown as Row[]).flatMap(({ dailyInr, ...town }) => {
     const abroad = town.countryCode !== start.countryCode;
-    const range = estimate({ km: town.km, days, dailyInr, level, abroad });
+    const range = estimate({ km: town.km, days, dailyInr, level, abroad, ...terrain(start, town) });
     return range.highInr <= ceilingInr ? [{ ...town, ...range, abroad }] : [];
   });
 }

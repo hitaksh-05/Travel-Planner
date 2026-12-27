@@ -1,13 +1,18 @@
 /** Places that everyone of a group can afford. Pure; the numbers are in `fairRates.ts`. */
 import {
+  APART_BY_LAND,
   APART_KM,
   CEILING_LOWERED,
   CEILING_STEPS,
   DAILY_PART,
+  DOMESTIC_FLIGHT,
+  FLIGHT_LEVEL,
   FLIGHT,
   GROUND_LEVEL,
   GROUND_PER_KM,
   LOCAL_TRANSFER,
+  MOUNTAIN_GROUND,
+  MOUNTAINS,
   REACH_KM_BY_DAYS,
 } from './fairRates';
 import { distanceKm } from './travel';
@@ -35,6 +40,9 @@ export interface Journey {
   /** Of the country the trip starts in. */
   level: CostLevel;
   abroad: boolean;
+  /** Within a country, but not to be had by land at a fair price. */
+  byAir?: boolean;
+  mountain?: boolean;
 }
 
 export interface Range {
@@ -42,14 +50,29 @@ export interface Range {
   highInr: number;
 }
 
+interface Spot {
+  countryCode: string;
+  admin: string;
+}
+
+/** What the straight line between two places of one country does not show. */
+export function terrain(from: Spot, to: Spot): { byAir: boolean; mountain: boolean } {
+  const land = ({ countryCode, admin }: Spot) => APART_BY_LAND[countryCode]?.findIndex((joined) => joined.includes(admin)) ?? -1;
+  const high = ({ countryCode, admin }: Spot) => MOUNTAINS[countryCode]?.includes(admin) ?? false;
+  const domestic = from.countryCode === to.countryCode;
+  return { byAir: domestic && land(from) !== land(to), mountain: domestic && (high(from) || high(to)) };
+}
+
 /** Per person: there and back, and the days there. */
-export function estimate({ km, days, dailyInr, level, abroad }: Journey): Range {
+export function estimate({ km, days, dailyInr, level, abroad, byAir, mountain }: Journey): Range {
   const travel = (end: 'low' | 'high') => {
     if (abroad) return FLIGHT.base[end] + 2 * km * FLIGHT.perKm[end];
     const at = GROUND_PER_KM.findIndex((band) => km <= band.upToKm);
     // Never less than at the end of a nearer band, whose rate may be higher.
     const oneWay = Math.max(km * GROUND_PER_KM[at][end], ...GROUND_PER_KM.slice(0, at).map((band) => band.upToKm * band[end]));
-    return (2 * oneWay + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
+    const ground = (2 * oneWay * (mountain ? MOUNTAIN_GROUND[end] : 1) + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
+    if (!byAir) return ground;
+    return Math.max(ground, (DOMESTIC_FLIGHT.base[end] + 2 * km * DOMESTIC_FLIGHT.perKm[end]) * FLIGHT_LEVEL[level]);
   };
   const total = (end: 'low' | 'high') => travel(end) + days * dailyInr * DAILY_PART[end];
   return { lowInr: Math.floor(total('low') / 100) * 100, highInr: Math.ceil(total('high') / 100) * 100 };
