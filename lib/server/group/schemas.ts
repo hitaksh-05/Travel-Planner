@@ -21,6 +21,9 @@ export type NewInvite = z.infer<typeof newInvite>;
 
 export const inviteToken = z.strictObject({ token: linkToken });
 export const roleChange = z.strictObject({ role });
+export const friendToAdd = z.strictObject({ userId: z.guid(), role });
+/** Friends that one person may add to trips in a day. */
+export const FRIEND_ADDS_A_DAY = 100;
 
 const key = z.string().min(1).max(100);
 

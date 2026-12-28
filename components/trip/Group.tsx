@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Link2, LogOut, UserMinus } from 'lucide-react';
+import { Link2, LogOut, UserMinus, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -45,7 +46,12 @@ export function Group(props: TabProps) {
           {(group) => (
             <>
               <Members {...props} group={group} part={part} />
-              {trip.role === 'owner' && <Invite {...props} group={group} part={part} />}
+              {trip.role === 'owner' && (
+                <>
+                  <AddFriends {...props} group={group} part={part} />
+                  <Invite {...props} group={group} part={part} />
+                </>
+              )}
             </>
           )}
         </WhenLoaded>
@@ -144,6 +150,69 @@ function Members({ me, trip, group, part }: PartProps) {
           <p>{t(isLeaving ? 'leaveText' : 'removeText')}</p>
         </Confirm>
       )}
+    </Panel>
+  );
+}
+
+/** The owner's friends who are not on the trip, each one press away. */
+function AddFriends({ me, group, part }: PartProps) {
+  const t = useTranslations('group.addFriends');
+  const roles = useTranslations('group.members.roles');
+  const showStatus = useStatus();
+  const [role, setRole] = useState<GuestRole>('editor');
+  const [busy, setBusy] = useState(false);
+  const add = async ({ id, name }: TripGroup['friends'][number]) => {
+    setBusy(true);
+    try {
+      await part.change('POST', '/members', { userId: id, role });
+      showStatus(t('added', { name }));
+    } catch (failure) {
+      showStatus(problemText(failure), 'error');
+      // Perhaps they have left, or are no friend any more.
+      part.reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const canAdd = me.emailConfirmed && group.friends.some(({ left }) => !left);
+  return (
+    <Panel title={t('title')}>
+      <p className="text-sm text-[var(--text-muted)]">{t(group.friends.length > 0 ? 'text' : 'none')}</p>
+      {canAdd && (
+        <SelectField
+          label={t('role')}
+          options={GUEST_ROLES.map((each) => ({ value: each, label: roles(each) }))}
+          value={role}
+          onChange={(event) => setRole(event.target.value as GuestRole)}
+        />
+      )}
+      {group.friends.length > 0 && (
+        <ul className="space-y-2">
+          {group.friends.map((friend) => (
+            <li key={friend.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl text-sm bg-[var(--peach-dim)]">
+              {friend.left ? (
+                <span className="flex-1 basis-40 min-w-0 break-words">{t('left', { name: friend.name })}</span>
+              ) : (
+                <>
+                  <span dir="auto" className="flex-1 basis-40 min-w-0 font-semibold break-words text-[var(--night)]">
+                    {friend.name}
+                  </span>
+                  {me.emailConfirmed && (
+                    <Button variant="outline" busy={busy} aria-label={t('add', { name: friend.name })} onClick={() => void add(friend)}>
+                      <UserPlus className="w-4 h-4" aria-hidden /> {t('addShort')}
+                    </Button>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-sm">
+        <Link href="/profile?tab=friends" className="underline font-semibold text-[var(--rust)]">
+          {t('mine')}
+        </Link>
+      </p>
     </Panel>
   );
 }

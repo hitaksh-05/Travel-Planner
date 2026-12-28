@@ -22,7 +22,7 @@ import { GET as getIdeas, POST as suggest } from '@/app/api/v1/trips/[id]/ideas/
 import { DELETE as withdraw } from '@/app/api/v1/trips/[id]/invites/[inviteId]/route';
 import { POST as invite } from '@/app/api/v1/trips/[id]/invites/route';
 import { DELETE as removeMember, PATCH as changeRole } from '@/app/api/v1/trips/[id]/members/[userId]/route';
-import { GET as getMembers } from '@/app/api/v1/trips/[id]/members/route';
+import { GET as getMembers, POST as addFriend } from '@/app/api/v1/trips/[id]/members/route';
 import { DELETE as removeMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/[expenseId]/route';
 import { POST as addMyExpense } from '@/app/api/v1/trips/[id]/my-budget/expenses/route';
 import { GET as getMyBudget, PUT as setMyTarget } from '@/app/api/v1/trips/[id]/my-budget/route';
@@ -92,6 +92,8 @@ export function tripApi(user?: string) {
       callRoute(changeRole, { user, method: 'PATCH', params: { id, userId }, body: { role } }),
     removeMember: (id: string, userId: string) =>
       callRoute(removeMember, { user, method: 'DELETE', params: { id, userId } }),
+    addFriend: (id: string, userId: string, role = 'editor') =>
+      callRoute(addFriend, { user, params: { id }, body: { userId, role } }),
     invite: (id: string, body: object) => callRoute(invite, { user, params: { id }, body }),
     withdraw: (id: string, inviteId: string) =>
       callRoute(withdraw, { user, method: 'DELETE', params: { id, inviteId } }),

@@ -5,8 +5,19 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
 
 /** A link to pass on. `children` go beside the button that copies it. */
-export function CopyLink({ label, link, children }: { label: string; link: string; children?: ReactNode }) {
-  const t = useTranslations('trip.share');
+export function CopyLink({
+  label,
+  link,
+  texts = 'trip.share',
+  children,
+}: {
+  label: string;
+  link: string;
+  /** Where the words of the button and of its outcome are, for a page without those of trips. */
+  texts?: 'trip.share' | 'profile.friends';
+  children?: ReactNode;
+}) {
+  const t = useTranslations(texts);
   const [result, setResult] = useState<'copied' | 'copyFailed' | null>(null);
   const place = useRef<HTMLDivElement>(null);
   const copy = async () => {

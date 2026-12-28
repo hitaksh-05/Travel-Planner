@@ -4,7 +4,11 @@
       "title": "Who is on this trip",
       "text": "Everyone here sees each other’s name, and never the email address.",
       "you": "{name} (you)",
-      "roles": { "owner": "Owner", "editor": "Can edit", "viewer": "Can view" },
+      "roles": {
+        "owner": "Owner",
+        "editor": "Can edit",
+        "viewer": "Can view"
+      },
       "roleOf": "What {name} may do",
       "roleHint": "Making someone a viewer also withdraws the open links for editors.",
       "changed": "{name}: {role}.",
@@ -23,7 +27,10 @@
       "text": "Anyone who has the link can join with a free account. It works for 7 days, for several people, or until you withdraw it. There is room for {max} people on a trip.",
       "unconfirmed": "Confirm your email address first. The link is in the email we sent you, and you can have it sent again at the top of this page.",
       "role": "They",
-      "roles": { "editor": "Can change the plan", "viewer": "Can only view the plan, suggest ideas, vote and share expenses" },
+      "roles": {
+        "editor": "Can change the plan",
+        "viewer": "Can only view the plan, suggest ideas, vote and share expenses"
+      },
       "email": "Email address (optional)",
       "emailHint": "We send the link there and do not keep the address. Leave it empty to get a link that you pass on yourself.",
       "create": "Create a link",
@@ -39,7 +46,7 @@
     },
     "fair": {
       "title": "Find a place for everyone",
-      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes can learn more.",
+      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes, or one person with two accounts, can learn more.",
       "basics": {
         "start": "Starting town: {name}",
         "search": "Search for the starting town",
@@ -151,6 +158,17 @@
       "removed": "Removed.",
       "wrongAmount": "Enter an amount, such as 1200 or 1,200.50.",
       "currencyChanged": "The currency of the trip has changed. Enter the amount again, in the new one."
+    },
+    "addFriends": {
+      "title": "Add friends",
+      "text": "They are on the trip at once, and can leave.",
+      "role": "They",
+      "add": "Add {name}",
+      "addShort": "Add",
+      "added": "{name} is on this trip now.",
+      "left": "{name} left this trip. Send an invitation link instead.",
+      "none": "No friends to add. Make friends first, in your profile.",
+      "mine": "My friends"
     }
   },
   "join": {

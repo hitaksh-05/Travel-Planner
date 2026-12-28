@@ -5,7 +5,8 @@
     "sections": "Sections du profil",
     "tabs": {
       "account": "Compte",
-      "saved": "Enregistrés ({count})"
+      "saved": "Enregistrés ({count})",
+      "friends": "Amis"
     },
     "details": {
       "title": "Paramètres du compte",
@@ -46,7 +47,8 @@
         "group": "vos voyages auxquels d’autres participent : {count}. Ils les perdent aussi",
         "joined": "votre place dans des voyages d’autres personnes : {count}, avec vos votes et budgets privés. Les voyages restent",
         "saved": "vos villes et itinéraires enregistrés",
-        "links": "les liens vers les voyages partagés"
+        "links": "les liens vers les voyages partagés",
+        "friends": "votre liste d’amis et vos liens d’ami"
       },
       "copies": "Les copies faites par d’autres de vos voyages partagés restent les leurs.",
       "password": "Votre mot de passe, pour confirmer",
@@ -63,6 +65,30 @@
       "noItinerariesText": "Appuyez sur le marque-page d’un voyage tout prêt pour le garder ici.",
       "browse": "Parcourir les itinéraires"
     },
-    "languageHint": "Pour les pages sur cet appareil et les e-mails que nous vous envoyons."
+    "languageHint": "Pour les pages sur cet appareil et les e-mails que nous vous envoyons.",
+    "friends": {
+      "title": "Mes amis",
+      "text": "Un ami s’ajoute à un voyage en une étape. Vous voyez le nom l’un de l’autre, jamais l’adresse e-mail.",
+      "none": "Pas encore d’amis.",
+      "remove": "Retirer {name}",
+      "removeTitle": "Retirer {name} ?",
+      "removeText": "Aucun de vous ne pourra plus ajouter l’autre à un voyage, et vos liens d’ami ouverts cessent de fonctionner. Les voyages où vous êtes tous les deux ne changent pas.",
+      "removeAction": "Retirer",
+      "removed": "{name} ne fait plus partie de vos amis.",
+      "add": "Ajouter un ami",
+      "addText": "Créez un lien et envoyez-le à un seul ami. Il fonctionne une fois, pendant 7 jours.",
+      "create": "Créer un lien d’ami",
+      "link": "Lien d’ami",
+      "once": "Copiez-le maintenant. Il ne sera plus affiché.",
+      "open": "Liens non utilisés",
+      "until": "Fonctionne jusqu’au {date}",
+      "withdraw": "Retirer le lien",
+      "withdrawOne": "Retirer le lien : {link}",
+      "withdrawn": "Le lien ne fonctionne plus.",
+      "unconfirmed": "Confirmez d’abord votre adresse e-mail. Le lien est dans l’e-mail envoyé.",
+      "copy": "Copier le lien",
+      "copied": "Copié.",
+      "copyFailed": "La copie n’a pas marché. Le lien est sélectionné, copiez-le vous-même."
+    }
   }
 }

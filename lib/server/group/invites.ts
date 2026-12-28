@@ -1,20 +1,18 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import type { Locale } from '@/lib/domain/locale';
 import type { InvitePreview, TripGroup } from '@/lib/domain/types';
 import { getDb, type Tx } from '../db/client';
-import { tripInvites, tripMembers, trips, users } from '../db/schema';
+import { tripInvites, tripLeavers, tripMembers, trips, users } from '../db/schema';
 import { AppError } from '../errors';
 import { isId } from '../inputs';
 import { reserveInviteEmail, sendLink } from '../mail/service';
+import { hashSecret, newSecret } from '../secretLinks';
 import { asMember } from '../trips/mutate';
 import { findGroup } from './members';
 import { MAX_INVITES, MAX_MEMBERS, type NewInvite } from './schemas';
 
 const VALID_FOR = sql`interval '7 days'`;
 const stillValid = gt(tripInvites.expiresAt, sql`now()`);
-
-const hash = (token: string) => createHash('sha256').update(token).digest('base64url');
 
 /** `token` is null if the link was emailed. It cannot be looked up later, because only its hash is stored. */
 export async function createInvite(
@@ -32,12 +30,12 @@ export async function createInvite(
   });
   if (email) await reserveInviteEmail(user.id, email, network);
 
-  const token = randomBytes(32).toString('base64url');
+  const { token, tokenHash } = newSecret();
   const created = await asMember(user.id, tripId, 'own', async (tx, trip) => {
     await requireRoom(tx, tripId);
     const [{ id }] = await tx
       .insert(tripInvites)
-      .values({ tripId, role, tokenHash: hash(token), expiresAt: sql`now() + ${VALID_FOR}` })
+      .values({ tripId, role, tokenHash, expiresAt: sql`now() + ${VALID_FOR}` })
       .returning({ id: tripInvites.id });
     return { id, group: await findGroup(tx, trip) };
   });
@@ -82,7 +80,7 @@ export async function previewInvite(userId: string, token: string): Promise<Invi
     .innerJoin(trips, eq(trips.id, tripInvites.tripId))
     .innerJoin(users, eq(users.id, trips.createdBy))
     .leftJoin(tripMembers, and(eq(tripMembers.tripId, trips.id), eq(tripMembers.userId, userId)))
-    .where(and(eq(tripInvites.tokenHash, hash(token)), stillValid));
+    .where(and(eq(tripInvites.tokenHash, hashSecret(token)), stillValid));
   if (!found) throw new AppError('LINK_INVALID');
   return found;
 }
@@ -90,7 +88,7 @@ export async function previewInvite(userId: string, token: string): Promise<Invi
 /** Someone who is on the trip already keeps their role. */
 export function joinTrip(user: { id: string; emailConfirmed: boolean }, token: string): Promise<{ tripId: string }> {
   return getDb().transaction(async (tx) => {
-    const works = and(eq(tripInvites.tokenHash, hash(token)), stillValid);
+    const works = and(eq(tripInvites.tokenHash, hashSecret(token)), stillValid);
     const [found] = await tx.select({ tripId: tripInvites.tripId }).from(tripInvites).where(works);
     if (!found) throw new AppError('LINK_INVALID');
     const { tripId } = found;
@@ -106,6 +104,8 @@ export function joinTrip(user: { id: string; emailConfirmed: boolean }, token: s
       throw new AppError('LIMIT_REACHED', { max: MAX_MEMBERS });
     }
     await tx.insert(tripMembers).values({ tripId, userId: user.id, role: invite.role });
+    // Back by their own choice.
+    await tx.delete(tripLeavers).where(and(eq(tripLeavers.tripId, tripId), eq(tripLeavers.userId, user.id)));
     return { tripId };
   });
 }

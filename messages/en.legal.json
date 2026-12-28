@@ -9,7 +9,7 @@
         "items": {
           "1": "Your account: name, email address, whether it is confirmed, preferred currency, the language for emails, and a link to a photo if you add one.",
           "2": "Your password, only in a scrambled form (a hash) that cannot be read back.",
-          "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, who is on them, ideas and votes, your private budgets, shared expenses and who has paid whom back, and the cities and ready-made trips you save.",
+          "3": "Your trips: names, notes, dates, cities, activities, costs, number of travellers and budget, who is on them, ideas and votes, your private budgets, shared expenses and who has paid whom back, the cities and ready-made trips you save, your friends on this site, friend links that are not used yet (only in a scrambled form), and which trips you have left.",
           "4": "Your logins, until you log out or for up to 30 days after your last visit. We do not store your network address or browser with them.",
           "5": "Counters that limit misuse, such as repeated wrong passwords. They hold scrambled network and email addresses and account numbers for up to a day or so."
         }
@@ -38,8 +38,17 @@
           "3": "Invitation links work for 7 days or until they are withdrawn. Someone who opens one and logs in sees the trip’s name and dates and the owner’s name. We store links only in a scrambled form. If a link is sent by email, we do not keep the address with it.",
           "4": "When you leave a trip or are removed, your votes, private budget and your answer to the search for a place are deleted. What you added to the plan and your ideas stay, the ideas without your name. Shared expenses and payments that name you also stay, with your name, so that others can still settle up.",
           "5": "If you delete your account, shared expenses on other people’s trips stay with their titles and amounts, and you are shown as a former member. The app never moves money.",
-          "6": "In the search for a place for everyone, the most you can spend and your wishes are shown to nobody else, not even the owner of the trip. Others see how many have answered, and places with estimated costs that fit the whole group. The places can still hint at the lowest budget. So that nobody can tell what was yours, we keep the group’s limit and wishes of the last suggestions, without names, after you leave, and that you once took part until you delete your account or the trip goes.",
+          "6": "In the search for a place for everyone, the most you can spend and your wishes are shown to nobody else, not even the owner of the trip. Others see how many have answered, and places with estimated costs that fit the whole group. The places can still hint at the lowest budget. So that nobody can tell what was yours, we keep the group’s limit and wishes of the last suggestions, without names, after you leave, and that you were on the trip when places were first suggested or once took part, until you delete your account or the trip goes.",
           "7": "To check the wishes, our server asks Geoapify what kinds of places are near a few towns. It sends their positions and those kinds, and nothing about anyone."
+        }
+      },
+      "friends": {
+        "title": "Friends",
+        "items": {
+          "1": "You become friends only when one of you sends a friend link and the other accepts it. A link works once, for 7 days. Whoever opens it and logs in sees the name of the person who made it.",
+          "2": "Your friends see your name, never your email address. Your list of friends is shown to nobody but you.",
+          "3": "The owner of a trip can add a friend to it at once, and the friend then sees the whole trip and the people on it see the friend’s name. You can leave. After you have left a trip, you cannot be added to it again this way, only invited by a link that you choose to accept.",
+          "4": "Either of you can remove the other as a friend at any time. Trips that you are both on stay as they are. If you delete your account, you are removed from everyone’s list."
         }
       },
       "others": {
@@ -103,14 +112,14 @@
         "title": "Cookies",
         "items": {
           "1": "We use one cookie to keep you logged in, and one to remember a language that you choose. There are no advertising or tracking cookies.",
-          "2": "Your browser may keep a change that was not saved yet, and for a day an invitation that you opened. Both are removed when you log out."
+          "2": "Your browser may keep a change that was not saved yet, and for a day an invitation or friend link that you opened. Both are removed when you log out."
         }
       },
       "rights": {
         "title": "Your choices",
         "items": {
           "1": "You can see and change your details in your profile.",
-          "2": "You can delete your account there. This removes your profile, saved places and trips at once, and from backups within 14 days. Trips that you own are deleted for everyone on them. Trips of others stay, without your votes, private budgets and answers to the search for a place. Shared expenses there stay, without your name.",
+          "2": "You can delete your account there. This removes your profile, saved places, friendships, friend links and trips at once, and from backups within 14 days. Trips that you own are deleted for everyone on them. Trips of others stay, without your votes, private budgets and answers to the search for a place. Shared expenses there stay, without your name.",
           "3": "You can ask us for a copy of your data, or for it to be corrected or deleted. You can also complain to your data protection authority."
         }
       }

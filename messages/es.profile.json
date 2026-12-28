@@ -5,7 +5,8 @@
     "sections": "Secciones del perfil",
     "tabs": {
       "account": "Cuenta",
-      "saved": "Guardados ({count})"
+      "saved": "Guardados ({count})",
+      "friends": "Amigos"
     },
     "details": {
       "title": "Ajustes de la cuenta",
@@ -46,7 +47,8 @@
         "group": "tus viajes en los que hay más gente: {count}. También los pierden",
         "joined": "tu lugar en viajes de otros: {count}, con tus votos y presupuestos privados. Los viajes se quedan",
         "saved": "tus ciudades e itinerarios guardados",
-        "links": "los enlaces de los viajes que compartiste"
+        "links": "los enlaces de los viajes que compartiste",
+        "friends": "tu lista de amigos y tus enlaces de amistad"
       },
       "copies": "Las copias que otros hicieron de tus viajes compartidos siguen siendo suyas.",
       "password": "Tu contraseña, para confirmar",
@@ -63,6 +65,30 @@
       "noItinerariesText": "Pulsa el marcador de un viaje listo para guardarlo aquí.",
       "browse": "Ver itinerarios"
     },
-    "languageHint": "Para las páginas en este dispositivo y para los correos que te enviamos."
+    "languageHint": "Para las páginas en este dispositivo y para los correos que te enviamos.",
+    "friends": {
+      "title": "Mis amigos",
+      "text": "A un amigo se le puede añadir a un viaje en un paso. Veis el nombre del otro, nunca la dirección de correo.",
+      "none": "Todavía no tienes amigos.",
+      "remove": "Quitar a {name}",
+      "removeTitle": "¿Quitar a {name}?",
+      "removeText": "Ninguno podrá volver a añadir al otro a un viaje, y tus enlaces de amistad abiertos dejan de funcionar. Los viajes en los que estáis los dos no cambian.",
+      "removeAction": "Quitar",
+      "removed": "{name} ya no está entre tus amigos.",
+      "add": "Añadir un amigo",
+      "addText": "Crea un enlace y envíaselo a un solo amigo. Funciona una vez, durante 7 días.",
+      "create": "Crear un enlace de amistad",
+      "link": "Enlace de amistad",
+      "once": "Cópialo ahora. No se vuelve a mostrar.",
+      "open": "Enlaces sin usar",
+      "until": "Funciona hasta el {date}",
+      "withdraw": "Retirar",
+      "withdrawOne": "Retirar: {link}",
+      "withdrawn": "El enlace ya no funciona.",
+      "unconfirmed": "Confirma primero tu dirección de correo. El enlace está en el correo que te enviamos.",
+      "copy": "Copiar enlace",
+      "copied": "Copiado.",
+      "copyFailed": "No se pudo copiar. El enlace está seleccionado, cópialo tú."
+    }
   }
 }

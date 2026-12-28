@@ -280,4 +280,17 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes).not.toContain('beach');
   });
+
+  it('does not let a member who held back their answer stand in for a second newcomer', async () => {
+    await group(10_000);
+    await suggest();
+    const newcomer = await newMember();
+    await newcomer.answer(id, answer(3_000, ['beach']));
+    // On the trip all along, and answering only now.
+    await say('other', 90_000);
+    await suggest();
+    expect(await ceiling()).toBe(9500);
+    expect((await plan()).wishes).not.toContain('beach');
+    expect((await newcomer.view(id)).json.waiting).toBe(true);
+  });
 });

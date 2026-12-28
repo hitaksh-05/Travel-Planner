@@ -36,6 +36,7 @@ export default function DeleteAccountQuestion({ onClose }: { onClose(): void }) 
             {joined > 0 && <li>{t('items.joined', { count: joined })}</li>}
             <li>{t('items.saved')}</li>
             <li>{t('items.links')}</li>
+            <li>{t('items.friends')}</li>
           </ul>
           <p>{t('copies')}</p>
           <TextField

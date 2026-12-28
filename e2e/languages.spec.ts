@@ -56,7 +56,7 @@ for (const { language, zoomIn, pages } of [
       await expectNoSidewaysScroll(page);
     }
     const tabs = ['overview', 'destinations', 'activities', 'itinerary', 'budget', 'split', 'map', 'check', 'group', 'assistant', 'share'];
-    for (const path of ['/', '/profile', '/admin', '/signup', '/shared/demo', ...tabs.map((tab) => `/trips/${id}?tab=${tab}`)]) {
+    for (const path of ['/', '/profile', '/profile?tab=friends', '/admin', '/signup', '/shared/demo', ...tabs.map((tab) => `/trips/${id}?tab=${tab}`)]) {
       await open(page, path);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);

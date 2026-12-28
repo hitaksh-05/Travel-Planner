@@ -17,6 +17,7 @@ import { badInput } from '../http';
 import type { Visitor } from '../places/service';
 import { rateLimit } from '../rateLimit';
 import { latestRateBetween } from '../rates/service';
+import { memberIds } from '../split/queries';
 import { asMember, requireTrip } from '../trips/mutate';
 import type { TripRow } from '../trips/queries';
 import { readTogether } from '../trips/view';
@@ -101,8 +102,9 @@ async function gather(tx: Tx, tripId: string) {
   const fresh = rows.filter(({ counted }) => !counted);
   // Someone who answers after a round would be the only one who could have
   // changed the next one. So they count together with another, or not yet.
-  // Those who were counted once are a group of their own: otherwise one of
-  // them could answer afresh to be the other, and see what a newcomer changes.
+  // Those who were on the trip at the first round, or were counted once, are a
+  // group of their own: otherwise one of them could answer then, afresh or for
+  // the first time, to be the other, and see what a newcomer changes.
   const known = new Set(
     (await tx.select().from(groupCounted).where(eq(groupCounted.tripId, tripId))).map(({ userId }) => userId),
   );
@@ -134,7 +136,10 @@ async function startRound(tx: Tx, tripId: string) {
     .update(groupWishes)
     .set({ counted: true })
     .where(and(eq(groupWishes.tripId, tripId), inArray(groupWishes.userId, userIds)));
-  await tx.insert(groupCounted).values(userIds.map((userId) => ({ tripId, userId }))).onConflictDoNothing();
+  // At the first round also those who have not answered. Later ones add only who
+  // counts, so that someone who is waiting stays new.
+  const old = plan.counted === 0 ? [...(await memberIds(tx, tripId))] : userIds;
+  await tx.insert(groupCounted).values(old.map((userId) => ({ tripId, userId }))).onConflictDoNothing();
   await tx
     .update(groupPlans)
     .set({ counted: used.length, ceilingInr, capInr, wishes, keptWishes })

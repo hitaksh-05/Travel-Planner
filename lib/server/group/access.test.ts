@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TripRole } from '@/lib/domain/types';
 import { startStub, type Stub } from '../assistant/stubProvider';
 import type { Db } from '../db/client';
+import { friendships } from '../db/schema';
 import { testDb } from '../testing';
 import { groupTrip, PEOPLE, tripApi, type TripApi } from '../trips/testTrips';
 
@@ -28,6 +29,10 @@ type Group = Awaited<ReturnType<typeof groupTrip>>;
 async function setUp() {
   const group = await groupTrip(db);
   const { trip, as } = group;
+  await db.insert(friendships).values([
+    { userId: group.ids.owner, friendId: group.ids.removed },
+    { userId: group.ids.removed, friendId: group.ids.owner },
+  ]);
   const suggestion = await as.owner.suggest(trip.id, { cityKey: 'tokyo' });
   const invited = await as.owner.invite(trip.id, { role: 'viewer' });
   // The viewer and the editor each owe the owner 5, and the editor has paid 1 of it back.
@@ -137,6 +142,8 @@ const ROUTES: Record<string, [TripRole[], Call]> = {
     (api, { trip }) => api.removeActivity(trip.id, trip.stops[0].activities[0].id, { version: trip.version }),
   ],
   'GET members': [ALL, (api, { trip }) => api.members(trip.id)],
+  // The owner's friend, who is not on the trip.
+  'POST members': [OWN, (api, { trip, ids }) => api.addFriend(trip.id, ids.removed)],
   'PATCH members/[userId]': [OWN, (api, { trip, ids }) => api.changeRole(trip.id, ids.viewer, 'editor')],
   // Someone other than the callers: leaving is a different matter.
   'DELETE members/[userId]': [OWN, (api, { trip, ids }) => api.removeMember(trip.id, ids.other)],

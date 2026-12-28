@@ -40,6 +40,7 @@ const PUBLIC_PAGES = [
   { path: '/reset-password', heading: 'Link incomplete.' },
   { path: '/confirm-email#token=made-up', heading: 'Confirm email.' },
   { path: '/join#token=made-up', heading: 'Join a trip.' },
+  { path: '/friend#token=made-up', heading: 'Become friends.' },
 ];
 
 test('pages for everyone', async ({ page, isMobile }) => {
@@ -72,7 +73,7 @@ test('forms with mistakes', async ({ page }) => {
   await check(page, 'a refused sign-up');
 });
 
-test('pages of a traveller', async ({ page, db }) => {
+test('pages of a traveller', async ({ page, newBrowser, db }) => {
   test.slow();
   await haveAccount(page, db, 'Vera Visible');
   const trips = [
@@ -108,6 +109,22 @@ test('pages of a traveller', async ({ page, db }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: 'Save Rome' })).toBeVisible();
   await check(page, '/profile?tab=saved');
+
+  // A friend with a long name, and a link that nobody has used.
+  const friend = await newBrowser();
+  await haveAccount(friend, db, 'F'.repeat(90));
+  const { token } = await send<{ token: string }>(page, 'POST', '/api/v1/friends/links');
+  await send(friend, 'POST', '/api/v1/friends/accept', { token });
+  await open(page, '/profile?tab=friends');
+  await page.getByRole('button', { name: 'Create a friend link' }).click();
+  await expect(page.getByLabel('Friend link')).toBeVisible();
+  await check(page, '/profile?tab=friends');
+  await page.getByRole('button', { name: /^Remove F/ }).click();
+  await check(page, 'the question before removing a friend');
+  const trip = await haveTrip(page);
+  await open(page, `/trips/${trip.id}?tab=group`);
+  await expect(page.getByRole('button', { name: /^Add F/ })).toBeVisible();
+  await check(page, 'adding friends');
 });
 
 test('every part of a trip', async ({ page, context, newBrowser, db }) => {

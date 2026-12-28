@@ -71,5 +71,24 @@
       "missingTitle": "Link incomplete.",
       "missing": "Open the link in your email again. If that does not help, ask for a new one."
     }
+  },
+  "friend": {
+    "title": "Become friends.",
+    "loggedOut": "Someone wants to plan trips with you. Log in, or create a free account, to see who.",
+    "logIn": "Log in",
+    "signUp": "Create a free account",
+    "asks": "{name} wants to be your friend.",
+    "means": "Friends see each other’s name, never the email address. Each of you can add the other to your own trips. You can leave such a trip, and remove a friend, at any time.",
+    "accept": "Become friends",
+    "accepting": "Adding…",
+    "already": "You and {name} are friends already.",
+    "own": "This is your own link. Send it to the friend you want to add.",
+    "unconfirmed": "Before you can accept, confirm your email address with the link we sent you. Then come back to this page.",
+    "resend": "Send that email again from your trips",
+    "missingTitle": "Friend link incomplete.",
+    "missing": "Open the friend link again, or ask for a new one.",
+    "invalidTitle": "Friend link closed.",
+    "invalid": "This friend link no longer works. It was used, has expired or was withdrawn. Ask for a new one.",
+    "mine": "To my friends"
   }
 }

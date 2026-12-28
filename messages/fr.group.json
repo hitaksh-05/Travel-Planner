@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Trouver un lieu pour tout le monde",
-      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent peuvent en apprendre davantage.",
+      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent, ou une personne avec deux comptes, peuvent en apprendre davantage.",
       "basics": {
         "start": "Ville de départ : {name}",
         "search": "Chercher la ville de départ",
@@ -158,6 +158,17 @@
       "removed": "Supprimé.",
       "wrongAmount": "Saisissez un montant, comme 1200 ou 1200,50.",
       "currencyChanged": "La devise du voyage a changé. Saisissez à nouveau le montant dans la nouvelle."
+    },
+    "addFriends": {
+      "title": "Ajouter des amis",
+      "text": "Ils participent aussitôt au voyage, et peuvent le quitter.",
+      "role": "Ils",
+      "add": "Ajouter {name}",
+      "addShort": "Ajouter",
+      "added": "{name} participe maintenant à ce voyage.",
+      "left": "{name} a quitté ce voyage. Envoyez plutôt un lien d’invitation.",
+      "none": "Aucun ami à ajouter. Ajoutez d’abord des amis dans votre profil.",
+      "mine": "Mes amis"
     }
   },
   "join": {

@@ -18,6 +18,51 @@ export const GROUND_LEVEL: Record<CostLevel, number> = { budget: 1, moderate: 2.
 export const LOCAL_TRANSFER = { low: 100, high: 300 };
 /** A return flight to another country: a base fare, and then per kilometre of straight line each way. */
 export const FLIGHT = { base: { low: 10_000, high: 18_000 }, perKm: { low: 2.5, high: 6 } };
+/**
+ * Regions that the straight line makes look near: islands, and places far from
+ * any railway. A journey in or out of one is priced as a flight. Each inner list
+ * is joined by land. Names are those of the town data. Islands that share a
+ * region with the mainland are not known here.
+ */
+export const APART_BY_LAND: Record<string, string[][]> = {
+  AU: [['Tasmania']],
+  CN: [['Hainan']],
+  ES: [['Canary Islands'], ['Balearic Islands']],
+  FR: [['Corsica']],
+  GB: [['Northern Ireland']],
+  GR: [['Crete'], ['North Aegean'], ['South Aegean'], ['Ionian Islands']],
+  ID: [
+    ['Aceh', 'North Sumatra', 'West Sumatra', 'Riau', 'Jambi', 'South Sumatra', 'Bengkulu', 'Lampung'],
+    ['Banten', 'Jakarta', 'West Java', 'Central Java', 'Yogyakarta', 'East Java'],
+    ['West Kalimantan', 'Central Kalimantan', 'South Kalimantan', 'East Kalimantan', 'North Kalimantan'],
+    ['North Sulawesi', 'Gorontalo', 'Central Sulawesi', 'West Sulawesi', 'South Sulawesi', 'Southeast Sulawesi'],
+    ['Papua', 'West Papua', 'Southwest Papua', 'Central Papua', 'Highland Papua', 'South Papua'],
+    ['Bali'], ['West Nusa Tenggara'], ['East Nusa Tenggara'], ['Maluku'], ['North Maluku'], ['Riau Islands'], ['Bangka–Belitung Islands'],
+  ],
+  IN: [['Andaman and Nicobar'], ['Lakshadweep'], ['Ladakh']],
+  IT: [['Sardinia'], ['Sicily']],
+  JP: [['Hokkaido'], ['Okinawa']],
+  MY: [['Sabah', 'Sarawak', 'Labuan']],
+  PH: [
+    ['National Capital Region', 'Calabarzon', 'Central Luzon', 'Ilocos', 'Cagayan Valley', 'Cordillera', 'Bicol Region'],
+    ['Davao Region', 'Caraga', 'Northern Mindanao', 'Soccsksargen', 'Zamboanga Peninsula', 'Autonomous Region in Muslim Mindanao'],
+    ['Western Visayas'], ['Central Visayas'], ['Eastern Visayas'], ['Mimaropa'],
+  ],
+  PT: [['Azores'], ['Madeira']],
+  TZ: [['Zanzibar Central/South', 'Zanzibar North', 'Zanzibar Urban/West'], ['Pemba North', 'Pemba South']],
+  US: [['Hawaii'], ['Alaska']],
+};
+/** A return flight within a country: a base fare, and then per kilometre of straight line each way. */
+export const DOMESTIC_FLIGHT = { base: { low: 6_000, high: 12_000 }, perKm: { low: 1, high: 2.5 } };
+/** How many times dearer such a flight is where the trip starts. */
+export const FLIGHT_LEVEL: Record<CostLevel, number> = { budget: 1, moderate: 1.5, luxury: 2.5 };
+/** Regions where roads wind through mountains, so travel by land costs more than the straight line says. */
+export const MOUNTAINS: Record<string, string[]> = {
+  CN: ['Qinghai', 'Tibet'],
+  IN: ['Arunachal Pradesh', 'Himachal Pradesh', 'Jammu and Kashmir', 'Ladakh', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Sikkim', 'Uttarakhand'],
+};
+export const MOUNTAIN_GROUND = { low: 1.3, high: 1.8 };
+
 /** Parts of a town's daily cost: friends share rooms, so most spend less than someone alone. */
 export const DAILY_PART = { low: 0.35, high: 0.6 };
 /** The farthest worth going, in km, by days: more would be mostly travel. Longer trips go anywhere. */
