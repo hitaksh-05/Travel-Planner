@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Encontrar un lugar para todos",
-      "text": "Cada persona dice en privado cuánto puede gastar y qué le gustaría. La app propone lugares que sirven a todo el grupo. Nadie ve tu respuesta: los demás solo ven cuántos han respondido y los lugares. Los lugares aún pueden dar una idea del presupuesto más bajo, y dos miembros que comparen lo que ven, o una persona con dos cuentas, pueden saber más.",
+      "text": "Cada persona dice en privado cuánto puede gastar y qué desea. La aplicación sugiere lugares que funcionan para todo el grupo. Nadie ve tu respuesta: los demás solo ven cuántas respuestas hay listas y los lugares. Aun así, los lugares pueden dar pistas sobre el presupuesto más bajo, y quienes comparen notas pueden averiguar más.",
       "basics": {
         "start": "Ciudad de salida: {name}",
         "search": "Busca la ciudad de salida",
@@ -68,10 +68,14 @@
         "removed": "Se ha quitado tu respuesta",
         "wrong": "Escribe un importe mayor que cero.",
         "tooMany": "Elige como máximo tres deseos.",
-        "waiting": "Tu respuesta aún no está en estas propuestas. Contará cuando responda otra persona más, para que nadie sepa qué cambio es tuyo."
+        "waiting": "Tu respuesta aún no está en estas propuestas. Contará cuando responda otra persona más, para que nadie sepa qué cambio es tuyo.",
+        "group": "Tu respuesta se combina con",
+        "notFriend": "{name} (no está entre tus amigos)",
+        "groupHint": "Guarda solo si sabes quiénes son estas personas. Si se une alguien que no es tu amigo, o alguien se va, tu respuesta queda en pausa hasta que la vuelvas a guardar.",
+        "paused": "Las personas de este viaje han cambiado desde que guardaste, así que tu respuesta no se está usando. Revisa los nombres y guarda de nuevo."
       },
       "round": {
-        "answered": "{count, plural, one {# miembro ha respondido} other {# miembros han respondido}}. Hacen falta al menos 3 para las propuestas.",
+        "answered": "{count, plural, one {# respuesta lista} other {# respuestas listas}}. Las sugerencias necesitan al menos 3.",
         "suggest": "Proponer lugares",
         "limit": "Hasta tres veces al día por viaje.",
         "dayLimit": "Este viaje ya ha tenido sus tres rondas de propuestas de hoy. Inténtalo mañana.",

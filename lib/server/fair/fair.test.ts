@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FairView } from '@/lib/domain/types';
 import type { Db } from '../db/client';
-import { cities, groupPlans, groupWishes, rateLimits, tripMembers, users } from '../db/schema';
+import { cities, friendships, groupPlans, groupWishes, rateLimits, tripMembers, users } from '../db/schema';
 import { testDb } from '../testing';
 import { groupTrip, tripApi } from '../trips/testTrips';
 import { fairApi } from './testApi';
@@ -205,6 +205,13 @@ describe('a round of suggestions', () => {
   });
 });
 
+/** Everyone who has answered looks at who is on the trip now, and saves the same again. */
+async function confirm() {
+  for (const { userId, budgetMinor, currency, wishes } of await db.select().from(groupWishes)) {
+    expect((await fairApi(userId).answer(id, { budgetMinor, currency, wishes })).status).toBe(200);
+  }
+}
+
 describe('someone joining or leaving cannot be read from the suggestions', () => {
   const leaving: [string, () => Promise<unknown>][] = [
     ['leaves', () => tripApi(g.ids.viewer).removeMember(id, g.ids.viewer)],
@@ -222,24 +229,29 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
   it.each(leaving)('the ceiling and wishes do not rise when the lowest %s', async (_, leave) => {
     await group(10_000);
     await say('other', 35_000);
+    await confirm();
     await suggest();
     const before = await plan();
     await leave();
+    await confirm();
     await suggest();
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes.sort()).toEqual(before.wishes.sort());
     // Nor later.
     await say('owner', 90_000);
     await nextDay();
+    await confirm();
     await suggest();
     expect(await ceiling()).toBe(9500);
   });
 
   it('leaves one newcomer out until a second one answers, and tells only them', async () => {
     await group(10_000);
+    await confirm();
     const first = await suggest();
     const newcomer = await newMember();
     expect((await newcomer.answer(id, answer(3_000, ['beach']))).json.waiting).toBe(true);
+    await confirm();
     const after = await suggest();
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes).not.toContain('beach');
@@ -251,6 +263,7 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
 
     const second = await newMember();
     await second.answer(id, answer(25_000));
+    await confirm();
     await suggest();
     expect(await ceiling()).toBe(2850);
     expect((await newcomer.view(id)).json.waiting).toBe(false);
@@ -260,11 +273,13 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
     await group(10_000);
     await say('other', 35_000);
     await (await newMember()).answer(id, answer(45_000));
+    await confirm();
     await suggest();
     const newcomer = await newMember();
     await newcomer.answer(id, answer(3_000, ['beach']));
     await as('owner').forget(id);
     await say('owner', 80_000);
+    await confirm();
     await suggest();
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes).not.toContain('beach');
@@ -276,6 +291,7 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
     await as('owner').forget(id);
     await nextDay();
     await say('editor', 30_000);
+    await confirm();
     await suggest('other');
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes).not.toContain('beach');
@@ -283,14 +299,78 @@ describe('someone joining or leaving cannot be read from the suggestions', () =>
 
   it('does not let a member who held back their answer stand in for a second newcomer', async () => {
     await group(10_000);
+    await confirm();
     await suggest();
     const newcomer = await newMember();
     await newcomer.answer(id, answer(3_000, ['beach']));
     // On the trip all along, and answering only now.
     await say('other', 90_000);
+    await confirm();
     await suggest();
     expect(await ceiling()).toBe(9500);
     expect((await plan()).wishes).not.toContain('beach');
     expect((await newcomer.view(id)).json.waiting).toBe(true);
+  });
+});
+
+describe('an answer is combined only with people its owner has seen', () => {
+  const join = (who: Who) => db.insert(tripMembers).values({ tripId: id, userId: g.ids[who], role: 'viewer' });
+  const remove = async (who: Who) => expect((await tripApi(g.ids.owner).removeMember(id, g.ids[who])).status).toBe(200);
+  const befriend = (a: Who, b: Who) =>
+    db.insert(friendships).values([
+      { userId: g.ids[a], friendId: g.ids[b] },
+      { userId: g.ids[b], friendId: g.ids[a] },
+    ]);
+  const everyone = async () => {
+    await as('owner').basics(id, { startKey: 'jaipur', days: 3 });
+    for (const who of ['owner', 'editor', 'viewer'] as const) await say(who, 90_000);
+  };
+
+  it('lists the others, and marks who is a friend', async () => {
+    await befriend('viewer', 'owner');
+    const { group } = await view('viewer');
+    expect(group.map(({ id: memberId }) => memberId).sort()).toEqual([g.ids.owner, g.ids.editor, g.ids.other].sort());
+    expect(group.filter(({ friend }) => friend).map(({ id: memberId }) => memberId)).toEqual([g.ids.owner]);
+    expect(JSON.stringify(group)).not.toContain('@');
+  });
+
+  it('pauses when someone new joins, until it is saved again', async () => {
+    await everyone();
+    await join('stranger');
+    expect(await view('editor')).toMatchObject({ paused: true, answered: 0 });
+    expect(errorOf(await as('owner').suggest(id))).toEqual([400, 'BAD_INPUT']);
+    for (const who of ['owner', 'editor', 'viewer'] as const) await say(who, 90_000);
+    expect(await view('editor')).toMatchObject({ paused: false, answered: 3 });
+    expect((await as('owner').suggest(id)).status).toBe(200);
+  });
+
+  it('stays when a friend of its owner joins', async () => {
+    await say('viewer', 9_000);
+    await befriend('viewer', 'stranger');
+    await join('stranger');
+    expect(await view('viewer')).toMatchObject({ paused: false, answered: 1 });
+  });
+
+  it('pauses when someone leaves, so that a group cannot be made smaller around it', async () => {
+    await everyone();
+    await remove('other');
+    expect(await view('viewer')).toMatchObject({ paused: true, answered: 0 });
+    expect(errorOf(await as('owner').suggest(id))).toEqual([400, 'BAD_INPUT']);
+  });
+
+  it('is not used by an owner who swaps others for a second account of their own', async () => {
+    await as('owner').basics(id, { startKey: 'jaipur', days: 3 });
+    await say('viewer', 9_000);
+    await remove('editor');
+    await remove('other');
+    await join('stranger');
+    await say('owner', 900_000);
+    await say('stranger', 900_000);
+    expect(errorOf(await as('owner').suggest(id))).toEqual([400, 'BAD_INPUT']);
+  });
+
+  it('is paused at once if the screen it was saved from did not list everyone', async () => {
+    const reply = await as('viewer').answer(id, { ...answer(9_000), members: [g.ids.owner] });
+    expect(reply.json).toMatchObject({ paused: true, answered: 0 });
   });
 });

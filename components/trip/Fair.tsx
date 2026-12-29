@@ -130,7 +130,8 @@ function Mine({ trip, fair, part }: FairProps) {
   const { onSubmit, busy, error, fields } = useForm(async (values) => {
     const budgetMinor = parseMoneyInput(String(values.get('budgetMinor')), currency);
     if (budgetMinor === null || budgetMinor === 0) throw new FieldProblem({ budgetMinor: t('wrong') });
-    await part.change('PUT', '/fair/mine', { budgetMinor, currency, wishes: chosen });
+    const members = fair.group.map(({ id }) => id);
+    await part.change('PUT', '/fair/mine', { budgetMinor, currency, wishes: chosen, members });
     showStatus(t('saved'));
   });
   const toggle = (wish: Wish) =>
@@ -174,6 +175,20 @@ function Mine({ trip, fair, part }: FairProps) {
           ))}
         </div>
       </fieldset>
+      {fair.group.length > 0 && (
+        <div className="text-sm text-[var(--night)]">
+          <p className="field-label" id="fair-group">{t('group')}</p>
+          <ul aria-labelledby="fair-group" className="flex flex-wrap gap-2">
+            {fair.group.map(({ id, name, friend }) => (
+              <li key={id} dir="auto" className="px-3 py-1 rounded-full bg-white break-words">
+                {friend ? name : t('notFriend', { name })}
+              </li>
+            ))}
+          </ul>
+          <p className="field-hint">{t('groupHint')}</p>
+        </div>
+      )}
+      {fair.paused && <p role="alert" className="text-sm font-semibold text-[var(--rust-deep)]">{t('paused')}</p>}
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={busy}>

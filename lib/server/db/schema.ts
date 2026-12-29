@@ -560,6 +560,8 @@ export const groupWishes = app.table(
     /** The same in rupees at the rate of that day, so that later rates move nothing. */
     budgetInr: money().notNull(),
     wishes: text().array().notNull().default([]),
+    /** The other members who were listed when it was saved. */
+    agreed: uuid().array().notNull().default([]),
     /** Part of the latest round of suggestions. */
     counted: boolean().notNull().default(false),
   },

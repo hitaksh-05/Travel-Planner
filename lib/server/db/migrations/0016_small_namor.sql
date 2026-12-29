@@ -1,0 +1,1 @@
+ALTER TABLE "app"."group_wishes" ADD COLUMN "agreed" uuid[] DEFAULT '{}' NOT NULL;

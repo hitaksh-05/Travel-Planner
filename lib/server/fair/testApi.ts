@@ -10,7 +10,11 @@ export function fairApi(user?: string) {
   return {
     view: (id: string) => callRoute(getFair, at(id)),
     basics: (id: string, body: object) => callRoute(setBasics, { ...at(id), method: 'PUT', body }),
-    answer: (id: string, body: object) => callRoute(setAnswer, { ...at(id), method: 'PUT', body }),
+    /** As the screen does it: with the people it lists, unless the test says otherwise. */
+    answer: async (id: string, body: object) => {
+      const members = (await callRoute(getFair, at(id))).json.group?.map((member: { id: string }) => member.id) ?? [];
+      return callRoute(setAnswer, { ...at(id), method: 'PUT', body: { members, ...body } });
+    },
     forget: (id: string) => callRoute(removeAnswer, { ...at(id), method: 'DELETE' }),
     suggest: (id: string) => callRoute(suggest, { ...at(id), method: 'POST' }),
   };

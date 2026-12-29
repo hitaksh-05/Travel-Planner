@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Find a place for everyone",
-      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many have answered, and the places. The places can still hint at the lowest budget, and two members who compare notes, or one person with two accounts, can learn more.",
+      "text": "Each of you says privately what you can spend and what you wish for. The app suggests places that work for the whole group. Nobody is shown your answer: others see only how many answers are ready, and the places. The places can still hint at the lowest budget, and members who compare notes can learn more.",
       "basics": {
         "start": "Starting town: {name}",
         "search": "Search for the starting town",
@@ -68,10 +68,14 @@
         "removed": "Your answer was removed",
         "wrong": "Enter an amount above zero.",
         "tooMany": "Choose up to three wishes.",
-        "waiting": "Your answer is not in these suggestions yet. It counts once one more person answers, so that nobody can tell which change is yours."
+        "waiting": "Your answer is not in these suggestions yet. It counts once one more person answers, so that nobody can tell which change is yours.",
+        "group": "Your answer is combined with",
+        "notFriend": "{name} (not your friend)",
+        "groupHint": "Save only if you know who these people are. If someone joins who is not your friend, or someone leaves, your answer pauses until you save it again.",
+        "paused": "Who is on this trip changed since you saved, so your answer is not being used. Check the names and save again."
       },
       "round": {
-        "answered": "{count, plural, one {# member has answered} other {# members have answered}}. Suggestions need at least 3.",
+        "answered": "{count, plural, one {# answer is ready} other {# answers are ready}}. Suggestions need at least 3.",
         "suggest": "Suggest places",
         "limit": "Up to three times a day for a trip.",
         "dayLimit": "This trip has had its three rounds of suggestions for the day. Try again tomorrow.",

@@ -46,7 +46,7 @@
     },
     "fair": {
       "title": "Trouver un lieu pour tout le monde",
-      "text": "Chaque personne dit en privé ce qu’elle peut dépenser et ce qu’elle souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement combien ont répondu, et les lieux. Les lieux peuvent tout de même laisser deviner le budget le plus bas, et deux membres qui comparent, ou une personne avec deux comptes, peuvent en apprendre davantage.",
+      "text": "Chacun indique en privé ce qu’il peut dépenser et ce qu’il souhaite. L’application propose des lieux qui conviennent à tout le groupe. Personne ne voit votre réponse : les autres voient seulement le nombre de réponses prêtes et les lieux. Les lieux peuvent tout de même donner un indice sur le plus petit budget, et des membres qui comparent leurs notes peuvent en apprendre davantage.",
       "basics": {
         "start": "Ville de départ : {name}",
         "search": "Chercher la ville de départ",
@@ -68,10 +68,14 @@
         "removed": "Votre réponse a été retirée",
         "wrong": "Saisissez un montant supérieur à zéro.",
         "tooMany": "Choisissez trois envies au plus.",
-        "waiting": "Votre réponse n’est pas encore prise en compte. Elle le sera quand une personne de plus aura répondu, pour que personne ne sache quel changement vient de vous."
+        "waiting": "Votre réponse n’est pas encore prise en compte. Elle le sera quand une personne de plus aura répondu, pour que personne ne sache quel changement vient de vous.",
+        "group": "Votre réponse est combinée avec",
+        "notFriend": "{name} (pas dans vos amis)",
+        "groupHint": "N’enregistrez que si vous savez qui sont ces personnes. Si quelqu’un qui n’est pas votre ami rejoint le voyage, ou si quelqu’un le quitte, votre réponse est suspendue jusqu’à ce que vous l’enregistriez à nouveau.",
+        "paused": "Les participants ont changé depuis votre enregistrement : votre réponse n’est pas utilisée. Vérifiez les noms et enregistrez à nouveau."
       },
       "round": {
-        "answered": "{count, plural, one {# membre a répondu} other {# membres ont répondu}}. Il en faut au moins 3 pour des propositions.",
+        "answered": "{count, plural, one {# réponse est prête} other {# réponses sont prêtes}}. Il en faut au moins 3 pour des suggestions.",
         "suggest": "Proposer des lieux",
         "limit": "Trois fois par jour au plus pour un voyage.",
         "dayLimit": "Ce voyage a déjà eu ses trois séries de propositions du jour. Réessayez demain.",

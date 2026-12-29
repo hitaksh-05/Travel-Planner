@@ -44,4 +44,16 @@ test('three friends find a place without showing what each can spend', async ({ 
   const name = (await places.first().getByRole('heading').textContent())!;
   await saving(page, () => places.first().getByRole('button', { name: `Put ${name} to the vote` }).click());
   await expect(page.getByRole('list', { name: 'Ideas' })).toContainText(name);
+
+  // Someone who is no friend of Olga's joins: what she said waits until she has seen who it is.
+  const { token } = await send<{ token: string }>(page, 'POST', `/api/v1/trips/${trip.id}/invites`, { role: 'viewer' });
+  const late = await newBrowser();
+  await haveAccount(late, db, 'Nia New');
+  await send<InvitePreview>(late, 'POST', '/api/v1/invites/join', { token });
+  await open(page, `/trips/${trip.id}?tab=group`);
+  await expect(fair.getByRole('list', { name: 'Your answer is combined with' })).toContainText('Nia New (not your friend)');
+  await expect(fair.getByRole('alert')).toContainText('not being used');
+  await saving(page, () => fair.getByRole('button', { name: 'Save my answer' }).click());
+  await expect(fair.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
