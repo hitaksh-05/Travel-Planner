@@ -16,5 +16,7 @@ export const answer = z.strictObject({
     .array(z.enum(WISHES))
     .max(MAX_WISHES)
     .refine((wishes) => new Set(wishes).size === wishes.length),
+  /** The other members who were listed when it was saved. */
+  members: z.array(z.uuid()).max(100),
 });
 export type Answer = z.infer<typeof answer>;

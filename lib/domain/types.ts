@@ -480,8 +480,12 @@ export interface FairView {
   start: CitySummary | null;
   days: number | null;
   mine: { budgetMinor: number; currency: string; wishes: Wish[] } | null;
-  /** How many members have answered. */
+  /** The other members of the trip, whom an answer is combined with. */
+  group: { id: string; name: string; friend: boolean }[];
+  /** How many answers can be used now. */
   answered: number;
+  /** This member's answer is not used: who is on the trip changed since they saved it. */
+  paused: boolean;
   /** This member's answer is not in the latest suggestions. */
   waiting: boolean;
   round: FairRound | null;

@@ -12,12 +12,12 @@ import { convertMinor, inrToMinor, minorDigits } from '@/lib/domain/money';
 import type { FairRound, FairView } from '@/lib/domain/types';
 import { findCityIds } from '../catalogue/cityIds';
 import type { Tx } from '../db/client';
-import { groupCounted, groupPlans, groupWishes } from '../db/schema';
+import { friendships, groupCounted, groupPlans, groupWishes } from '../db/schema';
 import { badInput } from '../http';
 import type { Visitor } from '../places/service';
 import { rateLimit } from '../rateLimit';
 import { latestRateBetween } from '../rates/service';
-import { memberIds } from '../split/queries';
+import { findNames, memberIds } from '../split/queries';
 import { asMember, requireTrip } from '../trips/mutate';
 import type { TripRow } from '../trips/queries';
 import { readTogether } from '../trips/view';
@@ -26,8 +26,8 @@ import type { StoredRound } from './round';
 import type { Answer, Basics } from './schemas';
 import { matchWishes, PLACES_LOOKED_AT } from './traits';
 
-// The only file that reads `group_wishes`. Of another member it sends nothing:
-// only how many answered, and places that the group as a whole can afford.
+// The only file that reads `group_wishes`. Of another member's answer it sends
+// nothing: only how many can be used, and places that the group as a whole can afford.
 
 export function getFair(userId: string, tripId: string): Promise<FairView> {
   return readTogether(async (tx) => loadFair(tx, userId, await requireTrip(tx, userId, tripId)));
@@ -47,13 +47,17 @@ export function setBasics(userId: string, tripId: string, { startKey, days }: Ba
 
 export function setAnswer(userId: string, tripId: string, input: Answer): Promise<FairView> {
   return asMember(userId, tripId, 'read', async (tx, trip) => {
-    const { budgetMinor, currency } = input;
+    const { members, ...answer } = input;
+    const { budgetMinor, currency } = answer;
     const { rate } = await latestRateBetween(tx, currency, 'INR');
     const budgetInr = Math.floor(convertMinor(budgetMinor, currency, 'INR', rate) / 10 ** minorDigits('INR'));
     await tx
       .insert(groupWishes)
-      .values({ ...input, tripId, userId, budgetInr })
-      .onConflictDoUpdate({ target: [groupWishes.tripId, groupWishes.userId], set: { ...input, budgetInr } });
+      .values({ ...answer, tripId, userId, budgetInr, agreed: members })
+      .onConflictDoUpdate({
+        target: [groupWishes.tripId, groupWishes.userId],
+        set: { ...answer, budgetInr, agreed: members },
+      });
     return loadFair(tx, userId, trip);
   });
 }
@@ -97,7 +101,7 @@ async function gather(tx: Tx, tripId: string) {
   const found = await findPlan(tx, tripId);
   const { plan, start, costLevel } = found ?? {};
   if (!plan || !start || !costLevel || plan.days === null) return badInput([{ path: 'startKey', code: 'missing' }]);
-  const rows = await tx.select().from(groupWishes).where(eq(groupWishes.tripId, tripId));
+  const { usable: rows } = await readAnswers(tx, tripId);
   const before = rows.filter(({ counted }) => counted);
   const fresh = rows.filter(({ counted }) => !counted);
   // Someone who answers after a round would be the only one who could have
@@ -149,13 +153,35 @@ async function startRound(tx: Tx, tripId: string) {
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort();
 
+/**
+ * A round tells something about each answer in it, the more the fewer others
+ * there are. So an answer is used only with people its owner has seen: everyone
+ * listed when it was saved is still there, and whoever came since is a friend.
+ * Otherwise an owner could leave one person alone with accounts of their own.
+ */
+async function readAnswers(tx: Tx, tripId: string) {
+  const all = await tx.select().from(groupWishes).where(eq(groupWishes.tripId, tripId));
+  const members = await memberIds(tx, tripId);
+  const pairs = await tx
+    .select({ userId: friendships.userId, friendId: friendships.friendId })
+    .from(friendships)
+    .where(inArray(friendships.userId, all.map(({ userId }) => userId)));
+  const friends = new Set(pairs.map(({ userId, friendId }) => `${userId} ${friendId}`));
+  const usable = all.filter(({ userId, agreed }) => {
+    const seen = new Set(agreed);
+    return (
+      agreed.every((id) => members.has(id)) &&
+      [...members].every((id) => id === userId || seen.has(id) || friends.has(`${userId} ${id}`))
+    );
+  });
+  return { all, usable, members };
+}
+
 async function loadFair(tx: Tx, userId: string, trip: TripRow): Promise<FairView> {
   const found = await findPlan(tx, trip.id);
-  const [mine] = await tx
-    .select()
-    .from(groupWishes)
-    .where(and(eq(groupWishes.tripId, trip.id), eq(groupWishes.userId, userId)));
-  const answered = await tx.$count(groupWishes, eq(groupWishes.tripId, trip.id));
+  const { all, usable, members } = await readAnswers(tx, trip.id);
+  const mine = all.find((row) => row.userId === userId);
+  const paused = mine !== undefined && !usable.includes(mine);
   const round = found?.plan.round;
   return {
     start: found?.start ?? null,
@@ -163,10 +189,24 @@ async function loadFair(tx: Tx, userId: string, trip: TripRow): Promise<FairView
     mine: mine
       ? { budgetMinor: mine.budgetMinor, currency: mine.currency, wishes: mine.wishes as Wish[] }
       : null,
-    answered,
-    waiting: mine !== undefined && !mine.counted && (found?.plan.counted ?? 0) > 0,
-    round: round && answered >= ANSWERS_NEEDED ? shownRound(round, trip, mine?.budgetInr) : null,
+    group: await findGroup(tx, userId, [...members].filter((id) => id !== userId)),
+    answered: usable.length,
+    paused,
+    waiting: mine !== undefined && !paused && !mine.counted && (found?.plan.counted ?? 0) > 0,
+    // Suggestions that were made stay on the screen while answers are paused.
+    round: round && all.length >= ANSWERS_NEEDED ? shownRound(round, trip, mine?.budgetInr) : null,
   };
+}
+
+/** Names, never email addresses, and whether each is a friend of the one who asks. */
+async function findGroup(tx: Tx, userId: string, ids: string[]) {
+  const names = await findNames(tx, ids);
+  const friends = new Set(
+    (await tx.select().from(friendships).where(eq(friendships.userId, userId))).map(({ friendId }) => friendId),
+  );
+  return [...names]
+    .map(([id, name]) => ({ id, name, friend: friends.has(id) }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 
 /** In the trip's currency, and with what only the person who asks may be told. */
