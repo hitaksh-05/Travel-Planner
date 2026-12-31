@@ -273,7 +273,8 @@ const mixOf = (levels: number[]) => levels.reduce((sum, level, i) => sum + level
 /** India's figure is the one every other is measured against. It is our own estimate. */
 const BASE = { code: 'IN', dailyCostInr: LISTED.IN.dailyCostInr, mix: mixOf(PRICE_LEVELS.IN) };
 
-export const fromPriceLevels = (countryCode: string): boolean => Object.hasOwn(PRICE_LEVELS, countryCode);
+export const fromPriceLevels = (countryCode: string): boolean =>
+  countryCode !== BASE.code && Object.hasOwn(PRICE_LEVELS, countryCode);
 
 /** Towns without a value of their own use these. */
 export const COUNTRIES: Record<string, Country> = Object.fromEntries(

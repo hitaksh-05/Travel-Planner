@@ -4,8 +4,9 @@ import { PRICE_LEVELS } from './priceLevels';
 
 describe('the daily cost of a country', () => {
   it('follows the World Bank price levels where there are some', () => {
-    expect(fromPriceLevels('IN')).toBe(true);
-    // The one figure that is our own: everything else is measured against it.
+    expect(fromPriceLevels('CH')).toBe(true);
+    // India's figure is our own, so it is not said to come from the price levels: the others are measured against it.
+    expect(fromPriceLevels('IN')).toBe(false);
     expect(COUNTRIES.IN.dailyCostInr).toBe(3_000);
     // 0.6 x 228.4, 0.25 x 199.2 and 0.15 x 284.5 of Switzerland, against the same of India.
     expect(COUNTRIES.CH.dailyCostInr).toBe(14_600);
