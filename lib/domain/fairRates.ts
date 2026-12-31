@@ -77,3 +77,24 @@ export const APART_KM = 40;
  */
 export const CEILING_STEPS = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
 export const CEILING_LOWERED = 0.95;
+
+/**
+ * Ordinary bus fares in rupees per km of road, plain and hill, as published by
+ * Uttarakhand Transport Corporation for the states it runs in
+ * (https://utconline.uk.gov.in/Fare.aspx, read December 2026; some may be old).
+ */
+export const BUS_FARES: Record<string, { plain: number; hill: number }> = {
+  Haryana: { plain: 1, hill: 1 },
+  'Himachal Pradesh': { plain: 1.6, hill: 2.5 },
+  'Jammu and Kashmir': { plain: 0.94, hill: 1.33 },
+  Punjab: { plain: 1.45, hill: 1.45 },
+  Rajasthan: { plain: 0.95, hill: 0.95 },
+  'Uttar Pradesh': { plain: 1.3, hill: 1.68 },
+  Uttarakhand: { plain: 1.536, hill: 2.196 },
+};
+/** The middle of the above, for other states. In the hills, of those that charge more there. */
+export const TYPICAL_BUS_FARE = { plain: 1.3, hill: 1.94 };
+/** How much longer the road is than the straight line. Our own estimate. */
+export const ROAD_PER_STRAIGHT = { plain: { low: 1.2, high: 1.4 }, hill: { low: 1.5, high: 1.8 } };
+/** At the dearer end: a better bus, or a train. Our own estimate. */
+export const COMFORT = { low: 1, high: 1.5 };

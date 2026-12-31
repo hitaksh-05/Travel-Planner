@@ -266,6 +266,8 @@ In Vercel, open an earlier deployment and choose **Instant Rollback**. The datab
 
 - Map data and tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Towns: [GeoNames](https://www.geonames.org), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, with costs added. `scripts/buildTowns.ts` makes the file.
+- Price levels: [World Bank, International Comparison Program](https://www.worldbank.org/en/programs/icp), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Country costs are scaled from them, against our own estimate for India. `scripts/buildPriceLevels.ts` makes `lib/data/priceLevels.ts`.
+- Indian bus fares: [Uttarakhand Transport Corporation](https://utconline.uk.gov.in/Fare.aspx).
 - Places to visit: Powered by [Geoapify](https://www.geoapify.com/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Public holidays: [date-holidays](https://github.com/commenthol/date-holidays), data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Update the package now and then, because holidays change, and look again at the countries that `lib/server/check/holidays.ts` calls incomplete. The countries of the Schengen area are listed in `lib/domain/check.ts`.
 - Exchange rates: [European Central Bank](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).

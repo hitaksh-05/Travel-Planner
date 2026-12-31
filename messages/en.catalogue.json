@@ -17,7 +17,8 @@
     "priceUnknown": "price unknown",
     "free": "free",
     "hours": "Opening hours: {hours}",
-    "showAll": "Show all {count}"
+    "showAll": "Show all {count}",
+    "noteWorldBank": "Estimate for {country}, from World Bank price data"
   },
   "places": {
     "looking": "Looking for places to visit…",

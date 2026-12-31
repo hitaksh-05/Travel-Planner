@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { WhenLoaded } from '@/components/ui/Feedback';
 import { CARD } from '@/components/ui/Page';
+import { fromPriceLevels } from '@/lib/data/countries';
 import { useFormats } from '@/lib/client/useFormats';
 import { useCityPlaces, useFoundCity } from '@/lib/client/queries';
 import type { City } from '@/lib/domain/types';
@@ -48,7 +49,11 @@ export function CityCard({ city: given, heading: Heading }: { city: City; headin
           <span className="block text-sm font-semibold text-[var(--night)]">
             {t('daily', { amount: formatRupees(city.dailyCostInr) })}
           </span>
-          {city.costFromCountry ? t('noteCountry', { country: countryName(city.countryCode, city.countryName) }) : t('note')}
+          {city.costFromCountry
+              ? t(fromPriceLevels(city.countryCode) ? 'noteWorldBank' : 'noteCountry', {
+                  country: countryName(city.countryCode, city.countryName),
+                })
+              : t('note')}
         </p>
         <div className="flex flex-wrap gap-2">
           <Link

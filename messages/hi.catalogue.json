@@ -17,7 +17,8 @@
     "priceUnknown": "कीमत पता नहीं",
     "free": "मुफ़्त",
     "hours": "खुलने का समय: {hours}",
-    "showAll": "सभी {count} दिखाएँ"
+    "showAll": "सभी {count} दिखाएँ",
+    "noteWorldBank": "{country} का अनुमान, विश्व बैंक के मूल्य आँकड़ों से"
   },
   "places": {
     "looking": "घूमने की जगहें खोज रहे हैं…",

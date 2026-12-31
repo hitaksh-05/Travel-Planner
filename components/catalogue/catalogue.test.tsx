@@ -117,7 +117,7 @@ describe('explore', () => {
     const [rome, springfield] = await screen.findAllByRole('article');
     expect(rome).toHaveTextContent('Rough estimate Plan');
     expect(springfield).toHaveTextContent('Illinois, United States · North America');
-    expect(springfield).toHaveTextContent('Rough estimate for United States');
+    expect(springfield).toHaveTextContent('Estimate for United States, from World Bank price data');
     expect(springfield.querySelector('.picture-missing')).toBeInTheDocument();
     expect([...springfield.querySelectorAll('p')].every((text) => text.textContent !== '')).toBe(true);
     expect(screen.getByRole('link', { name: 'GeoNames' })).toBeInTheDocument();

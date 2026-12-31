@@ -196,7 +196,7 @@ test('a trip through towns that only the big list has', async ({ page, db }) => 
   await page.getByLabel('Find a city').fill('東大阪');
   await page.getByLabel('Nights there').fill('0');
   const found = page.getByRole('list', { name: 'Cities to choose from' });
-  await expect(found).toContainText('Rough estimate for Japan');
+  await expect(found).toContainText('Estimate for Japan, from World Bank price data');
   await saving(page, () => found.getByRole('button', { name: /^Add Higashi/ }).first().click());
   await expect(routeOf(page)).toHaveText(['Zürich', 'Springfield', /^Higashi/]);
   await expectNoSidewaysScroll(page);

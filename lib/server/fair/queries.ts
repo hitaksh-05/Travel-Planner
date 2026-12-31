@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { reachKm, type Candidate, type Journey, estimate, terrain } from '@/lib/domain/fair';
+import { busFare, reachKm, type Candidate, type Journey, estimate, terrain } from '@/lib/domain/fair';
 import { DAILY_PART, MIN_KM } from '@/lib/domain/fairRates';
 import { citySummaryFields } from '../catalogue/queries';
 import { getDb, type Tx } from '../db/client';
@@ -37,7 +37,8 @@ type Row = Omit<Town, 'lowInr' | 'highInr' | 'abroad'> & { dailyInr: number };
  * in each small square the best known, and of those the best of each distance.
  */
 export async function findTowns({ start, level, days, ceilingInr }: Search): Promise<Town[]> {
-  const reach = reachKm(ceilingInr, days, level);
+  // Hill fares are dearer, so the plain one of the start reaches at least as far as any town needs.
+  const reach = reachKm(ceilingInr, days, level, busFare(start, { countryCode: start.countryCode, admin: '' }));
   if (reach < MIN_KM) return [];
   const { lat, lng } = start;
   const up = reach / KM_PER_DEGREE;
@@ -78,7 +79,7 @@ export async function findTowns({ start, level, days, ceilingInr }: Search): Pro
     from placed where place <= ${KEPT_PER_RING}::int`);
   return (rows as unknown as Row[]).flatMap(({ dailyInr, ...town }) => {
     const abroad = town.countryCode !== start.countryCode;
-    const range = estimate({ km: town.km, days, dailyInr, level, abroad, ...terrain(start, town) });
+    const range = estimate({ km: town.km, days, dailyInr, level, abroad, ...terrain(start, town), bus: busFare(start, town) });
     return range.highInr <= ceilingInr ? [{ ...town, ...range, abroad }] : [];
   });
 }

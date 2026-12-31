@@ -92,7 +92,9 @@
         "voteOne": "Soumettre {name} au vote",
         "voted": "Ajouté aux idées ci-dessous",
         "estimate": "Les coûts sont des estimations approximatives de l’application, pas des devis.",
-        "forDays": "Au départ de {town}, pour {days, plural, one {# jour} other {# jours}}"
+        "forDays": "Au départ de {town}, pour {days, plural, one {# jour} other {# jours}}",
+        "busState": "Le trajet en bus suit le tarif ordinaire publié de {state}. La distance par la route, le confort et les autres coûts sont nos estimations.",
+        "busTypical": "Le trajet en bus suit un tarif habituel publié dans des États du nord de l’Inde. La distance par la route, le confort et les autres coûts sont nos estimations."
       },
       "wishes": {
         "nature": "Nature",

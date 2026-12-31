@@ -92,7 +92,9 @@
         "voteOne": "Someter {name} a votación",
         "voted": "Añadido a las ideas de abajo",
         "estimate": "Los costes son cálculos aproximados de la app, no precios ofrecidos.",
-        "forDays": "Desde {town}, para {days, plural, one {# día} other {# días}}"
+        "forDays": "Desde {town}, para {days, plural, one {# día} other {# días}}",
+        "busState": "El autobús se calcula con la tarifa ordinaria publicada de {state}. La distancia por carretera, la comodidad y los demás costes son estimaciones nuestras.",
+        "busTypical": "El autobús se calcula con una tarifa habitual publicada en estados del norte de la India. La distancia por carretera, la comodidad y los demás costes son estimaciones nuestras."
       },
       "wishes": {
         "nature": "Naturaleza",

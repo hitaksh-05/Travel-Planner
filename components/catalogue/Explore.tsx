@@ -94,6 +94,11 @@ export function Explore() {
               {text}
             </a>
           ),
+          bank: (text) => (
+            <a href="https://www.worldbank.org/en/programs/icp" className="underline">
+              {text}
+            </a>
+          ),
           licence: (text) => (
             <a href="https://creativecommons.org/licenses/by/4.0/" className="underline">
               {text}

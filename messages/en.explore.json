@@ -15,7 +15,7 @@
     "none": "No matching destinations",
     "noneText": "Try a different city, country or region.",
     "reset": "Clear filters",
-    "credit": "Towns from <site>GeoNames</site>, licence <licence>CC BY 4.0</licence>, with changes."
+    "credit": "Towns from <site>GeoNames</site>, licence <licence>CC BY 4.0</licence>, with changes. Country cost estimates use price data from the <bank>World Bank</bank> (CC BY 4.0)."
   },
   "itineraries": {
     "pageTitle": "Ready-made trips",

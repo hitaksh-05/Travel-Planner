@@ -16,5 +16,7 @@ export interface StoredPlace {
 export interface StoredRound {
   startName: string;
   days: number;
+  /** Set where travel by land follows published bus fares: whose, or null for typical ones. */
+  busFares?: { state: string | null };
   places: StoredPlace[];
 }

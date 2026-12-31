@@ -75,7 +75,7 @@
       "towns": {
         "title": "Where the towns come from",
         "items": {
-          "1": "The list of towns comes from GeoNames (www.geonames.org) under the licence CC BY 4.0. We shortened it and added rough costs.",
+          "1": "The list of towns comes from GeoNames (www.geonames.org) under the licence CC BY 4.0. We shortened it and added rough costs. The cost for a country follows price levels from the World Bank (International Comparison Program, CC BY 4.0), where it has them.",
           "2": "We keep a copy of it, so GeoNames does not learn what you search for."
         }
       },

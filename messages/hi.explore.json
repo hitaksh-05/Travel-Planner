@@ -15,7 +15,7 @@
     "none": "कोई गंतव्य नहीं मिला",
     "noneText": "कोई और शहर, देश या क्षेत्र आज़माएँ।",
     "reset": "फ़िल्टर हटाएँ",
-    "credit": "शहर <site>GeoNames</site> से, लाइसेंस <licence>CC BY 4.0</licence>, बदलावों के साथ।"
+    "credit": "शहर <site>GeoNames</site> से, लाइसेंस <licence>CC BY 4.0</licence>, बदलावों के साथ। देशों के खर्च का अनुमान <bank>विश्व बैंक</bank> के मूल्य आँकड़ों (CC BY 4.0) से है।"
   },
   "itineraries": {
     "pageTitle": "तैयार यात्राएँ",
