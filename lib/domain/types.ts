@@ -494,6 +494,8 @@ export interface FairView {
 export interface FairRound {
   startName: string;
   days: number;
+  /** Set where travel by land follows published bus fares: whose, or null for typical ones. */
+  busFares?: { state: string | null };
   currency: string;
   places: FairPlace[];
 }

@@ -1,6 +1,10 @@
 /** Places that everyone of a group can afford. Pure; the numbers are in `fairRates.ts`. */
 import {
   APART_BY_LAND,
+  BUS_FARES,
+  COMFORT,
+  ROAD_PER_STRAIGHT,
+  TYPICAL_BUS_FARE,
   APART_KM,
   CEILING_LOWERED,
   CEILING_STEPS,
@@ -43,6 +47,16 @@ export interface Journey {
   /** Within a country, but not to be had by land at a fair price. */
   byAir?: boolean;
   mountain?: boolean;
+  /** The published fare that travel by land follows, where there is one. */
+  bus?: BusFare;
+}
+
+export interface BusFare {
+  /** Per km of road. */
+  perKm: number;
+  hill: boolean;
+  /** Whose fare it is. Null for one that is only typical. */
+  state: string | null;
 }
 
 export interface Range {
@@ -63,24 +77,42 @@ export function terrain(from: Spot, to: Spot): { byAir: boolean; mountain: boole
   return { byAir: domestic && land(from) !== land(to), mountain: domestic && (high(from) || high(to)) };
 }
 
+/** Only for travel within India: the fare where the trip starts, or in the hills that of where it goes. */
+export function busFare(from: Spot, to: Spot): BusFare | undefined {
+  if (from.countryCode !== 'IN' || to.countryCode !== 'IN') return undefined;
+  const hill = terrain(from, to).mountain;
+  // Going down from the hills, the fare of the starting state is the hill one.
+  const admin = hill && MOUNTAINS.IN.includes(to.admin) ? to.admin : from.admin;
+  const published = Object.hasOwn(BUS_FARES, admin) ? BUS_FARES[admin] : undefined;
+  const kind = hill ? 'hill' : 'plain';
+  return { perKm: (published ?? TYPICAL_BUS_FARE)[kind], hill, state: published ? admin : null };
+}
+
 /** Per person: there and back, and the days there. */
-export function estimate({ km, days, dailyInr, level, abroad, byAir, mountain }: Journey): Range {
+export function estimate({ km, days, dailyInr, level, abroad, byAir, mountain, bus }: Journey): Range {
   const travel = (end: 'low' | 'high') => {
     if (abroad) return FLIGHT.base[end] + 2 * km * FLIGHT.perKm[end];
+    const ground = bus ? byBus(end, bus) : byGuess(end);
+    if (!byAir) return ground;
+    return Math.max(ground, (DOMESTIC_FLIGHT.base[end] + 2 * km * DOMESTIC_FLIGHT.perKm[end]) * FLIGHT_LEVEL[level]);
+  };
+  // A published fare is the price itself, so only getting to the station depends on the level.
+  const byBus = (end: 'low' | 'high', { perKm, hill }: BusFare) =>
+    2 * km * perKm * ROAD_PER_STRAIGHT[hill ? 'hill' : 'plain'][end] * COMFORT[end] +
+    LOCAL_TRANSFER[end] * GROUND_LEVEL[level];
+  const byGuess = (end: 'low' | 'high') => {
     const at = GROUND_PER_KM.findIndex((band) => km <= band.upToKm);
     // Never less than at the end of a nearer band, whose rate may be higher.
     const oneWay = Math.max(km * GROUND_PER_KM[at][end], ...GROUND_PER_KM.slice(0, at).map((band) => band.upToKm * band[end]));
-    const ground = (2 * oneWay * (mountain ? MOUNTAIN_GROUND[end] : 1) + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
-    if (!byAir) return ground;
-    return Math.max(ground, (DOMESTIC_FLIGHT.base[end] + 2 * km * DOMESTIC_FLIGHT.perKm[end]) * FLIGHT_LEVEL[level]);
+    return (2 * oneWay * (mountain ? MOUNTAIN_GROUND[end] : 1) + LOCAL_TRANSFER[end]) * GROUND_LEVEL[level];
   };
   const total = (end: 'low' | 'high') => travel(end) + days * dailyInr * DAILY_PART[end];
   return { lowInr: Math.floor(total('low') / 100) * 100, highInr: Math.ceil(total('high') / 100) * 100 };
 }
 
 /** Beyond this nothing can fit the ceiling, or is worth it for so few days. */
-export function reachKm(ceilingInr: number, days: number, level: CostLevel): number {
-  const fits = (km: number) => estimate({ km, days, level, dailyInr: 0, abroad: false }).highInr <= ceilingInr;
+export function reachKm(ceilingInr: number, days: number, level: CostLevel, bus?: BusFare): number {
+  const fits = (km: number) => estimate({ km, days, level, dailyInr: 0, abroad: false, bus }).highInr <= ceilingInr;
   let [low, high] = [0, REACH_KM_BY_DAYS[days] ?? ANYWHERE_KM];
   if (fits(high)) return high;
   while (low < high) {

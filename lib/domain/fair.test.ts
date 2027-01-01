@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ceilingFor, choosePlaces, estimate, rankPlaces, reachKm, terrain, type Candidate } from './fair';
+import { busFare, ceilingFor, choosePlaces, estimate, rankPlaces, reachKm, terrain, type Candidate } from './fair';
 
 const near = { km: 185, days: 3, dailyInr: 3000, level: 'budget' as const, abroad: false };
 
@@ -137,5 +137,30 @@ describe('the estimate over distance', () => {
         before = range;
       }
     }
+  });
+});
+
+describe('bus travel from a town in India', () => {
+  const india = (admin: string) => ({ countryCode: 'IN', admin });
+  const trip = { km: 500, days: 1, dailyInr: 0, level: 'budget' as const, abroad: false };
+
+  it('uses the published fare of the state it starts in, or a typical one', () => {
+    expect(busFare(india('Rajasthan'), india('Gujarat'))).toEqual({ perKm: 0.95, hill: false, state: 'Rajasthan' });
+    expect(busFare(india('Gujarat'), india('Rajasthan'))).toEqual({ perKm: 1.3, hill: false, state: null });
+  });
+
+  it('uses the hill fare of the state gone to, when that is in the hills', () => {
+    expect(busFare(india('Punjab'), india('Himachal Pradesh'))).toEqual({ perKm: 2.5, hill: true, state: 'Himachal Pradesh' });
+    expect(busFare(india('Punjab'), india('Sikkim'))).toEqual({ perKm: 1.94, hill: true, state: null });
+  });
+
+  it('is not used abroad or in other countries', () => {
+    expect(busFare(india('Punjab'), { countryCode: 'NP', admin: '' })).toBeUndefined();
+    expect(busFare({ countryCode: 'US', admin: 'Ohio' }, { countryCode: 'US', admin: 'Ohio' })).toBeUndefined();
+  });
+
+  it('is there and back by road, which is longer than the straight line', () => {
+    // 2 x 500 km x 0.95 x 1.2, and from 2 x 500 x 0.95 x 1.4 x 1.5 for a longer road and a better bus.
+    expect(estimate({ ...trip, bus: busFare(india('Rajasthan'), india('Gujarat')) })).toEqual({ lowInr: 1_200, highInr: 2_300 });
   });
 });

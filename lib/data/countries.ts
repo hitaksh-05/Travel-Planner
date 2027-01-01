@@ -1,4 +1,5 @@
 import type { CostLevel } from '../domain/types';
+import { PRICE_LEVELS } from './priceLevels';
 
 export interface Country {
   name: string;
@@ -9,10 +10,11 @@ export interface Country {
 
 /**
  * Every country and territory by ISO 3166-1 alpha-2 code, and XK for Kosovo.
- * Daily costs per person are rough guesses made by hand, on the same scale as
- * the cities in `cities.ts`. Towns without a value of their own use them.
+ * The daily costs written here are rough guesses made by hand, on the same scale
+ * as the cities in `cities.ts`. `COUNTRIES` replaces them where the World Bank
+ * has price levels.
  */
-export const COUNTRIES: Record<string, Country> = {
+const LISTED: Record<string, Country> = {
   AD: { name: 'Andorra', region: 'Europe', costLevel: 'moderate', dailyCostInr: 10000 },
   AE: { name: 'United Arab Emirates', region: 'Middle East', costLevel: 'luxury', dailyCostInr: 12500 },
   AF: { name: 'Afghanistan', region: 'Asia', costLevel: 'budget', dailyCostInr: 4500 },
@@ -264,3 +266,21 @@ export const COUNTRIES: Record<string, Country> = {
   ZM: { name: 'Zambia', region: 'Africa', costLevel: 'moderate', dailyCostInr: 6500 },
   ZW: { name: 'Zimbabwe', region: 'Africa', costLevel: 'moderate', dailyCostInr: 6500 },
 };
+
+/** Restaurants and hotels weigh most in what a traveller spends. The weights are our own. */
+const WEIGHTS = [0.6, 0.25, 0.15];
+const mixOf = (levels: number[]) => levels.reduce((sum, level, i) => sum + level * WEIGHTS[i], 0);
+/** India's figure is the one every other is measured against. It is our own estimate. */
+const BASE = { code: 'IN', dailyCostInr: LISTED.IN.dailyCostInr, mix: mixOf(PRICE_LEVELS.IN) };
+
+export const fromPriceLevels = (countryCode: string): boolean =>
+  countryCode !== BASE.code && Object.hasOwn(PRICE_LEVELS, countryCode);
+
+/** Towns without a value of their own use these. */
+export const COUNTRIES: Record<string, Country> = Object.fromEntries(
+  Object.entries(LISTED).map(([code, country]) => {
+    if (!fromPriceLevels(code)) return [code, country];
+    const dailyCostInr = Math.round((BASE.dailyCostInr * mixOf(PRICE_LEVELS[code])) / BASE.mix / 100) * 100;
+    return [code, { ...country, dailyCostInr }];
+  }),
+);

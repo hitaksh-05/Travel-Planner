@@ -15,7 +15,7 @@
     "none": "Ningún destino coincide",
     "noneText": "Prueba otra ciudad, país o región.",
     "reset": "Borrar filtros",
-    "credit": "Ciudades de <site>GeoNames</site>, licencia <licence>CC BY 4.0</licence>, con cambios."
+    "credit": "Ciudades de <site>GeoNames</site>, licencia <licence>CC BY 4.0</licence>, con cambios. Las estimaciones de coste por país usan datos de precios del <bank>Banco Mundial</bank> (CC BY 4.0)."
   },
   "itineraries": {
     "pageTitle": "Viajes listos",

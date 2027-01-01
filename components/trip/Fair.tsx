@@ -253,6 +253,11 @@ function Places({ round, inIdeas, vote }: { round: FairRound; inIdeas: Set<strin
       <p className="text-sm text-[var(--text-muted)]">
         {t('forDays', { town: round.startName, days: round.days })}. {t('estimate')}
       </p>
+      {round.busFares && (
+        <p className="text-sm text-[var(--text-muted)]">
+          {round.busFares.state ? t('busState', { state: round.busFares.state }) : t('busTypical')}
+        </p>
+      )}
       <ul aria-label={t('list')} className="space-y-3">
         {round.places.map((place) => {
           const link = travelLink('train', { name: round.startName, countryName: '' }, {

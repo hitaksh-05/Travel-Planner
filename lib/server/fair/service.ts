@@ -1,6 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import {
   ANSWERS_NEEDED,
+  busFare,
   ceilingFor,
   choosePlaces,
   PLACES_SUGGESTED,
@@ -89,11 +90,18 @@ export async function suggestPlaces(userId: string, tripId: string, visitor: Vis
       ...{ key, name, countryCode, countryName, admin, km: Math.round(km), lowInr, highInr, matched, abroad },
     }),
   );
-  const round: StoredRound = { startName: search.startName, days: search.days, places };
+  const busFares = fareOfStart(search.start);
+  const round: StoredRound = { startName: search.startName, days: search.days, busFares, places };
   return asMember(userId, tripId, 'read', async (tx, trip) => {
     await tx.update(groupPlans).set({ round }).where(eq(groupPlans.tripId, tripId));
     return loadFair(tx, userId, trip);
   });
+}
+
+/** Whose bus fare a search from here follows, if any. */
+function fareOfStart(start: { countryCode: string; admin: string }) {
+  const fare = busFare(start, { countryCode: start.countryCode, admin: '' });
+  return fare && { state: fare.state };
 }
 
 /** The answers that may be used, or BAD_INPUT. */
@@ -210,13 +218,14 @@ async function findGroup(tx: Tx, userId: string, ids: string[]) {
 }
 
 /** In the trip's currency, and with what only the person who asks may be told. */
-function shownRound({ startName, days, places }: StoredRound, trip: TripRow, myInr?: number): FairRound {
+function shownRound({ startName, days, busFares, places }: StoredRound, trip: TripRow, myInr?: number): FairRound {
   // Whole units: cents would suggest an exactness that an estimate does not have.
   const unit = 10 ** minorDigits(trip.currency);
   const money = (inr: number, round: (value: number) => number) => round(inrToMinor(inr, trip.currency, trip.inrRate) / unit) * unit;
   return {
     startName,
     days,
+    busFares,
     currency: trip.currency,
     places: places.map(({ lowInr, highInr, ...place }) => ({
       ...place,

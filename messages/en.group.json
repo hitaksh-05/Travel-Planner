@@ -92,7 +92,9 @@
         "voteOne": "Put {name} to the vote",
         "voted": "Added to the ideas below",
         "estimate": "Costs are rough estimates from the app’s own rules, not quotes.",
-        "forDays": "From {town}, for {days, plural, one {# day} other {# days}}"
+        "forDays": "From {town}, for {days, plural, one {# day} other {# days}}",
+        "busState": "Bus travel follows the published ordinary bus fare of {state}. Road distance, comfort and all other costs are our estimates.",
+        "busTypical": "Bus travel follows a typical published bus fare from north Indian states. Road distance, comfort and all other costs are our estimates."
       },
       "wishes": {
         "nature": "Nature",

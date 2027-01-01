@@ -15,7 +15,7 @@
     "none": "Aucune destination ne correspond",
     "noneText": "Essayez une autre ville, un autre pays ou une autre région.",
     "reset": "Effacer les filtres",
-    "credit": "Villes issues de <site>GeoNames</site>, licence <licence>CC BY 4.0</licence>, avec des modifications."
+    "credit": "Villes issues de <site>GeoNames</site>, licence <licence>CC BY 4.0</licence>, avec des modifications. Les estimations de coût par pays utilisent les prix de la <bank>Banque mondiale</bank> (CC BY 4.0)."
   },
   "itineraries": {
     "pageTitle": "Voyages prêts à l’emploi",

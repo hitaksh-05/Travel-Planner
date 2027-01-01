@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { Picture } from '@/components/ui/Picture';
 import { useStatus } from '@/components/ui/Status';
+import { fromPriceLevels } from '@/lib/data/countries';
 import { useFormats } from '@/lib/client/useFormats';
 import { useCities } from '@/lib/client/queries';
 import { addStop } from '@/lib/client/tripEdits';
@@ -71,7 +72,11 @@ export function AddCity({ trip, edit }: Pick<TabProps, 'trip' | 'edit'>) {
                     <p className="text-xs text-[var(--text-muted)]">{whereIs(city)}</p>
                     <p className="text-xs text-[var(--text-muted)]">
                       {card('daily', { amount: formatRupees(city.dailyCostInr) })}.{' '}
-                      {city.costFromCountry ? card('noteCountry', { country: countryName(city.countryCode, city.countryName) }) : card('note')}
+                      {city.costFromCountry
+              ? card(fromPriceLevels(city.countryCode) ? 'noteWorldBank' : 'noteCountry', {
+                  country: countryName(city.countryCode, city.countryName),
+                })
+              : card('note')}
                     </p>
                     <PhotoCredit of={city} />
                     {trip.stops.some((stop) => stop.city.key === city.key) && (
